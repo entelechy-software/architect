@@ -252,8 +252,49 @@ function architectRichEditor({ wireField, toolbar = [] }) {
 }
 
 /**
+ * Module-level singleton — ensures the Monaco AMD loader script and the
+ * 'vs/editor/editor.main' module are ever fetched/`define()`d exactly once
+ * per page, no matter how many CodeEditor instances call this concurrently.
+ * Without this, two near-simultaneous `init()` calls can both see
+ * `!window.require` as true, each inject their own loader.js <script>, and
+ * the second one re-registers 'vs/editor/editor.main' — throwing "Duplicate
+ * definition of module" and silently mounting a second Monaco instance into
+ * the container, which is what caused the page to lock up while typing.
+ */
+let monacoLoaderPromise = null;
+
+function loadMonaco() {
+    if (monacoLoaderPromise) {
+        return monacoLoaderPromise;
+    }
+
+    monacoLoaderPromise = new Promise((resolve, reject) => {
+        const ready = () => {
+            window.require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@latest/min/vs' } });
+            window.require(['vs/editor/editor.main'], () => resolve(window.monaco), reject);
+        };
+
+        if (window.monaco) {
+            resolve(window.monaco);
+        } else if (window.require) {
+            ready();
+        } else {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/monaco-editor@latest/min/vs/loader.js';
+            script.onload = ready;
+            script.onerror = reject;
+            document.head.appendChild(script);
+        }
+    });
+
+    return monacoLoaderPromise;
+}
+
+/**
  * Backs CodeEditor — loads Monaco from CDN (jsdelivr) on first use and
- * keeps its text content synced into the bound Livewire property.
+ * keeps its text content synced into the bound Livewire property. Commits
+ * are debounced (unlike a raw per-keystroke $wire.set) since Monaco's
+ * onDidChangeModelContent fires far more often than a plain <input>.
  *
  * @param {Object} options
  * @param {string} options.wireField
@@ -263,34 +304,30 @@ function architectRichEditor({ wireField, toolbar = [] }) {
 function architectCodeEditor({ wireField, language = 'plaintext', theme = 'vs-dark' }) {
     return {
         editor: null,
+        _debounce: null,
 
-        init() {
+        async init() {
             const value = this.$wire.get(wireField) ?? '';
             const el = this.$refs.editor;
+            const monaco = await loadMonaco();
 
-            const boot = () => {
-                window.require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@latest/min/vs' } });
-                window.require(['vs/editor/editor.main'], () => {
-                    this.editor = window.monaco.editor.create(el, { value, language, theme, automaticLayout: true });
-                    this.editor.onDidChangeModelContent(() => {
-                        this.$wire.set(wireField, this.editor.getValue());
-                    });
-                });
-            };
-
-            if (window.monaco) {
-                boot();
+            // Guard against this element already having an editor mounted
+            // (e.g. a stray re-init) rather than stacking a second instance.
+            if (this.editor || el.dataset.archMonacoMounted) {
                 return;
             }
+            el.dataset.archMonacoMounted = 'true';
 
-            if (!window.require) {
-                const script = document.createElement('script');
-                script.src = 'https://cdn.jsdelivr.net/npm/monaco-editor@latest/min/vs/loader.js';
-                script.onload = boot;
-                document.head.appendChild(script);
-            } else {
-                boot();
-            }
+            this.editor = monaco.editor.create(el, { value, language, theme, automaticLayout: true });
+            this.editor.onDidChangeModelContent(() => {
+                clearTimeout(this._debounce);
+                this._debounce = setTimeout(() => this.$wire.set(wireField, this.editor.getValue()), 300);
+            });
+        },
+
+        destroy() {
+            clearTimeout(this._debounce);
+            this.editor?.dispose();
         },
     };
 }
