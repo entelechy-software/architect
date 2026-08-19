@@ -101,7 +101,7 @@
                     :color="$color"
                     :outlined="! $filled"
                     @click="$dispatch('architect:open-record', { type: '{{ $navTabType }}', props: {}, fallback: '{{ $navFallback }}' })"
-                    @if ($isActive) aria-current="page" @endif
+                    :aria-current="$isActive ? 'page' : null"
                 >
                     @if ($item->getIcon())
                         <i class="{{ $item->getIcon() }}"></i>
@@ -116,7 +116,7 @@
                     :href="$item->getHref()"
                     tag="a"
                     role="button"
-                    @if ($isActive) aria-current="page" @endif
+                    :aria-current="$isActive ? 'page' : null"
                 >
                     @if ($item->getIcon())
                         <i class="{{ $item->getIcon() }}"></i>

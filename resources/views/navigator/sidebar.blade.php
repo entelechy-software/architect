@@ -111,7 +111,7 @@
                         :outlined="! $isActive"
                         class="justify-start w-full"
                         @click="$dispatch('architect:open-record', { type: '{{ $navTabType }}', props: {}, fallback: '{{ $navFallback }}' })"
-                        @if ($isActive) aria-current="page" @endif
+                        :aria-current="$isActive ? 'page' : null"
                     >
                         @if ($item->getIcon())
                             <i class="{{ $item->getIcon() }}"></i>
@@ -129,7 +129,7 @@
                         :href="$item->getHref()"
                         tag="a"
                         class="justify-start w-full"
-                        @if ($isActive) aria-current="page" @endif
+                        :aria-current="$isActive ? 'page' : null"
                     >
                         @if ($item->getIcon())
                             <i class="{{ $item->getIcon() }}"></i>

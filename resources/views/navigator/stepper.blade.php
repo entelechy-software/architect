@@ -61,7 +61,7 @@
                 x-data="stepperGuard({ formId: @js($guardFormId), wireMethod: @js($guardMethod) })"
             @endif
         >
-    <ol class="flex items-center gap-0 mb-0 list-none p-0">
+    <ol class="flex items-center gap-6 mb-0 list-none p-0">
         @foreach ($definition->items as $idx => $item)
             @if ($item instanceof NavSeparator)
                 <li class="flex-1 module-navigator__step-connector" aria-hidden="true">
@@ -93,9 +93,9 @@
                     $circleClass = 'module-navigator__step-circle flex items-center justify-center rounded-full ';
 
                     if ($isActive) {
-                        $circleClass .= 'bg-primary-600 text-white';
+                        $circleClass .= 'bg-[#047db5] text-white';
                     } elseif ($isComplete) {
-                        $circleClass .= 'bg-success-600 text-white';
+                        $circleClass .= 'bg-[#16a34a] text-white';
                     } else {
                         $circleClass .= 'border border-gray-200 bg-gray-100 text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400';
                     }
@@ -136,7 +136,7 @@
                             {{ $item->getStep() }}
                         @endif
                     </span>
-                    <span class="mt-1 text-sm {{ $isActive ? 'font-semibold text-primary-600' : 'text-gray-500 dark:text-gray-400' }}">
+                    <span class="mt-1 text-sm {{ $isActive ? 'font-semibold text-[#047db5] dark:text-[#5ab4d8]' : 'text-gray-500 dark:text-gray-400' }}">
                         {{ $item->getLabel() }}
                     </span>
                     @if ($item->getSubLabel())

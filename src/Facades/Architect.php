@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Entelechy\Architect\Navigator\NavigatorBuilder stepper()
  * @method static \Entelechy\Architect\Navigator\NavigatorBuilder sidebar()
  * @method static \Entelechy\Architect\Navigator\NavigatorBuilder dropdown()
- * @method static \Entelechy\Architect\Navigator\WorkspaceTabsDefinition workspaceTabs(string $key)
+ * @method static \Entelechy\Architect\Navigator\NavigatorBuilder workspaceTabs(string $key)
  * @method static \Entelechy\Architect\Stats\StatBuilder stats()
  * @method static \Entelechy\Architect\Toolbar\ToolbarBuilder navToolbar()
  * @method static \Entelechy\Architect\Supersearch\SupersearchBuilder supersearch()

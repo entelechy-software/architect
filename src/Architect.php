@@ -130,6 +130,72 @@ final class Architect
     }
 
     /**
+     * Start a tab-bar navigator (pill-button row by default; ->style('page') for an underline row).
+     */
+    public static function tabs(): NavigatorBuilder
+    {
+        return NavigatorBuilder::make()->type('tabs');
+    }
+
+    /**
+     * Alias for Architect::tabs().
+     */
+    public static function navTabs(): NavigatorBuilder
+    {
+        return self::tabs();
+    }
+
+    /**
+     * Start a filled pill-button navigator.
+     */
+    public static function pills(): NavigatorBuilder
+    {
+        return NavigatorBuilder::make()->type('pills');
+    }
+
+    /**
+     * Start a button-group navigator (e.g. a List/Grid view-mode toggle).
+     */
+    public static function buttons(): NavigatorBuilder
+    {
+        return NavigatorBuilder::make()->type('buttons');
+    }
+
+    /**
+     * Start a numbered step-indicator navigator for multi-step wizards.
+     */
+    public static function stepper(): NavigatorBuilder
+    {
+        return NavigatorBuilder::make()->type('stepper');
+    }
+
+    /**
+     * Start a vertical left-rail sidebar navigator.
+     */
+    public static function sidebar(): NavigatorBuilder
+    {
+        return NavigatorBuilder::make()->type('sidebar');
+    }
+
+    /**
+     * Start a single-trigger dropdown menu navigator.
+     */
+    public static function dropdown(): NavigatorBuilder
+    {
+        return NavigatorBuilder::make()->type('dropdown');
+    }
+
+    /**
+     * Start a full-width Livewire workspace-tabs navigator.
+     *
+     * @param  string  $key  Unique slug — used for localStorage persistence.
+     */
+    public static function workspaceTabs(string $key): NavigatorBuilder
+    {
+        return NavigatorBuilder::make()->type('workspace-tabs')->workspaceKey($key);
+    }
+
+    /**
      * Create an Architect Supersearch command-palette definition.
      *
      * Usage:
