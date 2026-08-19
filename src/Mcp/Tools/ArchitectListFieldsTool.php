@@ -84,7 +84,6 @@ class ArchitectListFieldsTool extends Tool
             ['class' => 'Fieldset',          'input_type' => 'fieldset',   'description' => 'Visual group wrapper for fields.',     'key_methods' => ['structure(array<StructureItem>)', 'columns(int)']],
             ['class' => 'ToggleButtons',     'input_type' => 'button-group', 'description' => 'Button-group selector.',              'key_methods' => ['options(array|Closure)', 'multiple(bool)', 'size(string)']],
             ['class' => 'Slider',            'input_type' => 'range',      'description' => 'Numeric range slider.',                'key_methods' => ['min(int)', 'max(int)', 'step(int)', 'displayFormat(Closure)']],
-            ['class' => 'CodeEditor',        'input_type' => 'code',       'description' => 'Monaco code editor embed.',           'key_methods' => ['language(string)', 'height(int)', 'theme(string)', 'readOnly(bool)']],
             ['class' => 'Hidden',            'input_type' => 'hidden',     'description' => 'No-UI hidden value field.',            'key_methods' => []],
             ['class' => 'Custom',            'input_type' => 'custom',     'description' => 'Arbitrary Blade view field.',          'key_methods' => ['view(string)', 'viewData(array)']],
         ];

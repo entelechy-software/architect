@@ -527,9 +527,6 @@
 .arch-markdown-editor__preview-toggle { @apply ml-auto px-2 py-1 text-xs; color: var(--arch-color-primary); }
 .arch-markdown-editor__preview { @apply px-3 py-2 text-sm; min-height: 8rem; white-space: pre-wrap; }
 
-/* Code editor */
-.arch-code-editor { border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); overflow: hidden; }
-
 /* Repeater / Builder */
 .arch-repeater,
 .arch-builder { @apply flex flex-col; gap: var(--arch-gap-sm); }

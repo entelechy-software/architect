@@ -7,6 +7,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Removed
+
+- **CodeEditor** — removed entirely, along with the Monaco Editor CDN dependency it required. This field had been a recurring source of console errors (page freezes, worker/module "Duplicate definition" warnings, and CDN-versioning fragility) across multiple prior fixes in this changelog, all stemming from the classic `loader.js`/AMD CDN-loading approach Monaco requires when not bundled via a package manager. Deleted `Forms\Fields\CodeEditor`, its Blade view, its `architectCodeEditor` Alpine factory and all supporting Monaco-loading code (`loadMonaco`, `configureMonacoWorkerEnvironment`, `MONACO_BASE`) from `architectForms.js`, its `.arch-code-editor` CSS rule, its `ArchitectServiceProvider` registration, its `ArchitectListFieldsTool` MCP listing, and its docs-site playground example/table row. Registered control count: 99 → 98 (84 Stable, 14 non-Stable — unchanged from before this removal since CodeEditor was Stable).
+
 ### Added
 
 - **TimelineEditorField** — was tiered `Experimental` with no Alpine component at all (its Blade view referenced a nonexistent `architectTimelineEditor`), the last remaining Experimental Forms control. Added a real implementation: a hand-built (matching `architectImageComparisonSlider`'s pointer-drag pattern) track of draggable/resizable labelled segments — drag a segment's body to move it, its edge handles to resize, click "Add segment" to append one, click a segment's `×` to remove it, and edit its label inline (`contenteditable`). Value shape `array<{label, start, end}>` (seconds) matches the field's existing `getRules()`/docblock contract. Flipped to `Maturity::Stable`; docs-site's Stable/non-Stable counts updated 84/15 → 85/14, and removed the now-empty "Experimental" section from the Form Controls page (no Experimental-tier controls remain).

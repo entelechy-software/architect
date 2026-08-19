@@ -38,7 +38,6 @@ use Entelechy\Architect\Forms\Fields\CardInputField;
 use Entelechy\Architect\Forms\Fields\CascadingSelectField;
 use Entelechy\Architect\Forms\Fields\CheckboxField;
 use Entelechy\Architect\Forms\Fields\CheckboxList;
-use Entelechy\Architect\Forms\Fields\CodeEditor;
 use Entelechy\Architect\Forms\Fields\ColorPicker;
 use Entelechy\Architect\Forms\Fields\ComboboxField;
 use Entelechy\Architect\Forms\Fields\CronScheduleBuilderField;
@@ -317,7 +316,6 @@ class ArchitectServiceProvider extends ServiceProvider
         $registry
             ->register('text', TextField::class, 'Text & Structured Text', 'string', 'Single-line text input.', Maturity::Stable)
             ->register('textarea', TextareaField::class, 'Text & Structured Text', 'string', 'Multi-line text input.', Maturity::Stable)
-            ->register('code-editor', CodeEditor::class, 'Text & Structured Text', 'string', 'Syntax-highlighted code input.', Maturity::Stable)
             ->register('markdown-editor', MarkdownEditor::class, 'Text & Structured Text', 'string', 'Markdown input with preview.', Maturity::Stable)
             ->register('rich-editor', RichEditor::class, 'Text & Structured Text', 'string', 'WYSIWYG editor (TipTap-based).', Maturity::Stable)
             ->register('select', SelectField::class, 'Choice & Selection', 'string', 'Static or dynamic options select.', Maturity::Stable)
