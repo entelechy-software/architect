@@ -351,7 +351,7 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('phone', PhoneField::class, 'Formatted & Validated Text', 'string', 'International telephone input.', Maturity::Stable)
             ->register('otp', OtpField::class, 'Formatted & Validated Text', 'string', 'Fixed-length numeric OTP/PIN input.', Maturity::Stable)
             ->register('rating', RatingField::class, 'Visual & Spatial', 'integer', 'Star/numeric rating input.', Maturity::Stable)
-            ->register('autocomplete', AutocompleteField::class, 'Choice & Selection', 'string', 'Text input with typeahead suggestions.', Maturity::Experimental)
+            ->register('autocomplete', AutocompleteField::class, 'Choice & Selection', 'string', 'Text input with typeahead suggestions.', Maturity::Stable)
             ->register('combobox', ComboboxField::class, 'Choice & Selection', 'string', 'Text input + dropdown, allows custom values.', Maturity::Stable)
             ->register('multi-select', MultiSelectField::class, 'Choice & Selection', 'array', 'Multi-value select with chip display.', Maturity::Stable)
             ->register('tree-select', TreeSelectField::class, 'Choice & Selection', 'string', 'Dropdown with hierarchical options.', Maturity::Stable)

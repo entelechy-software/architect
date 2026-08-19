@@ -493,6 +493,15 @@
 .arch-combobox__loading,
 .arch-combobox__empty { @apply px-3 py-2 text-sm; color: var(--arch-color-text-muted); }
 
+/* Autocomplete */
+.arch-autocomplete { position: relative; }
+.arch-autocomplete__suggestions:empty { display: none; }
+.arch-autocomplete__suggestions { position: absolute; top: 100%; left: 0; right: 0; z-index: var(--arch-z-dropdown); background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); box-shadow: var(--arch-shadow-md); margin-top: 0.25rem; max-height: 16rem; overflow-y: auto; }
+.arch-autocomplete__suggestion { @apply px-3 py-2 text-sm; cursor: pointer; }
+.arch-autocomplete__suggestion:hover,
+.arch-autocomplete__suggestion[data-active="true"] { background: var(--arch-color-surface-alt); }
+
+
 /* File upload */
 .arch-file-upload { position: relative; }
 .arch-file-upload__dropzone { @apply flex flex-col items-center justify-center text-center px-6 py-8; border: 2px dashed var(--arch-color-border); border-radius: var(--arch-radius-lg); cursor: pointer; }

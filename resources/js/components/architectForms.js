@@ -222,6 +222,89 @@ function architectColorPicker({ wireField, format = 'hex', withAlpha = false }) 
 }
 
 /**
+ * Backs AutocompleteField — free-text entry with filtered suggestions drawn
+ * from options() (FORMS_FEATURE_PLAN.md Phase 3). Unlike ComboboxField the
+ * user isn't required to pick a suggestion; whatever they've typed commits
+ * as-is, suggestions merely narrow/assist.
+ *
+ * @param {Object}                options
+ * @param {string}                options.wireField
+ * @param {Object<string,string>} options.options  key => label pairs.
+ */
+function architectAutocomplete({ wireField, options = {} }) {
+    return {
+        suggestions: [],
+        activeIndex: -1,
+        _debounce: null,
+
+        init() {
+            this.$refs.input.value = this.$wire.get(wireField) ?? '';
+        },
+
+        onInput(value) {
+            this.activeIndex = -1;
+            this.filter(value);
+            clearTimeout(this._debounce);
+            this._debounce = setTimeout(() => this.$wire.set(wireField, value), 300);
+        },
+
+        filter(term) {
+            const needle = term.trim().toLowerCase();
+            this.suggestions = needle === ''
+                ? []
+                : Object.entries(options)
+                    .filter(([, label]) => label.toLowerCase().includes(needle))
+                    .slice(0, 8)
+                    .map(([key, label]) => ({ key, label }));
+            this.render();
+        },
+
+        move(delta) {
+            if (this.suggestions.length === 0) return;
+            this.activeIndex = (this.activeIndex + delta + this.suggestions.length) % this.suggestions.length;
+            this.render();
+        },
+
+        chooseActive() {
+            if (this.activeIndex >= 0 && this.suggestions[this.activeIndex]) {
+                this.choose(this.suggestions[this.activeIndex]);
+            }
+        },
+
+        choose(suggestion) {
+            this.$refs.input.value = suggestion.label;
+            this.close();
+            clearTimeout(this._debounce);
+            this.$wire.set(wireField, suggestion.label);
+        },
+
+        close() {
+            this.suggestions = [];
+            this.activeIndex = -1;
+            this.render();
+        },
+
+        render() {
+            const container = this.$refs.suggestions;
+            container.innerHTML = '';
+            this.suggestions.forEach((suggestion, index) => {
+                const item = document.createElement('div');
+                item.className = 'arch-autocomplete__suggestion';
+                item.dataset.active = String(index === this.activeIndex);
+                item.textContent = suggestion.label;
+                // mousedown (not click) fires before the input's blur, so the
+                // choice registers before `close()`-on-blur would wipe it.
+                item.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    this.choose(suggestion);
+                });
+                container.appendChild(item);
+            });
+        },
+    };
+}
+
+/**
  * Backs RichEditor — loads TipTap from CDN (unpkg) on first use and keeps
  * its HTML content synced into the bound Livewire property. wire:ignore on
  * the root element (see rich-editor.blade.php) prevents Livewire from
@@ -2582,6 +2665,7 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectFileUpload', architectFileUpload);
     Alpine.data('architectAvatarUpload', architectAvatarUpload);
     Alpine.data('architectCombobox', architectCombobox);
+    Alpine.data('architectAutocomplete', architectAutocomplete);
     Alpine.data('architectRepeater', architectRepeater);
     Alpine.data('architectBlockEditor', architectBlockEditor);
     Alpine.data('architectAnnotation', architectAnnotation);

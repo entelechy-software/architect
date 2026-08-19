@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- **AutocompleteField** — was tiered `Experimental` with no Alpine component at all (its Blade view referenced a nonexistent `architectAutocomplete`). Added a real implementation: free-text input with suggestions filtered from `options()` as the user types (debounced commit, matching this file's convention), arrow-key/Enter/Escape keyboard navigation, and click-to-fill suggestions — the user is never required to pick one, matching the field's "types freely" design intent. Flipped to `Maturity::Stable`; docs-site's Stable/non-Stable counts updated 82/17 → 83/16 on both the Form Controls and Feature Maturity pages.
 - **Release gate (Phase 6)** — published `RELEASE_CHECKLIST.md` at the repo root, the definition-of-done checklist for this plan's target release, with every item verified against the live repo state (not just asserted).
 
 ### Fixed
