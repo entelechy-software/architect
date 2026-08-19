@@ -305,6 +305,81 @@ function architectAutocomplete({ wireField, options = {} }) {
 }
 
 /**
+ * Backs SearchWithFiltersField — a search input that turns `filter:value`
+ * tokens into removable chips as you type (FORMS_FEATURE_PLAN.md Phase 3).
+ * Value shape: { query: string, filters: Object<string,string> }.
+ *
+ * @param {Object}        options
+ * @param {string}        options.wireField
+ * @param {Array<string>} options.availableFilters  recognised filter keys.
+ */
+function architectSearchWithFilters({ wireField, availableFilters = [] }) {
+    return {
+        filters: {},
+        _debounce: null,
+
+        init() {
+            const value = this.$wire.get(wireField) ?? {};
+            this.filters = { ...(value.filters ?? {}) };
+            this.$refs.search.value = value.query ?? '';
+            this.renderChips();
+        },
+
+        onInput(value) {
+            // "filter:value " (trailing space) commits a recognised token as a chip.
+            const match = value.match(/(\S+):(\S+)\s$/);
+            if (match && availableFilters.includes(match[1])) {
+                this.filters[match[1]] = match[2];
+                const remaining = value.slice(0, match.index) + value.slice(match.index + match[0].length);
+                this.$refs.search.value = remaining;
+                this.renderChips();
+                this.commit(remaining);
+                return;
+            }
+            this.commit(value);
+        },
+
+        onBackspace() {
+            if (this.$refs.search.value !== '') return;
+            const keys = Object.keys(this.filters);
+            if (keys.length === 0) return;
+            this.removeFilter(keys[keys.length - 1]);
+        },
+
+        removeFilter(key) {
+            delete this.filters[key];
+            this.renderChips();
+            this.commit(this.$refs.search.value);
+        },
+
+        commit(query) {
+            clearTimeout(this._debounce);
+            this._debounce = setTimeout(() => {
+                this.$wire.set(wireField, { query, filters: { ...this.filters } });
+            }, 300);
+        },
+
+        renderChips() {
+            const container = this.$refs.chips;
+            container.innerHTML = '';
+            Object.entries(this.filters).forEach(([key, value]) => {
+                const chip = document.createElement('span');
+                chip.className = 'arch-chip';
+                chip.textContent = `${key}:${value}`;
+
+                const remove = document.createElement('span');
+                remove.className = 'arch-chip-remove';
+                remove.textContent = '×';
+                remove.addEventListener('click', () => this.removeFilter(key));
+
+                chip.appendChild(remove);
+                container.appendChild(chip);
+            });
+        },
+    };
+}
+
+/**
  * Backs RichEditor — loads TipTap from CDN (unpkg) on first use and keeps
  * its HTML content synced into the bound Livewire property. wire:ignore on
  * the root element (see rich-editor.blade.php) prevents Livewire from
@@ -2666,6 +2741,7 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectAvatarUpload', architectAvatarUpload);
     Alpine.data('architectCombobox', architectCombobox);
     Alpine.data('architectAutocomplete', architectAutocomplete);
+    Alpine.data('architectSearchWithFilters', architectSearchWithFilters);
     Alpine.data('architectRepeater', architectRepeater);
     Alpine.data('architectBlockEditor', architectBlockEditor);
     Alpine.data('architectAnnotation', architectAnnotation);

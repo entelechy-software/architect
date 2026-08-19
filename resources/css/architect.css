@@ -1048,6 +1048,11 @@
 /* Chip (removable tag) */
 .arch-chip { @apply inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full; background-color: var(--arch-color-primary-muted); color: var(--arch-color-primary-dark); }
 .arch-chip-remove { cursor: pointer; opacity: 0.7; }
+
+/* Search with filters */
+.arch-search-with-filters__chips { @apply flex flex-wrap gap-1.5 mt-2; }
+.arch-search-with-filters__chips:empty { display: none; }
+
 .arch-chip-remove:hover { opacity: 1; }
 
 /* Combobox — flat single-hyphen variant used by Table/Filters lookup markup
