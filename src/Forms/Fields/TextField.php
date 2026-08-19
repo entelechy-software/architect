@@ -13,6 +13,10 @@ class TextField extends Field
 
     private bool $showCharCount = false;
 
+    private ?string $charCountMessage = null;
+
+    private string $charCountMode = 'countup';
+
     public function maxLength(int $length): static
     {
         $clone = clone $this;
@@ -21,10 +25,22 @@ class TextField extends Field
         return $clone;
     }
 
-    public function showCharCount(bool $show = true): static
+    /**
+     * @param  bool|string  $show  Pass a string to customise the display message, using "#" as a
+     *                             placeholder for the live number (e.g. "You have # characters remaining").
+     * @param  'countup'|'countdown'  $mode  'countup' counts characters typed (default); 'countdown'
+     *                                        counts characters remaining until maxLength().
+     */
+    public function showCharCount(bool|string $show = true, string $mode = 'countup'): static
     {
+        if (! in_array($mode, ['countup', 'countdown'], true)) {
+            throw new \InvalidArgumentException("showCharCount mode must be 'countup' or 'countdown', got '{$mode}'");
+        }
+
         $clone = clone $this;
-        $clone->showCharCount = $show;
+        $clone->showCharCount = $show !== false;
+        $clone->charCountMessage = is_string($show) ? $show : null;
+        $clone->charCountMode = $mode;
 
         return $clone;
     }
@@ -37,6 +53,16 @@ class TextField extends Field
     public function getShowCharCount(): bool
     {
         return $this->showCharCount;
+    }
+
+    public function getCharCountMessage(): ?string
+    {
+        return $this->charCountMessage;
+    }
+
+    public function getCharCountMode(): string
+    {
+        return $this->charCountMode;
     }
 
     public function getViewName(): string

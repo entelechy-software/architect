@@ -23,6 +23,30 @@ function architectFileUpload() {
 }
 
 /**
+ * Backs the character-count indicator under TextField/TextareaField when
+ * showCharCount() is enabled. Computes either the live typed count
+ * (countup) or the count remaining until maxLength (countdown), and
+ * optionally substitutes the result into a custom message template via a
+ * "#" placeholder.
+ *
+ * @param {Object}      options
+ * @param {string}      options.name       Form field name (formData key).
+ * @param {number}      options.maxLength
+ * @param {string}      options.mode       'countup' | 'countdown'.
+ * @param {string|null} options.message    Template containing "#", or null for the bare number.
+ */
+function architectCharCount({ name, maxLength, mode = 'countup', message = null }) {
+    return {
+        get display() {
+            const length = this.$wire.formData[name]?.length ?? 0;
+            const count = mode === 'countdown' ? maxLength - length : length;
+
+            return message ? message.replace('#', count) : String(count);
+        },
+    };
+}
+
+/**
  * AJAX single/multi-select combobox backing LookupField.
  *
  * @param {Object}  options
@@ -2758,6 +2782,7 @@ function architectAnnotation({ wireField, imageUrl = null }) {
 }
 
 export function registerArchitectForms(Alpine) {
+    Alpine.data('architectCharCount', architectCharCount);
     Alpine.data('architectFileUpload', architectFileUpload);
     Alpine.data('architectAvatarUpload', architectAvatarUpload);
     Alpine.data('architectCombobox', architectCombobox);

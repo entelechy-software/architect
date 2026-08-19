@@ -9,7 +9,12 @@
 
     @if ($field->getShowCharCount() && $field->getMaxLength())
         <div class="arch-field__char-count"
-             x-data
-             x-text="$wire.formData.{{ $field->getName() }}?.length ?? 0">0</div>
+             x-data="architectCharCount({
+                 name: '{{ $field->getName() }}',
+                 maxLength: {{ $field->getMaxLength() }},
+                 mode: '{{ $field->getCharCountMode() }}',
+                 message: @js($field->getCharCountMessage()),
+             })"
+             x-text="display">0</div>
     @endif
 </x-architect::field-wrapper>
