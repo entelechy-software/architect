@@ -252,6 +252,16 @@ function architectRichEditor({ wireField, toolbar = [] }) {
 }
 
 /**
+ * Pinned rather than "@latest" — the CDN "latest" tag is a moving target,
+ * and a version bump once shipped a build with content-hashed worker chunk
+ * names (e.g. "json.worker-BizpAl9O") that the classic loader.js/AMD
+ * bootstrapping below doesn't resolve reliably, causing intermittent
+ * "Duplicate definition of module" errors regardless of any dedup guards
+ * on our side. Bump deliberately, not automatically.
+ */
+const MONACO_BASE = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/';
+
+/**
  * Points Monaco's language workers (html/css/json/typescript) at an isolated
  * blob-worker bootstrap instead of Monaco's default same-loader worker
  * creation path. Without this, spinning up a worker via the CDN loader.js
@@ -265,13 +275,11 @@ function configureMonacoWorkerEnvironment() {
         return;
     }
 
-    const base = 'https://cdn.jsdelivr.net/npm/monaco-editor@latest/min/';
-
     window.MonacoEnvironment = {
         getWorkerUrl() {
             const bootstrap = `
-                self.MonacoEnvironment = { baseUrl: '${base}' };
-                importScripts('${base}vs/base/worker/workerMain.js');
+                self.MonacoEnvironment = { baseUrl: '${MONACO_BASE}' };
+                importScripts('${MONACO_BASE}vs/base/worker/workerMain.js');
             `;
 
             return `data:text/javascript;charset=utf-8,${encodeURIComponent(bootstrap)}`;
@@ -299,7 +307,7 @@ function loadMonaco() {
     monacoLoaderPromise = new Promise((resolve, reject) => {
         const ready = () => {
             configureMonacoWorkerEnvironment();
-            window.require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@latest/min/vs' } });
+            window.require.config({ paths: { vs: `${MONACO_BASE}vs` } });
             window.require(['vs/editor/editor.main'], () => resolve(window.monaco), reject);
         };
 
@@ -309,7 +317,7 @@ function loadMonaco() {
             ready();
         } else {
             const script = document.createElement('script');
-            script.src = 'https://cdn.jsdelivr.net/npm/monaco-editor@latest/min/vs/loader.js';
+            script.src = `${MONACO_BASE}vs/loader.js`;
             script.onload = ready;
             script.onerror = reject;
             document.head.appendChild(script);
