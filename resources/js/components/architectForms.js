@@ -543,10 +543,45 @@ function architectTimelineEditor({ wireField, totalDuration = 3600 }) {
 }
 
 /**
+ * Toolbar button definitions backing architectRichEditor, keyed by the
+ * strings accepted by RichEditor::toolbar(). `heading`/`bold`/etc. all
+ * ship in TipTap's StarterKit; `link`/`image` need their own extensions,
+ * dynamically imported only when requested (see architectRichEditor.init()).
+ */
+const RICH_EDITOR_TOOLS = {
+    heading: { label: 'H2', run: (chain) => chain.toggleHeading({ level: 2 }).run(), isActive: (editor) => editor.isActive('heading', { level: 2 }) },
+    bold: { label: 'Bold', run: (chain) => chain.toggleBold().run(), isActive: (editor) => editor.isActive('bold') },
+    italic: { label: 'Italic', run: (chain) => chain.toggleItalic().run(), isActive: (editor) => editor.isActive('italic') },
+    bulletList: { label: 'Bullet list', run: (chain) => chain.toggleBulletList().run(), isActive: (editor) => editor.isActive('bulletList') },
+    orderedList: { label: 'Numbered list', run: (chain) => chain.toggleOrderedList().run(), isActive: (editor) => editor.isActive('orderedList') },
+    blockquote: { label: 'Quote', run: (chain) => chain.toggleBlockquote().run(), isActive: (editor) => editor.isActive('blockquote') },
+    codeBlock: { label: 'Code', run: (chain) => chain.toggleCodeBlock().run(), isActive: (editor) => editor.isActive('codeBlock') },
+    link: {
+        label: 'Link',
+        run: (chain) => {
+            const url = window.prompt('URL');
+            return url ? chain.extendMarkRange('link').setLink({ href: url }).run() : chain.unsetLink().run();
+        },
+        isActive: (editor) => editor.isActive('link'),
+    },
+    image: {
+        label: 'Image',
+        run: (chain) => {
+            const url = window.prompt('Image URL');
+            return url ? chain.setImage({ src: url }).run() : false;
+        },
+        isActive: () => false,
+    },
+};
+
+/**
  * Backs RichEditor — loads TipTap from CDN (unpkg) on first use and keeps
  * its HTML content synced into the bound Livewire property. wire:ignore on
  * the root element (see rich-editor.blade.php) prevents Livewire from
- * touching the DOM TipTap manages.
+ * touching the DOM TipTap manages. Also renders the toolbar buttons into
+ * x-ref="toolbar" (previously left empty — RICH_EDITOR_TOOLS above is
+ * what actually builds them) and keeps their active state in sync with
+ * the editor's current selection.
  *
  * @param {Object} options
  * @param {string} options.wireField
@@ -561,12 +596,54 @@ function architectRichEditor({ wireField, toolbar = [] }) {
             const value = this.$wire.get(wireField) ?? '';
             const { Editor } = await import('https://esm.sh/@tiptap/core@2');
             const { default: StarterKit } = await import('https://esm.sh/@tiptap/starter-kit@2');
+            const extensions = [StarterKit];
+
+            if (this.toolbar.includes('link')) {
+                const { default: Link } = await import('https://esm.sh/@tiptap/extension-link@2');
+                extensions.push(Link);
+            }
+            if (this.toolbar.includes('image')) {
+                const { default: Image } = await import('https://esm.sh/@tiptap/extension-image@2');
+                extensions.push(Image);
+            }
 
             this.editor = new Editor({
                 element: this.$refs.editor,
-                extensions: [StarterKit],
+                extensions,
                 content: value,
                 onUpdate: ({ editor }) => this.$wire.set(wireField, editor.getHTML()),
+                onTransaction: () => this.refreshToolbarState(),
+                onSelectionUpdate: () => this.refreshToolbarState(),
+            });
+
+            this.renderToolbar();
+        },
+
+        renderToolbar() {
+            const container = this.$refs.toolbar;
+            container.innerHTML = '';
+
+            this.toolbar.forEach((tool) => {
+                const definition = RICH_EDITOR_TOOLS[tool];
+                if (!definition) return;
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'arch-rich-editor__tool';
+                button.dataset.tool = tool;
+                button.textContent = definition.label;
+                button.addEventListener('click', () => definition.run(this.editor.chain().focus()));
+                container.appendChild(button);
+            });
+
+            this.refreshToolbarState();
+        },
+
+        refreshToolbarState() {
+            if (!this.editor) return;
+            this.$refs.toolbar.querySelectorAll('[data-tool]').forEach((button) => {
+                const definition = RICH_EDITOR_TOOLS[button.dataset.tool];
+                button.dataset.active = String(definition ? definition.isActive(this.editor) : false);
             });
         },
     };

@@ -519,6 +519,9 @@
 /* Rich editor */
 .arch-rich-editor { border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); overflow: hidden; }
 .arch-rich-editor__toolbar { @apply flex items-center gap-1 px-2 py-1.5; border-bottom: 1px solid var(--arch-color-border); background: var(--arch-color-surface-alt); }
+.arch-rich-editor__tool { @apply px-2 py-1 text-xs; border-radius: var(--arch-radius-sm); }
+.arch-rich-editor__tool:hover { background: var(--arch-color-border); }
+.arch-rich-editor__tool[data-active="true"] { background-color: var(--arch-color-primary); color: #fff; }
 .arch-rich-editor__content { @apply px-3 py-2 text-sm; min-height: 8rem; }
 
 /* Repeater / Builder */
