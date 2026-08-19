@@ -604,7 +604,15 @@ function loadMonaco() {
     monacoLoaderPromise = new Promise((resolve, reject) => {
         const ready = () => {
             configureMonacoWorkerEnvironment();
-            window.require.config({ paths: { vs: `${MONACO_BASE}vs` } });
+            // Without an explicit vs/nls config, loader.js probes for a
+            // browser-locale translation bundle and, on most CDNs, that
+            // probe's fallback path re-registers 'vs/editor/editor.main' a
+            // second time — the actual cause of the infamous "Duplicate
+            // definition of module" error, unrelated to our own call count.
+            window.require.config({
+                paths: { vs: `${MONACO_BASE}vs` },
+                'vs/nls': { availableLanguages: { '*': '' } },
+            });
             window.require(['vs/editor/editor.main'], () => resolve(window.monaco), reject);
         };
 
