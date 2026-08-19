@@ -380,6 +380,145 @@ function architectSearchWithFilters({ wireField, availableFilters = [] }) {
 }
 
 /**
+ * Backs TimelineEditorField — place/drag/resize labelled segments along a
+ * horizontal axis (FORMS_FEATURE_PLAN.md Phase 3, Wave C). Builds the whole
+ * track/segment/toolbar DOM by hand (matches architectImageComparisonSlider's
+ * pointer-drag pattern) since the Blade view only provides an empty track ref.
+ * Value shape: array<{label, start, end}> (seconds).
+ *
+ * @param {Object} options
+ * @param {string} options.wireField
+ * @param {number} options.totalDuration  track length in seconds.
+ */
+function architectTimelineEditor({ wireField, totalDuration = 3600 }) {
+    return {
+        segments: [],
+        _debounce: null,
+        _dragOffset: 0,
+
+        init() {
+            this.segments = this.$wire.get(wireField) ?? [];
+            const addButton = document.createElement('button');
+            addButton.type = 'button';
+            addButton.className = 'arch-timeline-editor__add';
+            addButton.textContent = 'Add segment';
+            addButton.addEventListener('click', () => this.addSegment());
+            this.$refs.track.before(addButton);
+            this.render();
+        },
+
+        addSegment() {
+            const last = this.segments[this.segments.length - 1];
+            const start = last ? Math.min(last.end, totalDuration) : 0;
+            const end = Math.min(totalDuration, start + Math.max(1, totalDuration * 0.1));
+            this.segments.push({ label: 'New segment', start, end });
+            this.render();
+            this.commit();
+        },
+
+        removeSegment(index) {
+            this.segments.splice(index, 1);
+            this.render();
+            this.commit();
+        },
+
+        commit() {
+            clearTimeout(this._debounce);
+            this._debounce = setTimeout(() => {
+                this.$wire.set(wireField, this.segments.map((s) => ({ ...s })));
+            }, 300);
+        },
+
+        pctToSeconds(pct) {
+            return Math.min(totalDuration, Math.max(0, (pct / 100) * totalDuration));
+        },
+
+        startDrag(index, mode, track) {
+            const segment = this.segments[index];
+
+            const onMove = (e) => {
+                const rect = track.getBoundingClientRect();
+                const pct = ((e.clientX - rect.left) / rect.width) * 100;
+                const seconds = this.pctToSeconds(pct);
+
+                if (mode === 'move') {
+                    const duration = segment.end - segment.start;
+                    const newStart = Math.max(0, Math.min(totalDuration - duration, seconds - this._dragOffset));
+                    segment.start = newStart;
+                    segment.end = newStart + duration;
+                } else if (mode === 'resize-start') {
+                    segment.start = Math.max(0, Math.min(segment.end - 1, seconds));
+                } else {
+                    segment.end = Math.min(totalDuration, Math.max(segment.start + 1, seconds));
+                }
+
+                this.render();
+            };
+
+            const onUp = () => {
+                document.removeEventListener('pointermove', onMove);
+                document.removeEventListener('pointerup', onUp);
+                this.commit();
+            };
+
+            document.addEventListener('pointermove', onMove);
+            document.addEventListener('pointerup', onUp);
+        },
+
+        render() {
+            const track = this.$refs.track;
+            track.innerHTML = '';
+
+            this.segments.forEach((segment, index) => {
+                const el = document.createElement('div');
+                el.className = 'arch-timeline-editor__segment';
+                el.style.left = `${(segment.start / totalDuration) * 100}%`;
+                el.style.width = `${((segment.end - segment.start) / totalDuration) * 100}%`;
+                el.addEventListener('pointerdown', (e) => {
+                    const rect = track.getBoundingClientRect();
+                    const pct = ((e.clientX - rect.left) / rect.width) * 100;
+                    this._dragOffset = this.pctToSeconds(pct) - segment.start;
+                    this.startDrag(index, 'move', track);
+                });
+
+                const startHandle = document.createElement('span');
+                startHandle.className = 'arch-timeline-editor__handle arch-timeline-editor__handle--start';
+                startHandle.addEventListener('pointerdown', (e) => {
+                    e.stopPropagation();
+                    this.startDrag(index, 'resize-start', track);
+                });
+
+                const label = document.createElement('span');
+                label.className = 'arch-timeline-editor__label';
+                label.contentEditable = 'true';
+                label.textContent = segment.label;
+                label.addEventListener('pointerdown', (e) => e.stopPropagation());
+                label.addEventListener('blur', () => {
+                    segment.label = label.textContent.trim() || segment.label;
+                    this.commit();
+                });
+
+                const remove = document.createElement('span');
+                remove.className = 'arch-timeline-editor__remove';
+                remove.textContent = '×';
+                remove.addEventListener('pointerdown', (e) => e.stopPropagation());
+                remove.addEventListener('click', () => this.removeSegment(index));
+
+                const endHandle = document.createElement('span');
+                endHandle.className = 'arch-timeline-editor__handle arch-timeline-editor__handle--end';
+                endHandle.addEventListener('pointerdown', (e) => {
+                    e.stopPropagation();
+                    this.startDrag(index, 'resize-end', track);
+                });
+
+                el.append(startHandle, label, remove, endHandle);
+                track.appendChild(el);
+            });
+        },
+    };
+}
+
+/**
  * Backs RichEditor — loads TipTap from CDN (unpkg) on first use and keeps
  * its HTML content synced into the bound Livewire property. wire:ignore on
  * the root element (see rich-editor.blade.php) prevents Livewire from
@@ -2742,6 +2881,7 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectCombobox', architectCombobox);
     Alpine.data('architectAutocomplete', architectAutocomplete);
     Alpine.data('architectSearchWithFilters', architectSearchWithFilters);
+    Alpine.data('architectTimelineEditor', architectTimelineEditor);
     Alpine.data('architectRepeater', architectRepeater);
     Alpine.data('architectBlockEditor', architectBlockEditor);
     Alpine.data('architectAnnotation', architectAnnotation);
