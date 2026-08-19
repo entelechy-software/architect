@@ -604,14 +604,17 @@ function loadMonaco() {
     monacoLoaderPromise = new Promise((resolve, reject) => {
         const ready = () => {
             configureMonacoWorkerEnvironment();
-            // Without an explicit vs/nls config, loader.js probes for a
-            // browser-locale translation bundle and, on most CDNs, that
-            // probe's fallback path re-registers 'vs/editor/editor.main' a
-            // second time — the actual cause of the infamous "Duplicate
-            // definition of module" error, unrelated to our own call count.
+            // editor.main.js's classic-loader bundle both `define()`s
+            // "vs/editor/editor.main" by name AND ends with a bare anonymous
+            // define() that the loader also resolves to that same id — the
+            // loader's own moduleManager.ts logs this as "Duplicate
+            // definition of module" via console.warn and then safely
+            // no-ops (see AMDLoader.ModuleManager#defineModule), so it's
+            // harmless noise, not a functional bug. ignoreDuplicateModules
+            // is the loader's own documented knob for silencing it.
             window.require.config({
                 paths: { vs: `${MONACO_BASE}vs` },
-                'vs/nls': { availableLanguages: { '*': '' } },
+                ignoreDuplicateModules: ['vs/editor/editor.main'],
             });
             window.require(['vs/editor/editor.main'], () => resolve(window.monaco), reject);
         };
