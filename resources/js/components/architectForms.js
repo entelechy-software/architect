@@ -252,6 +252,34 @@ function architectRichEditor({ wireField, toolbar = [] }) {
 }
 
 /**
+ * Points Monaco's language workers (html/css/json/typescript) at an isolated
+ * blob-worker bootstrap instead of Monaco's default same-loader worker
+ * creation path. Without this, spinning up a worker via the CDN loader.js
+ * races against the main thread's own AMD module table and intermittently
+ * throws "Duplicate definition of module 'vs/xxx.worker-...'" — which
+ * language's worker collides varies by network timing, but it happens
+ * every time some `MonacoEnvironment.getWorkerUrl` isn't configured.
+ */
+function configureMonacoWorkerEnvironment() {
+    if (window.MonacoEnvironment) {
+        return;
+    }
+
+    const base = 'https://cdn.jsdelivr.net/npm/monaco-editor@latest/min/';
+
+    window.MonacoEnvironment = {
+        getWorkerUrl() {
+            const bootstrap = `
+                self.MonacoEnvironment = { baseUrl: '${base}' };
+                importScripts('${base}vs/base/worker/workerMain.js');
+            `;
+
+            return `data:text/javascript;charset=utf-8,${encodeURIComponent(bootstrap)}`;
+        },
+    };
+}
+
+/**
  * Module-level singleton — ensures the Monaco AMD loader script and the
  * 'vs/editor/editor.main' module are ever fetched/`define()`d exactly once
  * per page, no matter how many CodeEditor instances call this concurrently.
@@ -270,6 +298,7 @@ function loadMonaco() {
 
     monacoLoaderPromise = new Promise((resolve, reject) => {
         const ready = () => {
+            configureMonacoWorkerEnvironment();
             window.require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@latest/min/vs' } });
             window.require(['vs/editor/editor.main'], () => resolve(window.monaco), reject);
         };
