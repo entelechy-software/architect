@@ -73,7 +73,6 @@ use Entelechy\Architect\Forms\Fields\KeyboardShortcutRecorderField;
 use Entelechy\Architect\Forms\Fields\KeyValue;
 use Entelechy\Architect\Forms\Fields\LookupField;
 use Entelechy\Architect\Forms\Fields\MapLocationField;
-use Entelechy\Architect\Forms\Fields\MarkdownEditor;
 use Entelechy\Architect\Forms\Fields\MaskedInputField;
 use Entelechy\Architect\Forms\Fields\MathEquationEditorField;
 use Entelechy\Architect\Forms\Fields\MatrixInputField;
@@ -316,7 +315,6 @@ class ArchitectServiceProvider extends ServiceProvider
         $registry
             ->register('text', TextField::class, 'Text & Structured Text', 'string', 'Single-line text input.', Maturity::Stable)
             ->register('textarea', TextareaField::class, 'Text & Structured Text', 'string', 'Multi-line text input.', Maturity::Stable)
-            ->register('markdown-editor', MarkdownEditor::class, 'Text & Structured Text', 'string', 'Markdown input with preview.', Maturity::Stable)
             ->register('rich-editor', RichEditor::class, 'Text & Structured Text', 'string', 'WYSIWYG editor (TipTap-based).', Maturity::Stable)
             ->register('select', SelectField::class, 'Choice & Selection', 'string', 'Static or dynamic options select.', Maturity::Stable)
             ->register('checkbox', CheckboxField::class, 'Choice & Selection', 'boolean', 'Single checkbox toggle.', Maturity::Stable)

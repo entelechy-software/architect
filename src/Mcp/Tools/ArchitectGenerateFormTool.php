@@ -203,7 +203,6 @@ PHP;
             'toggle' => 'Toggle',
             'file' => 'FileUpload',
             'richtext' => 'RichEditor',
-            'markdown' => 'MarkdownEditor',
             'tags' => 'TagsInput',
             'hidden' => 'Hidden',
             'display' => 'DisplayField',

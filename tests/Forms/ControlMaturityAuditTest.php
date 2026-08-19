@@ -22,7 +22,7 @@ use Entelechy\Architect\Tests\TestCase;
  *
  * This intentionally only checks the named-component `x-data="architectXyz(...)"`
  * convention. Some Stable controls use inline Alpine object literals
- * (e.g. MarkdownEditor's `x-data="{ value: ... }"`) or plain native
+ * (e.g. Toggle's `x-data="{ on: ... }"`) or plain native
  * HTML/Livewire binding with no Alpine at all — both are fine and simply
  * produce no match here, so nothing is asserted for them.
  *

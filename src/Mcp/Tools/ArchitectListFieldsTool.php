@@ -75,7 +75,6 @@ class ArchitectListFieldsTool extends Tool
             ['class' => 'DateTimePicker',    'input_type' => 'calendar',   'description' => 'Enhanced calendar + time picker.',    'key_methods' => ['withTime(bool)', 'minDate(string)', 'maxDate(string)', 'format(string)']],
             ['class' => 'FileUpload',        'input_type' => 'file',       'description' => 'Drag-drop file uploader.',             'key_methods' => ['multiple(bool)', 'accept(string)', 'maxSize(int $kb)', 'disk(string)']],
             ['class' => 'RichEditor',        'input_type' => 'wysiwyg',    'description' => 'TipTap WYSIWYG rich text editor.',    'key_methods' => ['toolbar(array)', 'minHeight(int)']],
-            ['class' => 'MarkdownEditor',    'input_type' => 'markdown',   'description' => 'Markdown textarea with live preview.', 'key_methods' => ['toolbar(array)', 'previewUsing(Closure)']],
             ['class' => 'Repeater',          'input_type' => 'repeater',   'description' => 'Repeatable group of sub-fields.',      'key_methods' => ['structure(array)', 'minItems(int)', 'maxItems(int)', 'addButtonLabel(string)']],
             ['class' => 'Builder',           'input_type' => 'block-builder', 'description' => 'Block-based structured content.',   'key_methods' => ['blocks(array<Block>)']],
             ['class' => 'TagsInput',         'input_type' => 'tags',       'description' => 'Free-text tag entry.',                 'key_methods' => ['suggestions(array|Closure)', 'allowCreate(bool)', 'maxTags(int)']],
