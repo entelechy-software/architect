@@ -376,13 +376,13 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('card-input', CardInputField::class, 'Formatted & Validated Text', 'string', 'Card entry via a payment provider\'s hosted fields.', Maturity::Stable)
             ->register('search-with-filters', SearchWithFiltersField::class, 'Formatted & Validated Text', 'array', 'Search input with structured filter chips.', Maturity::Experimental)
             ->register('query-language-text', QueryLanguageTextField::class, 'Formatted & Validated Text', 'string', 'Structured query-language text input.', Maturity::Stable)
-            ->register('avatar', AvatarField::class, 'File & Media', 'string', 'Avatar upload with circular preview and initials fallback.', Maturity::Experimental)
+            ->register('avatar', AvatarField::class, 'File & Media', 'string', 'Avatar upload with circular preview and initials fallback.', Maturity::Stable)
             ->register('image-cropper', ImageCropperField::class, 'File & Media', 'string', 'Image upload with in-browser crop/rotate/zoom.', Maturity::Stable)
-            ->register('map-location', MapLocationField::class, 'Visual & Spatial', 'array', 'Map-based location picker.', Maturity::Experimental)
-            ->register('geographic-boundary', GeographicBoundaryField::class, 'Visual & Spatial', 'array', 'Draws a boundary on a map.', Maturity::Experimental)
+            ->register('map-location', MapLocationField::class, 'Visual & Spatial', 'array', 'Map-based location picker.', Maturity::Stable)
+            ->register('geographic-boundary', GeographicBoundaryField::class, 'Visual & Spatial', 'array', 'Draws a boundary on a map.', Maturity::Stable)
             ->register('gradient-editor', GradientEditorField::class, 'Visual & Spatial', 'array', 'Multi-stop colour gradient editor.', Maturity::Stable)
             ->register('signature-pad', SignaturePadField::class, 'Visual & Spatial', 'string', 'Canvas-based signature capture.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
-            ->register('annotation', AnnotationField::class, 'Visual & Spatial', 'array', 'Draws bounding boxes/polygons/labels over an image.', Maturity::Experimental)
+            ->register('annotation', AnnotationField::class, 'Visual & Spatial', 'array', 'Draws bounding boxes/polygons/labels over an image.', Maturity::Stable)
             ->register('drawing-sketch', DrawingSketchField::class, 'Visual & Spatial', 'string', 'Free-hand drawing/sketch canvas.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
             ->register('canvas-manipulation', CanvasManipulationField::class, 'Visual & Spatial', 'array', 'Drag/resize/rotate objects on a canvas.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
             ->register('dial-knob', DialKnobField::class, 'Visual & Spatial', 'decimal', 'Rotational dial/knob control.', Maturity::Stable)
@@ -403,7 +403,7 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('math-equation-editor', MathEquationEditorField::class, 'Text & Structured Text', 'string', 'Visual math equation editor.', Maturity::Stable)
             ->register('mention-editor', MentionEditorField::class, 'Text & Structured Text', 'string', 'Rich text editor supporting @mentions.', Maturity::Stable)
             ->register('template-editor', TemplateEditorField::class, 'Text & Structured Text', 'string', 'Text editor with {{ variable }} placeholders.', Maturity::Stable)
-            ->register('block-editor', BlockEditor::class, 'Structural', 'array', 'Full page/layout builder (extends Builder).', Maturity::Experimental)
+            ->register('block-editor', BlockEditor::class, 'Structural', 'array', 'Full page/layout builder (extends Builder).', Maturity::Stable)
             ->register('diff-merge', DiffMergeField::class, 'Structural', 'array', 'Presents two versions for per-field merge selection.', Maturity::Stable)
             ->register('query-builder', QueryBuilderField::class, 'Structural', 'array', 'Visual nested AND/OR query builder.', Maturity::Stable)
             ->register('rules-workflow-builder', RulesWorkflowBuilderField::class, 'Structural', 'array', 'Visual workflow builder (nodes + edges).', Maturity::Stable)

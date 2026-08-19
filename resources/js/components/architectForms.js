@@ -688,6 +688,119 @@ function architectCardInput({ wireField, providerScriptUrl = null, publishableKe
 }
 
 /**
+ * Backs MapLocationField — a generic, vendor-agnostic adapter (same shape
+ * as architectCardInput above): the mapping provider (Leaflet, Google
+ * Maps, Mapbox, ...) is a host-app concern, not a package dependency.
+ * Loads providerScriptUrl as a <script> tag, then expects that script to
+ * expose a `window.ArchitectMapProvider.mount(el, options, onLocationChange)`
+ * contract: `options` carries `defaultZoom` and the field's current value
+ * (`{ lat, lng }` or null) as `initial`, and `onLocationChange({ lat, lng })`
+ * is called by the provider whenever the picked location changes.
+ */
+function architectMapLocation({ wireField, providerScriptUrl = null, defaultZoom = 12 }) {
+    return {
+        status: '',
+
+        init() {
+            if (!providerScriptUrl) {
+                this.status = 'Map location has no providerScriptUrl configured.';
+
+                return;
+            }
+
+            const existing = document.querySelector(`script[src="${providerScriptUrl}"]`);
+
+            if (existing) {
+                existing.dataset.loaded === 'true' ? this.mount() : existing.addEventListener('load', () => this.mount());
+
+                return;
+            }
+
+            const script = document.createElement('script');
+            script.src = providerScriptUrl;
+            script.onload = () => {
+                script.dataset.loaded = 'true';
+                this.mount();
+            };
+            script.onerror = () => {
+                this.status = 'Failed to load the map provider script.';
+            };
+            document.head.appendChild(script);
+        },
+
+        mount() {
+            if (!window.ArchitectMapProvider || typeof window.ArchitectMapProvider.mount !== 'function') {
+                this.status = 'Loaded provider script does not implement window.ArchitectMapProvider.mount().';
+
+                return;
+            }
+
+            const initial = this.$wire.get(wireField) || null;
+
+            window.ArchitectMapProvider.mount(this.$refs.map, { defaultZoom, initial }, (coords) => {
+                this.$wire.set(wireField, coords);
+            });
+        },
+    };
+}
+
+/**
+ * Backs GeographicBoundaryField — same generic, vendor-agnostic adapter
+ * shape as architectMapLocation above. Loads providerScriptUrl as a
+ * <script> tag, then expects that script to expose a
+ * `window.ArchitectBoundaryProvider.mount(el, options, onBoundaryChange)`
+ * contract: `options` carries the field's current value (a GeoJSON-like
+ * `{ type, coordinates }` or null) as `initial`, and `onBoundaryChange(shape)`
+ * is called by the provider whenever the drawn boundary changes.
+ */
+function architectGeographicBoundary({ wireField, providerScriptUrl = null }) {
+    return {
+        status: '',
+
+        init() {
+            if (!providerScriptUrl) {
+                this.status = 'Geographic boundary has no providerScriptUrl configured.';
+
+                return;
+            }
+
+            const existing = document.querySelector(`script[src="${providerScriptUrl}"]`);
+
+            if (existing) {
+                existing.dataset.loaded === 'true' ? this.mount() : existing.addEventListener('load', () => this.mount());
+
+                return;
+            }
+
+            const script = document.createElement('script');
+            script.src = providerScriptUrl;
+            script.onload = () => {
+                script.dataset.loaded = 'true';
+                this.mount();
+            };
+            script.onerror = () => {
+                this.status = 'Failed to load the boundary provider script.';
+            };
+            document.head.appendChild(script);
+        },
+
+        mount() {
+            if (!window.ArchitectBoundaryProvider || typeof window.ArchitectBoundaryProvider.mount !== 'function') {
+                this.status = 'Loaded provider script does not implement window.ArchitectBoundaryProvider.mount().';
+
+                return;
+            }
+
+            const initial = this.$wire.get(wireField) || null;
+
+            window.ArchitectBoundaryProvider.mount(this.$refs.map, { initial }, (shape) => {
+                this.$wire.set(wireField, shape);
+            });
+        },
+    };
+}
+
+/**
  * Backs KanbanBoardField — drag-between-columns board (ARCHITECT_IMPROVEMENT_PLAN.md
  * Phase 1 Wave 2). Uses SortableJS (per the Wave 2 dependency policy table)
  * since, unlike Wave 1's single-list Ranking/SortableList, this needs
@@ -737,6 +850,59 @@ function architectKanbanBoard({ wireField, columns = [], items = {} }) {
             });
             this.board = board;
             this.$wire.set(wireField, board);
+        },
+    };
+}
+
+/**
+ * Backs AvatarField — circular preview with an initials fallback when no
+ * image has been chosen yet (ARCHITECT_IMPROVEMENT_PLAN.md Phase 1 Wave 2).
+ * `initialsFrom` names ANOTHER field in the same form whose current value
+ * supplies the fallback initials (e.g. 'name') — same "bare field name,
+ * resolved under the formData.* namespace" convention used by cascadeFrom().
+ *
+ * @param {Object} options
+ * @param {string} options.wireField
+ * @param {string} options.initialsFrom
+ */
+function architectAvatarUpload({ wireField, initialsFrom }) {
+    return {
+        init() {
+            this.renderPreview();
+            this.$refs.input.addEventListener('change', (event) => this.onFileSelected(event));
+        },
+
+        onFileSelected(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = () => this.renderPreview(reader.result);
+            reader.readAsDataURL(file);
+        },
+
+        renderPreview(dataUrl = null) {
+            const preview = this.$refs.preview;
+            preview.innerHTML = '';
+
+            if (dataUrl) {
+                const img = document.createElement('img');
+                img.className = 'arch-avatar-upload__image';
+                img.src = dataUrl;
+                preview.appendChild(img);
+                return;
+            }
+
+            const initials = document.createElement('span');
+            initials.className = 'arch-avatar-upload__initials';
+            initials.textContent = this.initialsFallback();
+            preview.appendChild(initials);
+        },
+
+        initialsFallback() {
+            const name = String(this.$wire.get(`formData.${initialsFrom}`) ?? '');
+
+            return name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('') || '?';
         },
     };
 }
@@ -2207,10 +2373,140 @@ function architectCronScheduleBuilder({ wireField }) {
     };
 }
 
+/**
+ * Backs BlockEditor — same ordered-rows data model as Repeater/Builder
+ * (`architectRepeater`), plus native HTML5 drag-and-drop reordering of
+ * sections (the "canvas with draggable sections" presentation the class's
+ * own docblock describes as BlockEditor's distinguishing feature over
+ * Builder's static stacked order). Uses the same native-DnD approach as
+ * `architectOrderableList` rather than SortableJS, since — like that
+ * single-list case — this never needs cross-container dragging.
+ *
+ * @param {Object} options
+ * @param {string} options.wireField
+ */
+function architectBlockEditor({ wireField }) {
+    return {
+        items: [],
+        dragIndex: null,
+
+        init() {
+            this.items = this.$wire.get(wireField) ?? [];
+            this.$watch('items', (value) => this.$wire.set(wireField, value));
+        },
+
+        add(row = {}) {
+            this.items.push(row);
+        },
+
+        remove(index) {
+            this.items.splice(index, 1);
+        },
+
+        onDragStart(index, event) {
+            this.dragIndex = index;
+            event.dataTransfer.effectAllowed = 'move';
+        },
+
+        onDrop(index) {
+            if (this.dragIndex === null || this.dragIndex === index) return;
+            const [moved] = this.items.splice(this.dragIndex, 1);
+            this.items.splice(index, 0, moved);
+            this.dragIndex = null;
+        },
+    };
+}
+
+/**
+ * Backs AnnotationField — draws point/box annotations over a background
+ * image using plain mouse events (no third-party lib). Coordinates are
+ * stored as percentages of the canvas's own dimensions (not pixels), so
+ * they stay meaningful regardless of the rendered image size. Polygon
+ * annotations (mentioned in the field's value-shape docblock) aren't
+ * drawable via this built-in UI yet — only `point` and `box` — a value
+ * seeded programmatically with a `polygon` entry round-trips fine, it
+ * just isn't editable here (same class of documented limitation as
+ * Repeater's inline-only sub-fields, see repeater.blade.php).
+ *
+ * @param {Object}      options
+ * @param {string}      options.wireField
+ * @param {string|null} options.imageUrl
+ */
+function architectAnnotation({ wireField, imageUrl = null }) {
+    return {
+        imageUrl,
+        mode: 'point',
+        annotations: [],
+        draft: null,
+        _startX: 0,
+        _startY: 0,
+
+        init() {
+            this.annotations = this.$wire.get(wireField) ?? [];
+        },
+
+        commit() {
+            this.$wire.set(wireField, this.annotations);
+        },
+
+        _percent(event) {
+            const rect = this.$refs.canvas.getBoundingClientRect();
+
+            return {
+                x: Math.min(100, Math.max(0, ((event.clientX - rect.left) / rect.width) * 100)),
+                y: Math.min(100, Math.max(0, ((event.clientY - rect.top) / rect.height) * 100)),
+            };
+        },
+
+        onMouseDown(event) {
+            if (this.mode !== 'box') return;
+            const { x, y } = this._percent(event);
+            this._startX = x;
+            this._startY = y;
+            this.draft = { x, y, w: 0, h: 0 };
+        },
+
+        onMouseMove(event) {
+            if (!this.draft) return;
+            const { x, y } = this._percent(event);
+            this.draft = {
+                x: Math.min(this._startX, x),
+                y: Math.min(this._startY, y),
+                w: Math.abs(x - this._startX),
+                h: Math.abs(y - this._startY),
+            };
+        },
+
+        onMouseUp(event) {
+            if (this.mode === 'point') {
+                const { x, y } = this._percent(event);
+                this.annotations.push({ type: 'point', coordinates: [x, y], label: '' });
+                this.commit();
+
+                return;
+            }
+
+            if (this.draft && this.draft.w > 1 && this.draft.h > 1) {
+                this.annotations.push({ type: 'box', coordinates: [this.draft.x, this.draft.y, this.draft.w, this.draft.h], label: '' });
+                this.commit();
+            }
+            this.draft = null;
+        },
+
+        remove(index) {
+            this.annotations.splice(index, 1);
+            this.commit();
+        },
+    };
+}
+
 export function registerArchitectForms(Alpine) {
     Alpine.data('architectFileUpload', architectFileUpload);
+    Alpine.data('architectAvatarUpload', architectAvatarUpload);
     Alpine.data('architectCombobox', architectCombobox);
     Alpine.data('architectRepeater', architectRepeater);
+    Alpine.data('architectBlockEditor', architectBlockEditor);
+    Alpine.data('architectAnnotation', architectAnnotation);
     Alpine.data('architectTagsInput', architectTagsInput);
     Alpine.data('architectKeyValue', architectKeyValue);
     Alpine.data('architectColorPicker', architectColorPicker);
@@ -2224,6 +2520,8 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectDialKnob', architectDialKnob);
     Alpine.data('architectMaskedInput', architectMaskedInput);
     Alpine.data('architectCardInput', architectCardInput);
+    Alpine.data('architectMapLocation', architectMapLocation);
+    Alpine.data('architectGeographicBoundary', architectGeographicBoundary);
     Alpine.data('architectKanbanBoard', architectKanbanBoard);
     Alpine.data('architectImageCropper', architectImageCropper);
     Alpine.data('architectImageComparisonSlider', architectImageComparisonSlider);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Tests\Forms;
 
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
+use Entelechy\Architect\Forms\Fields\AvatarField;
 use Entelechy\Architect\Forms\Fields\DualListboxField;
 use Entelechy\Architect\Forms\Fields\EntityPickerField;
 use Entelechy\Architect\Forms\Fields\GradientEditorField;
@@ -67,6 +68,18 @@ class Wave2FieldIntegrationTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertNotNull(ImageCropperFormDefinition::$savedData['photo']);
+    }
+
+    public function test_avatar_field_accepts_an_image_upload(): void
+    {
+        Storage::fake('public');
+
+        Livewire::test(FormEngine::class, ['definitionClass' => AvatarFormDefinition::class])
+            ->set('formData.avatar', UploadedFile::fake()->image('face.jpg'))
+            ->call('submit')
+            ->assertHasNoErrors();
+
+        $this->assertNotNull(AvatarFormDefinition::$savedData['avatar']);
     }
 
     public function test_image_comparison_slider_field_validates_within_zero_and_one_hundred(): void
@@ -212,6 +225,22 @@ final class ImageCropperFormDefinition implements ProvidesFormDefinition
     {
         return FormBuilder::make('wave2-image-cropper')
             ->structure([ImageCropperField::make('photo')->aspectRatio(1.0)])
+            ->saveUsing(function (array $data) {
+                self::$savedData = $data;
+            })
+            ->build();
+    }
+}
+
+final class AvatarFormDefinition implements ProvidesFormDefinition
+{
+    /** @var array<string, mixed> */
+    public static array $savedData = [];
+
+    public static function definition(): ArchitectFormDefinition
+    {
+        return FormBuilder::make('wave2-avatar')
+            ->structure([AvatarField::make('avatar')->initialsFrom('name')])
             ->saveUsing(function (array $data) {
                 self::$savedData = $data;
             })
