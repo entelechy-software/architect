@@ -1393,11 +1393,15 @@ function architectTreeSelect({ wireField, tree = [], selectableBranches = false 
  * @param {Object}                options
  * @param {string}                options.wireField
  * @param {Object<string,string>} options.options  key => label pairs.
+ * @param {string}                options.availableLabel
+ * @param {string}                options.selectedLabel
  */
-function architectDualListbox({ wireField, options = {} }) {
+function architectDualListbox({ wireField, options = {}, availableLabel = 'Available', selectedLabel = 'Selected' }) {
     return {
         selectedKeys: [],
         highlighted: [],
+        availableLabel,
+        selectedLabel,
 
         init() {
             this.selectedKeys = this.$wire.get(wireField) ?? [];
