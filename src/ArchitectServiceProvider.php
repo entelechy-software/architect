@@ -34,7 +34,6 @@ use Entelechy\Architect\Forms\Fields\Builder;
 use Entelechy\Architect\Forms\Fields\ButtonGroupField;
 use Entelechy\Architect\Forms\Fields\CameraCaptureField;
 use Entelechy\Architect\Forms\Fields\CanvasManipulationField;
-use Entelechy\Architect\Forms\Fields\CardInputField;
 use Entelechy\Architect\Forms\Fields\CascadingSelectField;
 use Entelechy\Architect\Forms\Fields\CheckboxField;
 use Entelechy\Architect\Forms\Fields\CheckboxList;
@@ -68,7 +67,6 @@ use Entelechy\Architect\Forms\Fields\ImageComparisonSliderField;
 use Entelechy\Architect\Forms\Fields\ImageCropperField;
 use Entelechy\Architect\Forms\Fields\IntegerField;
 use Entelechy\Architect\Forms\Fields\KanbanBoardField;
-use Entelechy\Architect\Forms\Fields\KeyboardShortcutRecorderField;
 use Entelechy\Architect\Forms\Fields\KeyValue;
 use Entelechy\Architect\Forms\Fields\LookupField;
 use Entelechy\Architect\Forms\Fields\MapLocationField;
@@ -85,12 +83,10 @@ use Entelechy\Architect\Forms\Fields\PercentageField;
 use Entelechy\Architect\Forms\Fields\PermissionMatrixField;
 use Entelechy\Architect\Forms\Fields\PostalCodeLookupField;
 use Entelechy\Architect\Forms\Fields\QueryBuilderField;
-use Entelechy\Architect\Forms\Fields\QueryLanguageTextField;
 use Entelechy\Architect\Forms\Fields\Radio;
 use Entelechy\Architect\Forms\Fields\RankingField;
 use Entelechy\Architect\Forms\Fields\RatingField;
 use Entelechy\Architect\Forms\Fields\RecurrenceBuilderField;
-use Entelechy\Architect\Forms\Fields\RegexBuilderTesterField;
 use Entelechy\Architect\Forms\Fields\RelationshipPickerField;
 use Entelechy\Architect\Forms\Fields\Repeater;
 use Entelechy\Architect\Forms\Fields\RichEditor;
@@ -363,9 +359,7 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('password-strength', PasswordStrengthField::class, 'Formatted & Validated Text', 'string', 'Password input with live strength feedback.', Maturity::Stable)
             ->register('address-autocomplete', AddressAutocompleteField::class, 'Formatted & Validated Text', 'array', 'Address search resolving to a structured address.', Maturity::Planned) // address-lookup provider not yet chosen — see ARCHITECT_IMPROVEMENT_PLAN.md
             ->register('postal-code-lookup', PostalCodeLookupField::class, 'Formatted & Validated Text', 'array', 'Postcode lookup with address selection.', Maturity::Planned) // address-lookup provider not yet chosen — see ARCHITECT_IMPROVEMENT_PLAN.md
-            ->register('card-input', CardInputField::class, 'Formatted & Validated Text', 'string', 'Card entry via a payment provider\'s hosted fields.', Maturity::Stable)
             ->register('search-with-filters', SearchWithFiltersField::class, 'Formatted & Validated Text', 'array', 'Search input with structured filter chips.', Maturity::Stable)
-            ->register('query-language-text', QueryLanguageTextField::class, 'Formatted & Validated Text', 'string', 'Structured query-language text input.', Maturity::Stable)
             ->register('avatar', AvatarField::class, 'File & Media', 'string', 'Avatar upload with circular preview and initials fallback.', Maturity::Stable)
             ->register('image-cropper', ImageCropperField::class, 'File & Media', 'string', 'Image upload with in-browser crop/rotate/zoom.', Maturity::Stable)
             ->register('map-location', MapLocationField::class, 'Visual & Spatial', 'array', 'Map-based location picker.', Maturity::Stable)
@@ -403,8 +397,7 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('data-mapping', DataMappingField::class, 'Relationships & Lookup', 'array', 'Maps incoming fields to application fields.', Maturity::Stable)
             ->register('api-request-builder', ApiRequestBuilderField::class, 'Structural', 'array', 'Structured HTTP request builder.', Maturity::Stable)
             ->register('cron-schedule-builder', CronScheduleBuilderField::class, 'Date & Time', 'string', 'Builds a cron expression from a friendly schedule.', Maturity::Stable)
-            ->register('regex-builder-tester', RegexBuilderTesterField::class, 'Formatted & Validated Text', 'array', 'Regex pattern builder/tester.', Maturity::Stable)
-            ->register('keyboard-shortcut-recorder', KeyboardShortcutRecorderField::class, 'Structural', 'string', 'Records a keyboard shortcut combination.', Maturity::Stable);
+            ;
     }
 
     /**

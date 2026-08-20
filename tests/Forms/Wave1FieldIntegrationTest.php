@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Tests\Forms;
 
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
-use Entelechy\Architect\Forms\Fields\CardInputField;
 use Entelechy\Architect\Forms\Fields\DialKnobField;
 use Entelechy\Architect\Forms\Fields\GeographicBoundaryField;
 use Entelechy\Architect\Forms\Fields\HierarchicalCheckboxTreeField;
-use Entelechy\Architect\Forms\Fields\KeyboardShortcutRecorderField;
 use Entelechy\Architect\Forms\Fields\MapLocationField;
 use Entelechy\Architect\Forms\Fields\PasswordStrengthField;
 use Entelechy\Architect\Forms\Fields\RankingField;
@@ -85,16 +83,6 @@ class Wave1FieldIntegrationTest extends TestCase
         $this->assertSame(['parent', 'parent.child-a'], CheckboxTreeFormDefinition::$savedData['permissions']);
     }
 
-    public function test_keyboard_shortcut_recorder_round_trips_a_combo_string(): void
-    {
-        Livewire::test(FormEngine::class, ['definitionClass' => ShortcutFormDefinition::class])
-            ->set('formData.shortcut', 'cmd+shift+k')
-            ->call('submit')
-            ->assertHasNoErrors();
-
-        $this->assertSame('cmd+shift+k', ShortcutFormDefinition::$savedData['shortcut']);
-    }
-
     public function test_dial_knob_field_validates_within_min_and_max(): void
     {
         Livewire::test(FormEngine::class, ['definitionClass' => DialKnobFormDefinition::class])
@@ -108,16 +96,6 @@ class Wave1FieldIntegrationTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertSame(42.5, DialKnobFormDefinition::$savedData['gain']);
-    }
-
-    public function test_card_input_field_round_trips_the_providers_returned_token(): void
-    {
-        Livewire::test(FormEngine::class, ['definitionClass' => CardInputFormDefinition::class])
-            ->set('formData.card', 'tok_provider_abc123')
-            ->call('submit')
-            ->assertHasNoErrors();
-
-        $this->assertSame('tok_provider_abc123', CardInputFormDefinition::$savedData['card']);
     }
 
     public function test_map_location_field_round_trips_a_coordinate_pair(): void
@@ -211,22 +189,6 @@ final class CheckboxTreeFormDefinition implements ProvidesFormDefinition
     }
 }
 
-final class ShortcutFormDefinition implements ProvidesFormDefinition
-{
-    /** @var array<string, mixed> */
-    public static array $savedData = [];
-
-    public static function definition(): ArchitectFormDefinition
-    {
-        return FormBuilder::make('wave1-shortcut')
-            ->structure([KeyboardShortcutRecorderField::make('shortcut')])
-            ->saveUsing(function (array $data) {
-                self::$savedData = $data;
-            })
-            ->build();
-    }
-}
-
 final class DialKnobFormDefinition implements ProvidesFormDefinition
 {
     /** @var array<string, mixed> */
@@ -236,26 +198,6 @@ final class DialKnobFormDefinition implements ProvidesFormDefinition
     {
         return FormBuilder::make('wave1-dial-knob')
             ->structure([DialKnobField::make('gain')->min(0)->max(100)])
-            ->saveUsing(function (array $data) {
-                self::$savedData = $data;
-            })
-            ->build();
-    }
-}
-
-final class CardInputFormDefinition implements ProvidesFormDefinition
-{
-    /** @var array<string, mixed> */
-    public static array $savedData = [];
-
-    public static function definition(): ArchitectFormDefinition
-    {
-        return FormBuilder::make('wave1-card-input')
-            ->structure([
-                CardInputField::make('card')
-                    ->providerScriptUrl('https://example.test/provider.js')
-                    ->publishableKey('pk_test_123'),
-            ])
             ->saveUsing(function (array $data) {
                 self::$savedData = $data;
             })

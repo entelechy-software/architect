@@ -13,7 +13,6 @@ use Entelechy\Architect\Forms\Fields\ImageComparisonSliderField;
 use Entelechy\Architect\Forms\Fields\ImageCropperField;
 use Entelechy\Architect\Forms\Fields\KanbanBoardField;
 use Entelechy\Architect\Forms\Fields\MentionEditorField;
-use Entelechy\Architect\Forms\Fields\RegexBuilderTesterField;
 use Entelechy\Architect\Forms\Fields\RelationshipPickerField;
 use Entelechy\Architect\Forms\Fields\TemplateEditorField;
 use Entelechy\Architect\Forms\Fields\TreeSelectField;
@@ -183,17 +182,6 @@ class Wave2FieldIntegrationTest extends TestCase
         $this->assertSame($html, MentionEditorFormDefinition::$savedData['note']);
     }
 
-    public function test_regex_builder_tester_field_round_trips_a_pattern_and_flags(): void
-    {
-        $regex = ['pattern' => '\\d+', 'flags' => 'g'];
-
-        Livewire::test(FormEngine::class, ['definitionClass' => RegexBuilderTesterFormDefinition::class])
-            ->set('formData.matcher', $regex)
-            ->call('submit')
-            ->assertHasNoErrors();
-
-        $this->assertSame($regex, RegexBuilderTesterFormDefinition::$savedData['matcher']);
-    }
 }
 
 final class KanbanBoardFormDefinition implements ProvidesFormDefinition
@@ -386,22 +374,6 @@ final class MentionEditorFormDefinition implements ProvidesFormDefinition
     {
         return FormBuilder::make('wave2-mention-editor')
             ->structure([MentionEditorField::make('note')->mentionableUrl('/api/mentionables/search')])
-            ->saveUsing(function (array $data) {
-                self::$savedData = $data;
-            })
-            ->build();
-    }
-}
-
-final class RegexBuilderTesterFormDefinition implements ProvidesFormDefinition
-{
-    /** @var array<string, mixed> */
-    public static array $savedData = [];
-
-    public static function definition(): ArchitectFormDefinition
-    {
-        return FormBuilder::make('wave2-regex-builder-tester')
-            ->structure([RegexBuilderTesterField::make('matcher')->sampleText('call 555-1234 or 555-5678')])
             ->saveUsing(function (array $data) {
                 self::$savedData = $data;
             })

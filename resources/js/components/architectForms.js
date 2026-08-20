@@ -837,42 +837,6 @@ function architectCheckboxTree({ wireField, tree = [] }) {
 }
 
 /**
- * Backs KeyboardShortcutRecorderField — listens for the next key
- * combination pressed while the display input is focused and normalizes
- * it into a "cmd+shift+k"-style string.
- *
- * @param {Object} options
- * @param {string} options.wireField
- */
-function architectKeyboardShortcutRecorder({ wireField }) {
-    return {
-        init() {
-            this.$refs.display.value = this.$wire.get(wireField) ?? '';
-        },
-
-        record(event) {
-            event.preventDefault();
-
-            const key = event.key.toLowerCase();
-            if (['control', 'meta', 'alt', 'shift'].includes(key)) {
-                return;
-            }
-
-            const parts = [];
-            if (event.metaKey) parts.push('cmd');
-            if (event.ctrlKey) parts.push('ctrl');
-            if (event.altKey) parts.push('alt');
-            if (event.shiftKey) parts.push('shift');
-            parts.push(key);
-
-            const combo = parts.join('+');
-            this.$refs.display.value = combo;
-            this.$wire.set(wireField, combo);
-        },
-    };
-}
-
-/**
  * Backs DialKnobField — a draggable rotational control (pointer drag maps
  * to a 270° sweep between min/max), built with plain DOM/pointer-event
  * APIs (no third-party lib, per Wave 1's dependency policy).
@@ -1007,64 +971,8 @@ function architectInputMask({ wireField, mask = null }) {
 }
 
 /**
- * Backs CardInputField — a generic, vendor-agnostic adapter rather than a
- * hard-coded payment provider integration (ARCHITECT_IMPROVEMENT_PLAN.md
- * Phase 1 Wave 1). Loads providerScriptUrl as a <script> tag, then expects
- * that script to expose a `window.ArchitectCardProvider.mount(el, options,
- * onToken)` contract: `el` is the mount point, `options` carries the
- * publishable key, and `onToken` is called by the provider's SDK with the
- * resulting token/reference string once the shopper submits card details.
- * Never touches raw card data (PAN/CVC) — only the provider's returned
- * token ever reaches `$wire`.
- */
-function architectCardInput({ wireField, providerScriptUrl = null, publishableKey = null }) {
-    return {
-        status: '',
-
-        init() {
-            if (!providerScriptUrl) {
-                this.status = 'Card input has no providerScriptUrl configured.';
-
-                return;
-            }
-
-            const existing = document.querySelector(`script[src="${providerScriptUrl}"]`);
-
-            if (existing) {
-                existing.dataset.loaded === 'true' ? this.mount() : existing.addEventListener('load', () => this.mount());
-
-                return;
-            }
-
-            const script = document.createElement('script');
-            script.src = providerScriptUrl;
-            script.onload = () => {
-                script.dataset.loaded = 'true';
-                this.mount();
-            };
-            script.onerror = () => {
-                this.status = 'Failed to load the payment provider script.';
-            };
-            document.head.appendChild(script);
-        },
-
-        mount() {
-            if (!window.ArchitectCardProvider || typeof window.ArchitectCardProvider.mount !== 'function') {
-                this.status = 'Loaded provider script does not implement window.ArchitectCardProvider.mount().';
-
-                return;
-            }
-
-            window.ArchitectCardProvider.mount(this.$refs.mount, { publishableKey }, (token) => {
-                this.$wire.set(wireField, token);
-            });
-        },
-    };
-}
-
-/**
  * Backs MapLocationField — a generic, vendor-agnostic adapter (same shape
- * as architectCardInput above): the mapping provider (Leaflet, Google
+ * as the boundary adapter below): the mapping provider (Leaflet, Google
  * Maps, Mapbox, ...) is a host-app concern, not a package dependency.
  * Loads providerScriptUrl as a <script> tag, then expects that script to
  * expose a `window.ArchitectMapProvider.mount(el, options, onLocationChange)`
@@ -1882,76 +1790,6 @@ function architectMentionEditor({ wireField, mentionableUrl = null }) {
 
             input.addEventListener('input', () => this.$wire.set(wireField, input.value));
             input.addEventListener('tribute-replaced', () => this.$wire.set(wireField, input.value));
-        },
-    };
-}
-
-/**
- * Enhances RegexBuilderTesterField (already Maturity::Stable — its plain
- * wire:model pattern/flags/sample inputs are functional — but its own
- * docblock promises "live match highlighting and captured groups" that
- * didn't exist yet) with a real live-testing panel. No third-party lib:
- * regex evaluation is a native JS engine capability.
- *
- * @param {Object} options
- * @param {string} options.wireField
- * @param {string} options.sampleText
- */
-function architectRegexTester({ wireField, sampleText = '' }) {
-    return {
-        pattern: '',
-        flags: '',
-        groups: [],
-
-        init() {
-            const stored = this.$wire.get(wireField) ?? {};
-            this.pattern = stored.pattern ?? '';
-            this.flags = stored.flags ?? '';
-            this.evaluate();
-        },
-
-        onPatternInput(value) {
-            this.pattern = value;
-            this.$wire.set(`${wireField}.pattern`, value);
-            this.evaluate();
-        },
-
-        onFlagsInput(value) {
-            this.flags = value;
-            this.$wire.set(`${wireField}.flags`, value);
-            this.evaluate();
-        },
-
-        evaluate() {
-            this.groups = [];
-            const escaped = sampleText.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-
-            if (!this.pattern) {
-                this.$refs.highlighted.innerHTML = escaped;
-
-                return;
-            }
-
-            try {
-                const flags = this.flags.includes('g') ? this.flags : `${this.flags}g`;
-                const re = new RegExp(this.pattern, flags);
-                let lastIndex = 0;
-                let html = '';
-                let match;
-
-                while ((match = re.exec(sampleText)) !== null) {
-                    html += escaped.slice(lastIndex, match.index);
-                    html += `<mark>${escaped.slice(match.index, match.index + match[0].length)}</mark>`;
-                    lastIndex = match.index + match[0].length;
-                    this.groups.push(match.slice(1));
-                    if (match[0] === '') re.lastIndex++;
-                }
-                html += escaped.slice(lastIndex);
-
-                this.$refs.highlighted.innerHTML = html;
-            } catch {
-                this.$refs.highlighted.innerHTML = escaped;
-            }
         },
     };
 }
@@ -2809,10 +2647,8 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectRanking', architectOrderableList);
     Alpine.data('architectSortableList', architectOrderableList);
     Alpine.data('architectCheckboxTree', architectCheckboxTree);
-    Alpine.data('architectKeyboardShortcutRecorder', architectKeyboardShortcutRecorder);
     Alpine.data('architectDialKnob', architectDialKnob);
     Alpine.data('architectInputMask', architectInputMask);
-    Alpine.data('architectCardInput', architectCardInput);
     Alpine.data('architectMapLocation', architectMapLocation);
     Alpine.data('architectGeographicBoundary', architectGeographicBoundary);
     Alpine.data('architectKanbanBoard', architectKanbanBoard);
@@ -2825,7 +2661,6 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectDualListbox', architectDualListbox);
     Alpine.data('architectTemplateEditor', architectTemplateEditor);
     Alpine.data('architectMentionEditor', architectMentionEditor);
-    Alpine.data('architectRegexTester', architectRegexTester);
     Alpine.data('architectQueryBuilder', architectQueryBuilder);
     Alpine.data('architectRulesWorkflowBuilder', architectRulesWorkflowBuilder);
     Alpine.data('architectSchemaDrivenObjectEditor', architectSchemaDrivenObjectEditor);

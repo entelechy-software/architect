@@ -594,7 +594,6 @@
 .arch-checkbox-tree__children { @apply flex flex-col; gap: var(--arch-gap-xs); margin-left: var(--arch-gap-md); margin-top: var(--arch-gap-xs); }
 
 /* Keyboard shortcut recorder */
-.arch-keyboard-shortcut-recorder .arch-input { font-family: var(--arch-font-family-mono); text-align: center; cursor: pointer; }
 
 /* Dial knob */
 .arch-dial-knob { @apply flex justify-center; }
@@ -668,11 +667,6 @@
 .tribute-container ul { margin: 0; padding: 0.25rem 0; list-style: none; }
 .tribute-container li { padding: 0.5rem 0.75rem; font-size: var(--arch-font-size-sm); color: var(--arch-color-text); cursor: pointer; }
 .tribute-container li.highlight { background: var(--arch-color-primary-muted); color: var(--arch-color-primary-dark); }
-
-/* Regex builder/tester */
-.arch-regex-builder-tester__sample { @apply mt-2 p-2 text-sm; font-family: var(--arch-font-family-mono); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); white-space: pre-wrap; }
-.arch-regex-builder-tester__sample mark { background: var(--arch-color-warning); color: #000; }
-.arch-regex-builder-tester__groups { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); @apply mt-1; }
 
 /* Query builder */
 .arch-query-builder__group { border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); @apply p-3 mb-2; }
