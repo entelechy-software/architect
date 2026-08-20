@@ -593,14 +593,20 @@ const RICH_EDITOR_TOOLS = {
  * @param {Array<string>} options.toolbar
  */
 function architectRichEditor({ wireField, toolbar = [] }) {
+    let editor = null;
+
     return {
-        editor: null,
         toolbar,
 
         init() {
+            if (this.$el._architectRichEditor) {
+                editor = this.$el._architectRichEditor;
+                return;
+            }
+
             const value = this.$wire.get(wireField) ?? '';
 
-            this.editor = new Editor({
+            editor = new Editor({
                 element: this.$refs.editor,
                 extensions: [StarterKit, Link, Image],
                 content: value,
@@ -609,7 +615,16 @@ function architectRichEditor({ wireField, toolbar = [] }) {
                 onSelectionUpdate: () => this.refreshToolbarState(),
             });
 
+            this.$el._architectRichEditor = editor;
             this.renderToolbar();
+        },
+
+        destroy() {
+            if (this.$el._architectRichEditor !== editor) return;
+
+            editor.destroy();
+            delete this.$el._architectRichEditor;
+            editor = null;
         },
 
         renderToolbar() {
@@ -625,7 +640,8 @@ function architectRichEditor({ wireField, toolbar = [] }) {
                 button.className = 'arch-rich-editor__tool';
                 button.dataset.tool = tool;
                 button.textContent = definition.label;
-                button.addEventListener('click', () => definition.run(this.editor.chain().focus()));
+                button.addEventListener('mousedown', (event) => event.preventDefault());
+                button.addEventListener('click', () => definition.run(editor.chain().focus()));
                 container.appendChild(button);
             });
 
@@ -633,10 +649,10 @@ function architectRichEditor({ wireField, toolbar = [] }) {
         },
 
         refreshToolbarState() {
-            if (!this.editor) return;
+            if (!editor) return;
             this.$refs.toolbar.querySelectorAll('[data-tool]').forEach((button) => {
                 const definition = RICH_EDITOR_TOOLS[button.dataset.tool];
-                button.dataset.active = String(definition ? definition.isActive(this.editor) : false);
+                button.dataset.active = String(definition ? definition.isActive(editor) : false);
             });
         },
     };
