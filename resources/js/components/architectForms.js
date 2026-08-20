@@ -9,6 +9,10 @@ import Sortable from 'sortablejs';
 import Cropper from 'cropperjs';
 import Tribute from 'tributejs';
 import { CronExpressionParser } from 'cron-parser';
+import { Editor } from '@tiptap/core';
+import StarterKit from '@tiptap/starter-kit';
+import Link from '@tiptap/extension-link';
+import Image from '@tiptap/extension-image';
 
 /**
  * Drag state for the FileUpload dropzone. The actual upload is handled by
@@ -545,8 +549,8 @@ function architectTimelineEditor({ wireField, totalDuration = 3600 }) {
 /**
  * Toolbar button definitions backing architectRichEditor, keyed by the
  * strings accepted by RichEditor::toolbar(). `heading`/`bold`/etc. all
- * ship in TipTap's StarterKit; `link`/`image` need their own extensions,
- * dynamically imported only when requested (see architectRichEditor.init()).
+ * ship in TipTap's StarterKit; `link`/`image` are separate extensions,
+ * included unconditionally below since both are statically bundled anyway.
  */
 const RICH_EDITOR_TOOLS = {
     heading: { label: 'H2', run: (chain) => chain.toggleHeading({ level: 2 }).run(), isActive: (editor) => editor.isActive('heading', { level: 2 }) },
@@ -575,10 +579,11 @@ const RICH_EDITOR_TOOLS = {
 };
 
 /**
- * Backs RichEditor — loads TipTap from CDN (unpkg) on first use and keeps
- * its HTML content synced into the bound Livewire property. wire:ignore on
- * the root element (see rich-editor.blade.php) prevents Livewire from
- * touching the DOM TipTap manages. Also renders the toolbar buttons into
+ * Backs RichEditor — TipTap is a bundled dependency (see package.json),
+ * not a CDN load, so it's ready synchronously. Keeps its HTML content
+ * synced into the bound Livewire property; wire:ignore on the root
+ * element (see rich-editor.blade.php) prevents Livewire from touching
+ * the DOM TipTap manages. Also renders the toolbar buttons into
  * x-ref="toolbar" (previously left empty — RICH_EDITOR_TOOLS above is
  * what actually builds them) and keeps their active state in sync with
  * the editor's current selection.
@@ -592,24 +597,12 @@ function architectRichEditor({ wireField, toolbar = [] }) {
         editor: null,
         toolbar,
 
-        async init() {
+        init() {
             const value = this.$wire.get(wireField) ?? '';
-            const { Editor } = await import('https://esm.sh/@tiptap/core@2');
-            const { default: StarterKit } = await import('https://esm.sh/@tiptap/starter-kit@2');
-            const extensions = [StarterKit];
-
-            if (this.toolbar.includes('link')) {
-                const { default: Link } = await import('https://esm.sh/@tiptap/extension-link@2');
-                extensions.push(Link);
-            }
-            if (this.toolbar.includes('image')) {
-                const { default: Image } = await import('https://esm.sh/@tiptap/extension-image@2');
-                extensions.push(Image);
-            }
 
             this.editor = new Editor({
                 element: this.$refs.editor,
-                extensions,
+                extensions: [StarterKit, Link, Image],
                 content: value,
                 onUpdate: ({ editor }) => this.$wire.set(wireField, editor.getHTML()),
                 onTransaction: () => this.refreshToolbarState(),
