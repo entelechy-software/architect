@@ -23,7 +23,6 @@ use Entelechy\Architect\Forms\ControlRegistry;
 use Entelechy\Architect\Forms\Drafts\CacheWizardDraftStore;
 use Entelechy\Architect\Forms\Fields\AnnotationField;
 use Entelechy\Architect\Forms\Fields\ApiRequestBuilderField;
-use Entelechy\Architect\Forms\Fields\AvatarField;
 use Entelechy\Architect\Forms\Fields\BlockEditor;
 use Entelechy\Architect\Forms\Fields\Builder;
 use Entelechy\Architect\Forms\Fields\ButtonGroupField;
@@ -54,7 +53,6 @@ use Entelechy\Architect\Forms\Fields\GradientEditorField;
 use Entelechy\Architect\Forms\Fields\Hidden;
 use Entelechy\Architect\Forms\Fields\HierarchicalCheckboxTreeField;
 use Entelechy\Architect\Forms\Fields\ImageComparisonSliderField;
-use Entelechy\Architect\Forms\Fields\ImageCropperField;
 use Entelechy\Architect\Forms\Fields\IntegerField;
 use Entelechy\Architect\Forms\Fields\KanbanBoardField;
 use Entelechy\Architect\Forms\Fields\KeyValue;
@@ -344,8 +342,6 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('numeric-stepper', NumericStepperField::class, 'Numeric', 'integer', 'Numeric input with +/- stepper controls.', Maturity::Stable)
             ->register('password-strength', PasswordStrengthField::class, 'Formatted & Validated Text', 'string', 'Password input with live strength feedback.', Maturity::Stable)
             ->register('search-with-filters', SearchWithFiltersField::class, 'Formatted & Validated Text', 'array', 'Search input with structured filter chips.', Maturity::Stable)
-            ->register('avatar', AvatarField::class, 'File & Media', 'string', 'Avatar upload with circular preview and initials fallback.', Maturity::Stable)
-            ->register('image-cropper', ImageCropperField::class, 'File & Media', 'string', 'Image upload with in-browser crop/rotate/zoom.', Maturity::Stable)
             ->register('map-location', MapLocationField::class, 'Visual & Spatial', 'array', 'Map-based location picker.', Maturity::Stable)
             ->register('geographic-boundary', GeographicBoundaryField::class, 'Visual & Spatial', 'array', 'Draws a boundary on a map.', Maturity::Stable)
             ->register('gradient-editor', GradientEditorField::class, 'Visual & Spatial', 'array', 'Multi-stop colour gradient editor.', Maturity::Stable)

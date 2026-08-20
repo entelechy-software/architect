@@ -6,7 +6,6 @@
  * via x-data="architectXyz({...})" in the matching Blade view.
  */
 import Sortable from 'sortablejs';
-import Cropper from 'cropperjs';
 import Tribute from 'tributejs';
 import { CronExpressionParser } from 'cron-parser';
 import { Editor } from '@tiptap/core';
@@ -1133,120 +1132,6 @@ function architectKanbanBoard({ wireField, columns = [], items = {} }) {
             });
             this.board = board;
             this.$wire.set(wireField, board);
-        },
-    };
-}
-
-/**
- * Backs AvatarField — circular preview with an initials fallback when no
- * image has been chosen yet (ARCHITECT_IMPROVEMENT_PLAN.md Phase 1 Wave 2).
- * `initialsFrom` names ANOTHER field in the same form whose current value
- * supplies the fallback initials (e.g. 'name') — same "bare field name,
- * resolved under the formData.* namespace" convention used by cascadeFrom().
- *
- * @param {Object} options
- * @param {string} options.wireField
- * @param {string} options.initialsFrom
- */
-function architectAvatarUpload({ wireField, initialsFrom }) {
-    return {
-        init() {
-            this.renderPreview();
-            this.$refs.input.addEventListener('change', (event) => this.onFileSelected(event));
-        },
-
-        onFileSelected(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = () => this.renderPreview(reader.result);
-            reader.readAsDataURL(file);
-        },
-
-        renderPreview(dataUrl = null) {
-            const preview = this.$refs.preview;
-            preview.innerHTML = '';
-
-            if (dataUrl) {
-                const img = document.createElement('img');
-                img.className = 'arch-avatar-upload__image';
-                img.src = dataUrl;
-                preview.appendChild(img);
-                return;
-            }
-
-            const initials = document.createElement('span');
-            initials.className = 'arch-avatar-upload__initials';
-            initials.textContent = this.initialsFallback();
-            preview.appendChild(initials);
-        },
-
-        initialsFallback() {
-            const name = String(this.$wire.get(`formData.${initialsFrom}`) ?? '');
-
-            return name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('') || '?';
-        },
-    };
-}
-
-/**
- * Backs ImageCropperField — Cropper.js-powered crop/rotate/zoom step
- * before the file is handed to Livewire's native wire:model upload
- * (ARCHITECT_IMPROVEMENT_PLAN.md Phase 1 Wave 2). Never uploads the
- * original file: the cropped output replaces the input's FileList (via
- * DataTransfer) before Livewire's own change listener fires the upload.
- *
- * @param {Object}      options
- * @param {string}      options.wireField
- * @param {number|null} options.aspectRatio
- */
-function architectImageCropper({ wireField, aspectRatio = null }) {
-    return {
-        cropper: null,
-        cropping: false,
-
-        onFileSelected(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = () => {
-                this.$refs.canvas.innerHTML = '';
-                const img = document.createElement('img');
-                img.src = reader.result;
-                img.style.maxWidth = '100%';
-                this.$refs.canvas.appendChild(img);
-
-                this.cropper?.destroy();
-                this.cropper = new Cropper(img, { aspectRatio: aspectRatio ?? NaN, viewMode: 1 });
-                this.cropping = true;
-            };
-            reader.readAsDataURL(file);
-        },
-
-        applyCrop(inputEl) {
-            if (!this.cropper) return;
-
-            this.cropper.getCroppedCanvas().toBlob((blob) => {
-                const croppedFile = new File([blob], 'cropped.jpg', { type: 'image/jpeg' });
-                const dataTransfer = new DataTransfer();
-                dataTransfer.items.add(croppedFile);
-                inputEl.files = dataTransfer.files;
-                inputEl.dispatchEvent(new Event('change', { bubbles: true }));
-
-                this.cropper.destroy();
-                this.cropper = null;
-                this.cropping = false;
-            }, 'image/jpeg', 0.92);
-        },
-
-        cancelCrop() {
-            this.cropper?.destroy();
-            this.cropper = null;
-            this.cropping = false;
-            this.$refs.canvas.innerHTML = '';
-            this.$refs.input.value = '';
         },
     };
 }
@@ -2631,7 +2516,6 @@ function architectAnnotation({ wireField, imageUrl = null }) {
 export function registerArchitectForms(Alpine) {
     Alpine.data('architectCharCount', architectCharCount);
     Alpine.data('architectFileUpload', architectFileUpload);
-    Alpine.data('architectAvatarUpload', architectAvatarUpload);
     Alpine.data('architectCombobox', architectCombobox);
     Alpine.data('architectAutocomplete', architectAutocomplete);
     Alpine.data('architectSearchWithFilters', architectSearchWithFilters);
@@ -2652,7 +2536,6 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectMapLocation', architectMapLocation);
     Alpine.data('architectGeographicBoundary', architectGeographicBoundary);
     Alpine.data('architectKanbanBoard', architectKanbanBoard);
-    Alpine.data('architectImageCropper', architectImageCropper);
     Alpine.data('architectImageComparisonSlider', architectImageComparisonSlider);
     Alpine.data('architectGradientEditor', architectGradientEditor);
     Alpine.data('architectEntityPicker', architectEntityPicker);
