@@ -11,7 +11,6 @@ use Entelechy\Architect\Forms\Fields\GeographicBoundaryField;
 use Entelechy\Architect\Forms\Fields\HierarchicalCheckboxTreeField;
 use Entelechy\Architect\Forms\Fields\KeyboardShortcutRecorderField;
 use Entelechy\Architect\Forms\Fields\MapLocationField;
-use Entelechy\Architect\Forms\Fields\MaskedInputField;
 use Entelechy\Architect\Forms\Fields\PasswordStrengthField;
 use Entelechy\Architect\Forms\Fields\RankingField;
 use Entelechy\Architect\Forms\Fields\SortableListField;
@@ -109,21 +108,6 @@ class Wave1FieldIntegrationTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertSame(42.5, DialKnobFormDefinition::$savedData['gain']);
-    }
-
-    public function test_masked_input_field_enforces_the_configured_mask(): void
-    {
-        Livewire::test(FormEngine::class, ['definitionClass' => MaskedInputFormDefinition::class])
-            ->set('formData.sort_code', 'not-a-code')
-            ->call('submit')
-            ->assertHasErrors(['formData.sort_code']);
-
-        Livewire::test(FormEngine::class, ['definitionClass' => MaskedInputFormDefinition::class])
-            ->set('formData.sort_code', '12-34-56')
-            ->call('submit')
-            ->assertHasNoErrors();
-
-        $this->assertSame('12-34-56', MaskedInputFormDefinition::$savedData['sort_code']);
     }
 
     public function test_card_input_field_round_trips_the_providers_returned_token(): void
@@ -252,22 +236,6 @@ final class DialKnobFormDefinition implements ProvidesFormDefinition
     {
         return FormBuilder::make('wave1-dial-knob')
             ->structure([DialKnobField::make('gain')->min(0)->max(100)])
-            ->saveUsing(function (array $data) {
-                self::$savedData = $data;
-            })
-            ->build();
-    }
-}
-
-final class MaskedInputFormDefinition implements ProvidesFormDefinition
-{
-    /** @var array<string, mixed> */
-    public static array $savedData = [];
-
-    public static function definition(): ArchitectFormDefinition
-    {
-        return FormBuilder::make('wave1-masked-input')
-            ->structure([MaskedInputField::make('sort_code')->mask('99-99-99')])
             ->saveUsing(function (array $data) {
                 self::$savedData = $data;
             })

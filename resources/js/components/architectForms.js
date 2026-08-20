@@ -945,7 +945,7 @@ function architectDialKnob({ wireField, min = 0, max = 100 }) {
 }
 
 /**
- * Backs MaskedInputField — formats input as the user types against a
+ * Formats masked text inputs as the user types against a
  * simple placeholder-token mask (`9` = digit, `A` = letter, `*` =
  * alphanumeric, any other character is a literal), inserted automatically.
  * Plain vanilla JS per Wave 1's no-third-party-libs dependency policy.
@@ -954,7 +954,7 @@ function architectDialKnob({ wireField, min = 0, max = 100 }) {
  * @param {string}      options.wireField
  * @param {string|null} options.mask
  */
-function architectMaskedInput({ wireField, mask = null }) {
+function architectInputMask({ wireField, mask = null }) {
     return {
         init() {
             const value = this.$wire.get(wireField) ?? '';
@@ -968,12 +968,24 @@ function architectMaskedInput({ wireField, mask = null }) {
         },
 
         applyMask(value) {
+            if (mask === 'phone') {
+                const normalized = String(value ?? '').replace(/[^\d+]/g, '');
+                const prefix = normalized.startsWith('+') ? '+' : '';
+
+                return prefix + normalized.replace(/\D/g, '').slice(0, 15);
+            }
+
+            if (mask === 'regex') {
+                return String(value ?? '');
+            }
+
+            const pattern = mask === 'sort_code' ? '99-99-99' : mask;
             const input = String(value ?? '').replace(/[^A-Za-z0-9]/g, '');
             let result = '';
             let i = 0;
 
-            for (let m = 0; m < mask.length && i < input.length; m++) {
-                const token = mask[m];
+            for (let m = 0; m < pattern.length && i < input.length; m++) {
+                const token = pattern[m];
                 const matches = (char) => (token === '9' && /\d/.test(char))
                     || (token === 'A' && /[A-Za-z]/.test(char))
                     || (token === '*');
@@ -2799,7 +2811,7 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectCheckboxTree', architectCheckboxTree);
     Alpine.data('architectKeyboardShortcutRecorder', architectKeyboardShortcutRecorder);
     Alpine.data('architectDialKnob', architectDialKnob);
-    Alpine.data('architectMaskedInput', architectMaskedInput);
+    Alpine.data('architectInputMask', architectInputMask);
     Alpine.data('architectCardInput', architectCardInput);
     Alpine.data('architectMapLocation', architectMapLocation);
     Alpine.data('architectGeographicBoundary', architectGeographicBoundary);

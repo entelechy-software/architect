@@ -72,7 +72,6 @@ use Entelechy\Architect\Forms\Fields\KeyboardShortcutRecorderField;
 use Entelechy\Architect\Forms\Fields\KeyValue;
 use Entelechy\Architect\Forms\Fields\LookupField;
 use Entelechy\Architect\Forms\Fields\MapLocationField;
-use Entelechy\Architect\Forms\Fields\MaskedInputField;
 use Entelechy\Architect\Forms\Fields\MatrixInputField;
 use Entelechy\Architect\Forms\Fields\MeasurementField;
 use Entelechy\Architect\Forms\Fields\MentionEditorField;
@@ -84,7 +83,6 @@ use Entelechy\Architect\Forms\Fields\OtpField;
 use Entelechy\Architect\Forms\Fields\PasswordStrengthField;
 use Entelechy\Architect\Forms\Fields\PercentageField;
 use Entelechy\Architect\Forms\Fields\PermissionMatrixField;
-use Entelechy\Architect\Forms\Fields\PhoneField;
 use Entelechy\Architect\Forms\Fields\PostalCodeLookupField;
 use Entelechy\Architect\Forms\Fields\QueryBuilderField;
 use Entelechy\Architect\Forms\Fields\QueryLanguageTextField;
@@ -342,7 +340,6 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('currency', CurrencyField::class, 'Numeric', 'decimal', 'Currency amount input.', Maturity::Stable)
             ->register('percentage', PercentageField::class, 'Numeric', 'decimal', 'Percentage input.', Maturity::Stable)
             ->register('date-range', DateRangeField::class, 'Date & Time', 'array', 'Start/end date range input.', Maturity::Beta) // plain text inputs; no flatpickr enhancement unlike date/datetime
-            ->register('phone', PhoneField::class, 'Formatted & Validated Text', 'string', 'International telephone input.', Maturity::Stable)
             ->register('otp', OtpField::class, 'Formatted & Validated Text', 'string', 'Fixed-length numeric OTP/PIN input.', Maturity::Stable)
             ->register('rating', RatingField::class, 'Visual & Spatial', 'integer', 'Star/numeric rating input.', Maturity::Stable)
             ->register('autocomplete', AutocompleteField::class, 'Choice & Selection', 'string', 'Text input with typeahead suggestions.', Maturity::Stable)
@@ -363,7 +360,6 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('natural-language-date', NaturalLanguageDateField::class, 'Date & Time', 'string', 'Free-text date input for natural-language parsing.', Maturity::Stable)
             ->register('measurement', MeasurementField::class, 'Numeric', 'array', 'Numeric input with a unit suffix.', Maturity::Stable)
             ->register('numeric-stepper', NumericStepperField::class, 'Numeric', 'integer', 'Numeric input with +/- stepper controls.', Maturity::Stable)
-            ->register('masked-input', MaskedInputField::class, 'Formatted & Validated Text', 'string', 'Text input enforcing a fixed format mask.', Maturity::Stable)
             ->register('password-strength', PasswordStrengthField::class, 'Formatted & Validated Text', 'string', 'Password input with live strength feedback.', Maturity::Stable)
             ->register('address-autocomplete', AddressAutocompleteField::class, 'Formatted & Validated Text', 'array', 'Address search resolving to a structured address.', Maturity::Planned) // address-lookup provider not yet chosen — see ARCHITECT_IMPROVEMENT_PLAN.md
             ->register('postal-code-lookup', PostalCodeLookupField::class, 'Formatted & Validated Text', 'array', 'Postcode lookup with address selection.', Maturity::Planned) // address-lookup provider not yet chosen — see ARCHITECT_IMPROVEMENT_PLAN.md

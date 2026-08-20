@@ -74,7 +74,6 @@ class ControlRegistryTest extends TestCase
         $this->assertTrue($registry->has('currency'));
         $this->assertTrue($registry->has('percentage'));
         $this->assertTrue($registry->has('date-range'));
-        $this->assertTrue($registry->has('phone'));
         $this->assertTrue($registry->has('otp'));
         $this->assertTrue($registry->has('rating'));
     }

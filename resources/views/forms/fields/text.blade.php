@@ -3,8 +3,14 @@
     <input type="{{ $field->getClientValidationAttributes()['type'] ?? 'text' }}"
            id="field-{{ $field->getName() }}"
            class="arch-input"
-           wire:model="formData.{{ $field->getName() }}"
-           @if ($field->getPlaceholder() !== null) placeholder="{{ $field->getPlaceholder() }}" @endif
+           @if ($field->getMask() !== null)
+               wire:ignore
+               x-data="architectInputMask({ wireField: 'formData.{{ $field->getName() }}', mask: @js($field->getMask()) })"
+               x-on:input="onInput($event)"
+           @else
+               wire:model="formData.{{ $field->getName() }}"
+           @endif
+           @if ($field->getPlaceholder() !== null) placeholder="{{ $field->getPlaceholder() }}" @elseif ($field->getMask() === 'sort_code') placeholder="99-99-99" @elseif ($field->getMask() === 'phone') placeholder="+44 7000 000000" @endif
            @if ($field->getMaxLength()) maxlength="{{ $field->getMaxLength() }}" @endif
            @if ($field->isRequired()) required @endif
            @if (isset($field->getClientValidationAttributes()['pattern'])) pattern="{{ $field->getClientValidationAttributes()['pattern'] }}" @endif>

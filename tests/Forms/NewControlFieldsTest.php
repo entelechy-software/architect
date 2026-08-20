@@ -8,8 +8,8 @@ use Entelechy\Architect\Forms\Fields\CurrencyField;
 use Entelechy\Architect\Forms\Fields\DateRangeField;
 use Entelechy\Architect\Forms\Fields\OtpField;
 use Entelechy\Architect\Forms\Fields\PercentageField;
-use Entelechy\Architect\Forms\Fields\PhoneField;
 use Entelechy\Architect\Forms\Fields\RatingField;
+use Entelechy\Architect\Forms\Input;
 use Entelechy\Architect\Tests\TestCase;
 
 class NewControlFieldsTest extends TestCase
@@ -48,14 +48,6 @@ class NewControlFieldsTest extends TestCase
         $this->assertContains('size:2', $rules);
     }
 
-    public function test_phone_field_rules(): void
-    {
-        $rules = PhoneField::make('mobile')->getRules();
-
-        $this->assertContains('string', $rules);
-        $this->assertContains('regex:/^\+?[1-9]\d{6,14}$/', $rules);
-    }
-
     public function test_otp_field_rules_use_configured_length(): void
     {
         $rules = OtpField::make('code')->length(4)->getRules();
@@ -78,7 +70,7 @@ class NewControlFieldsTest extends TestCase
         $this->assertSame('architect::forms.fields.currency', CurrencyField::make('x')->getViewName());
         $this->assertSame('architect::forms.fields.percentage', PercentageField::make('x')->getViewName());
         $this->assertSame('architect::forms.fields.date-range', DateRangeField::make('x')->getViewName());
-        $this->assertSame('architect::forms.fields.phone', PhoneField::make('x')->getViewName());
+        $this->assertSame('architect::forms.fields.text', Input::type('text')->name('x')->mask('phone')->getViewName());
         $this->assertSame('architect::forms.fields.otp', OtpField::make('x')->getViewName());
         $this->assertSame('architect::forms.fields.rating', RatingField::make('x')->getViewName());
     }

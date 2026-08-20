@@ -28,6 +28,8 @@ abstract class Field implements ArchitectField
 
     protected ?string $title = null;
 
+    protected ?string $mask = null;
+
     protected bool $required = false;
 
     protected ?string $placeholder = null;
@@ -76,6 +78,14 @@ abstract class Field implements ArchitectField
     {
         $clone = clone $this;
         $clone->title = $title;
+
+        return $clone;
+    }
+
+    public function mask(string $mask): static
+    {
+        $clone = clone $this;
+        $clone->mask = $mask;
 
         return $clone;
     }
@@ -237,6 +247,11 @@ abstract class Field implements ArchitectField
         return $this->title;
     }
 
+    public function getMask(): ?string
+    {
+        return $this->mask;
+    }
+
     public function isRequired(): bool
     {
         return $this->required;
@@ -285,6 +300,15 @@ abstract class Field implements ArchitectField
                     $this->dslRules
                 ),
             ];
+        }
+
+        if ($this->mask === 'phone') {
+            $rules[] = 'regex:/^\+?[1-9]\d{6,14}$/';
+        } elseif ($this->mask === 'sort_code') {
+            $rules[] = 'regex:/^\d{2}-\d{2}-\d{2}$/';
+        } elseif ($this->mask !== null && $this->mask !== 'regex') {
+            $pattern = preg_replace(['/9/', '/A/', '/\*/'], ['\d', '[A-Za-z]', '[A-Za-z0-9]'], preg_quote($this->mask, '/'));
+            $rules[] = "regex:/^{$pattern}$/";
         }
 
         return $rules;

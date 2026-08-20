@@ -31,6 +31,19 @@ class InputTest extends TestCase
         Input::type('unknown');
     }
 
+    public function test_masks_add_the_expected_validation_rule(): void
+    {
+        $this->assertContains(
+            'regex:/^\d{2}-\d{2}-\d{2}$/',
+            Input::type('text')->name('sort_code')->mask('sort_code')->getRules(),
+        );
+
+        $this->assertContains(
+            'regex:/^\+?[1-9]\d{6,14}$/',
+            Input::type('text')->name('phone')->mask('phone')->getRules(),
+        );
+    }
+
     public function test_form_requires_named_inputs(): void
     {
         $this->expectException(\LogicException::class);
