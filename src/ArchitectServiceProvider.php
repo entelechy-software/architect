@@ -37,7 +37,6 @@ use Entelechy\Architect\Forms\Fields\CascadingSelectField;
 use Entelechy\Architect\Forms\Fields\CheckboxField;
 use Entelechy\Architect\Forms\Fields\CheckboxList;
 use Entelechy\Architect\Forms\Fields\ColorPicker;
-use Entelechy\Architect\Forms\Fields\ComboboxField;
 use Entelechy\Architect\Forms\Fields\CronScheduleBuilderField;
 use Entelechy\Architect\Forms\Fields\CurrencyField;
 use Entelechy\Architect\Forms\Fields\Custom;
@@ -337,7 +336,6 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('date-range', DateRangeField::class, 'Date & Time', 'array', 'Start/end date range input.', Maturity::Beta) // plain text inputs; no flatpickr enhancement unlike date/datetime
             ->register('otp', OtpField::class, 'Formatted & Validated Text', 'string', 'Fixed-length numeric OTP/PIN input.', Maturity::Stable)
             ->register('rating', RatingField::class, 'Visual & Spatial', 'integer', 'Star/numeric rating input.', Maturity::Stable)
-            ->register('combobox', ComboboxField::class, 'Choice & Selection', 'string', 'Text input + dropdown, allows custom values.', Maturity::Stable)
             ->register('multi-select', MultiSelectField::class, 'Choice & Selection', 'array', 'Multi-value select with chip display.', Maturity::Stable)
             ->register('tree-select', TreeSelectField::class, 'Choice & Selection', 'string', 'Dropdown with hierarchical options.', Maturity::Stable)
             ->register('cascading-select', CascadingSelectField::class, 'Choice & Selection', 'string', 'Select whose options depend on another field.', Maturity::Stable)

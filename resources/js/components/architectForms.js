@@ -251,7 +251,7 @@ function architectColorPicker({ wireField, format = 'hex', withAlpha = false }) 
 
 /**
  * Backs text inputs with autocomplete options — free-text entry with filtered
- * suggestions. Unlike ComboboxField the
+ * suggestions. Unlike a constrained select, the
  * user isn't required to pick a suggestion; whatever they've typed commits
  * as-is, suggestions merely narrow/assist.
  *
