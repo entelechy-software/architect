@@ -57,7 +57,6 @@ use Entelechy\Architect\Forms\Fields\KanbanBoardField;
 use Entelechy\Architect\Forms\Fields\KeyValue;
 use Entelechy\Architect\Forms\Fields\LookupField;
 use Entelechy\Architect\Forms\Fields\MatrixInputField;
-use Entelechy\Architect\Forms\Fields\MeasurementField;
 use Entelechy\Architect\Forms\Fields\MentionEditorField;
 use Entelechy\Architect\Forms\Fields\MultiSelectField;
 use Entelechy\Architect\Forms\Fields\NaturalLanguageDateField;
@@ -336,7 +335,6 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('timezone', TimezoneField::class, 'Date & Time', 'string', 'Searchable IANA timezone picker.', Maturity::Beta) // renders a plain <select>, not actually searchable yet
             ->register('recurrence-builder', RecurrenceBuilderField::class, 'Date & Time', 'array', 'Structured recurrence rule builder.', Maturity::Stable)
             ->register('natural-language-date', NaturalLanguageDateField::class, 'Date & Time', 'string', 'Free-text date input for natural-language parsing.', Maturity::Stable)
-            ->register('measurement', MeasurementField::class, 'Numeric', 'array', 'Numeric input with a unit suffix.', Maturity::Stable)
             ->register('numeric-stepper', NumericStepperField::class, 'Numeric', 'integer', 'Numeric input with +/- stepper controls.', Maturity::Stable)
             ->register('password-strength', PasswordStrengthField::class, 'Formatted & Validated Text', 'string', 'Password input with live strength feedback.', Maturity::Stable)
             ->register('search-with-filters', SearchWithFiltersField::class, 'Formatted & Validated Text', 'array', 'Search input with structured filter chips.', Maturity::Stable)
