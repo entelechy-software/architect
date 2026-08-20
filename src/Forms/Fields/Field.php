@@ -26,6 +26,8 @@ abstract class Field implements ArchitectField
 
     protected string $label = '';
 
+    protected ?string $title = null;
+
     protected bool $required = false;
 
     protected ?string $placeholder = null;
@@ -51,11 +53,31 @@ abstract class Field implements ArchitectField
     /** @var array<int, Rule|string> */
     protected array $dslRules = [];
 
-    final public function __construct(protected readonly string $name) {}
+    final public function __construct(protected string $name = '') {}
 
     public static function make(string $name): static
     {
         return new static($name);
+    }
+
+    public function name(string $name): static
+    {
+        if ($name === '') {
+            throw new \InvalidArgumentException('Input names must not be empty.');
+        }
+
+        $clone = clone $this;
+        $clone->name = $name;
+
+        return $clone;
+    }
+
+    public function title(string $title): static
+    {
+        $clone = clone $this;
+        $clone->title = $title;
+
+        return $clone;
     }
 
     public function label(string $label): static
@@ -205,7 +227,14 @@ abstract class Field implements ArchitectField
 
     public function getLabel(): string
     {
-        return $this->label !== '' ? $this->label : str($this->name)->headline()->toString();
+        return $this->label !== ''
+            ? $this->label
+            : ($this->title ?? str($this->name)->headline()->toString());
+    }
+
+    public function getTitle(): ?string
+    {
+        return $this->title;
     }
 
     public function isRequired(): bool

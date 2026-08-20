@@ -21,6 +21,8 @@ interface ArchitectField extends StructureItem
 
     public function getLabel(): string;
 
+    public function getTitle(): ?string;
+
     public function isRequired(): bool;
 
     public function getPlaceholder(): ?string;

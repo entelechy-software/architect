@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Entelechy\Architect\Tests\Forms;
+
+use Entelechy\Architect\Forms\FormBuilder;
+use Entelechy\Architect\Forms\Input;
+use Entelechy\Architect\Forms\Fields\TextField;
+use Entelechy\Architect\Tests\TestCase;
+
+class InputTest extends TestCase
+{
+    public function test_type_creates_a_named_input(): void
+    {
+        $input = Input::type('text')
+            ->name('title')
+            ->title('Article title');
+
+        $this->assertInstanceOf(TextField::class, $input);
+        $this->assertSame('title', $input->getName());
+        $this->assertSame('Article title', $input->getTitle());
+        $this->assertSame('Article title', $input->getLabel());
+    }
+
+    public function test_unknown_type_lists_valid_types(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage("Unknown input type 'unknown'");
+
+        Input::type('unknown');
+    }
+
+    public function test_form_requires_named_inputs(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('Every input must declare a name()');
+
+        FormBuilder::make()->structure([
+            Input::type('text'),
+        ])->build();
+    }
+
+    public function test_form_rejects_duplicate_input_names(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage("Duplicate input name 'title'");
+
+        FormBuilder::make()->structure([
+            Input::type('text')->name('title'),
+            Input::type('textarea')->name('title'),
+        ])->build();
+    }
+}

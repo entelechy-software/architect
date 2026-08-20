@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms;
 
 use Closure;
+use Entelechy\Architect\Forms\Fields\Field;
 use Entelechy\Architect\Forms\Contracts\StructureItem;
 
 /**
@@ -174,6 +175,8 @@ final class FormBuilder
 
     public function build(): ArchitectFormDefinition
     {
+        $this->validateFieldNames();
+
         return new ArchitectFormDefinition(
             key: $this->formKey,
             structure: $this->structure,
@@ -189,5 +192,26 @@ final class FormBuilder
             onSaveFailure: $this->onSaveFailure,
             supersearchLabel: $this->supersearchLabel,
         );
+    }
+
+    private function validateFieldNames(): void
+    {
+        $names = [];
+
+        foreach ($this->structure as $item) {
+            if (! $item instanceof Field) {
+                continue;
+            }
+
+            if ($item->getName() === '') {
+                throw new \LogicException('Every input must declare a name() before the form is built.');
+            }
+
+            if (isset($names[$item->getName()])) {
+                throw new \LogicException("Duplicate input name '{$item->getName()}' in form structure.");
+            }
+
+            $names[$item->getName()] = true;
+        }
     }
 }
