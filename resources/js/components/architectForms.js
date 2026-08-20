@@ -250,8 +250,8 @@ function architectColorPicker({ wireField, format = 'hex', withAlpha = false }) 
 }
 
 /**
- * Backs AutocompleteField — free-text entry with filtered suggestions drawn
- * from options() (FORMS_FEATURE_PLAN.md Phase 3). Unlike ComboboxField the
+ * Backs text inputs with autocomplete options — free-text entry with filtered
+ * suggestions. Unlike ComboboxField the
  * user isn't required to pick a suggestion; whatever they've typed commits
  * as-is, suggestions merely narrow/assist.
  *

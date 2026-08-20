@@ -44,6 +44,19 @@ class InputTest extends TestCase
         );
     }
 
+    public function test_autocomplete_options_are_configured_on_a_text_input(): void
+    {
+        $input = Input::type('text')
+            ->name('city')
+            ->autocomplete(['ldn' => 'London', 'man' => 'Manchester']);
+
+        $this->assertTrue($input->hasAutocomplete());
+        $this->assertSame(
+            ['ldn' => 'London', 'man' => 'Manchester'],
+            $input->getAutocompleteOptions(static fn (string $field): mixed => null),
+        );
+    }
+
     public function test_form_requires_named_inputs(): void
     {
         $this->expectException(\LogicException::class);

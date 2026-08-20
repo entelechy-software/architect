@@ -26,7 +26,6 @@ use Entelechy\Architect\Forms\Fields\AnnotationField;
 use Entelechy\Architect\Forms\Fields\ApiRequestBuilderField;
 use Entelechy\Architect\Forms\Fields\AudioRecorderField;
 use Entelechy\Architect\Forms\Fields\AudioWaveformSelectionField;
-use Entelechy\Architect\Forms\Fields\AutocompleteField;
 use Entelechy\Architect\Forms\Fields\AvatarField;
 use Entelechy\Architect\Forms\Fields\BarcodeQrScannerField;
 use Entelechy\Architect\Forms\Fields\BlockEditor;
@@ -338,7 +337,6 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('date-range', DateRangeField::class, 'Date & Time', 'array', 'Start/end date range input.', Maturity::Beta) // plain text inputs; no flatpickr enhancement unlike date/datetime
             ->register('otp', OtpField::class, 'Formatted & Validated Text', 'string', 'Fixed-length numeric OTP/PIN input.', Maturity::Stable)
             ->register('rating', RatingField::class, 'Visual & Spatial', 'integer', 'Star/numeric rating input.', Maturity::Stable)
-            ->register('autocomplete', AutocompleteField::class, 'Choice & Selection', 'string', 'Text input with typeahead suggestions.', Maturity::Stable)
             ->register('combobox', ComboboxField::class, 'Choice & Selection', 'string', 'Text input + dropdown, allows custom values.', Maturity::Stable)
             ->register('multi-select', MultiSelectField::class, 'Choice & Selection', 'array', 'Multi-value select with chip display.', Maturity::Stable)
             ->register('tree-select', TreeSelectField::class, 'Choice & Selection', 'string', 'Dropdown with hierarchical options.', Maturity::Stable)

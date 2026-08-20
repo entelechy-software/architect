@@ -30,6 +30,9 @@ abstract class Field implements ArchitectField
 
     protected ?string $mask = null;
 
+    /** @var array<string|int, string>|Closure(Closure(string): mixed): array<string|int, string>|null */
+    protected array|Closure|null $autocompleteOptions = null;
+
     protected bool $required = false;
 
     protected ?string $placeholder = null;
@@ -86,6 +89,17 @@ abstract class Field implements ArchitectField
     {
         $clone = clone $this;
         $clone->mask = $mask;
+
+        return $clone;
+    }
+
+    /**
+     * @param  array<string|int, string>|Closure(Closure(string): mixed): array<string|int, string>  $options
+     */
+    public function autocomplete(array|Closure $options): static
+    {
+        $clone = clone $this;
+        $clone->autocompleteOptions = $options;
 
         return $clone;
     }
@@ -250,6 +264,21 @@ abstract class Field implements ArchitectField
     public function getMask(): ?string
     {
         return $this->mask;
+    }
+
+    public function hasAutocomplete(): bool
+    {
+        return $this->autocompleteOptions !== null;
+    }
+
+    /** @return array<string|int, string> */
+    public function getAutocompleteOptions(Closure $get): array
+    {
+        if ($this->autocompleteOptions instanceof Closure) {
+            return ($this->autocompleteOptions)($get);
+        }
+
+        return $this->autocompleteOptions ?? [];
     }
 
     public function isRequired(): bool
