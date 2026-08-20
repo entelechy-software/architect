@@ -6,9 +6,7 @@ namespace Entelechy\Architect\Tests\Forms;
 
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\Fields\DialKnobField;
-use Entelechy\Architect\Forms\Fields\GeographicBoundaryField;
 use Entelechy\Architect\Forms\Fields\HierarchicalCheckboxTreeField;
-use Entelechy\Architect\Forms\Fields\MapLocationField;
 use Entelechy\Architect\Forms\Fields\PasswordStrengthField;
 use Entelechy\Architect\Forms\Fields\RankingField;
 use Entelechy\Architect\Forms\Fields\SortableListField;
@@ -98,29 +96,6 @@ class Wave1FieldIntegrationTest extends TestCase
         $this->assertSame(42.5, DialKnobFormDefinition::$savedData['gain']);
     }
 
-    public function test_map_location_field_round_trips_a_coordinate_pair(): void
-    {
-        $coords = ['lat' => 51.5074, 'lng' => -0.1278];
-
-        Livewire::test(FormEngine::class, ['definitionClass' => MapLocationFormDefinition::class])
-            ->set('formData.location', $coords)
-            ->call('submit')
-            ->assertHasNoErrors();
-
-        $this->assertSame($coords, MapLocationFormDefinition::$savedData['location']);
-    }
-
-    public function test_geographic_boundary_field_round_trips_a_geojson_like_shape(): void
-    {
-        $shape = ['type' => 'Circle', 'coordinates' => [51.5074, -0.1278], 'radius' => 500];
-
-        Livewire::test(FormEngine::class, ['definitionClass' => GeographicBoundaryFormDefinition::class])
-            ->set('formData.area', $shape)
-            ->call('submit')
-            ->assertHasNoErrors();
-
-        $this->assertSame($shape, GeographicBoundaryFormDefinition::$savedData['area']);
-    }
 }
 
 final class PasswordStrengthFormDefinition implements ProvidesFormDefinition
@@ -205,40 +180,3 @@ final class DialKnobFormDefinition implements ProvidesFormDefinition
     }
 }
 
-final class MapLocationFormDefinition implements ProvidesFormDefinition
-{
-    /** @var array<string, mixed> */
-    public static array $savedData = [];
-
-    public static function definition(): ArchitectFormDefinition
-    {
-        return FormBuilder::make('wave1-map-location')
-            ->structure([
-                MapLocationField::make('location')
-                    ->providerScriptUrl('https://example.test/map-provider.js'),
-            ])
-            ->saveUsing(function (array $data) {
-                self::$savedData = $data;
-            })
-            ->build();
-    }
-}
-
-final class GeographicBoundaryFormDefinition implements ProvidesFormDefinition
-{
-    /** @var array<string, mixed> */
-    public static array $savedData = [];
-
-    public static function definition(): ArchitectFormDefinition
-    {
-        return FormBuilder::make('wave1-geographic-boundary')
-            ->structure([
-                GeographicBoundaryField::make('area')
-                    ->providerScriptUrl('https://example.test/boundary-provider.js'),
-            ])
-            ->saveUsing(function (array $data) {
-                self::$savedData = $data;
-            })
-            ->build();
-    }
-}

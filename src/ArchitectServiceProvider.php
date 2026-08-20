@@ -48,7 +48,6 @@ use Entelechy\Architect\Forms\Fields\DualListboxField;
 use Entelechy\Architect\Forms\Fields\DurationField;
 use Entelechy\Architect\Forms\Fields\EntityPickerField;
 use Entelechy\Architect\Forms\Fields\FileUpload;
-use Entelechy\Architect\Forms\Fields\GeographicBoundaryField;
 use Entelechy\Architect\Forms\Fields\GradientEditorField;
 use Entelechy\Architect\Forms\Fields\Hidden;
 use Entelechy\Architect\Forms\Fields\HierarchicalCheckboxTreeField;
@@ -57,7 +56,6 @@ use Entelechy\Architect\Forms\Fields\IntegerField;
 use Entelechy\Architect\Forms\Fields\KanbanBoardField;
 use Entelechy\Architect\Forms\Fields\KeyValue;
 use Entelechy\Architect\Forms\Fields\LookupField;
-use Entelechy\Architect\Forms\Fields\MapLocationField;
 use Entelechy\Architect\Forms\Fields\MatrixInputField;
 use Entelechy\Architect\Forms\Fields\MeasurementField;
 use Entelechy\Architect\Forms\Fields\MentionEditorField;
@@ -342,8 +340,6 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('numeric-stepper', NumericStepperField::class, 'Numeric', 'integer', 'Numeric input with +/- stepper controls.', Maturity::Stable)
             ->register('password-strength', PasswordStrengthField::class, 'Formatted & Validated Text', 'string', 'Password input with live strength feedback.', Maturity::Stable)
             ->register('search-with-filters', SearchWithFiltersField::class, 'Formatted & Validated Text', 'array', 'Search input with structured filter chips.', Maturity::Stable)
-            ->register('map-location', MapLocationField::class, 'Visual & Spatial', 'array', 'Map-based location picker.', Maturity::Stable)
-            ->register('geographic-boundary', GeographicBoundaryField::class, 'Visual & Spatial', 'array', 'Draws a boundary on a map.', Maturity::Stable)
             ->register('gradient-editor', GradientEditorField::class, 'Visual & Spatial', 'array', 'Multi-stop colour gradient editor.', Maturity::Stable)
             ->register('signature-pad', SignaturePadField::class, 'Visual & Spatial', 'string', 'Canvas-based signature capture.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
             ->register('annotation', AnnotationField::class, 'Visual & Spatial', 'array', 'Draws bounding boxes/polygons/labels over an image.', Maturity::Stable)

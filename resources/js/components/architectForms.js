@@ -970,119 +970,6 @@ function architectInputMask({ wireField, mask = null }) {
 }
 
 /**
- * Backs MapLocationField — a generic, vendor-agnostic adapter (same shape
- * as the boundary adapter below): the mapping provider (Leaflet, Google
- * Maps, Mapbox, ...) is a host-app concern, not a package dependency.
- * Loads providerScriptUrl as a <script> tag, then expects that script to
- * expose a `window.ArchitectMapProvider.mount(el, options, onLocationChange)`
- * contract: `options` carries `defaultZoom` and the field's current value
- * (`{ lat, lng }` or null) as `initial`, and `onLocationChange({ lat, lng })`
- * is called by the provider whenever the picked location changes.
- */
-function architectMapLocation({ wireField, providerScriptUrl = null, defaultZoom = 12 }) {
-    return {
-        status: '',
-
-        init() {
-            if (!providerScriptUrl) {
-                this.status = 'Map location has no providerScriptUrl configured.';
-
-                return;
-            }
-
-            const existing = document.querySelector(`script[src="${providerScriptUrl}"]`);
-
-            if (existing) {
-                existing.dataset.loaded === 'true' ? this.mount() : existing.addEventListener('load', () => this.mount());
-
-                return;
-            }
-
-            const script = document.createElement('script');
-            script.src = providerScriptUrl;
-            script.onload = () => {
-                script.dataset.loaded = 'true';
-                this.mount();
-            };
-            script.onerror = () => {
-                this.status = 'Failed to load the map provider script.';
-            };
-            document.head.appendChild(script);
-        },
-
-        mount() {
-            if (!window.ArchitectMapProvider || typeof window.ArchitectMapProvider.mount !== 'function') {
-                this.status = 'Loaded provider script does not implement window.ArchitectMapProvider.mount().';
-
-                return;
-            }
-
-            const initial = this.$wire.get(wireField) || null;
-
-            window.ArchitectMapProvider.mount(this.$refs.map, { defaultZoom, initial }, (coords) => {
-                this.$wire.set(wireField, coords);
-            });
-        },
-    };
-}
-
-/**
- * Backs GeographicBoundaryField — same generic, vendor-agnostic adapter
- * shape as architectMapLocation above. Loads providerScriptUrl as a
- * <script> tag, then expects that script to expose a
- * `window.ArchitectBoundaryProvider.mount(el, options, onBoundaryChange)`
- * contract: `options` carries the field's current value (a GeoJSON-like
- * `{ type, coordinates }` or null) as `initial`, and `onBoundaryChange(shape)`
- * is called by the provider whenever the drawn boundary changes.
- */
-function architectGeographicBoundary({ wireField, providerScriptUrl = null }) {
-    return {
-        status: '',
-
-        init() {
-            if (!providerScriptUrl) {
-                this.status = 'Geographic boundary has no providerScriptUrl configured.';
-
-                return;
-            }
-
-            const existing = document.querySelector(`script[src="${providerScriptUrl}"]`);
-
-            if (existing) {
-                existing.dataset.loaded === 'true' ? this.mount() : existing.addEventListener('load', () => this.mount());
-
-                return;
-            }
-
-            const script = document.createElement('script');
-            script.src = providerScriptUrl;
-            script.onload = () => {
-                script.dataset.loaded = 'true';
-                this.mount();
-            };
-            script.onerror = () => {
-                this.status = 'Failed to load the boundary provider script.';
-            };
-            document.head.appendChild(script);
-        },
-
-        mount() {
-            if (!window.ArchitectBoundaryProvider || typeof window.ArchitectBoundaryProvider.mount !== 'function') {
-                this.status = 'Loaded provider script does not implement window.ArchitectBoundaryProvider.mount().';
-
-                return;
-            }
-
-            const initial = this.$wire.get(wireField) || null;
-
-            window.ArchitectBoundaryProvider.mount(this.$refs.map, { initial }, (shape) => {
-                this.$wire.set(wireField, shape);
-            });
-        },
-    };
-}
-
-/**
  * Backs KanbanBoardField — drag-between-columns board (ARCHITECT_IMPROVEMENT_PLAN.md
  * Phase 1 Wave 2). Uses SortableJS (per the Wave 2 dependency policy table)
  * since, unlike Wave 1's single-list Ranking/SortableList, this needs
@@ -2533,8 +2420,6 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectCheckboxTree', architectCheckboxTree);
     Alpine.data('architectDialKnob', architectDialKnob);
     Alpine.data('architectInputMask', architectInputMask);
-    Alpine.data('architectMapLocation', architectMapLocation);
-    Alpine.data('architectGeographicBoundary', architectGeographicBoundary);
     Alpine.data('architectKanbanBoard', architectKanbanBoard);
     Alpine.data('architectImageComparisonSlider', architectImageComparisonSlider);
     Alpine.data('architectGradientEditor', architectGradientEditor);
