@@ -60,7 +60,6 @@ use Entelechy\Architect\Forms\Fields\DualListboxField;
 use Entelechy\Architect\Forms\Fields\DurationField;
 use Entelechy\Architect\Forms\Fields\EntityPickerField;
 use Entelechy\Architect\Forms\Fields\FileUpload;
-use Entelechy\Architect\Forms\Fields\FormulaExpressionEditorField;
 use Entelechy\Architect\Forms\Fields\GeographicBoundaryField;
 use Entelechy\Architect\Forms\Fields\GradientEditorField;
 use Entelechy\Architect\Forms\Fields\Hidden;
@@ -74,7 +73,6 @@ use Entelechy\Architect\Forms\Fields\KeyValue;
 use Entelechy\Architect\Forms\Fields\LookupField;
 use Entelechy\Architect\Forms\Fields\MapLocationField;
 use Entelechy\Architect\Forms\Fields\MaskedInputField;
-use Entelechy\Architect\Forms\Fields\MathEquationEditorField;
 use Entelechy\Architect\Forms\Fields\MatrixInputField;
 use Entelechy\Architect\Forms\Fields\MeasurementField;
 use Entelechy\Architect\Forms\Fields\MentionEditorField;
@@ -395,8 +393,6 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('document-scanner', DocumentScannerField::class, 'File & Media', 'string', 'Camera-based document edge detection and cleanup.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
             ->register('barcode-qr-scanner', BarcodeQrScannerField::class, 'File & Media', 'string', 'Barcode/QR-code scanner.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
             ->register('audio-waveform-selection', AudioWaveformSelectionField::class, 'Visual & Spatial', 'array', 'Selects a segment of an audio waveform.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
-            ->register('formula-expression-editor', FormulaExpressionEditorField::class, 'Text & Structured Text', 'string', 'Formula/expression editor with field references.', Maturity::Stable)
-            ->register('math-equation-editor', MathEquationEditorField::class, 'Text & Structured Text', 'string', 'Visual math equation editor.', Maturity::Stable)
             ->register('mention-editor', MentionEditorField::class, 'Text & Structured Text', 'string', 'Rich text editor supporting @mentions.', Maturity::Stable)
             ->register('template-editor', TemplateEditorField::class, 'Text & Structured Text', 'string', 'Text editor with {{ variable }} placeholders.', Maturity::Stable)
             ->register('block-editor', BlockEditor::class, 'Structural', 'array', 'Full page/layout builder (extends Builder).', Maturity::Stable)

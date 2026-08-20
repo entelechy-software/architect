@@ -670,15 +670,6 @@
 .arch-regex-builder-tester__sample mark { background: var(--arch-color-warning); color: #000; }
 .arch-regex-builder-tester__groups { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); @apply mt-1; }
 
-/* Formula expression editor */
-.arch-formula-expression-editor__fields { @apply flex flex-wrap gap-1 mb-2; }
-.arch-formula-expression-editor__preview { @apply mt-2 p-2 text-sm; font-family: var(--arch-font-family-mono); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); }
-.arch-formula-expression-editor__token { background: var(--arch-color-primary-muted); border-radius: 0.2rem; padding: 0 0.2rem; }
-
-/* Math equation editor */
-.arch-math-equation-editor__palette { @apply flex flex-wrap gap-1 mb-2; }
-.arch-math-equation-editor__preview { @apply mt-2 p-2 text-sm; font-family: var(--arch-font-family-mono); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); background: var(--arch-color-surface-alt); }
-
 /* Query builder */
 .arch-query-builder__group { border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); @apply p-3 mb-2; }
 .arch-query-builder__group-toolbar { @apply flex items-center gap-2 mb-2; }

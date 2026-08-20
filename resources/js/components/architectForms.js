@@ -1945,95 +1945,6 @@ function architectRegexTester({ wireField, sampleText = '' }) {
 }
 
 /**
- * Backs FormulaExpressionEditorField — bespoke input + field-reference
- * chip insertion + live highlighting of recognized field names
- * (ARCHITECT_IMPROVEMENT_PLAN.md Phase 1 Wave 4). Deliberately no
- * third-party expression-editor library per the dependency policy
- * table: evaluation is a host-app concern, this field only builds the
- * raw expression string.
- *
- * @param {Object}          options
- * @param {string}          options.wireField
- * @param {Array<string>}   options.availableFields
- */
-function architectFormulaExpressionEditor({ wireField, availableFields = [] }) {
-    return {
-        init() {
-            const value = this.$wire.get(wireField) ?? '';
-            this.$refs.input.value = value;
-            this.renderPreview(value);
-        },
-
-        onInput(value) {
-            this.$wire.set(wireField, value);
-            this.renderPreview(value);
-        },
-
-        insertField(name) {
-            const input = this.$refs.input;
-            const start = input.selectionStart ?? input.value.length;
-            const end = input.selectionEnd ?? input.value.length;
-            input.value = input.value.slice(0, start) + name + input.value.slice(end);
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-            this.onInput(input.value);
-        },
-
-        renderPreview(value) {
-            const escaped = value.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-
-            if (availableFields.length === 0) {
-                this.$refs.preview.innerHTML = escaped;
-
-                return;
-            }
-
-            const sorted = [...availableFields].sort((a, b) => b.length - a.length);
-            const pattern = new RegExp(`\\b(${sorted.map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g');
-            this.$refs.preview.innerHTML = escaped.replace(pattern, (match) => `<span class="arch-formula-expression-editor__token">${match}</span>`);
-        },
-    };
-}
-
-/**
- * Backs MathEquationEditorField — lightweight LaTeX snippet palette +
- * raw-string editing (ARCHITECT_IMPROVEMENT_PLAN.md Phase 1 Wave 4).
- * Deliberately vanilla, no MathQuill: the real npm `mathquill` package
- * hard-depends on jQuery 1.x, which conflicts with this codebase's
- * lightweight/no-legacy-dependency policy. The field's value is just
- * the resulting LaTeX string (visual rendering, if desired, is a
- * host-app concern via KaTeX/MathJax).
- *
- * @param {Object} options
- * @param {string} options.wireField
- */
-function architectMathEquationEditor({ wireField }) {
-    return {
-        value: '',
-
-        init() {
-            this.value = this.$wire.get(wireField) ?? '';
-            this.$refs.editor.value = this.value;
-        },
-
-        onInput(value) {
-            this.value = value;
-            this.$wire.set(wireField, value);
-        },
-
-        insert(snippet, cursorOffset = 0) {
-            const input = this.$refs.editor;
-            const start = input.selectionStart ?? input.value.length;
-            const end = input.selectionEnd ?? input.value.length;
-            input.value = input.value.slice(0, start) + snippet + input.value.slice(end);
-            const caret = start + snippet.length + cursorOffset;
-            input.focus();
-            input.setSelectionRange(caret, caret);
-            this.onInput(input.value);
-        },
-    };
-}
-
-/**
  * Backs QueryBuilderField — recursive nested AND/OR condition-group
  * builder (ARCHITECT_IMPROVEMENT_PLAN.md Phase 1 Wave 4). Value shape:
  * {operator: 'and'|'or', conditions: Array<Condition|Group>}. Bespoke
@@ -2903,8 +2814,6 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectTemplateEditor', architectTemplateEditor);
     Alpine.data('architectMentionEditor', architectMentionEditor);
     Alpine.data('architectRegexTester', architectRegexTester);
-    Alpine.data('architectFormulaExpressionEditor', architectFormulaExpressionEditor);
-    Alpine.data('architectMathEquationEditor', architectMathEquationEditor);
     Alpine.data('architectQueryBuilder', architectQueryBuilder);
     Alpine.data('architectRulesWorkflowBuilder', architectRulesWorkflowBuilder);
     Alpine.data('architectSchemaDrivenObjectEditor', architectSchemaDrivenObjectEditor);

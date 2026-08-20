@@ -7,8 +7,6 @@ namespace Entelechy\Architect\Tests\Forms;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\Fields\CronScheduleBuilderField;
 use Entelechy\Architect\Forms\Fields\DataMappingField;
-use Entelechy\Architect\Forms\Fields\FormulaExpressionEditorField;
-use Entelechy\Architect\Forms\Fields\MathEquationEditorField;
 use Entelechy\Architect\Forms\Fields\NodeGraphEditorField;
 use Entelechy\Architect\Forms\Fields\QueryBuilderField;
 use Entelechy\Architect\Forms\Fields\RoleBuilderField;
@@ -39,26 +37,6 @@ class Wave4FieldIntegrationTest extends TestCase
         parent::setUp();
 
         Config::set('app.key', 'base64:'.base64_encode(random_bytes(32)));
-    }
-
-    public function test_formula_expression_editor_field_round_trips_an_expression_string(): void
-    {
-        Livewire::test(FormEngine::class, ['definitionClass' => FormulaExpressionEditorFormDefinition::class])
-            ->set('formData.formula', '(total - discount) * tax_rate')
-            ->call('submit')
-            ->assertHasNoErrors();
-
-        $this->assertSame('(total - discount) * tax_rate', FormulaExpressionEditorFormDefinition::$savedData['formula']);
-    }
-
-    public function test_math_equation_editor_field_round_trips_a_latex_string(): void
-    {
-        Livewire::test(FormEngine::class, ['definitionClass' => MathEquationEditorFormDefinition::class])
-            ->set('formData.equation', '\\frac{a}{b} + \\sqrt{c}')
-            ->call('submit')
-            ->assertHasNoErrors();
-
-        $this->assertSame('\\frac{a}{b} + \\sqrt{c}', MathEquationEditorFormDefinition::$savedData['equation']);
     }
 
     public function test_query_builder_field_round_trips_nested_condition_groups(): void
@@ -179,38 +157,6 @@ class Wave4FieldIntegrationTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertSame($role, RoleBuilderFormDefinition::$savedData['role']);
-    }
-}
-
-final class FormulaExpressionEditorFormDefinition implements ProvidesFormDefinition
-{
-    /** @var array<string, mixed> */
-    public static array $savedData = [];
-
-    public static function definition(): ArchitectFormDefinition
-    {
-        return FormBuilder::make('wave4-formula-expression-editor')
-            ->structure([FormulaExpressionEditorField::make('formula')->availableFields(['total', 'discount', 'tax_rate'])])
-            ->saveUsing(function (array $data) {
-                self::$savedData = $data;
-            })
-            ->build();
-    }
-}
-
-final class MathEquationEditorFormDefinition implements ProvidesFormDefinition
-{
-    /** @var array<string, mixed> */
-    public static array $savedData = [];
-
-    public static function definition(): ArchitectFormDefinition
-    {
-        return FormBuilder::make('wave4-math-equation-editor')
-            ->structure([MathEquationEditorField::make('equation')])
-            ->saveUsing(function (array $data) {
-                self::$savedData = $data;
-            })
-            ->build();
     }
 }
 
