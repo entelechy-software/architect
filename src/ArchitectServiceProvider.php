@@ -21,18 +21,12 @@ use Entelechy\Architect\Contracts\TenantResolver;
 use Entelechy\Architect\Forms\Contracts\WizardDraftStore;
 use Entelechy\Architect\Forms\ControlRegistry;
 use Entelechy\Architect\Forms\Drafts\CacheWizardDraftStore;
-use Entelechy\Architect\Forms\Fields\AddressAutocompleteField;
 use Entelechy\Architect\Forms\Fields\AnnotationField;
 use Entelechy\Architect\Forms\Fields\ApiRequestBuilderField;
-use Entelechy\Architect\Forms\Fields\AudioRecorderField;
-use Entelechy\Architect\Forms\Fields\AudioWaveformSelectionField;
 use Entelechy\Architect\Forms\Fields\AvatarField;
-use Entelechy\Architect\Forms\Fields\BarcodeQrScannerField;
 use Entelechy\Architect\Forms\Fields\BlockEditor;
 use Entelechy\Architect\Forms\Fields\Builder;
 use Entelechy\Architect\Forms\Fields\ButtonGroupField;
-use Entelechy\Architect\Forms\Fields\CameraCaptureField;
-use Entelechy\Architect\Forms\Fields\CanvasManipulationField;
 use Entelechy\Architect\Forms\Fields\CascadingSelectField;
 use Entelechy\Architect\Forms\Fields\CheckboxField;
 use Entelechy\Architect\Forms\Fields\CheckboxList;
@@ -51,8 +45,6 @@ use Entelechy\Architect\Forms\Fields\DependencyBuilderField;
 use Entelechy\Architect\Forms\Fields\DialKnobField;
 use Entelechy\Architect\Forms\Fields\DiffMergeField;
 use Entelechy\Architect\Forms\Fields\DisplayField;
-use Entelechy\Architect\Forms\Fields\DocumentScannerField;
-use Entelechy\Architect\Forms\Fields\DrawingSketchField;
 use Entelechy\Architect\Forms\Fields\DualListboxField;
 use Entelechy\Architect\Forms\Fields\DurationField;
 use Entelechy\Architect\Forms\Fields\EntityPickerField;
@@ -79,7 +71,6 @@ use Entelechy\Architect\Forms\Fields\OtpField;
 use Entelechy\Architect\Forms\Fields\PasswordStrengthField;
 use Entelechy\Architect\Forms\Fields\PercentageField;
 use Entelechy\Architect\Forms\Fields\PermissionMatrixField;
-use Entelechy\Architect\Forms\Fields\PostalCodeLookupField;
 use Entelechy\Architect\Forms\Fields\QueryBuilderField;
 use Entelechy\Architect\Forms\Fields\Radio;
 use Entelechy\Architect\Forms\Fields\RankingField;
@@ -106,7 +97,6 @@ use Entelechy\Architect\Forms\Fields\TimezoneField;
 use Entelechy\Architect\Forms\Fields\Toggle;
 use Entelechy\Architect\Forms\Fields\ToggleButtons;
 use Entelechy\Architect\Forms\Fields\TreeSelectField;
-use Entelechy\Architect\Forms\Fields\VideoRecorderField;
 use Entelechy\Architect\Forms\Fields\YesNoUnknownField;
 use Entelechy\Architect\Forms\FormKeyRegistry;
 use Entelechy\Architect\Forms\Livewire\FormEngine;
@@ -353,8 +343,6 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('measurement', MeasurementField::class, 'Numeric', 'array', 'Numeric input with a unit suffix.', Maturity::Stable)
             ->register('numeric-stepper', NumericStepperField::class, 'Numeric', 'integer', 'Numeric input with +/- stepper controls.', Maturity::Stable)
             ->register('password-strength', PasswordStrengthField::class, 'Formatted & Validated Text', 'string', 'Password input with live strength feedback.', Maturity::Stable)
-            ->register('address-autocomplete', AddressAutocompleteField::class, 'Formatted & Validated Text', 'array', 'Address search resolving to a structured address.', Maturity::Planned) // address-lookup provider not yet chosen — see ARCHITECT_IMPROVEMENT_PLAN.md
-            ->register('postal-code-lookup', PostalCodeLookupField::class, 'Formatted & Validated Text', 'array', 'Postcode lookup with address selection.', Maturity::Planned) // address-lookup provider not yet chosen — see ARCHITECT_IMPROVEMENT_PLAN.md
             ->register('search-with-filters', SearchWithFiltersField::class, 'Formatted & Validated Text', 'array', 'Search input with structured filter chips.', Maturity::Stable)
             ->register('avatar', AvatarField::class, 'File & Media', 'string', 'Avatar upload with circular preview and initials fallback.', Maturity::Stable)
             ->register('image-cropper', ImageCropperField::class, 'File & Media', 'string', 'Image upload with in-browser crop/rotate/zoom.', Maturity::Stable)
@@ -363,8 +351,6 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('gradient-editor', GradientEditorField::class, 'Visual & Spatial', 'array', 'Multi-stop colour gradient editor.', Maturity::Stable)
             ->register('signature-pad', SignaturePadField::class, 'Visual & Spatial', 'string', 'Canvas-based signature capture.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
             ->register('annotation', AnnotationField::class, 'Visual & Spatial', 'array', 'Draws bounding boxes/polygons/labels over an image.', Maturity::Stable)
-            ->register('drawing-sketch', DrawingSketchField::class, 'Visual & Spatial', 'string', 'Free-hand drawing/sketch canvas.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
-            ->register('canvas-manipulation', CanvasManipulationField::class, 'Visual & Spatial', 'array', 'Drag/resize/rotate objects on a canvas.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
             ->register('dial-knob', DialKnobField::class, 'Visual & Spatial', 'decimal', 'Rotational dial/knob control.', Maturity::Stable)
             ->register('matrix-input', MatrixInputField::class, 'Visual & Spatial', 'array', 'Survey-style response grid.', Maturity::Stable)
             ->register('sortable-list', SortableListField::class, 'Structural', 'array', 'Drag-to-reorder list.', Maturity::Stable)
@@ -373,12 +359,6 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('relationship-picker', RelationshipPickerField::class, 'Relationships & Lookup', 'array', 'Links this record to another record/event/entity.', Maturity::Stable)
             ->register('timeline-editor', TimelineEditorField::class, 'Visual & Spatial', 'array', 'Timeline editor for labelled segments.', Maturity::Stable)
             ->register('image-comparison-slider', ImageComparisonSliderField::class, 'Visual & Spatial', 'decimal', 'Draggable divider comparing two images.', Maturity::Stable)
-            ->register('camera-capture', CameraCaptureField::class, 'File & Media', 'string', 'Photo capture via the device camera.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
-            ->register('audio-recorder', AudioRecorderField::class, 'File & Media', 'string', 'Audio recording via the device microphone.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
-            ->register('video-recorder', VideoRecorderField::class, 'File & Media', 'string', 'Video recording via camera + microphone.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
-            ->register('document-scanner', DocumentScannerField::class, 'File & Media', 'string', 'Camera-based document edge detection and cleanup.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
-            ->register('barcode-qr-scanner', BarcodeQrScannerField::class, 'File & Media', 'string', 'Barcode/QR-code scanner.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
-            ->register('audio-waveform-selection', AudioWaveformSelectionField::class, 'Visual & Spatial', 'array', 'Selects a segment of an audio waveform.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
             ->register('mention-editor', MentionEditorField::class, 'Text & Structured Text', 'string', 'Rich text editor supporting @mentions.', Maturity::Stable)
             ->register('template-editor', TemplateEditorField::class, 'Text & Structured Text', 'string', 'Text editor with {{ variable }} placeholders.', Maturity::Stable)
             ->register('block-editor', BlockEditor::class, 'Structural', 'array', 'Full page/layout builder (extends Builder).', Maturity::Stable)
