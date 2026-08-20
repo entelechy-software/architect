@@ -1835,10 +1835,8 @@ function architectTemplateEditor({ wireField, availableVariables = [] }) {
 }
 
 /**
- * Backs MentionEditorField — @mention autocomplete via Tribute.js (per
- * the Wave 2 dependency policy table: headless-style, you render/style
- * the suggestion menu) over a contenteditable div
- * (ARCHITECT_IMPROVEMENT_PLAN.md Phase 1 Wave 2). Expects
+ * Backs MentionEditorField — @mention autocomplete via Tribute.js over a
+ * native single-line input. Expects
  * mentionableUrl's JSON response as `[{key, value}, ...]` (Tribute's
  * native shape).
  *
@@ -1849,10 +1847,12 @@ function architectTemplateEditor({ wireField, availableVariables = [] }) {
 function architectMentionEditor({ wireField, mentionableUrl = null }) {
     return {
         init() {
-            const editor = this.$refs.editor;
-            editor.innerHTML = this.$wire.get(wireField) ?? '';
+            const input = this.$refs.input;
+            input.value = this.$wire.get(wireField) ?? '';
 
             const tribute = new Tribute({
+                menuContainer: this.$el,
+                positionMenu: false,
                 values: (text, cb) => {
                     if (!mentionableUrl) {
                         cb([]);
@@ -1866,10 +1866,10 @@ function architectMentionEditor({ wireField, mentionableUrl = null }) {
                         .catch(() => cb([]));
                 },
             });
-            tribute.attach(editor);
+            tribute.attach(input);
 
-            editor.addEventListener('input', () => this.$wire.set(wireField, editor.innerHTML));
-            editor.addEventListener('tribute-replaced', () => this.$wire.set(wireField, editor.innerHTML));
+            input.addEventListener('input', () => this.$wire.set(wireField, input.value));
+            input.addEventListener('tribute-replaced', () => this.$wire.set(wireField, input.value));
         },
     };
 }

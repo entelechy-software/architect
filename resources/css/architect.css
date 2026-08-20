@@ -663,7 +663,11 @@
 .arch-template-editor__token--unknown { background: var(--arch-color-danger); color: #fff; border-radius: 0.2rem; padding: 0 0.2rem; }
 
 /* Mention editor */
-.arch-mention-editor__content { min-height: 4rem; @apply p-2; border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); }
+.arch-mention-editor { position: relative; }
+.arch-mention-editor .tribute-container { position: absolute !important; top: calc(100% + 0.25rem) !important; right: auto !important; bottom: auto !important; left: 0 !important; z-index: var(--arch-z-dropdown); min-width: 100%; max-height: 14rem; overflow-y: auto; background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); box-shadow: var(--arch-shadow-md); }
+.tribute-container ul { margin: 0; padding: 0.25rem 0; list-style: none; }
+.tribute-container li { padding: 0.5rem 0.75rem; font-size: var(--arch-font-size-sm); color: var(--arch-color-text); cursor: pointer; }
+.tribute-container li.highlight { background: var(--arch-color-primary-muted); color: var(--arch-color-primary-dark); }
 
 /* Regex builder/tester */
 .arch-regex-builder-tester__sample { @apply mt-2 p-2 text-sm; font-family: var(--arch-font-family-mono); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); white-space: pre-wrap; }

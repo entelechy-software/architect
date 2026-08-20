@@ -3,6 +3,6 @@
     <div class="arch-mention-editor"
          wire:ignore
          x-data="architectMentionEditor({ wireField: 'formData.{{ $field->getName() }}', mentionableUrl: @js($field->getMentionableUrl()) })">
-        <div class="arch-mention-editor__content" x-ref="editor" contenteditable="true"></div>
+        <input type="text" class="arch-input" x-ref="input">
     </div>
 </x-architect::field-wrapper>
