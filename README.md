@@ -129,6 +129,10 @@ public function definition(): array
 
 ## Features
 
+### Date ranges and timezones
+
+`DateRangeField` and `DateTimeRangeField` use calendar pickers and store arrays with `start` and `end` keys, formatted as `d/m/Y` or `d/m/Y H:i`, respectively. Both endpoints must be valid and ordered. `DateRangeField::minDate()` and `maxDate()` take inclusive `Y-m-d` bounds. `TimezoneField` offers a searchable IANA timezone list and validates selections on the server.
+
 - **Tables** — sortable, filterable, searchable, exportable, bulk actions, permissions, row actions
 - **Forms** — 28 field types, conditional logic, autosave, wizard builder, repeaters
 - **Navigation** — tab-based SPA navigation with dynamic tabs

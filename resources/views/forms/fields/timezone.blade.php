@@ -1,9 +1,11 @@
 @php /** @var \Entelechy\Architect\Forms\Fields\TimezoneField $field */ @endphp
 <x-architect::field-wrapper :field="$field">
-    <select id="field-{{ $field->getName() }}" class="arch-select" wire:model="formData.{{ $field->getName() }}">
-        <option value="">{{ __('Select timezone…') }}</option>
+    <input id="field-{{ $field->getName() }}" class="arch-input" type="text"
+           list="field-{{ $field->getName() }}-timezones" placeholder="{{ __('Search timezones…') }}"
+           wire:model="formData.{{ $field->getName() }}" @disabled($field->isDisabled($get))>
+    <datalist id="field-{{ $field->getName() }}-timezones">
         @foreach ($field->getTimezones() as $tz)
-            <option value="{{ $tz }}">{{ $tz }}</option>
+            <option value="{{ $tz }}"></option>
         @endforeach
-    </select>
+    </datalist>
 </x-architect::field-wrapper>

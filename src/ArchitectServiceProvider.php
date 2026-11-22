@@ -318,7 +318,7 @@ class ArchitectServiceProvider extends ServiceProvider
         $registry
             ->register('currency', CurrencyField::class, 'Numeric', 'decimal', 'Currency amount input.', Maturity::Stable)
             ->register('percentage', PercentageField::class, 'Numeric', 'decimal', 'Percentage input.', Maturity::Stable)
-            ->register('date-range', DateRangeField::class, 'Date & Time', 'array', 'Start/end date range input.', Maturity::Beta) // plain text inputs; no flatpickr enhancement unlike date/datetime
+            ->register('date-range', DateRangeField::class, 'Date & Time', 'array', 'Start/end date range input.', Maturity::Stable)
             ->register('otp', OtpField::class, 'Formatted & Validated Text', 'string', 'Fixed-length numeric OTP/PIN input.', Maturity::Stable)
             ->register('rating', RatingField::class, 'Visual & Spatial', 'integer', 'Star/numeric rating input.', Maturity::Stable)
             ->register('multi-select', MultiSelectField::class, 'Choice & Selection', 'array', 'Multi-value select with chip display.', Maturity::Stable)
@@ -330,9 +330,9 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('segmented-control', SegmentedControlField::class, 'Choice & Selection', 'string', 'Small exclusive choice set as a segmented control.', Maturity::Stable)
             ->register('button-group', ButtonGroupField::class, 'Choice & Selection', 'string', 'Single-select button group.', Maturity::Stable)
             ->register('yes-no-unknown', YesNoUnknownField::class, 'Choice & Selection', 'string', 'Tri-state yes/no/unknown control.', Maturity::Stable)
-            ->register('datetime-range', DateTimeRangeField::class, 'Date & Time', 'array', 'Start/end date+time range input.', Maturity::Beta) // plain text inputs; no flatpickr enhancement unlike date/datetime
+            ->register('datetime-range', DateTimeRangeField::class, 'Date & Time', 'array', 'Start/end date+time range input.', Maturity::Stable)
             ->register('duration', DurationField::class, 'Date & Time', 'integer', 'Duration input in minutes.', Maturity::Stable)
-            ->register('timezone', TimezoneField::class, 'Date & Time', 'string', 'Searchable IANA timezone picker.', Maturity::Beta) // renders a plain <select>, not actually searchable yet
+            ->register('timezone', TimezoneField::class, 'Date & Time', 'string', 'Searchable IANA timezone picker.', Maturity::Stable)
             ->register('recurrence-builder', RecurrenceBuilderField::class, 'Date & Time', 'array', 'Structured recurrence rule builder.', Maturity::Stable)
             ->register('natural-language-date', NaturalLanguageDateField::class, 'Date & Time', 'string', 'Free-text date input for natural-language parsing.', Maturity::Stable)
             ->register('numeric-stepper', NumericStepperField::class, 'Numeric', 'integer', 'Numeric input with +/- stepper controls.', Maturity::Stable)

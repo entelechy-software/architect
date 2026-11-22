@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Fields;
 
+use Entelechy\Architect\Forms\Validation\DateRange;
+
 /**
  * Date + time range input — Wave B (FORMS_FEATURE_PLAN.md Phase 3).
  *
- * Value shape: ['start' => 'd/m/Y H:i', 'end' => 'd/m/Y H:i']. See
- * DateRangeField's docblock for the same nested-validation limitation.
+ * Value shape: ['start' => 'd/m/Y H:i', 'end' => 'd/m/Y H:i'].
  */
 class DateTimeRangeField extends Field
 {
@@ -22,6 +23,7 @@ class DateTimeRangeField extends Field
         $rules = parent::getRules();
         $rules[] = 'array';
         $rules[] = 'size:2';
+        $rules[] = new DateRange('d/m/Y H:i');
 
         return $rules;
     }

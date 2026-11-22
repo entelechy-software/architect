@@ -12,6 +12,7 @@ import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
+import { architectDateRange } from './dateRange.js';
 
 /**
  * Drag state for the FileUpload dropzone. The actual upload is handled by
@@ -2401,6 +2402,7 @@ function architectAnnotation({ wireField, imageUrl = null }) {
 }
 
 export function registerArchitectForms(Alpine) {
+    Alpine.data('architectDateRange', architectDateRange);
     Alpine.data('architectCharCount', architectCharCount);
     Alpine.data('architectFileUpload', architectFileUpload);
     Alpine.data('architectCombobox', architectCombobox);
