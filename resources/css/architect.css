@@ -550,7 +550,34 @@
 
 /* Tags input */
 .arch-tags-input { @apply flex flex-col; gap: var(--arch-gap-sm); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); @apply p-2; }
-.arch-tags-input__tags { @apply flex flex-wrap gap-1; }
+.arch-tags-input__tags { @apply flex flex-wrap; gap: var(--arch-gap-sm); }
+.arch-tags-input__tag {
+    @apply inline-flex items-center gap-2 py-1 pl-3 pr-1 text-sm font-medium;
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid var(--arch-color-border);
+    border-radius: var(--arch-radius-md);
+    background: var(--arch-color-primary-muted);
+    color: var(--arch-color-text);
+}
+.arch-tags-input__tag-label { min-width: 0; overflow-wrap: anywhere; }
+.arch-tags-input__remove {
+    @apply inline-flex items-center justify-center shrink-0;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--arch-radius-full);
+    background: transparent;
+    color: inherit;
+    font-size: var(--arch-font-size-lg);
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color var(--arch-transition), color var(--arch-transition);
+}
+.arch-tags-input__remove:hover { background: var(--arch-color-danger-muted); color: var(--arch-color-danger); }
+.arch-tags-input__remove:focus-visible { outline: 2px solid var(--arch-color-focus-ring); outline-offset: 2px; box-shadow: 0 0 0 2px var(--arch-color-focus-ring); }
+[data-theme="dark"] .arch-tags-input__tag { background: var(--arch-color-surface-alt); }
 
 /* Key/value */
 .arch-key-value { @apply flex flex-col; gap: var(--arch-gap-sm); }

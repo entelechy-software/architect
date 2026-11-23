@@ -6,11 +6,16 @@
             suggestions: @js($field->getSuggestions()),
             allowCreate: {{ $field->getAllowCreate() ? 'true' : 'false' }},
          })">
-        <div class="arch-tags-input__tags">
+        <div class="arch-tags-input__tags" wire:ignore>
             <template x-for="(tag, index) in tags" :key="index">
-                <span class="arch-badge" data-color="primary" data-variant="soft">
-                    <span x-text="tag"></span>
-                    <button type="button" @click="removeTag(index)">&times;</button>
+                <span class="arch-tags-input__tag">
+                    <span class="arch-tags-input__tag-label" x-text="tag"></span>
+                    <button type="button"
+                            class="arch-tags-input__remove"
+                            :aria-label="@js(__('Remove tag: ')) + tag"
+                            @click="removeTag(index)">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </span>
             </template>
         </div>

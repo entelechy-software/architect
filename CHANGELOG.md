@@ -7,6 +7,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+
+- Tags input chips now have rounded, padded styling, clearer spacing, wrapping for long labels, and accessible remove buttons with hover and keyboard-focus states. Role builder exception tags use the same styling.
+
 ### Removed
 
 - **MeasurementField** — removed the numeric-with-unit composite control from the consolidated input taxonomy. Deleted its PHP class/view, registry entry, playground recipe, numeric-category documentation, and static catalog row. Registered control count: 73 → 72 (69 → 68 Stable; 4 non-Stable unchanged).
