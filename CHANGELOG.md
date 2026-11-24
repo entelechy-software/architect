@@ -9,6 +9,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Dual listbox options can be double-clicked to move them to the opposite pane; single-click highlighting and arrow-button transfers remain available.
+
 - Toggle button groups fit their options instead of stretching across the field, with theme-aware text, hover and keyboard-focus states, and accessible selection indicators.
 
 - Toggle field labels now appear above the control and are associated with the switch; the current on/off state remains inline beside it.

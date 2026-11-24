@@ -1431,7 +1431,19 @@ function architectDualListbox({ wireField, options = {}, availableLabel = 'Avail
             this.highlighted = this.highlighted.includes(key)
                 ? this.highlighted.filter((k) => k !== key)
                 : [...this.highlighted, key];
-            this.render();
+            for (const pane of [this.$refs.available, this.$refs.selected]) {
+                pane.querySelectorAll('.arch-dual-listbox__item').forEach((item) => {
+                    item.dataset.highlighted = String(this.highlighted.includes(item.dataset.key));
+                });
+            }
+        },
+
+        moveKey(key) {
+            this.selectedKeys = this.selectedKeys.includes(key)
+                ? this.selectedKeys.filter((selected) => selected !== key)
+                : [...this.selectedKeys, key];
+            this.highlighted = this.highlighted.filter((highlighted) => highlighted !== key);
+            this.sync();
         },
 
         moveToSelected() {
@@ -1459,9 +1471,11 @@ function architectDualListbox({ wireField, options = {}, availableLabel = 'Avail
             keys.forEach((key) => {
                 const item = document.createElement('div');
                 item.className = 'arch-dual-listbox__item';
+                item.dataset.key = key;
                 item.dataset.highlighted = String(this.highlighted.includes(key));
                 item.textContent = options[key] ?? key;
                 item.addEventListener('click', () => this.toggleHighlight(key));
+                item.addEventListener('dblclick', () => this.moveKey(key));
                 pane.appendChild(item);
             });
 
