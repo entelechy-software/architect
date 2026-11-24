@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Key/value row removal uses the standard outlined danger button rather than plain text styling.
 - Numeric stepper controls keep the decrement button, input, and increment button on one row, including on narrow screens.
 - Decimal inputs limit typed and pasted fractional digits to `->decimals(...)`, announce adjustments, and reject excess precision during server-side validation.
 - Integer inputs enforce configured numeric bounds using the shared percentage/currency behavior and announce any adjustment.

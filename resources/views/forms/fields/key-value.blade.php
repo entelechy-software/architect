@@ -9,7 +9,7 @@
             <div class="arch-key-value__row">
                 <input type="text" class="arch-input" x-model="row.key">
                 <input type="text" class="arch-input" x-model="row.value">
-                <button type="button" class="arch-repeater__remove" @click="remove(index)">{{ __('Remove') }}</button>
+                <button type="button" class="arch-button" data-variant="outline" data-color="danger" data-size="sm" @click="remove(index)">{{ __('Remove') }}</button>
             </div>
         </template>
         <button type="button" class="arch-button" data-variant="outline" data-color="primary" data-size="sm" @click="add()">
