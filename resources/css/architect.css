@@ -473,6 +473,11 @@
 .arch-toggle-buttons__item[data-active="true"] { background: var(--arch-color-primary); color: #fff; }
 .arch-toggle-buttons__item:focus-visible { outline: 2px solid var(--arch-color-focus-ring); outline-offset: -3px; box-shadow: inset 0 0 0 2px var(--arch-color-focus-ring); }
 
+/* Numeric stepper */
+.arch-numeric-stepper { display: flex; align-items: stretch; gap: var(--arch-gap-sm); min-width: 0; width: 100%; }
+.arch-numeric-stepper > .arch-button { flex: none; min-width: 2.5rem; }
+.arch-numeric-stepper > .arch-input { flex: 1 1 0; min-width: 0; width: 0; }
+
 /* Slider */
 .arch-slider { @apply flex items-center gap-3; }
 .arch-slider__input { flex: 1; accent-color: var(--arch-color-primary); }
