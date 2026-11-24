@@ -5,7 +5,7 @@
  */
 @endphp
 <x-architect::field-wrapper :field="$field">
-    <div class="arch-toggle-buttons" x-data="{
+    <div class="arch-toggle-buttons" role="group" aria-label="{{ $field->getLabel() }}" x-data="{
             multi: {{ $field->isMultiple() ? 'true' : 'false' }},
             value: $wire.entangle('formData.{{ $field->getName() }}'),
             isActive(v) { return this.multi ? (this.value ?? []).includes(v) : this.value === v; },
@@ -21,8 +21,9 @@
         @foreach ($field->getOptions($get) as $value => $optionLabel)
             <button type="button"
                     class="arch-toggle-buttons__item"
-                    :data-active="isActive('{{ $value }}')"
-                    @click="toggle('{{ $value }}')">
+                    :data-active="isActive(@js((string) $value))"
+                    :aria-pressed="isActive(@js((string) $value)) ? 'true' : 'false'"
+                    @click="toggle(@js((string) $value))">
                 {{ $optionLabel }}
             </button>
         @endforeach
