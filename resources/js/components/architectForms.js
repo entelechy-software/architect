@@ -68,6 +68,42 @@ function architectCombobox({ url, multi = false, wireField }) {
         selected: multi ? [] : null,
         selectedLabel: '',
         _debounce: null,
+        _positionDropdown: null,
+
+        init() {
+            this._positionDropdown = () => this.positionDropdown();
+            window.addEventListener('resize', this._positionDropdown);
+            window.addEventListener('scroll', this._positionDropdown, true);
+        },
+
+        destroy() {
+            clearTimeout(this._debounce);
+            window.removeEventListener('resize', this._positionDropdown);
+            window.removeEventListener('scroll', this._positionDropdown, true);
+        },
+
+        syncDropdown() {
+            const dropdown = this.$refs.dropdown;
+            if (this.open) {
+                if (!dropdown.matches(':popover-open')) dropdown.showPopover();
+                this.positionDropdown();
+            } else if (dropdown.matches(':popover-open')) {
+                dropdown.hidePopover();
+            }
+        },
+
+        positionDropdown() {
+            if (!this.open) return;
+            const trigger = this.$refs.trigger.getBoundingClientRect();
+            const dropdown = this.$refs.dropdown;
+            const below = window.innerHeight - trigger.bottom - 8;
+            const above = trigger.top - 8;
+            const height = Math.min(300, Math.max(below, above));
+            dropdown.style.width = `${trigger.width}px`;
+            dropdown.style.maxHeight = `${Math.max(0, height)}px`;
+            dropdown.style.left = `${Math.max(0, Math.min(trigger.left, window.innerWidth - trigger.width))}px`;
+            dropdown.style.top = `${below >= Math.min(300, above) ? trigger.bottom + 4 : Math.max(4, trigger.top - dropdown.offsetHeight - 4)}px`;
+        },
 
         get hasValue() {
             return multi ? this.selected.length > 0 : this.selected !== null;

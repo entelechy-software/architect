@@ -19,6 +19,7 @@
          })"
          @click.outside="closeDropdown()">
         <button type="button"
+                x-ref="trigger"
                 class="arch-combobox__trigger"
                 :class="{ open }"
                 @click="toggleDropdown()"
@@ -26,11 +27,13 @@
                 aria-haspopup="listbox">
             <span class="arch-combobox__value" x-show="hasValue" x-text="selectedLabel"></span>
             <span class="arch-combobox__placeholder" x-show="!hasValue">{{ $field->getPlaceholder() ?? '— Select —' }}</span>
-            <span class="arch-combobox__clear" x-show="hasValue" @click.stop="clear()">&times;</span>
             <span class="arch-combobox__chevron"></span>
+            <span class="arch-combobox__clear" x-show="hasValue" @click.stop="clear()">&times;</span>
         </button>
 
-        <div class="arch-combobox__dropdown" x-show="open" x-transition role="listbox">
+        <div class="arch-combobox__dropdown" x-ref="dropdown" popover="manual"
+             x-effect="open; $nextTick(() => syncDropdown())" role="listbox"
+             @keydown.escape.stop.prevent="closeDropdown(); $refs.trigger.focus()">
             <input x-ref="search"
                    type="text"
                    class="arch-combobox__search"
