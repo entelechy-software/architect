@@ -9,6 +9,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Toggle field labels now appear above the control and are associated with the switch; the current on/off state remains inline beside it.
+
 - Tags input chips now have rounded, padded styling, clearer spacing, wrapping for long labels, and accessible remove buttons with hover and keyboard-focus states. Role builder exception tags use the same styling.
 
 ### Removed

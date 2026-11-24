@@ -1,25 +1,17 @@
 @php /** @var \Entelechy\Architect\Forms\Fields\Toggle $field */ @endphp
-<div class="arch-field" data-type="toggle">
+<x-architect::field-wrapper :field="$field">
     <div class="arch-toggle" x-data="{ on: $wire.entangle('formData.{{ $field->getName() }}') }">
-        <label class="arch-toggle__row">
+        <div class="arch-toggle__row">
             <button type="button"
+                    id="field-{{ $field->getName() }}"
                     class="arch-toggle__switch"
                     role="switch"
-                    :aria-checked="on"
+                    :aria-checked="on ? 'true' : 'false'"
                     :data-on="on"
                     @click="on = !on">
                 <span class="arch-toggle__thumb"></span>
             </button>
-            <span class="arch-toggle__label" x-text="on ? '{{ $field->getOnLabel() }}' : '{{ $field->getOffLabel() }}'"></span>
-        </label>
-        <span class="arch-field__label">{{ $field->getLabel() }}</span>
+            <span class="arch-toggle__label" x-text="on ? @js($field->getOnLabel()) : @js($field->getOffLabel())"></span>
+        </div>
     </div>
-
-    @if ($field->getHint() !== null)
-        <div class="arch-field__hint">{{ $field->getHint() }}</div>
-    @endif
-
-    @error('formData.' . $field->getName())
-        <div class="arch-field__error">{{ $message }}</div>
-    @enderror
-</div>
+</x-architect::field-wrapper>
