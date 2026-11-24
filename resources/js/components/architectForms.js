@@ -2177,7 +2177,10 @@ function architectDataMapping({ wireField, sourceFields = [], destinationFields 
 
                 const removeBtn = document.createElement('button');
                 removeBtn.type = 'button';
-                removeBtn.className = 'arch-repeater__remove';
+                removeBtn.className = 'arch-button';
+                removeBtn.dataset.variant = 'outline';
+                removeBtn.dataset.color = 'danger';
+                removeBtn.dataset.size = 'sm';
                 removeBtn.textContent = 'Remove';
                 removeBtn.addEventListener('click', () => {
                     this.rows.splice(index, 1);

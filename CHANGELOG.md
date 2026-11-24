@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Data mapping row removal uses the standard outlined danger button.
 - Key/value row removal uses the standard outlined danger button rather than plain text styling.
 - Numeric stepper controls keep the decrement button, input, and increment button on one row, including on narrow screens.
 - Decimal inputs limit typed and pasted fractional digits to `->decimals(...)`, announce adjustments, and reject excess precision during server-side validation.
