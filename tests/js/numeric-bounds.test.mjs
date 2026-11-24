@@ -43,3 +43,17 @@ test('minimum enforcement allows partial editing and respects custom and negativ
     bounds.enforce(belowZero);
     assert.equal(belowZero.value, '0');
 });
+
+test('currency preserves decimal amounts and does not invent missing bounds', () => {
+    const bounds = architectNumericBounds({ minMessage: 'Minimum', maxMessage: 'Maximum' });
+    const unlimited = input('1000000.25', '0', '');
+    bounds.enforce(unlimited, true);
+    assert.equal(unlimited.value, '1000000.25');
+    const unboundedNegative = input('-10.25', '', '');
+    bounds.enforce(unboundedNegative, true);
+    assert.equal(unboundedNegative.value, '-10.25');
+    const capped = input('250.76', '0', '250.75');
+    bounds.enforce(capped);
+    assert.equal(capped.value, '250.75');
+    assert.equal(bounds.message, 'Maximum');
+});

@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Currency inputs use the same accessible minimum/maximum enforcement as percentage inputs, while preserving unbounded amounts when no limit is configured.
 - Percentage inputs enforce their configured maximum during typing and paste, and their minimum when editing finishes, with an accessible explanation when a value is adjusted. Server-side bounds validation remains in place.
 - Dual listbox options can be double-clicked to move them to the opposite pane; single-click highlighting and arrow-button transfers remain available.
 

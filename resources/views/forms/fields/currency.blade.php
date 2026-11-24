@@ -1,14 +1,23 @@
 @php /** @var \Entelechy\Architect\Forms\Fields\CurrencyField $field */ @endphp
 <x-architect::field-wrapper :field="$field">
-    <div class="arch-input-group">
-        <span class="arch-input-group__prefix">{{ $field->getCurrency() }}</span>
-        <input type="number"
-               id="field-{{ $field->getName() }}"
-               class="arch-input"
-               step="{{ $field->getDecimals() > 0 ? '0.' . str_repeat('0', $field->getDecimals() - 1) . '1' : '1' }}"
-               wire:model="formData.{{ $field->getName() }}"
-               @if ($field->getPlaceholder() !== null) placeholder="{{ $field->getPlaceholder() }}" @endif
-               @if ($field->getMin() !== null) min="{{ $field->getMin() }}" @endif
-               @if ($field->getMax() !== null) max="{{ $field->getMax() }}" @endif>
+    <div x-data="architectNumericBounds({
+        minMessage: @js(__('Minimum value is :min.', ['min' => $field->getMin()])),
+        maxMessage: @js(__('Maximum value is :max.', ['max' => $field->getMax()])),
+    })">
+        <div class="arch-input-group">
+            <span class="arch-input-group__prefix">{{ $field->getCurrency() }}</span>
+            <input type="number"
+                   id="field-{{ $field->getName() }}"
+                   class="arch-input"
+                   step="{{ $field->getDecimals() > 0 ? '0.' . str_repeat('0', $field->getDecimals() - 1) . '1' : '1' }}"
+                   wire:model="formData.{{ $field->getName() }}"
+                   @input.capture="enforce($event.target)"
+                   @change.capture="enforce($event.target, true)"
+                   aria-describedby="field-{{ $field->getName() }}-bounds"
+                   @if ($field->getPlaceholder() !== null) placeholder="{{ $field->getPlaceholder() }}" @endif
+                   @if ($field->getMin() !== null) min="{{ $field->getMin() }}" @endif
+                   @if ($field->getMax() !== null) max="{{ $field->getMax() }}" @endif>
+        </div>
+        <span id="field-{{ $field->getName() }}-bounds" class="arch-field__hint" role="status" x-text="message"></span>
     </div>
 </x-architect::field-wrapper>
