@@ -1,9 +1,18 @@
 @php /** @var \Entelechy\Architect\Forms\Fields\DecimalField $field */ @endphp
 <x-architect::field-wrapper :field="$field">
-    <input type="number"
-           id="field-{{ $field->getName() }}"
-           class="arch-input"
-           step="{{ $field->getStep() }}"
-           wire:model="formData.{{ $field->getName() }}"
-           @if ($field->getPlaceholder() !== null) placeholder="{{ $field->getPlaceholder() }}" @endif>
+    <div x-data="architectNumericBounds({
+        decimals: {{ $field->getDecimals() }},
+        precisionMessage: @js(__('Use at most :places decimal places.', ['places' => $field->getDecimals()])),
+    })">
+        <input type="number"
+               id="field-{{ $field->getName() }}"
+               class="arch-input"
+               step="{{ $field->getStep() }}"
+               wire:model="formData.{{ $field->getName() }}"
+               @input.capture="enforce($event.target)"
+               @change.capture="enforce($event.target, true)"
+               aria-describedby="field-{{ $field->getName() }}-precision"
+               @if ($field->getPlaceholder() !== null) placeholder="{{ $field->getPlaceholder() }}" @endif>
+        <span id="field-{{ $field->getName() }}-precision" class="arch-field__hint" role="status" x-text="message"></span>
+    </div>
 </x-architect::field-wrapper>

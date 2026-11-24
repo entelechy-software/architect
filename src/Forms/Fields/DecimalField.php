@@ -41,6 +41,7 @@ class DecimalField extends Field
     {
         $rules = parent::getRules();
         $rules[] = 'numeric';
+        $rules[] = "decimal:0,{$this->decimals}";
 
         return $rules;
     }

@@ -9,6 +9,26 @@ function input(value, min = '0', max = '100') {
     return { value, min, max, get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); } };
 }
 
+test('decimal precision trims excess digits without floating-point rounding', () => {
+    const component = architectNumericBounds({ decimals: 2, precisionMessage: 'Two places' });
+    for (const [value, expected] of [['1.234', '1.23'], ['-1.239', '-1.23'], ['1.005', '1.00'], ['0.000', '0.00'], ['.123', '0.12'], ['1e-3', '0.00'], ['1e-999999', '0.00'], ['0e999999', '0.00'], ['1.234e2', '123.4']]) {
+        const field = input(value, '', '');
+        component.enforce(field);
+        assert.equal(field.value, expected);
+        assert.equal(component.message, 'Two places');
+    }
+    for (const value of ['', '1', '1.2', '1.23']) {
+        const field = input(value, '', '');
+        component.enforce(field);
+        assert.equal(field.value, value);
+        assert.equal(component.message, '');
+    }
+    const integer = architectNumericBounds({ decimals: 0, precisionMessage: 'Whole number' });
+    const field = input('1.99', '', '');
+    integer.enforce(field);
+    assert.equal(field.value, '1');
+});
+
 test('typing and paste cannot leave a percentage above its maximum', () => {
     const bounds = architectNumericBounds({ minMessage: 'Minimum', maxMessage: 'Maximum' });
     for (const value of ['101', '123456', '1e3']) {

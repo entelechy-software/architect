@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Decimal inputs limit typed and pasted fractional digits to `->decimals(...)`, announce adjustments, and reject excess precision during server-side validation.
 - Integer inputs enforce configured numeric bounds using the shared percentage/currency behavior and announce any adjustment.
 - Currency inputs use the same accessible minimum/maximum enforcement as percentage inputs, while preserving unbounded amounts when no limit is configured.
 - Percentage inputs enforce their configured maximum during typing and paste, and their minimum when editing finishes, with an accessible explanation when a value is adjusted. Server-side bounds validation remains in place.
