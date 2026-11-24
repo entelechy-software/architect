@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Percentage inputs enforce their configured maximum during typing and paste, and their minimum when editing finishes, with an accessible explanation when a value is adjusted. Server-side bounds validation remains in place.
 - Dual listbox options can be double-clicked to move them to the opposite pane; single-click highlighting and arrow-button transfers remain available.
 
 - Toggle button groups fit their options instead of stretching across the field, with theme-aware text, hover and keyboard-focus states, and accessible selection indicators.

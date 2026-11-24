@@ -1,0 +1,45 @@
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const source = await readFile(new URL('../../resources/js/components/numericBounds.js', import.meta.url), 'utf8');
+const { architectNumericBounds } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+
+function input(value, min = '0', max = '100') {
+    return { value, min, max, get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); } };
+}
+
+test('typing and paste cannot leave a percentage above its maximum', () => {
+    const bounds = architectNumericBounds({ minMessage: 'Minimum', maxMessage: 'Maximum' });
+    for (const value of ['101', '123456', '1e3']) {
+        const field = input(value);
+        bounds.enforce(field);
+        assert.equal(field.value, '100');
+        assert.equal(bounds.message, 'Maximum');
+    }
+    for (const value of ['', '0', '99.5', '100']) {
+        const field = input(value);
+        bounds.enforce(field);
+        assert.equal(field.value, value);
+        assert.equal(bounds.message, '');
+    }
+});
+
+test('minimum enforcement allows partial editing and respects custom and negative bounds', () => {
+    const bounds = architectNumericBounds({ minMessage: 'Minimum', maxMessage: 'Maximum' });
+    const field = input('1', '10', '50.5');
+    bounds.enforce(field);
+    assert.equal(field.value, '1');
+    bounds.enforce(field, true);
+    assert.equal(field.value, '10');
+    assert.equal(bounds.message, 'Minimum');
+    const negative = input('-15', '-20', '-5');
+    bounds.enforce(negative);
+    assert.equal(negative.value, '-15');
+    const overflow = input('51', '10', '50.5');
+    bounds.enforce(overflow);
+    assert.equal(overflow.value, '50.5');
+    const belowZero = input('-1');
+    bounds.enforce(belowZero);
+    assert.equal(belowZero.value, '0');
+});
