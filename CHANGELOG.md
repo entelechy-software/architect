@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Lookup clear controls align to the far-right edge of the input.
 - Lookup dropdowns render in the browser top layer to escape clipping containers, reposition on scrolling/resizing, and close with Escape.
 - Data mapping row removal uses the standard outlined danger button.
 - Key/value row removal uses the standard outlined danger button rather than plain text styling.

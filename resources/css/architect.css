@@ -488,7 +488,7 @@
 .arch-combobox__trigger { @apply w-full px-3 py-2 text-sm text-left flex items-center justify-between gap-2; background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); }
 .arch-combobox[data-invalid="true"] .arch-combobox__trigger { border-color: var(--arch-color-danger); }
 .arch-combobox__placeholder { color: var(--arch-color-text-muted); }
-.arch-combobox__clear { color: var(--arch-color-text-muted); }
+.arch-combobox__clear { margin-inline-start: auto; flex: none; color: var(--arch-color-text-muted); }
 .arch-combobox__dropdown { position: absolute; top: 100%; left: 0; right: 0; z-index: var(--arch-z-dropdown); background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); box-shadow: var(--arch-shadow-md); margin-top: 0.25rem; }
 .arch-combobox__dropdown[popover] { position: fixed; inset: auto; margin: 0; padding: 0; overflow-y: auto; color: var(--arch-color-text); }
 .arch-combobox__search { @apply w-full px-3 py-2 text-sm; border: none; border-bottom: 1px solid var(--arch-color-border); }
