@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Diff/merge now works: its resolution map starts empty instead of `null`, so choosing the current or incoming value is saved instead of failing silently.
 - API request builder now works: its value starts on the displayed HTTP method with empty URL and body instead of `null`, which made every edit fail silently.
 - Recurrence builder now works: its value starts on the displayed frequency with empty interval and end date instead of `null`, which made every edit fail silently.
 - Node graph editor toolbar no longer squashes the **Add node** button: the node-type select has a fixed sensible width and the button keeps its size on one line.

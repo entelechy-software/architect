@@ -48,6 +48,19 @@ class DiffMergeField extends Field
         return $this->incoming;
     }
 
+    /**
+     * Livewire cannot set nested keys (formData.bio.title) on a null parent, so the
+     * resolution map (row key => 'current'|'incoming') starts empty: nothing is chosen yet.
+     *
+     * @return array<string, mixed>
+     */
+    public function getDefault(): mixed
+    {
+        $default = parent::getDefault();
+
+        return is_array($default) ? $default : [];
+    }
+
     public function getViewName(): string
     {
         return 'architect::forms.fields.diff-merge';
