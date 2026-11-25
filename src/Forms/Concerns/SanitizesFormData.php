@@ -6,6 +6,8 @@ namespace Entelechy\Architect\Forms\Concerns;
 
 use Entelechy\Architect\Forms\Contracts\StructureItem;
 use Entelechy\Architect\Forms\FieldAccess;
+use Entelechy\Architect\Forms\Fields\RichEditor;
+use Entelechy\Architect\Forms\Support\HtmlSanitizer;
 
 /**
  * Server-side anti-tamper enforcement for form submission (Phase 1 security
@@ -26,6 +28,8 @@ use Entelechy\Architect\Forms\FieldAccess;
  *   just shouldn't have been editable for this state.
  * - Fields gated by ->permission() the current user lacks: never rendered or
  *   loaded (see FieldAccess), and any submitted value is dropped.
+ * - RichEditor HTML: reduced to an allow-list of tags/attributes (see HtmlSanitizer), so a
+ *   tampered payload cannot smuggle script or event handlers into stored markup.
  * - Undeclared keys: when $allowedKeys is supplied, any top-level key the
  *   client introduced that was not present when the server mounted the form
  *   (declared fields, fill() data, restored drafts) is dropped, so a user
@@ -73,6 +77,14 @@ trait SanitizesFormData
                 } else {
                     unset($formData[$name]);
                 }
+
+                continue;
+            }
+
+            // The editor's HTML is rendered back as markup, but the browser can send any string
+            // in its place, so only an allow-list of tags and attributes is kept.
+            if ($field instanceof RichEditor && is_string($formData[$name] ?? null)) {
+                $formData[$name] = HtmlSanitizer::clean($formData[$name]);
             }
         }
 
