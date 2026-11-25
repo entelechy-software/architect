@@ -806,6 +806,149 @@ function architectRichEditor({ wireField, toolbar = [] }) {
 }
 
 /**
+ * Applies typed or pasted text to the digit boxes of a segmented OTP field. Non-digits are ignored;
+ * several digits (a paste or an SMS autofill) spread across the following boxes. An empty string
+ * clears the box. Returns the new digits and the box that should take focus next.
+ *
+ * @param {Array<string>} digits
+ * @param {number}        index
+ * @param {string}        text
+ * @returns {{digits: Array<string>, focus: number}}
+ */
+function architectOtpApply(digits, index, text) {
+    const length = digits.length;
+    const next = [...digits];
+    const chars = String(text ?? '').replace(/\D/g, '').split('').filter(Boolean);
+
+    if (chars.length === 0) {
+        next[index] = '';
+
+        return { digits: next, focus: index };
+    }
+
+    chars.slice(0, length - index).forEach((char, offset) => {
+        next[index + offset] = char;
+    });
+
+    return { digits: next, focus: Math.min(index + chars.length, length - 1) };
+}
+
+/**
+ * Where a key press on an OTP box should move focus: Backspace in an empty box clears and steps back,
+ * arrows move one box, Home/End jump to the ends. Null for keys the box handles itself.
+ *
+ * @param {string}        key
+ * @param {number}        index
+ * @param {Array<string>} digits
+ * @returns {{focus: number, clearPrevious?: boolean}|null}
+ */
+function architectOtpKey(key, index, digits) {
+    const last = digits.length - 1;
+
+    switch (key) {
+        case 'Backspace':
+            return digits[index] === '' && index > 0 ? { focus: index - 1, clearPrevious: true } : null;
+        case 'ArrowLeft':
+            return { focus: Math.max(0, index - 1) };
+        case 'ArrowRight':
+            return { focus: Math.min(last, index + 1) };
+        case 'Home':
+            return { focus: 0 };
+        case 'End':
+            return { focus: last };
+        default:
+            return null;
+    }
+}
+
+/**
+ * Backs OtpField::segmented() — one box per digit with auto-advance, backspace, arrow keys, paste and
+ * optional submit once complete. Events are delegated from the group element.
+ *
+ * @param {Object}  options
+ * @param {string}  options.wireField
+ * @param {number}  options.length
+ * @param {boolean} options.submitOnComplete
+ */
+function architectOtp({ wireField, length = 6, submitOnComplete = false }) {
+    return {
+        digits: Array.from({ length }, () => ''),
+
+        init() {
+            // $el resolves to the element running the current handler, so keep the group element.
+            this.groupEl = this.$el;
+            const stored = String(this.$wire.get(wireField) ?? '').replace(/\D/g, '');
+            this.digits = Array.from({ length }, (_, i) => stored[i] ?? '');
+            this.paint();
+        },
+
+        boxes() {
+            return Array.from(this.groupEl.querySelectorAll('[data-otp-index]'));
+        },
+
+        indexOf(event) {
+            const index = Number(event.target?.dataset?.otpIndex);
+
+            return Number.isInteger(index) ? index : null;
+        },
+
+        paint() {
+            this.boxes().forEach((box, i) => { box.value = this.digits[i]; });
+        },
+
+        commit() {
+            const value = this.digits.join('');
+            this.$wire.set(wireField, value);
+
+            if (submitOnComplete && value.length === length) {
+                this.$wire.submit();
+            }
+        },
+
+        apply(index, text) {
+            const result = architectOtpApply(this.digits, index, text);
+            this.digits = result.digits;
+            this.paint();
+            this.boxes()[result.focus]?.focus();
+            this.commit();
+        },
+
+        onInput(event) {
+            const index = this.indexOf(event);
+            if (index === null) return;
+
+            this.apply(index, event.target.value);
+        },
+
+        onPaste(event) {
+            const index = this.indexOf(event);
+            if (index === null) return;
+
+            event.preventDefault();
+            this.apply(index, event.clipboardData?.getData('text') ?? '');
+        },
+
+        onKey(event) {
+            const index = this.indexOf(event);
+            if (index === null) return;
+
+            const move = architectOtpKey(event.key, index, this.digits);
+            if (move === null) return;
+
+            event.preventDefault();
+
+            if (move.clearPrevious) {
+                this.digits[move.focus] = '';
+                this.paint();
+                this.commit();
+            }
+
+            this.boxes()[move.focus]?.focus();
+        },
+    };
+}
+
+/**
  * Which of the configured password requirements a value satisfies.
  *
  * @param {string} value
@@ -2987,6 +3130,7 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectColorPicker', architectColorPicker);
     Alpine.data('architectRichEditor', architectRichEditor);
     Alpine.data('architectPasswordStrength', architectPasswordStrength);
+    Alpine.data('architectOtp', architectOtp);
     Alpine.data('architectRanking', architectOrderableList);
     Alpine.data('architectSortableList', architectOrderableList);
     Alpine.data('architectCheckboxTree', architectCheckboxTree);
