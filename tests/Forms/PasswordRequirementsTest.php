@@ -54,6 +54,16 @@ class PasswordRequirementsTest extends TestCase
         $this->assertNotSame([], $this->errorsFor($field, 'Ab1!'), 'is too short');
     }
 
+    public function test_messages_use_the_field_label(): void
+    {
+        PasswordFormDefinition::$field = PasswordStrengthField::make('pw')->label('New password')->minLength(8)->requireNumbers();
+        $component = Livewire::test(FormEngine::class, ['definitionClass' => PasswordFormDefinition::class])
+            ->set('formData.pw', 'nodigitshere')
+            ->call('submit');
+
+        $this->assertSame('The New password field must contain at least one number.', $component->errors()->first('formData.pw'));
+    }
+
     public function test_a_single_requirement_does_not_demand_the_others(): void
     {
         $field = PasswordStrengthField::make('pw')->minLength(6)->requireNumbers();

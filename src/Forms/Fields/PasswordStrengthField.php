@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Fields;
 
+use Entelechy\Architect\Forms\Validation\PasswordRuleAdapter;
 use Illuminate\Validation\Rules\Password;
 
 /**
@@ -164,7 +165,7 @@ class PasswordStrengthField extends Field
                 $password = $password->uncompromised($this->uncompromisedThreshold);
             }
 
-            $rules[] = $password;
+            $rules[] = new PasswordRuleAdapter($password);
         } else {
             $rules[] = "min:{$this->minLength}";
         }
