@@ -6,6 +6,7 @@
 @endphp
 <form
     class="arch-form"
+    novalidate
     wire:submit.prevent="submit"
     @if ($definition->autosaveInterval) wire:poll.{{ $definition->autosaveInterval }}s="autosave" @endif
 >
