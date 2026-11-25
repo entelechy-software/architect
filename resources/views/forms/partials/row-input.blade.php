@@ -73,19 +73,22 @@
             minItems: {{ $subField->getMinItems() ?? 'null' }},
             maxItems: {{ $subField->getMaxItems() ?? 'null' }},
             rowDefaults: @js($subField->getRowDefaults()),
+            itemLabel: @js($subField->getItemLabel()),
+            reorderable: @js($subField->isReorderable()),
+            duplicable: @js($subField->isDuplicable()),
          })">
         <span class="arch-field__label">{{ $label }}</span>
         <template x-for="({{ $inner }}, {{ $innerIndex }}) in items" :key="{{ $innerIndex }}">
-            <div class="arch-repeater__row">
+            <div class="arch-repeater__row" x-on:keydown="onRowKey($event, {{ $innerIndex }})">
+                @include('architect::forms.partials.repeater-row-header', ['repeater' => $subField, 'rowVar' => $inner, 'indexVar' => $innerIndex])
                 <div class="arch-repeater__row-fields">
                     @foreach ($subField->getStructure() as $nestedSub)
                         @include('architect::forms.partials.row-input', ['subField' => $nestedSub, 'rowVar' => $inner, 'depth' => $depth + 1])
                     @endforeach
                 </div>
-                <button type="button" class="arch-repeater__remove" @click="remove({{ $innerIndex }})">{{ __('Remove') }}</button>
             </div>
         </template>
-        <button type="button" class="arch-button" data-variant="outline" data-color="primary" data-size="sm" @click="add()">
+        <button type="button" class="arch-button" data-variant="outline" data-color="primary" data-size="sm" :disabled="!canAdd()" @click="add()">
             {{ $subField->getAddButtonLabel() }}
         </button>
     </div>

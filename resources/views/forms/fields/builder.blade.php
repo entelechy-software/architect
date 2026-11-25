@@ -8,10 +8,15 @@
     <div class="arch-builder"
          x-data="architectRepeater({ wireField: @js('formData.'.$field->getName()) })">
         <template x-for="(row, index) in items" :key="index">
-            <div class="arch-builder__block">
+            <div class="arch-builder__block arch-repeater__row" x-on:keydown="onRowKey($event, index)">
                 <div class="arch-builder__block-header">
                     <span class="arch-badge" data-color="primary" data-variant="soft" x-text="row.__type"></span>
-                    <button type="button" class="arch-repeater__remove" @click="remove(index)">{{ __('Remove') }}</button>
+                    <span class="arch-repeater__row-actions">
+                        <button type="button" class="arch-repeater__action" data-action="up" aria-label="{{ __('Move up') }}" title="{{ __('Move up') }}" :disabled="!canMove(index, -1)" @click="move(index, -1)">&#8593;</button>
+                        <button type="button" class="arch-repeater__action" data-action="down" aria-label="{{ __('Move down') }}" title="{{ __('Move down') }}" :disabled="!canMove(index, 1)" @click="move(index, 1)">&#8595;</button>
+                        <button type="button" class="arch-repeater__action" data-action="duplicate" :disabled="!canDuplicate()" @click="duplicate(index)">{{ __('Duplicate') }}</button>
+                        <button type="button" class="arch-repeater__action arch-repeater__remove" data-action="remove" @click="remove(index)">{{ __('Remove') }}</button>
+                    </span>
                 </div>
 
                 @foreach ($field->getBlocks() as $block)

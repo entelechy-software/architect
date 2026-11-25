@@ -604,7 +604,14 @@
 .arch-builder__block-header { @apply flex items-center justify-between; }
 .arch-builder__add-menu { @apply flex items-center gap-2 flex-wrap; }
 .arch-repeater__sub-field { @apply flex flex-col; gap: var(--arch-gap-xs); }
-.arch-repeater__remove { font-size: var(--arch-font-size-xs); color: var(--arch-color-danger); align-self: flex-end; }
+/* The row header carries the heading and the move / duplicate / remove buttons */
+.arch-repeater__row-header { @apply flex items-center justify-between; gap: var(--arch-gap-sm); }
+.arch-repeater__row-title { font-weight: 600; font-size: var(--arch-font-size-sm); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arch-repeater__row-actions { @apply flex items-center flex-wrap; gap: var(--arch-gap-xs); margin-left: auto; }
+.arch-repeater__action { font-size: var(--arch-font-size-xs); padding: 0.125rem 0.5rem; border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-sm); line-height: 1.25rem; }
+.arch-repeater__action:hover:not(:disabled) { background: var(--arch-color-border); }
+.arch-repeater__action:disabled { opacity: 0.4; cursor: not-allowed; }
+.arch-repeater__remove { color: var(--arch-color-danger); }
 
 /* BlockEditor — Repeater/Builder's row model plus draggable sections */
 .arch-block-editor { @apply flex flex-col; gap: var(--arch-gap-sm); }

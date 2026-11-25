@@ -394,6 +394,168 @@ function architectCombobox({ url, multi = false, wireField }) {
 }
 
 /**
+ * Returns a copy of `rows` with the row at `from` moved to `to`; out-of-range moves leave the list as it is.
+ *
+ * @param {Array}  rows
+ * @param {number} from
+ * @param {number} to
+ * @returns {Array}
+ */
+function architectRepeaterMove(rows, from, to) {
+    if (from === to || from < 0 || from >= rows.length || to < 0 || to >= rows.length) return rows;
+
+    const next = [...rows];
+    next.splice(to, 0, next.splice(from, 1)[0]);
+
+    return next;
+}
+
+/**
+ * Returns a copy of `rows` with a deep copy of the row at `index` inserted straight after it, or the same
+ * list when the row does not exist or `maxItems` is already reached.
+ *
+ * @param {Array}       rows
+ * @param {number}      index
+ * @param {number|null} maxItems
+ * @returns {Array}
+ */
+function architectRepeaterDuplicate(rows, index, maxItems = null) {
+    if (index < 0 || index >= rows.length || (maxItems !== null && rows.length >= maxItems)) return rows;
+
+    const next = [...rows];
+    next.splice(index + 1, 0, JSON.parse(JSON.stringify(rows[index])));
+
+    return next;
+}
+
+/**
+ * Pads `rows` with fresh default rows up to `minItems`.
+ *
+ * @param {Array}       rows
+ * @param {number|null} minItems
+ * @param {Object}      rowDefaults
+ * @returns {Array}
+ */
+function architectRepeaterFill(rows, minItems, rowDefaults) {
+    if (minItems === null || rows.length >= minItems) return rows;
+
+    const next = [...rows];
+    while (next.length < minItems) next.push({ ...rowDefaults });
+
+    return next;
+}
+
+/**
+ * Builds a row heading from a template. `{n}` is the 1-based position; `{name}` is replaced by that
+ * sub-field's value in the row (or nothing when it is empty).
+ *
+ * @param {string|null} template
+ * @param {Object}      row
+ * @param {number}      index
+ * @returns {string}
+ */
+function architectRepeaterLabel(template, row, index) {
+    if (!template) return '';
+
+    return template
+        .replace(/\{(\w+)\}/g, (_, key) => {
+            if (key === 'n') return String(index + 1);
+            const value = row?.[key];
+
+            return value === null || value === undefined || typeof value === 'object' ? '' : String(value);
+        })
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+/**
+ * The row actions Repeater and a nested Repeater share. The host component supplies `items` (current rows)
+ * and `setItems(rows)` (replace them).
+ *
+ * @param {Object} options
+ * @param {number|null} options.minItems
+ * @param {number|null} options.maxItems
+ * @param {Object}      options.rowDefaults
+ * @param {string|null} options.itemLabel
+ * @param {boolean}     options.reorderable
+ * @param {boolean}     options.duplicable
+ */
+function architectRepeaterActions({ minItems = null, maxItems = null, rowDefaults = {}, itemLabel = null, reorderable = true, duplicable = true }) {
+    return {
+        reorderable,
+        duplicable,
+
+        canAdd() {
+            return maxItems === null || this.items.length < maxItems;
+        },
+
+        canRemove() {
+            return minItems === null || this.items.length > minItems;
+        },
+
+        canMove(index, delta) {
+            const target = index + delta;
+
+            return reorderable && target >= 0 && target < this.items.length;
+        },
+
+        canDuplicate() {
+            return duplicable && this.canAdd();
+        },
+
+        rowLabel(row, index) {
+            return architectRepeaterLabel(itemLabel, row, index);
+        },
+
+        seed() {
+            this.setItems(architectRepeaterFill(this.items, minItems, rowDefaults));
+        },
+
+        add(row = {}) {
+            if (!this.canAdd()) return;
+            // A row must never be empty: Livewire round-trips an empty object as an empty array, and
+            // values typed into an array's properties are then lost.
+            this.setItems([...this.items, { ...rowDefaults, ...row }]);
+        },
+
+        remove(index) {
+            if (!this.canRemove()) return;
+            this.setItems(this.items.filter((_, i) => i !== index));
+        },
+
+        move(index, delta) {
+            if (!this.canMove(index, delta)) return;
+            this.setItems(architectRepeaterMove(this.items, index, index + delta));
+            this.focusRow(index + delta, delta < 0 ? 'up' : 'down');
+        },
+
+        duplicate(index) {
+            if (!this.canDuplicate()) return;
+            this.setItems(architectRepeaterDuplicate(this.items, index, maxItems));
+        },
+
+        // After a row moves, keep the keyboard on it: focus the same move button, or the other one at the ends.
+        focusRow(index, action) {
+            this.$nextTick(() => {
+                const row = this.$root.querySelectorAll(':scope > .arch-repeater__row')[index];
+                const buttons = row ? [action, action === 'up' ? 'down' : 'up'].map((a) => row.querySelector(`[data-action="${a}"]:not([disabled])`)) : [];
+                buttons.find(Boolean)?.focus();
+            });
+        },
+
+        // Alt+Up / Alt+Down moves the row that holds the focus.
+        onRowKey(event, index) {
+            // Keys pressed inside a nested repeater's row belong to that row, not to the one around it.
+            if (event.target.closest?.('.arch-repeater__row') !== event.currentTarget) return;
+            if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+
+            event.preventDefault();
+            this.move(index, event.key === 'ArrowUp' ? -1 : 1);
+        },
+    };
+}
+
+/**
  * Backs a Repeater nested inside another Repeater's row. It edits the array held by the parent row
  * (`row[key]`) in place, so the parent's own watcher keeps the whole tree synced to Livewire.
  *
@@ -403,60 +565,61 @@ function architectCombobox({ url, multi = false, wireField }) {
  * @param {number|null} options.minItems
  * @param {number|null} options.maxItems
  * @param {Object}      options.rowDefaults  Starting value for each sub-field of a new row.
+ * @param {string|null} options.itemLabel
+ * @param {boolean}     options.reorderable
+ * @param {boolean}     options.duplicable
  */
-function architectRowRepeater({ row, key, minItems = null, maxItems = null, rowDefaults = {} }) {
+function architectRowRepeater({ row, key, minItems = null, maxItems = null, rowDefaults = {}, itemLabel = null, reorderable = true, duplicable = true }) {
     return {
+        ...architectRepeaterActions({ minItems, maxItems, rowDefaults, itemLabel, reorderable, duplicable }),
+
         init() {
             if (!Array.isArray(row[key])) row[key] = [];
+            this.seed();
         },
 
         get items() {
             return Array.isArray(row[key]) ? row[key] : [];
         },
 
-        add(newRow = {}) {
-            if (maxItems !== null && this.items.length >= maxItems) return;
-            row[key] = [...this.items, { ...rowDefaults, ...newRow }];
-        },
-
-        remove(index) {
-            if (minItems !== null && this.items.length <= minItems) return;
-            row[key] = this.items.filter((_, i) => i !== index);
+        // Edit the list in place: replacing the array leaves the form's synced copy pointing at the old one.
+        setItems(rows) {
+            if (Array.isArray(row[key])) row[key].splice(0, row[key].length, ...rows);
+            else row[key] = rows;
         },
     };
 }
 
 /**
- * Backs Repeater and Builder — an ordered, addable/removable list of rows.
- * Row sub-fields are plain objects synced back to Livewire as a whole array
- * (see resources/views/forms/fields/repeater.blade.php for the known
- * limitation around nested arbitrary field types).
+ * Backs Repeater and Builder — an ordered list of rows that can be added, removed, duplicated and
+ * reordered. Row sub-fields are plain objects synced back to Livewire as a whole array.
  *
  * @param {Object}       options
  * @param {string}       options.wireField  Livewire property path.
  * @param {number|null}  options.minItems
  * @param {number|null}  options.maxItems
  * @param {Object}       options.rowDefaults  Starting value for each sub-field of a new row.
+ * @param {string|null}  options.itemLabel
+ * @param {boolean}      options.reorderable
+ * @param {boolean}      options.duplicable
  */
-function architectRepeater({ wireField, minItems = null, maxItems = null, rowDefaults = {} }) {
+function architectRepeater({ wireField, minItems = null, maxItems = null, rowDefaults = {}, itemLabel = null, reorderable = true, duplicable = true }) {
     return {
+        ...architectRepeaterActions({ minItems, maxItems, rowDefaults, itemLabel, reorderable, duplicable }),
+
         items: [],
 
         init() {
             this.items = this.$wire.get(wireField) ?? [];
-            this.$watch('items', (value) => this.$wire.set(wireField, value));
+            // Deferred (live = false): the rows travel with the next action. A request per keystroke lets a
+            // slow response overwrite what was typed into another row in the meantime.
+            this.$watch('items', (value) => this.$wire.set(wireField, value, false));
+            this.seed();
         },
 
-        add(row = {}) {
-            if (maxItems !== null && this.items.length >= maxItems) return;
-            // A row must never be empty: Livewire round-trips an empty object as an empty array, and
-            // values typed into an array's properties are then lost.
-            this.items.push({ ...rowDefaults, ...row });
-        },
-
-        remove(index) {
-            if (minItems !== null && this.items.length <= minItems) return;
-            this.items.splice(index, 1);
+        // Edit the list in place: replacing the array leaves the form's synced copy pointing at the old one.
+        setItems(rows) {
+            this.items.splice(0, this.items.length, ...rows);
         },
     };
 }

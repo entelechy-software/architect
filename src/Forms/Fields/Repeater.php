@@ -21,6 +21,12 @@ class Repeater extends Field
 
     private string $addButtonLabel = 'Add item';
 
+    private bool $reorderable = true;
+
+    private bool $duplicable = true;
+
+    private ?string $itemLabel = null;
+
     /** @param  array<int, StructureItem>  $items */
     public function structure(array $items): static
     {
@@ -52,6 +58,51 @@ class Repeater extends Field
         $clone->addButtonLabel = $label;
 
         return $clone;
+    }
+
+    /** Show move up / move down buttons on each row (and Alt+Up / Alt+Down on the keyboard). On by default. */
+    public function reorderable(bool $reorderable = true): static
+    {
+        $clone = clone $this;
+        $clone->reorderable = $reorderable;
+
+        return $clone;
+    }
+
+    /** Show a duplicate button on each row. On by default. */
+    public function duplicable(bool $duplicable = true): static
+    {
+        $clone = clone $this;
+        $clone->duplicable = $duplicable;
+
+        return $clone;
+    }
+
+    /**
+     * Heading shown on every row. `{n}` is the row's position and `{name}` is replaced by the value of that
+     * sub-field in the row, for example 'Contact {n}: {name}'.
+     */
+    public function itemLabel(string $template): static
+    {
+        $clone = clone $this;
+        $clone->itemLabel = $template;
+
+        return $clone;
+    }
+
+    public function isReorderable(): bool
+    {
+        return $this->reorderable;
+    }
+
+    public function isDuplicable(): bool
+    {
+        return $this->duplicable;
+    }
+
+    public function getItemLabel(): ?string
+    {
+        return $this->itemLabel;
     }
 
     /** @return array<int, StructureItem> */
