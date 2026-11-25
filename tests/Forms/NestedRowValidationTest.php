@@ -133,6 +133,22 @@ class NestedRowValidationTest extends TestCase
             ->assertSeeHtml('<option value="m">Medium</option>');
     }
 
+    public function test_new_repeater_rows_start_with_every_sub_field_key(): void
+    {
+        $repeater = Repeater::make('lines')->structure([
+            TextField::make('note'),
+            IntegerField::make('qty')->default(1),
+            CheckboxField::make('taxable'),
+            Toggle::make('gift'),
+        ]);
+
+        $this->assertSame(['note' => null, 'qty' => 1, 'taxable' => false, 'gift' => false], $repeater->getRowDefaults());
+
+        NestedRowFormDefinition::$field = $repeater;
+        Livewire::test(FormEngine::class, ['definitionClass' => NestedRowFormDefinition::class])
+            ->assertSeeHtml('rowDefaults: JSON.parse(');
+    }
+
     public function test_a_row_that_is_not_an_array_is_rejected(): void
     {
         $this->assertContains('formData.items.0', $this->errorKeys($this->repeater(), ['items' => ['text']]));

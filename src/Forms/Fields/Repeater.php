@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Fields;
 
+use Entelechy\Architect\Forms\Contracts\ArchitectField;
 use Entelechy\Architect\Forms\Contracts\StructureItem;
 
 /**
@@ -57,6 +58,25 @@ class Repeater extends Field
     public function getStructure(): array
     {
         return $this->structure;
+    }
+
+    /**
+     * Starting value for each named sub-field, used for new rows so a row is never an empty map
+     * (which Livewire round-trips as an empty array, losing anything typed into it).
+     *
+     * @return array<string, mixed>
+     */
+    public function getRowDefaults(): array
+    {
+        $defaults = [];
+
+        foreach ($this->structure as $item) {
+            if ($item instanceof ArchitectField) {
+                $defaults[$item->getName()] = $item->getDefault() ?? ($item instanceof CheckboxField || $item instanceof Toggle ? false : null);
+            }
+        }
+
+        return $defaults;
     }
 
     public function getMinItems(): ?int

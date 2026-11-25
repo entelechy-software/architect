@@ -179,8 +179,9 @@ function architectCombobox({ url, multi = false, wireField }) {
  * @param {string}       options.wireField  Livewire property path.
  * @param {number|null}  options.minItems
  * @param {number|null}  options.maxItems
+ * @param {Object}       options.rowDefaults  Starting value for each sub-field of a new row.
  */
-function architectRepeater({ wireField, minItems = null, maxItems = null }) {
+function architectRepeater({ wireField, minItems = null, maxItems = null, rowDefaults = {} }) {
     return {
         items: [],
 
@@ -191,7 +192,9 @@ function architectRepeater({ wireField, minItems = null, maxItems = null }) {
 
         add(row = {}) {
             if (maxItems !== null && this.items.length >= maxItems) return;
-            this.items.push(row);
+            // A row must never be empty: Livewire round-trips an empty object as an empty array, and
+            // values typed into an array's properties are then lost.
+            this.items.push({ ...rowDefaults, ...row });
         },
 
         remove(index) {

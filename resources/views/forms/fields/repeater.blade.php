@@ -11,6 +11,7 @@
             wireField: @js('formData.'.$field->getName()),
             minItems: {{ $field->getMinItems() ?? 'null' }},
             maxItems: {{ $field->getMaxItems() ?? 'null' }},
+            rowDefaults: @js($field->getRowDefaults()),
          })">
         <template x-for="(row, index) in items" :key="index">
             <div class="arch-repeater__row">
