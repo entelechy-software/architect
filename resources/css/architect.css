@@ -349,8 +349,16 @@
 
 /* Step wizard */
 .arch-wizard { @apply flex flex-col gap-6; }
-.arch-wizard__steps { @apply flex items-start gap-6; }
-.arch-wizard__step { @apply flex flex-col items-center gap-1 text-center; flex: 1; }
+.arch-wizard__steps,
+.arch-wizard__progress { @apply flex items-start; }
+.arch-wizard__step { @apply flex flex-col items-center gap-1 text-center; flex: 0 1 auto; min-width: 4rem; color: var(--arch-color-text-muted); }
+.arch-wizard__step.is-complete { color: var(--arch-color-success); }
+.arch-wizard__step.is-active { color: var(--arch-color-primary); }
+.arch-wizard__step.is-active .arch-wizard__step-number { background: var(--arch-color-primary); border-color: var(--arch-color-primary); color: #fff; }
+.arch-wizard__connector { flex: 1 1 2rem; height: 1px; margin-top: 0.75rem; min-width: 1rem; background: var(--arch-color-border); }
+.arch-wizard__footer { @apply flex items-center gap-2; }
+.arch-wizard__footer .arch-spacer { flex: 1; }
+.arch-wizard__step-title { font-size: var(--arch-font-size-lg); font-weight: var(--arch-font-weight-semibold); @apply mb-4; }
 .arch-wizard__step[data-state="complete"] { color: var(--arch-color-success); }
 .arch-wizard__step[data-state="current"]  { color: var(--arch-color-primary); }
 .arch-wizard__step[data-state="upcoming"] { color: var(--arch-color-text-muted); }

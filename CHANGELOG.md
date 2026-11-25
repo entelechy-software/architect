@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Wizard steps are laid out in a horizontal progress row with connectors between them, and the active, completed and upcoming steps are styled. The stylesheet targeted `arch-wizard__steps` and `data-state` attributes while the view renders `arch-wizard__progress` and `is-active`/`is-complete`, so the steps stacked vertically at full width; the footer and step title were unstyled too.
 - Wizard navigation buttons (Back, Next, Finish, Cancel) now have a size, so they get proper padding instead of rendering squashed.
 - Repeater, Builder and BlockEditor rows now cover more sub-field types: nested repeaters (rows within a row, to any depth, with add/remove), multi-selects, checkbox lists, tags (comma-separated), colour pickers, timezones, password fields, text areas for rich-text sub-fields, and date/datetime inputs with a format placeholder; hidden and display-only fields no longer render a stray text input. Values keep the shape their rules expect (arrays for multi-selects, checkbox lists, tags and nested repeaters).
 - Validation errors for a repeater nested inside another repeater's row now name the nested row ("The SKU (Parts row 2) field is required"). They used the outer row's number, so a failure in the second part of the first group read "row 1".
