@@ -149,12 +149,12 @@ final class Rule
 
     public static function requiredIf(string $field, mixed $value): self
     {
-        return new self("required_if:{$field},{$value}");
+        return new self("required_if:{$field},".self::comparisonValue($value));
     }
 
     public static function requiredUnless(string $field, mixed $value): self
     {
-        return new self("required_unless:{$field},{$value}");
+        return new self("required_unless:{$field},".self::comparisonValue($value));
     }
 
     public static function requiredWith(string ...$fields): self
@@ -218,5 +218,21 @@ final class Rule
     public function __toString(): string
     {
         return is_string($this->compiled) ? $this->compiled : self::class;
+    }
+
+    /**
+     * Laravel compares conditional-rule values as strings, converting the words "true", "false" and
+     * "null" when the other field holds a boolean or null. A PHP `true` interpolated into the rule
+     * would become "1" (and `false` "") and never match a checkbox or toggle.
+     */
+    private static function comparisonValue(mixed $value): string
+    {
+        return match (true) {
+            $value === true => 'true',
+            $value === false => 'false',
+            $value === null => 'null',
+            $value instanceof \BackedEnum => (string) $value->value,
+            default => (string) $value,
+        };
     }
 }

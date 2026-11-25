@@ -39,6 +39,9 @@ class RuleTest extends TestCase
         $this->assertSame('before_or_equal:end_date', Rule::beforeOrEqual('end_date')->compile());
         $this->assertSame('required_if:is_scheduled,1', Rule::requiredIf('is_scheduled', 1)->compile());
         $this->assertSame('required_unless:type,none', Rule::requiredUnless('type', 'none')->compile());
+        $this->assertSame('required_if:is_scheduled,true', Rule::requiredIf('is_scheduled', true)->compile());
+        $this->assertSame('required_unless:is_scheduled,false', Rule::requiredUnless('is_scheduled', false)->compile());
+        $this->assertSame('required_if:parent,null', Rule::requiredIf('parent', null)->compile());
         $this->assertSame('required_with:a,b', Rule::requiredWith('a', 'b')->compile());
         $this->assertSame('required_without:a,b', Rule::requiredWithout('a', 'b')->compile());
         $this->assertSame('same:password', Rule::same('password')->compile());

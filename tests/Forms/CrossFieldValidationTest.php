@@ -8,6 +8,7 @@ use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
 use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
+use Entelechy\Architect\Forms\Fields\CheckboxField;
 use Entelechy\Architect\Forms\Fields\DateField;
 use Entelechy\Architect\Forms\Fields\TextField;
 use Entelechy\Architect\Forms\FormBuilder;
@@ -87,6 +88,19 @@ class CrossFieldValidationTest extends TestCase
         $this->assertSame(['staff_id'], $this->errorsFor($structure, ['kind' => 'staff', 'internal_note' => 'x']));
         $this->assertSame(['internal_note'], $this->errorsFor($structure, ['kind' => 'staff', 'staff_id' => '7']));
         $this->assertSame([], $this->errorsFor($structure, ['kind' => 'public']));
+    }
+
+    public function test_conditional_required_rules_accept_a_boolean_condition_value(): void
+    {
+        $structure = [
+            CheckboxField::make('is_scheduled'),
+            TextField::make('run_at')->ruleset([Rule::requiredIf('is_scheduled', true)]),
+            TextField::make('note')->ruleset([Rule::requiredUnless('is_scheduled', false)]),
+        ];
+
+        $this->assertSame(['run_at', 'note'], $this->errorsFor($structure, ['is_scheduled' => true]));
+        $this->assertSame([], $this->errorsFor($structure, ['is_scheduled' => false]));
+        $this->assertSame([], $this->errorsFor($structure, ['is_scheduled' => true, 'run_at' => 'noon', 'note' => 'x']));
     }
 
     public function test_required_with_and_without_read_the_other_field(): void
