@@ -47,6 +47,12 @@ class MatrixInputField extends Field
         return $this->columns;
     }
 
+    /** Livewire cannot set nested keys (formData.field.row) on a null parent, so start as an empty map. */
+    public function getDefault(): mixed
+    {
+        return parent::getDefault() ?? [];
+    }
+
     public function getViewName(): string
     {
         return 'architect::forms.fields.matrix-input';
