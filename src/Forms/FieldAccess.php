@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms;
 
 use Entelechy\Architect\Contracts\PermissionResolver;
+use Entelechy\Architect\Support\ArchitectUser;
 
 /**
  * Single source of truth for whether the current user may access a field that carries a
@@ -21,6 +22,6 @@ final class FieldAccess
 
         $node = $item->getPermission();
 
-        return $node !== null && ! app(PermissionResolver::class)->can(auth()->user(), $node);
+        return $node !== null && ! app(PermissionResolver::class)->can(ArchitectUser::current(), $node);
     }
 }
