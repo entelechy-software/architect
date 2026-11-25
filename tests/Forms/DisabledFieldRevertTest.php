@@ -50,6 +50,14 @@ class DisabledFieldRevertTest extends TestCase
         $this->assertSame('ORIGINAL', RevertFormDefinition::$saved['locked'] ?? null);
     }
 
+    public function test_a_disabled_field_is_rendered_inside_a_disabled_fieldset(): void
+    {
+        $component = Livewire::test(FormEngine::class, ['definitionClass' => RevertFormDefinition::class]);
+
+        $component->assertSeeHtml('<fieldset disabled aria-disabled="true" data-disabled="true"');
+        $this->assertSame(1, substr_count($component->html(), '<fieldset disabled'), 'only the disabled field is wrapped');
+    }
+
     public function test_the_original_snapshot_cannot_be_rewritten_by_the_browser(): void
     {
         $this->expectException(CannotUpdateLockedPropertyException::class);
