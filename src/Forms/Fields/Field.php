@@ -336,7 +336,17 @@ abstract class Field implements ArchitectField
         } elseif ($this->mask === 'sort_code') {
             $rules[] = 'regex:/^\d{2}-\d{2}-\d{2}$/';
         } elseif ($this->mask !== null && $this->mask !== 'regex') {
-            $pattern = preg_replace(['/9/', '/A/', '/\*/'], ['\d', '[A-Za-z]', '[A-Za-z0-9]'], preg_quote($this->mask, '/'));
+            $pattern = '';
+
+            foreach (mb_str_split($this->mask) as $char) {
+                $pattern .= match ($char) {
+                    '9' => '\d',
+                    'A' => '[A-Za-z]',
+                    '*' => '[A-Za-z0-9]',
+                    default => preg_quote($char, '/'),
+                };
+            }
+
             $rules[] = "regex:/^{$pattern}$/";
         }
 

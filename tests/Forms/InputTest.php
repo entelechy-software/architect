@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Tests\Forms;
 
+use Entelechy\Architect\Forms\Fields\TextField;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\Input;
-use Entelechy\Architect\Forms\Fields\TextField;
 use Entelechy\Architect\Tests\TestCase;
 
 class InputTest extends TestCase
@@ -42,6 +42,26 @@ class InputTest extends TestCase
             'regex:/^\+?[1-9]\d{6,14}$/',
             Input::type('text')->name('phone')->mask('phone')->getRules(),
         );
+    }
+
+    public function test_custom_masks_compile_to_a_pattern_that_matches_the_shape(): void
+    {
+        $rule = static function (string $mask): string {
+            foreach (Input::type('text')->name('code')->mask($mask)->getRules() as $candidate) {
+                if (is_string($candidate) && str_starts_with($candidate, 'regex:')) {
+                    return substr($candidate, 6);
+                }
+            }
+
+            return '';
+        };
+
+        $this->assertSame('/^\d\d\-[A-Za-z][A-Za-z][A-Za-z0-9][A-Za-z0-9]$/', $rule('99-AA**'));
+        $this->assertSame(1, preg_match($rule('99-AA**'), '12-ab7Z'));
+        $this->assertSame(0, preg_match($rule('99-AA**'), '12-ab7'));
+        $this->assertSame(0, preg_match($rule('99-AA**'), '12-ab7!'));
+        $this->assertSame(1, preg_match($rule('(999) 999-9999'), '(020) 555-0123'));
+        $this->assertSame(0, preg_match($rule('(999) 999-9999'), '020 555 0123'));
     }
 
     public function test_autocomplete_options_are_configured_on_a_text_input(): void
