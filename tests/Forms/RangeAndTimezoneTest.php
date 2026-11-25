@@ -63,6 +63,30 @@ class RangeAndTimezoneTest extends TestCase
             ->assertHasErrors(['formData.times']);
     }
 
+    public function test_range_errors_mark_both_inputs_and_share_the_error_message(): void
+    {
+        $html = Livewire::test(FormEngine::class, ['definitionClass' => RangeTimezoneFormDefinition::class])
+            ->set('formData.dates', ['start' => '02/03/2026', 'end' => '01/03/2026'])
+            ->set('formData.times', ['start' => '01/02/2026 10:00', 'end' => '01/02/2026 09:00'])
+            ->call('submit')
+            ->assertHasErrors(['formData.dates', 'formData.times'])
+            ->html();
+
+        $document = new \DOMDocument;
+        @$document->loadHTML($html);
+        $xpath = new \DOMXPath($document);
+
+        foreach (['dates', 'times'] as $name) {
+            $wrapper = $xpath->query("//div[contains(concat(' ', normalize-space(@class), ' '), ' arch-field ')][.//input[@id='field-{$name}']]");
+            $this->assertNotFalse($wrapper);
+            $this->assertSame('true', $wrapper->item(0)?->attributes?->getNamedItem('data-invalid')?->nodeValue);
+            $inputs = $xpath->query("//div[contains(concat(' ', normalize-space(@class), ' '), ' arch-range-input ')][.//input[@id='field-{$name}']]//input[@aria-invalid='true' and @aria-describedby='field-{$name}-error']");
+            $this->assertNotFalse($inputs);
+            $this->assertCount(2, $inputs);
+            $this->assertNotNull($document->getElementById("field-{$name}-error"));
+        }
+    }
+
     public function test_optional_ranges_and_timezone_can_be_empty(): void
     {
         Livewire::test(FormEngine::class, ['definitionClass' => RangeTimezoneFormDefinition::class])

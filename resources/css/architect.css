@@ -457,6 +457,14 @@
 .arch-textarea:focus { outline: none; border-color: var(--arch-color-primary); box-shadow: 0 0 0 2px var(--arch-color-focus-ring); }
 .arch-textarea { resize: vertical; min-height: 4rem; }
 
+/* Date and datetime ranges share one border and validation state. */
+.arch-range-input { display: flex; align-items: stretch; min-width: 0; border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); background: var(--arch-color-surface); transition: border-color var(--arch-transition); }
+.arch-range-input:focus-within { border-color: var(--arch-color-primary); box-shadow: 0 0 0 2px var(--arch-color-focus-ring); }
+.arch-field[data-invalid="true"] .arch-range-input { border-color: var(--arch-color-danger); box-shadow: 0 0 0 1px var(--arch-color-danger); }
+.arch-range-input .arch-input,
+.arch-field[data-invalid="true"] .arch-range-input .arch-input { flex: 1 1 0; min-width: 0; width: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.arch-range-input__separator { display: flex; align-items: center; flex: none; padding: 0 var(--arch-gap-xs); color: var(--arch-color-text-muted); }
+
 /* Checkbox / Radio */
 .arch-checkbox,
 .arch-radio { @apply inline-flex items-center gap-2; font-size: var(--arch-font-size-sm); cursor: pointer; }
