@@ -67,7 +67,8 @@ class WizardEngine extends Component
      *
      * @var array<string, mixed>
      */
-    protected array $originalFormData = [];
+    #[Locked]
+    public array $originalFormData = [];
 
     /**
      * Top-level formData keys the server seeded at mount (every step's fields, restored draft).

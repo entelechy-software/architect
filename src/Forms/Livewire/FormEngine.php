@@ -49,11 +49,13 @@ class FormEngine extends Component
      * Snapshot of formData immediately after mount()'s initial fill, before
      * any user interaction. Used by SanitizesFormData to revert
      * disabled/permission-gated fields to their pre-existing value rather
-     * than trusting whatever the client submitted for them.
+     * than trusting whatever the client submitted for them. Public so it survives
+     * between requests, and locked so the browser cannot rewrite the revert target.
      *
      * @var array<string, mixed>
      */
-    protected array $originalFormData = [];
+    #[Locked]
+    public array $originalFormData = [];
 
     /**
      * Top-level formData keys the server seeded at mount (declared fields, fill() data).
