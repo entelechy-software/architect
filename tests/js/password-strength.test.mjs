@@ -68,3 +68,11 @@ test('no configured requirements means an empty checklist', () => {
     c.evaluate('whatever');
     assert.deepEqual(c.checks, []);
 });
+
+test('with the strength display switched off, typing still works without a meter element', () => {
+    const { c, synced } = component();
+    c.$refs.meter = undefined;
+
+    assert.doesNotThrow(() => c.onInput('anything'));
+    assert.deepEqual(synced.at(-1), ['formData.password', 'anything']);
+});

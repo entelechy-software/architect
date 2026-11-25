@@ -21,6 +21,8 @@ class PasswordStrengthField extends Field
 
     private bool $showToggle = false;
 
+    private bool $showStrength = true;
+
     private bool $mixedCase = false;
 
     private bool $numbers = false;
@@ -55,6 +57,23 @@ class PasswordStrengthField extends Field
         $clone->showToggle = $show;
 
         return $clone;
+    }
+
+    /**
+     * Turns the strength meter and requirements checklist off, leaving a plain password input
+     * (with the Show/Hide button if showToggle() is on). Useful for a "repeat password" or login field.
+     */
+    public function showStrength(bool $show = true): static
+    {
+        $clone = clone $this;
+        $clone->showStrength = $show;
+
+        return $clone;
+    }
+
+    public function isStrengthShown(): bool
+    {
+        return $this->showStrength;
     }
 
     public function hasShowToggle(): bool

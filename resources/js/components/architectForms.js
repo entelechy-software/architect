@@ -1025,6 +1025,7 @@ function architectPasswordStrength({ wireField, minLength = 12, confirmationFiel
 
             const colors = ['#dc2626', '#d97706', '#eab308', '#16a34a', '#0ea5e9'];
             const meter = this.$refs.meter;
+            if (!meter) return; // strength display switched off (showStrength(false))
             meter.style.setProperty('--arch-password-strength-width', v === '' ? '0%' : `${((this.score + 1) / 5) * 100}%`);
             meter.style.setProperty('--arch-password-strength-color', v === '' ? 'transparent' : colors[this.score]);
             meter.dataset.label = this.label;

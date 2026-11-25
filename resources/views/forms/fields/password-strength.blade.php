@@ -7,7 +7,7 @@
             confirmationField: @js($field->isConfirmationRequired() ? 'formData.'.$field->getName().'_confirmation' : null),
             minLength: {{ $field->getMinLength() }},
             labels: @js(['show' => __('Show'), 'hide' => __('Hide')]),
-            requirements: @js(collect($field->getRequirementKeys())->map(fn ($key) => [
+            requirements: @js(! $field->isStrengthShown() ? [] : collect($field->getRequirementKeys())->map(fn ($key) => [
                 'key' => $key,
                 'label' => match ($key) {
                     'length' => __('At least :count characters', ['count' => $field->getMinLength()]),
@@ -39,6 +39,7 @@
                         x-on:click="toggleReveal()">{{ __('Show') }}</button>
             @endif
         </div>
+        @if ($field->isStrengthShown())
         <div class="arch-password-strength__meter" x-ref="meter"></div>
         <p class="arch-password-strength__label" x-show="label !== ''" x-text="label"></p>
         <ul class="arch-password-strength__requirements" x-show="checks.length > 0" x-cloak
@@ -52,6 +53,7 @@
                 </li>
             </template>
         </ul>
+        @endif
         @if ($field->isConfirmationRequired())
             <input :type="revealed ? 'text' : 'password'"
                    type="password"

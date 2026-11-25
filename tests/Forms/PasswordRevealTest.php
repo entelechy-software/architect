@@ -49,6 +49,24 @@ class PasswordRevealTest extends TestCase
         $this->assertStringContainsString(':type="revealed ? \'text\' : \'password\'"', $html);
     }
 
+    public function test_the_strength_display_can_be_switched_off_leaving_a_plain_password_input(): void
+    {
+        $this->assertTrue(PasswordStrengthField::make('p')->isStrengthShown());
+        $this->assertFalse(PasswordStrengthField::make('p')->showStrength(false)->isStrengthShown());
+
+        $html = $this->html(PasswordStrengthField::make('p')->requireNumbers()->showStrength(false)->showToggle());
+
+        $this->assertStringNotContainsString('arch-password-strength__meter', $html);
+        $this->assertStringNotContainsString('arch-password-strength__requirements', $html);
+        $this->assertStringNotContainsString('A number', $html);
+        $this->assertStringContainsString('toggleReveal()', $html);
+        $this->assertStringContainsString(':type="revealed', $html);
+
+        $shown = $this->html(PasswordStrengthField::make('p')->requireNumbers());
+        $this->assertStringContainsString('arch-password-strength__meter', $shown);
+        $this->assertStringContainsString('A number', $shown);
+    }
+
     public function test_the_confirmation_input_is_revealed_together_with_the_password(): void
     {
         $html = $this->html(PasswordStrengthField::make('p')->showToggle()->requireConfirmation());
