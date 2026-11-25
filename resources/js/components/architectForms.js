@@ -1136,6 +1136,34 @@ function architectInputMask({ wireField, mask = null }) {
 }
 
 /**
+ * Works out where a kanban card lands for an Alt+arrow key press. `sizes` holds the number of cards in
+ * each column once the moving card has been taken out. Returns {column, row} or null at an edge.
+ *
+ * @param {string}        key
+ * @param {number}        column  Current column index.
+ * @param {number}        row     Current row index.
+ * @param {Array<number>} sizes
+ * @returns {{column: number, row: number}|null}
+ */
+function architectKanbanMove(key, column, row, sizes) {
+    switch (key) {
+        case 'ArrowLeft':
+        case 'ArrowRight': {
+            const target = column + (key === 'ArrowLeft' ? -1 : 1);
+            if (target < 0 || target >= sizes.length) return null;
+
+            return { column: target, row: Math.min(row, sizes[target]) };
+        }
+        case 'ArrowUp':
+            return row > 0 ? { column, row: row - 1 } : null;
+        case 'ArrowDown':
+            return row < sizes[column] ? { column, row: row + 1 } : null;
+        default:
+            return null;
+    }
+}
+
+/**
  * Backs KanbanBoardField — drag-between-columns board (ARCHITECT_IMPROVEMENT_PLAN.md
  * Phase 1 Wave 2). Uses SortableJS (per the Wave 2 dependency policy table)
  * since, unlike Wave 1's single-list Ranking/SortableList, this needs
@@ -1174,8 +1202,39 @@ function architectKanbanBoard({ wireField, columns = [], items = {} }) {
             card.className = 'arch-kanban-board__card';
             card.dataset.item = itemKey;
             card.textContent = items[itemKey] ?? itemKey;
+            card.tabIndex = 0;
+            card.setAttribute('role', 'listitem');
+            card.setAttribute('aria-description', 'Press Alt and an arrow key to move this card between columns or within its column.');
+            card.addEventListener('keydown', (event) => this.onCardKey(card, event));
 
             return card;
+        },
+
+        /**
+         * Keyboard alternative to dragging: Alt+Left/Right moves a card to the neighbouring column
+         * (keeping its row where possible), Alt+Up/Down reorders it within its column.
+         */
+        onCardKey(card, event) {
+            if (!event.altKey || !event.key.startsWith('Arrow')) return;
+
+            const columnsEl = Array.from(this.$el.querySelectorAll('[data-column-items]'));
+            const from = columnsEl.indexOf(card.parentElement);
+            const rows = Array.from(card.parentElement.children);
+            const row = rows.indexOf(card);
+            const move = architectKanbanMove(event.key, from, row, columnsEl.map((c) => c.children.length - (c === card.parentElement ? 1 : 0)));
+            if (move === null) return;
+
+            event.preventDefault();
+            const target = columnsEl[move.column];
+            const siblings = Array.from(target.children).filter((el) => el !== card);
+            target.insertBefore(card, siblings[move.row] ?? null);
+            card.focus();
+            this.syncBoard();
+
+            const title = target.closest('[data-column]')?.dataset.column ?? '';
+            if (this.$refs.status) {
+                this.$refs.status.textContent = `${card.textContent} moved to ${title}, position ${move.row + 1} of ${target.children.length}`;
+            }
         },
 
         syncBoard() {
@@ -1297,7 +1356,7 @@ function architectGradientEditor({ wireField }) {
 
         onAngleInput(value) {
             this.angle = Number(value);
-            this.sync();
+            this.sync(false);
         },
 
         addStop() {
@@ -1312,12 +1371,14 @@ function architectGradientEditor({ wireField }) {
 
         updateStop(index, key, value) {
             this.stops[index][key] = key === 'position' ? Number(value) : value;
-            this.sync();
+            // Keep the stop inputs in place: rebuilding them here would drop keyboard focus mid-adjustment.
+            this.sync(false);
         },
 
-        sync() {
+        sync(rebuild = true) {
             this.$wire.set(wireField, { angle: this.angle, stops: this.stops });
-            this.render();
+            this.$refs.preview.style.background = this.gradientCss();
+            if (rebuild) this.render();
         },
 
         gradientCss() {
@@ -1341,6 +1402,7 @@ function architectGradientEditor({ wireField }) {
                 const color = document.createElement('input');
                 color.type = 'color';
                 color.value = stop.color;
+                color.setAttribute('aria-label', `Stop ${index + 1} colour`);
                 color.addEventListener('input', (e) => this.updateStop(index, 'color', e.target.value));
 
                 const position = document.createElement('input');
@@ -1348,12 +1410,14 @@ function architectGradientEditor({ wireField }) {
                 position.min = 0;
                 position.max = 100;
                 position.value = stop.position;
+                position.setAttribute('aria-label', `Stop ${index + 1} position, percent`);
                 position.addEventListener('input', (e) => this.updateStop(index, 'position', e.target.value));
 
                 const remove = document.createElement('button');
                 remove.type = 'button';
                 remove.className = 'arch-btn-close';
                 remove.textContent = '×';
+                remove.setAttribute('aria-label', `Remove stop ${index + 1}`);
                 remove.addEventListener('click', () => this.removeStop(index));
 
                 row.append(color, position, remove);
