@@ -1030,6 +1030,409 @@ function architectRichEditor({ wireField, toolbar = [] }) {
 }
 
 /**
+ * Geometry of an image shown "cover"-style inside a crop frame at a zoom level (1 = just covers the
+ * frame). Offsets are the image's top-left corner relative to the frame's top-left corner.
+ *
+ * @param {{imgW: number, imgH: number, frameW: number, frameH: number, zoom?: number}} input
+ * @returns {{scale: number, dispW: number, dispH: number, minX: number, minY: number}}
+ */
+function architectCropGeometry({ imgW, imgH, frameW, frameH, zoom = 1 }) {
+    const scale = Math.max(frameW / imgW, frameH / imgH) * Math.max(1, zoom);
+    const dispW = imgW * scale;
+    const dispH = imgH * scale;
+
+    return { scale, dispW, dispH, minX: frameW - dispW, minY: frameH - dispH };
+}
+
+/**
+ * Keeps the image covering the frame: the offset can never leave a gap on any side.
+ *
+ * @param {{x: number, y: number}} offset
+ * @param {{minX: number, minY: number}} geometry
+ * @returns {{x: number, y: number}}
+ */
+function architectCropClamp(offset, geometry) {
+    return {
+        x: Math.min(0, Math.max(geometry.minX, offset.x)),
+        y: Math.min(0, Math.max(geometry.minY, offset.y)),
+    };
+}
+
+/**
+ * The region of the original image (in its own pixels) that is currently inside the frame.
+ *
+ * @param {{x: number, y: number}} offset
+ * @param {{scale: number}} geometry
+ * @param {number} frameW
+ * @param {number} frameH
+ * @returns {{sx: number, sy: number, sw: number, sh: number}}
+ */
+function architectCropSource(offset, geometry, frameW, frameH) {
+    return {
+        sx: 0 - offset.x / geometry.scale,
+        sy: 0 - offset.y / geometry.scale,
+        sw: frameW / geometry.scale,
+        sh: frameH / geometry.scale,
+    };
+}
+
+/**
+ * Re-centres the offset after a zoom change so the point in the middle of the frame stays put.
+ *
+ * @param {{x: number, y: number}} offset
+ * @param {{scale: number}} before
+ * @param {{scale: number}} after
+ * @param {number} frameW
+ * @param {number} frameH
+ * @returns {{x: number, y: number}}
+ */
+function architectCropRezoom(offset, before, after, frameW, frameH) {
+    const cx = (frameW / 2 - offset.x) / before.scale;
+    const cy = (frameH / 2 - offset.y) / before.scale;
+
+    return { x: frameW / 2 - cx * after.scale, y: frameH / 2 - cy * after.scale };
+}
+
+/**
+ * Size to capture a camera frame at: the source size, scaled down so its longest edge fits `maxWidth`.
+ *
+ * @param {number} width
+ * @param {number} height
+ * @param {number} maxWidth
+ * @returns {{width: number, height: number}}
+ */
+function architectCaptureSize(width, height, maxWidth) {
+    const longest = Math.max(width, height);
+    if (longest <= maxWidth) return { width, height };
+
+    const factor = maxWidth / longest;
+
+    return { width: Math.round(width * factor), height: Math.round(height * factor) };
+}
+
+/**
+ * Wraps a canvas blob as a File with an extension matching its type, ready for Livewire's upload.
+ *
+ * @param {Blob} blob
+ * @param {string} basename
+ * @returns {File}
+ */
+function architectBlobToFile(blob, basename) {
+    const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[blob.type] ?? 'bin';
+
+    return new File([blob], `${basename}.${extension}`, { type: blob.type });
+}
+
+/**
+ * Backs ImageCropField: choose an image, pan (drag or arrow keys) and zoom it inside a fixed-ratio frame,
+ * then upload only the cropped result, rendered on a canvas at the configured output size.
+ *
+ * @param {Object}  options
+ * @param {string}  options.wireField
+ * @param {number}  options.ratio        Frame width / height.
+ * @param {number}  options.outputWidth
+ * @param {string}  options.mime         Output MIME type.
+ * @param {number}  options.quality
+ * @param {string|null} options.accept
+ * @param {number|null} options.maxSizeKb  Limit for the *chosen* image (the crop is much smaller).
+ * @param {Object}  options.labels
+ */
+function architectImageCrop({ wireField, ratio = 1, outputWidth = 512, mime = 'image/jpeg', quality = 0.9, accept = null, maxSizeKb = null, labels = {} }) {
+    const FRAME_WIDTH = 320;
+
+    return {
+        source: null,
+        sourceUrl: null,
+        zoom: 1,
+        offset: { x: 0, y: 0 },
+        frameW: FRAME_WIDTH,
+        frameH: Math.round(FRAME_WIDTH / ratio),
+        resultUrl: null,
+        resultName: '',
+        progress: null,
+        error: '',
+        busy: false,
+        status: '',
+
+        get geometry() {
+            return this.source
+                ? architectCropGeometry({ imgW: this.source.naturalWidth, imgH: this.source.naturalHeight, frameW: this.frameW, frameH: this.frameH, zoom: this.zoom })
+                : null;
+        },
+
+        get imageStyle() {
+            const g = this.geometry;
+
+            return g ? `position:absolute;left:0;top:0;max-width:none;user-select:none;pointer-events:none;width:${g.dispW}px;height:${g.dispH}px;transform:translate(${this.offset.x}px,${this.offset.y}px)` : '';
+        },
+
+        browse() {
+            this.$refs.input.click();
+        },
+
+        onChoose(event) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file) this.load(file);
+        },
+
+        load(file) {
+            this.error = architectFileUploadCheck(file, { accept, maxSizeKb }) ?? '';
+            if (this.error) return;
+
+            const url = URL.createObjectURL(file);
+            const image = document.createElement('img');
+            image.onload = () => {
+                this.releaseSource();
+                this.source = image;
+                this.sourceUrl = url;
+                this.zoom = 1;
+                const g = this.geometry;
+                this.offset = architectCropClamp({ x: g.minX / 2, y: g.minY / 2 }, g);
+                this.status = labels.ready ?? 'Image loaded. Drag or use the arrow keys to position it.';
+            };
+            image.onerror = () => {
+                URL.revokeObjectURL(url);
+                this.error = labels.unreadable ?? 'That file could not be read as an image';
+            };
+            image.src = url;
+        },
+
+        releaseSource() {
+            if (this.sourceUrl) URL.revokeObjectURL(this.sourceUrl);
+            this.source = null;
+            this.sourceUrl = null;
+        },
+
+        setZoom(value) {
+            const before = this.geometry;
+            this.zoom = Math.max(1, Math.min(4, Number(value)));
+            const after = this.geometry;
+            this.offset = architectCropClamp(architectCropRezoom(this.offset, before, after, this.frameW, this.frameH), after);
+        },
+
+        moveBy(dx, dy) {
+            this.offset = architectCropClamp({ x: this.offset.x + dx, y: this.offset.y + dy }, this.geometry);
+        },
+
+        onKey(event) {
+            const step = event.shiftKey ? 40 : 10;
+            const moves = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+
+            if (moves[event.key]) {
+                event.preventDefault();
+                this.moveBy(...moves[event.key]);
+            } else if (event.key === '+' || event.key === '=') {
+                event.preventDefault();
+                this.setZoom(this.zoom + 0.1);
+            } else if (event.key === '-') {
+                event.preventDefault();
+                this.setZoom(this.zoom - 0.1);
+            }
+        },
+
+        startDrag(event) {
+            if (!this.source) return;
+
+            const start = { x: event.clientX, y: event.clientY, offset: { ...this.offset } };
+            const frame = event.currentTarget;
+            frame.setPointerCapture?.(event.pointerId);
+
+            const move = (e) => {
+                this.offset = architectCropClamp({ x: start.offset.x + e.clientX - start.x, y: start.offset.y + e.clientY - start.y }, this.geometry);
+            };
+            const up = () => {
+                frame.removeEventListener('pointermove', move);
+                frame.removeEventListener('pointerup', up);
+            };
+
+            frame.addEventListener('pointermove', move);
+            frame.addEventListener('pointerup', up);
+        },
+
+        cancel() {
+            this.releaseSource();
+        },
+
+        crop() {
+            if (!this.source || this.busy) return;
+
+            const g = this.geometry;
+            const { sx, sy, sw, sh } = architectCropSource(this.offset, g, this.frameW, this.frameH);
+            const canvas = document.createElement('canvas');
+            canvas.width = outputWidth;
+            canvas.height = Math.max(1, Math.round(outputWidth / ratio));
+            canvas.getContext('2d').drawImage(this.source, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+            canvas.toBlob((blob) => {
+                if (!blob) {
+                    this.error = labels.failed ?? 'The image could not be cropped';
+                    return;
+                }
+                this.send(architectBlobToFile(blob, 'cropped'));
+            }, mime, quality);
+        },
+
+        send(file) {
+            this.busy = true;
+            this.error = '';
+            if (this.resultUrl) URL.revokeObjectURL(this.resultUrl);
+            const preview = URL.createObjectURL(file);
+
+            this.$wire.$upload(
+                wireField,
+                file,
+                () => {
+                    this.busy = false;
+                    this.progress = null;
+                    this.resultUrl = preview;
+                    this.resultName = file.name;
+                    this.releaseSource();
+                    this.status = labels.uploaded ?? 'Cropped image uploaded';
+                },
+                () => {
+                    this.busy = false;
+                    this.progress = null;
+                    URL.revokeObjectURL(preview);
+                    this.error = labels.uploadFailed ?? 'Upload failed';
+                },
+                (event) => { this.progress = event.detail?.progress ?? null; },
+            );
+        },
+
+        remove() {
+            if (this.resultUrl) URL.revokeObjectURL(this.resultUrl);
+            this.resultUrl = null;
+            this.resultName = '';
+            this.$wire.set(wireField, null);
+            this.status = labels.removed ?? 'Image removed';
+        },
+
+        destroy() {
+            this.releaseSource();
+            if (this.resultUrl) URL.revokeObjectURL(this.resultUrl);
+        },
+    };
+}
+
+/**
+ * Backs CameraCaptureField: opens the camera with getUserMedia, shows a live preview, captures a frame to
+ * a canvas and uploads it. The stream is always stopped after a capture, on Stop, and when the component
+ * is removed.
+ *
+ * @param {Object} options
+ * @param {string} options.wireField
+ * @param {string} options.facingMode  'user' | 'environment'
+ * @param {number} options.maxWidth
+ * @param {string} options.mime
+ * @param {number} options.quality
+ * @param {Object} options.labels
+ */
+function architectCameraCapture({ wireField, facingMode = 'user', maxWidth = 1280, mime = 'image/jpeg', quality = 0.9, labels = {} }) {
+    return {
+        stream: null,
+        active: false,
+        resultUrl: null,
+        error: '',
+        busy: false,
+        progress: null,
+        status: '',
+
+        async start() {
+            this.error = '';
+
+            if (!navigator.mediaDevices?.getUserMedia) {
+                this.error = labels.unsupported ?? 'Camera access needs a secure (https) page and a supported browser';
+                return;
+            }
+
+            try {
+                this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false });
+            } catch (e) {
+                this.error = e?.name === 'NotAllowedError'
+                    ? (labels.denied ?? 'Camera permission was denied')
+                    : (labels.noCamera ?? 'No camera could be started');
+                return;
+            }
+
+            this.active = true;
+            await this.$nextTick();
+            this.$refs.video.srcObject = this.stream;
+            await this.$refs.video.play?.();
+            this.status = labels.live ?? 'Camera is on';
+        },
+
+        stop() {
+            this.stream?.getTracks().forEach((track) => track.stop());
+            this.stream = null;
+            this.active = false;
+            if (this.$refs.video) this.$refs.video.srcObject = null;
+        },
+
+        capture() {
+            const video = this.$refs.video;
+            if (!this.active || !video?.videoWidth) return;
+
+            const { width, height } = architectCaptureSize(video.videoWidth, video.videoHeight, maxWidth);
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(video, 0, 0, width, height);
+
+            canvas.toBlob((blob) => {
+                if (!blob) {
+                    this.error = labels.failed ?? 'The photo could not be captured';
+                    return;
+                }
+                this.stop();
+                this.send(architectBlobToFile(blob, 'photo'));
+            }, mime, quality);
+        },
+
+        send(file) {
+            this.busy = true;
+            if (this.resultUrl) URL.revokeObjectURL(this.resultUrl);
+            const preview = URL.createObjectURL(file);
+
+            this.$wire.$upload(
+                wireField,
+                file,
+                () => {
+                    this.busy = false;
+                    this.progress = null;
+                    this.resultUrl = preview;
+                    this.status = labels.uploaded ?? 'Photo uploaded';
+                },
+                () => {
+                    this.busy = false;
+                    this.progress = null;
+                    URL.revokeObjectURL(preview);
+                    this.error = labels.uploadFailed ?? 'Upload failed';
+                },
+                (event) => { this.progress = event.detail?.progress ?? null; },
+            );
+        },
+
+        retake() {
+            this.remove();
+            this.start();
+        },
+
+        remove() {
+            if (this.resultUrl) URL.revokeObjectURL(this.resultUrl);
+            this.resultUrl = null;
+            this.$wire.set(wireField, null);
+            this.status = labels.removed ?? 'Photo removed';
+        },
+
+        destroy() {
+            this.stop();
+            if (this.resultUrl) URL.revokeObjectURL(this.resultUrl);
+        },
+    };
+}
+
+/**
  * Applies typed or pasted text to the digit boxes of a segmented OTP field. Non-digits are ignored;
  * several digits (a paste or an SMS autofill) spread across the following boxes. An empty string
  * clears the box. Returns the new digits and the box that should take focus next.
@@ -3387,6 +3790,8 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectDateRange', architectDateRange);
     Alpine.data('architectCharCount', architectCharCount);
     Alpine.data('architectFileUpload', architectFileUpload);
+    Alpine.data('architectImageCrop', architectImageCrop);
+    Alpine.data('architectCameraCapture', architectCameraCapture);
     Alpine.data('architectCombobox', architectCombobox);
     Alpine.data('architectAutocomplete', architectAutocomplete);
     Alpine.data('architectSearchWithFilters', architectSearchWithFilters);

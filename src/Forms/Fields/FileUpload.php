@@ -131,7 +131,7 @@ class FileUpload extends Field
     {
         $rules = parent::getRules();
 
-        if ($this->multiple) {
+        if ($this->isMultiple()) {
             $rules[] = 'array';
 
             if ($this->maxFiles !== null) {
@@ -156,7 +156,7 @@ class FileUpload extends Field
      */
     public function getItemRules(): array
     {
-        return $this->multiple ? ['file', ...$this->fileRules()] : [];
+        return $this->isMultiple() ? ['file', ...$this->fileRules()] : [];
     }
 
     /** @return array<int, string> */
@@ -171,7 +171,7 @@ class FileUpload extends Field
         $extensions = [];
         $mimeTypes = [];
 
-        foreach (array_filter(array_map('trim', explode(',', (string) $this->accept))) as $token) {
+        foreach (array_filter(array_map('trim', explode(',', (string) $this->getAccept()))) as $token) {
             if (str_contains($token, '/')) {
                 $mimeTypes[] = $token;
             } else {

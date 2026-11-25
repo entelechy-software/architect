@@ -23,9 +23,11 @@ use Entelechy\Architect\Forms\ControlRegistry;
 use Entelechy\Architect\Forms\Drafts\CacheWizardDraftStore;
 use Entelechy\Architect\Forms\Fields\AnnotationField;
 use Entelechy\Architect\Forms\Fields\ApiRequestBuilderField;
+use Entelechy\Architect\Forms\Fields\AvatarUploadField;
 use Entelechy\Architect\Forms\Fields\BlockEditor;
 use Entelechy\Architect\Forms\Fields\Builder;
 use Entelechy\Architect\Forms\Fields\ButtonGroupField;
+use Entelechy\Architect\Forms\Fields\CameraCaptureField;
 use Entelechy\Architect\Forms\Fields\CascadingSelectField;
 use Entelechy\Architect\Forms\Fields\CheckboxField;
 use Entelechy\Architect\Forms\Fields\CheckboxList;
@@ -52,6 +54,7 @@ use Entelechy\Architect\Forms\Fields\GradientEditorField;
 use Entelechy\Architect\Forms\Fields\Hidden;
 use Entelechy\Architect\Forms\Fields\HierarchicalCheckboxTreeField;
 use Entelechy\Architect\Forms\Fields\ImageComparisonSliderField;
+use Entelechy\Architect\Forms\Fields\ImageCropField;
 use Entelechy\Architect\Forms\Fields\IntegerField;
 use Entelechy\Architect\Forms\Fields\KanbanBoardField;
 use Entelechy\Architect\Forms\Fields\KeyValue;
@@ -307,6 +310,9 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('repeater', Repeater::class, 'Structural', 'array', 'Repeatable group of fields.', Maturity::Stable)
             ->register('builder', Builder::class, 'Structural', 'array', 'Block-based page-builder-style field.', Maturity::Stable)
             ->register('file-upload', FileUpload::class, 'File & Media', 'string', 'Drag-drop file upload.', Maturity::Stable)
+            ->register('avatar-upload', AvatarUploadField::class, 'File & Media', 'string', 'Single image upload with a round avatar preview.', Maturity::Beta)
+            ->register('image-crop', ImageCropField::class, 'File & Media', 'string', 'Pick an image, pan and zoom it in a fixed-ratio frame and upload the crop.', Maturity::Beta)
+            ->register('camera-capture', CameraCaptureField::class, 'File & Media', 'string', 'Take a photo with the device camera and upload it.', Maturity::Beta)
             ->register('key-value', KeyValue::class, 'Relationships & Lookup', 'array', 'Editable key-value pairs.', Maturity::Stable)
             ->register('tags-input', TagsInput::class, 'Choice & Selection', 'array', 'Free-text tag input.', Maturity::Stable)
             ->register('hidden', Hidden::class, 'Structural', 'mixed', 'Hidden form field.', Maturity::Stable)
@@ -362,8 +368,7 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('dependency-builder', DependencyBuilderField::class, 'Structural', 'array', 'Builds a conditional-visibility rule.', Maturity::Stable)
             ->register('data-mapping', DataMappingField::class, 'Relationships & Lookup', 'array', 'Maps incoming fields to application fields.', Maturity::Stable)
             ->register('api-request-builder', ApiRequestBuilderField::class, 'Structural', 'array', 'Structured HTTP request builder.', Maturity::Stable)
-            ->register('cron-schedule-builder', CronScheduleBuilderField::class, 'Date & Time', 'string', 'Builds a cron expression from a friendly schedule.', Maturity::Stable)
-            ;
+            ->register('cron-schedule-builder', CronScheduleBuilderField::class, 'Date & Time', 'string', 'Builds a cron expression from a friendly schedule.', Maturity::Stable);
     }
 
     /**
