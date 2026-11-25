@@ -274,7 +274,6 @@ function architectKeyValue({ wireField }) {
  */
 function architectColorPicker({ wireField, format = 'hex', withAlpha = false }) {
     return {
-        open: false,
         format,
         withAlpha,
         value: '',
@@ -282,6 +281,12 @@ function architectColorPicker({ wireField, format = 'hex', withAlpha = false }) 
         init() {
             this.value = this.$wire.get(wireField) ?? (format === 'hex' ? '#0ea5e9' : '');
             this.$watch('value', (v) => this.$wire.set(wireField, v));
+        },
+
+        openPicker() {
+            const picker = this.$refs.native;
+            if (typeof picker.showPicker === 'function') picker.showPicker();
+            else picker.click();
         },
     };
 }

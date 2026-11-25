@@ -595,7 +595,7 @@
 /* Color picker */
 .arch-color-picker { @apply flex items-center gap-2; position: relative; }
 .arch-color-picker__swatch { width: 2rem; height: 2rem; border-radius: var(--arch-radius-md); border: 1px solid var(--arch-color-border); flex-shrink: 0; }
-.arch-color-picker__native { position: absolute; top: 100%; left: 0; z-index: var(--arch-z-dropdown); }
+.arch-color-picker__native { position: absolute; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
 /* Fieldset (grouping-only structure item) */
 .arch-fieldset { border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-lg); @apply p-4; }
