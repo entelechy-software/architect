@@ -489,16 +489,25 @@
 .arch-numeric-stepper > .arch-button { flex: none; min-width: 2.5rem; }
 .arch-numeric-stepper > .arch-input { flex: 1 1 0; min-width: 0; width: 0; }
 
-/* Matrix input */
-.arch-matrix-input { width: 100%; border-collapse: collapse; font-size: var(--arch-font-size-sm); }
+/* Matrix input and permission matrix */
+.arch-matrix-input,
+.arch-permission-matrix { width: 100%; border-collapse: collapse; font-size: var(--arch-font-size-sm); }
 .arch-matrix-input th,
-.arch-matrix-input td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--arch-color-border); }
-.arch-matrix-input th { font-weight: var(--arch-font-weight-medium); color: var(--arch-color-text-muted); }
+.arch-matrix-input td,
+.arch-permission-matrix th,
+.arch-permission-matrix td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--arch-color-border); }
+.arch-matrix-input th,
+.arch-permission-matrix th { font-weight: var(--arch-font-weight-medium); color: var(--arch-color-text-muted); }
 .arch-matrix-input th:not(:first-child),
-.arch-matrix-input td:not(:first-child) { text-align: center; vertical-align: middle; }
-.arch-matrix-input td:first-child { text-align: left; color: var(--arch-color-text); }
-.arch-matrix-input input[type="radio"] { display: block; margin: 0 auto; cursor: pointer; }
-.arch-matrix-input tbody tr:hover { background: var(--arch-color-surface-alt); }
+.arch-matrix-input td:not(:first-child),
+.arch-permission-matrix th:not(:first-child),
+.arch-permission-matrix td:not(:first-child) { text-align: center; vertical-align: middle; }
+.arch-matrix-input td:first-child,
+.arch-permission-matrix td:first-child { text-align: left; color: var(--arch-color-text); }
+.arch-matrix-input input[type="radio"],
+.arch-permission-matrix input[type="checkbox"] { display: block; margin: 0 auto; cursor: pointer; }
+.arch-matrix-input tbody tr:hover,
+.arch-permission-matrix tbody tr:hover { background: var(--arch-color-surface-alt); }
 
 /* Slider */
 .arch-slider { @apply flex items-center gap-3; }

@@ -47,6 +47,12 @@ class PermissionMatrixField extends Field
         return $this->actions;
     }
 
+    /** Livewire cannot set nested keys (formData.field.resource.action) on a null parent, so start as an empty map. */
+    public function getDefault(): mixed
+    {
+        return parent::getDefault() ?? [];
+    }
+
     public function getViewName(): string
     {
         return 'architect::forms.fields.permission-matrix';
