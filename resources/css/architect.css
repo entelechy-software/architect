@@ -587,6 +587,12 @@
 .arch-annotation__list { @apply flex flex-col gap-2 mt-3; }
 .arch-annotation__list-item { @apply flex items-center gap-2; }
 
+/* Dependency builder — field, operator and value on one row */
+.arch-dependency-builder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 10rem) minmax(0, 1.5fr); align-items: end; gap: var(--arch-gap-sm); }
+.arch-dependency-builder__part { display: flex; flex-direction: column; gap: var(--arch-gap-xs); min-width: 0; }
+.arch-dependency-builder__label { font-size: var(--arch-font-size-xs); font-weight: var(--arch-font-weight-medium); color: var(--arch-color-text-muted); }
+@media (max-width: 40rem) { .arch-dependency-builder { grid-template-columns: minmax(0, 1fr); } }
+
 /* Role builder */
 .arch-role-builder { display: flex; flex-direction: column; gap: var(--arch-gap-md); }
 .arch-role-builder__group { display: flex; flex-direction: column; gap: var(--arch-gap-xs); }

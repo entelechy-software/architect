@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Dependency builder shows field, operator and value inline with a short label above each (stacking on narrow screens), and its value now starts on the displayed field and operator instead of `null`, which previously made every edit fail silently.
 - Role builder now works: its value starts with empty permissions, inheritance, scope and exceptions instead of `null` (which made every edit fail silently), and its four controls are labelled and spaced.
 - Rules workflow builder's **Add edge** is disabled, with an explanation, until two nodes exist, and each click adds a new unconnected pair instead of repeating the first one.
 - Rules workflow builder node badges are properly sized and rows lay out cleanly, with node and edge removal using the standard outlined danger button.

@@ -50,6 +50,24 @@ class DependencyBuilderField extends Field
         return $this->availableOperators;
     }
 
+    /**
+     * Livewire cannot set nested keys (formData.rule.field) on a null parent, and the selects
+     * display their first option, so the value starts on what the user sees.
+     *
+     * @return array<string, mixed>
+     */
+    public function getDefault(): mixed
+    {
+        $default = parent::getDefault();
+
+        return [
+            'field' => $this->availableFields[0] ?? null,
+            'operator' => $this->availableOperators[0] ?? null,
+            'value' => null,
+            ...(is_array($default) ? $default : []),
+        ];
+    }
+
     public function getViewName(): string
     {
         return 'architect::forms.fields.dependency-builder';
