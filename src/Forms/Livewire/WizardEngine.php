@@ -7,8 +7,10 @@ namespace Entelechy\Architect\Forms\Livewire;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
 use Entelechy\Architect\Forms\Concerns\FlattensStructure;
 use Entelechy\Architect\Forms\Concerns\SanitizesFormData;
+use Entelechy\Architect\Forms\Concerns\StoresUploadedFiles;
 use Entelechy\Architect\Forms\Concerns\ValidatesFormData;
 use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
+use Entelechy\Architect\Forms\Contracts\StructureItem;
 use Entelechy\Architect\Forms\Contracts\WizardDraftStore;
 use Entelechy\Architect\Forms\Events\EventPayload;
 use Entelechy\Architect\Forms\Events\FormEvents;
@@ -38,8 +40,9 @@ class WizardEngine extends Component
 {
     use FlattensStructure;
     use SanitizesFormData;
-    use WithFileUploads;
+    use StoresUploadedFiles;
     use ValidatesFormData;
+    use WithFileUploads;
 
     /** @var class-string */
     public string $definitionClass;
@@ -219,9 +222,11 @@ class WizardEngine extends Component
 
         $this->validateEveryStepOnPath($definition);
 
+        $data = $this->withStoredUploads($this->allStructure($definition), $this->formData);
+
         try {
             if ($definition->saveUsing !== null) {
-                ($definition->saveUsing)($this->formData);
+                ($definition->saveUsing)($data);
             }
         } catch (\Throwable $e) {
             if ($definition->onSaveFailure !== null) {
@@ -238,7 +243,7 @@ class WizardEngine extends Component
         $this->completed = true;
 
         if ($definition->onSaveSuccess !== null) {
-            ($definition->onSaveSuccess)($this->formData);
+            ($definition->onSaveSuccess)($data);
         }
 
         $this->dispatch(FormEvents::WIZARD_COMPLETED, ...EventPayload::make($definition->key));
@@ -289,6 +294,16 @@ class WizardEngine extends Component
 
             $stepId = $definition->graph->nextStepId($stepId, $this->formData);
         }
+    }
+
+    /**
+     * Every step's items, for work that spans the whole wizard (such as storing uploads on submit).
+     *
+     * @return array<int, StructureItem>
+     */
+    private function allStructure(ArchitectWizardDefinition $definition): array
+    {
+        return array_merge(...array_map(static fn (array $step): array => $step['structure'], $definition->steps));
     }
 
     /** Whether formData has changed since mount (or the last draft save) — backs the dirty-navigation guard in the Blade view. */

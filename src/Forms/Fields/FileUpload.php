@@ -17,6 +17,12 @@ class FileUpload extends Field
 
     private string $disk = 'public';
 
+    private ?int $maxFiles = null;
+
+    private ?int $minFiles = null;
+
+    private ?string $storeDirectory = null;
+
     public function multiple(bool $multiple = true): static
     {
         $clone = clone $this;
@@ -49,6 +55,38 @@ class FileUpload extends Field
         return $clone;
     }
 
+    /** Most files allowed on a multiple() field. */
+    public function maxFiles(int $count): static
+    {
+        $clone = clone $this;
+        $clone->maxFiles = $count;
+
+        return $clone;
+    }
+
+    /** Fewest files required on a multiple() field (once any are given, or always with required()). */
+    public function minFiles(int $count): static
+    {
+        $clone = clone $this;
+        $clone->minFiles = $count;
+
+        return $clone;
+    }
+
+    /**
+     * Stores each uploaded file on the field's disk() under this directory when the form is submitted,
+     * and hands saveUsing() the stored path(s) instead of temporary uploads. A single-file field gives
+     * a path string, a multiple() field a list of them. Without this, saveUsing() receives the
+     * temporary uploads and decides where they go.
+     */
+    public function storeTo(string $directory): static
+    {
+        $clone = clone $this;
+        $clone->storeDirectory = trim($directory, '/');
+
+        return $clone;
+    }
+
     public function isMultiple(): bool
     {
         return $this->multiple;
@@ -62,6 +100,21 @@ class FileUpload extends Field
     public function getMaxSizeKb(): ?int
     {
         return $this->maxSizeKb;
+    }
+
+    public function getMaxFiles(): ?int
+    {
+        return $this->maxFiles;
+    }
+
+    public function getMinFiles(): ?int
+    {
+        return $this->minFiles;
+    }
+
+    public function getStoreDirectory(): ?string
+    {
+        return $this->storeDirectory;
     }
 
     public function getDisk(): string
@@ -80,6 +133,14 @@ class FileUpload extends Field
 
         if ($this->multiple) {
             $rules[] = 'array';
+
+            if ($this->maxFiles !== null) {
+                $rules[] = "max:{$this->maxFiles}";
+            }
+
+            if ($this->minFiles !== null) {
+                $rules[] = "min:{$this->minFiles}";
+            }
 
             return $rules;
         }

@@ -7,6 +7,7 @@ namespace Entelechy\Architect\Forms\Livewire;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\Concerns\FlattensStructure;
 use Entelechy\Architect\Forms\Concerns\SanitizesFormData;
+use Entelechy\Architect\Forms\Concerns\StoresUploadedFiles;
 use Entelechy\Architect\Forms\Concerns\ValidatesFormData;
 use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Forms\Events\EventPayload;
@@ -36,6 +37,7 @@ class FormEngine extends Component
 {
     use FlattensStructure;
     use SanitizesFormData;
+    use StoresUploadedFiles;
     use ValidatesFormData;
     use WithFileUploads;
 
@@ -113,9 +115,11 @@ class FormEngine extends Component
             ($definition->beforeSave)($this->formData);
         }
 
+        $data = $this->withStoredUploads($definition->structure, $this->formData);
+
         try {
             if ($definition->saveUsing !== null) {
-                ($definition->saveUsing)($this->formData);
+                ($definition->saveUsing)($data);
             }
         } catch (\Throwable $e) {
             $this->submitting = false;
@@ -128,14 +132,14 @@ class FormEngine extends Component
         }
 
         if ($definition->afterSave !== null) {
-            ($definition->afterSave)($this->formData);
+            ($definition->afterSave)($data);
         }
 
         $this->submitting = false;
         $this->justSaved = true;
 
         if ($definition->onSaveSuccess !== null) {
-            ($definition->onSaveSuccess)($this->formData);
+            ($definition->onSaveSuccess)($data);
         }
 
         $this->dispatch(FormEvents::SAVED, ...EventPayload::make($definition->key));
@@ -175,9 +179,11 @@ class FormEngine extends Component
             ($definition->beforeSave)($this->formData);
         }
 
+        $data = $this->withStoredUploads($definition->structure, $this->formData, store: false);
+
         try {
             if ($definition->saveUsing !== null) {
-                ($definition->saveUsing)($this->formData);
+                ($definition->saveUsing)($data);
             }
         } catch (\Throwable $e) {
             // Autosave failures are non-blocking by design (see
@@ -191,11 +197,11 @@ class FormEngine extends Component
         }
 
         if ($definition->afterSave !== null) {
-            ($definition->afterSave)($this->formData);
+            ($definition->afterSave)($data);
         }
 
         if ($definition->onSaveSuccess !== null) {
-            ($definition->onSaveSuccess)($this->formData);
+            ($definition->onSaveSuccess)($data);
         }
 
         $this->dispatch(FormEvents::AUTOSAVED, ...EventPayload::make($definition->key));
