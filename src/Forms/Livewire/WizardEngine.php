@@ -18,6 +18,7 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 /**
  * Multi-step wizard form engine.
@@ -37,6 +38,7 @@ class WizardEngine extends Component
 {
     use FlattensStructure;
     use SanitizesFormData;
+    use WithFileUploads;
     use ValidatesFormData;
 
     /** @var class-string */
