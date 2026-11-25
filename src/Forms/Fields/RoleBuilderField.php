@@ -49,6 +49,25 @@ class RoleBuilderField extends Field
         return $this->availableRolesToInheritFrom;
     }
 
+    /**
+     * Livewire cannot set nested keys (formData.role.permissions) on a null parent,
+     * so every part of the role starts with an explicit empty value.
+     *
+     * @return array<string, mixed>
+     */
+    public function getDefault(): mixed
+    {
+        $default = parent::getDefault();
+
+        return [
+            'permissions' => [],
+            'inherits_from' => null,
+            'scope' => null,
+            'exceptions' => [],
+            ...(is_array($default) ? $default : []),
+        ];
+    }
+
     public function getViewName(): string
     {
         return 'architect::forms.fields.role-builder';

@@ -587,6 +587,11 @@
 .arch-annotation__list { @apply flex flex-col gap-2 mt-3; }
 .arch-annotation__list-item { @apply flex items-center gap-2; }
 
+/* Role builder */
+.arch-role-builder { display: flex; flex-direction: column; gap: var(--arch-gap-md); }
+.arch-role-builder__group { display: flex; flex-direction: column; gap: var(--arch-gap-xs); }
+.arch-role-builder__label { font-size: var(--arch-font-size-xs); font-weight: var(--arch-font-weight-medium); color: var(--arch-color-text-muted); }
+
 /* Tags input */
 .arch-tags-input { @apply flex flex-col; gap: var(--arch-gap-sm); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); @apply p-2; }
 .arch-tags-input__tags { @apply flex flex-wrap; gap: var(--arch-gap-sm); }
