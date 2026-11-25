@@ -38,4 +38,12 @@
             @endforeach
         </div>
     </div>
+    @php($rowErrors = collect($errors->get('formData.'.$field->getName().'.*'))->flatten()->unique()->values())
+    @if ($rowErrors->isNotEmpty())
+        <ul class="arch-field__error" role="alert">
+            @foreach ($rowErrors as $rowError)
+                <li>{{ $rowError }}</li>
+            @endforeach
+        </ul>
+    @endif
 </x-architect::field-wrapper>

@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Behaviour change:** rows of a Repeater, Builder or BlockEditor are now validated. Their sub-fields' rules (`required`, `max`, ...) were declared but never enforced, so empty or oversized rows saved silently. Builder rows are checked against their own block's rules and must name a declared block; nested repeaters are covered. Errors read "The Item name (Items row 2) field is required" and are listed under the field. Note that row sub-fields render as plain text inputs, so rules written for other control types (for example `boolean`) will see strings.
 - **Behaviour change:** `->validate(Preset::x())` now stacks. Calling it twice applies both presets (it used to keep only the last), and a bare `->validate()` after a preset no longer discards it.
 - Custom input masks that use `*` (any letter or digit), such as `99-AA**`, now validate correctly. The `*` placeholder was compiled to a literal bracket, so no real value could match.
 - **Security:** option-list validation no longer breaks on commas or quotes. `Rule::in()`, `Rule::notIn()` and the Select, Radio, Multi-select, Button group, Segmented control and Dual listbox fields built `in:a,b` by plain concatenation, so an option such as `Smith, John` was rejected while its fragment `Smith` was accepted. Values are now quoted where needed (new `Rule::valueList()` helper).

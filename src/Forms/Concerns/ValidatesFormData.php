@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Concerns;
 
+use Entelechy\Architect\Forms\Contracts\ArchitectField;
 use Entelechy\Architect\Forms\Contracts\StructureItem;
 use Entelechy\Architect\Forms\FieldAccess;
+use Entelechy\Architect\Forms\Fields\Builder;
+use Entelechy\Architect\Forms\Fields\Repeater;
+use Entelechy\Architect\Forms\Validation\Rule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Arr;
 
@@ -44,6 +48,10 @@ trait ValidatesFormData
         foreach ($this->flattenFields($structure) as $field) {
             $labels["formData.{$field->getName()}"] = $field->getLabel();
             $labels[$field->getName()] = $field->getLabel();
+
+            foreach ($this->nestedFields($field, "formData.{$field->getName()}") as $nested) {
+                $labels[$nested['path']] = $nested['label'];
+            }
         }
 
         return $labels;
@@ -68,8 +76,84 @@ trait ValidatesFormData
             }
 
             $rules["formData.{$field->getName()}"] = $field->getRules();
+
+            foreach ($this->nestedFields($field, "formData.{$field->getName()}") as $nested) {
+                $rules[$nested['path']] = $nested['rules'];
+            }
         }
 
         return $rules;
+    }
+
+    /**
+     * The row fields inside a Repeater, Builder or BlockEditor, as wildcard paths
+     * (`formData.items.*.price`), recursing into nested repeaters. Builder rows are checked
+     * against their own block only: `exclude_unless` drops a block's rules for rows of another
+     * type, and the row's `__type` itself must name a declared block.
+     *
+     * @return array<int, array{path: string, label: string, rules: array<int, mixed>}>
+     */
+    protected function nestedFields(ArchitectField $field, string $path): array
+    {
+        $rowPath = "{$path}.*";
+
+        if ($field instanceof Repeater) {
+            return [
+                ['path' => $rowPath, 'label' => $field->getLabel(), 'rules' => ['array']],
+                ...$this->rowFields($field->getStructure(), $rowPath, $field->getLabel(), null),
+            ];
+        }
+
+        if ($field instanceof Builder) {
+            $blockNames = array_map(static fn ($block): string => $block->getName(), $field->getBlocks());
+
+            $entries = [
+                ['path' => $rowPath, 'label' => $field->getLabel(), 'rules' => ['array']],
+                ['path' => "{$rowPath}.__type", 'label' => $field->getLabel().' block type', 'rules' => ['required', 'string', 'in:'.Rule::valueList($blockNames)]],
+            ];
+
+            foreach ($field->getBlocks() as $block) {
+                $guard = "exclude_unless:{$rowPath}.__type,".Rule::valueList([$block->getName()]);
+                $entries = [...$entries, ...$this->rowFields($block->getStructure(), $rowPath, $field->getLabel(), $guard)];
+            }
+
+            return $entries;
+        }
+
+        return [];
+    }
+
+    /**
+     * @param  array<int, StructureItem>  $structure
+     * @return array<int, array{path: string, label: string, rules: array<int, mixed>}>
+     */
+    private function rowFields(array $structure, string $rowPath, string $owner, ?string $guard): array
+    {
+        $entries = [];
+
+        foreach ($this->flattenFields($structure) as $sub) {
+            if (FieldAccess::isDenied($sub)) {
+                continue;
+            }
+
+            $subPath = "{$rowPath}.{$sub->getName()}";
+            $rules = $sub->getRules();
+
+            if ($guard !== null) {
+                array_unshift($rules, $guard);
+            }
+
+            $entries[] = ['path' => $subPath, 'label' => $sub->getLabel()." ({$owner} row :position)", 'rules' => $rules];
+
+            foreach ($this->nestedFields($sub, $subPath) as $deeper) {
+                if ($guard !== null) {
+                    $deeper['rules'] = [$guard, ...$deeper['rules']];
+                }
+
+                $entries[] = $deeper;
+            }
+        }
+
+        return $entries;
     }
 }
