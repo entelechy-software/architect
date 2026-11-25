@@ -53,7 +53,8 @@ abstract class Field implements ArchitectField
 
     protected ?string $permission = null;
 
-    protected ?Preset $preset = null;
+    /** @var array<int, Preset> */
+    protected array $presets = [];
 
     /** @var array<int, Rule|string> */
     protected array $dslRules = [];
@@ -218,11 +219,16 @@ abstract class Field implements ArchitectField
      * getRules(), so "applying the shipped defaults" requires nothing
      * further. Pass a Preset to layer additional, named rule bundles on
      * top of those defaults (e.g. ->validate(Preset::workEmail())).
+     * Presets stack: each call adds its bundle, and a bare ->validate()
+     * leaves any presets already applied in place.
      */
     public function validate(?Preset $preset = null): static
     {
         $clone = clone $this;
-        $clone->preset = $preset;
+
+        if ($preset !== null) {
+            $clone->presets = [...$this->presets, $preset];
+        }
 
         return $clone;
     }
@@ -317,8 +323,12 @@ abstract class Field implements ArchitectField
             array_unshift($rules, 'nullable');
         }
 
-        if ($this->preset !== null) {
-            $rules = [...$rules, ...$this->preset->compile()];
+        foreach ($this->presets as $preset) {
+            foreach ($preset->compile() as $presetRule) {
+                if (! is_string($presetRule) || ! in_array($presetRule, $rules, true)) {
+                    $rules[] = $presetRule;
+                }
+            }
         }
 
         if ($this->dslRules !== []) {
