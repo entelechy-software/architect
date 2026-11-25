@@ -20,7 +20,7 @@ final class DateRange implements ValidationRule
     {
         if (! is_array($value) || count($value) !== 2 || ! isset($value['start'], $value['end'])
             || ! is_string($value['start']) || ! is_string($value['end'])) {
-            $fail('The '.$attribute.' must contain a start and end date.');
+            $fail('The :attribute must contain a start and end date.');
 
             return;
         }
@@ -28,18 +28,18 @@ final class DateRange implements ValidationRule
         $start = $this->parse($value['start'], $this->format);
         $end = $this->parse($value['end'], $this->format);
         if ($start === null || $end === null) {
-            $fail('The '.$attribute.' must contain valid start and end dates in '.$this->format.' format.');
+            $fail('The :attribute must contain valid start and end dates in '.$this->format.' format.');
 
             return;
         }
 
         if ($start > $end) {
-            $fail('The '.$attribute.' start must not be after its end.');
+            $fail('The :attribute start must not be after its end.');
         }
 
         if (($this->minDate !== null && $start->format('Y-m-d') < $this->minDate)
             || ($this->maxDate !== null && $end->format('Y-m-d') > $this->maxDate)) {
-            $fail('The '.$attribute.' is outside the permitted date range.');
+            $fail('The :attribute is outside the permitted date range.');
         }
     }
 

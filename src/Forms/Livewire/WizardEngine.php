@@ -155,7 +155,7 @@ class WizardEngine extends Component
 
         $this->formData = $this->sanitizeAgainstFields($step['structure'], $this->formData, $this->originalFormData, $this->allowedKeys());
 
-        $this->validate($this->rulesForStep($step));
+        $this->validate($this->rulesForStep($step), [], $this->validationLabels($step['structure']));
 
         if ($definition->onStepValidated !== null) {
             ($definition->onStepValidated)($this->currentStepId, $this->formData);
@@ -214,7 +214,7 @@ class WizardEngine extends Component
 
         if ($step !== null) {
             $this->formData = $this->sanitizeAgainstFields($step['structure'], $this->formData, $this->originalFormData, $this->allowedKeys());
-            $this->validate($this->rulesForStep($step));
+            $this->validate($this->rulesForStep($step), [], $this->validationLabels($step['structure']));
         }
 
         try {

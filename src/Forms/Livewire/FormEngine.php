@@ -100,7 +100,7 @@ class FormEngine extends Component
         $definition = $this->resolveDefinition();
         $this->formData = $this->sanitizeAgainstFields($definition->structure, $this->formData, $this->originalFormData, $this->allowedKeys());
         $rules = $this->buildValidationRules($definition);
-        $this->validate($rules);
+        $this->validate($rules, [], $this->validationLabels($definition->structure));
 
         $this->submitting = true;
 
@@ -160,7 +160,7 @@ class FormEngine extends Component
         $rules = $this->buildValidationRules($definition);
 
         try {
-            $this->validate($rules);
+            $this->validate($rules, [], $this->validationLabels($definition->structure));
         } catch (ValidationException) {
             // Autosave silently skips invalid state.
             return;
