@@ -8,8 +8,13 @@ use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Forms\Fields\Block;
 use Entelechy\Architect\Forms\Fields\Builder;
+use Entelechy\Architect\Forms\Fields\DurationField;
+use Entelechy\Architect\Forms\Fields\OtpField;
+use Entelechy\Architect\Forms\Fields\RatingField;
 use Entelechy\Architect\Forms\Fields\Repeater;
 use Entelechy\Architect\Forms\Fields\TextField;
+use Entelechy\Architect\Forms\Fields\ToggleButtons;
+use Entelechy\Architect\Forms\Fields\YesNoUnknownField;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\Livewire\FormEngine;
 use Entelechy\Architect\Tests\TestCase;
@@ -84,6 +89,38 @@ class RepeaterRowActionsTest extends TestCase
 
         $this->assertStringContainsString('rowLabel(row1, index1)', $html);
         $this->assertStringContainsString('move(index1, -1)', $html);
+    }
+
+    public function test_rows_render_a_matching_control_for_rating_duration_yes_no_otp_and_toggle_buttons(): void
+    {
+        $repeater = Repeater::make('rows')->structure([
+            RatingField::make('score')->label('Score'),
+            DurationField::make('minutes')->label('Minutes')->maxMinutes(90),
+            YesNoUnknownField::make('consent')->label('Consent'),
+            OtpField::make('code')->label('Code'),
+            ToggleButtons::make('size')->label('Size')->options(['s' => 'Small', 'l' => 'Large']),
+            ToggleButtons::make('extras')->label('Extras')->multiple()->options(['a' => 'A', 'b' => 'B']),
+        ]);
+
+        $html = $this->html($repeater);
+
+        $this->assertMatchesRegularExpression('/type="number"[^>]*min="1"/s', $html, 'rating is a whole number from 1');
+        $this->assertStringContainsString('max="90"', $html);
+        $this->assertStringContainsString('<option value="unknown">', $html);
+        $this->assertStringContainsString('autocomplete="one-time-code"', $html);
+        $this->assertStringContainsString('<option value="l">Large</option>', $html);
+        $this->assertStringContainsString('<select multiple', $html);
+    }
+
+    public function test_a_new_row_starts_a_multiple_toggle_buttons_as_an_empty_list(): void
+    {
+        $defaults = Repeater::make('rows')->structure([
+            ToggleButtons::make('extras')->multiple(),
+            ToggleButtons::make('size'),
+        ])->getRowDefaults();
+
+        $this->assertSame([], $defaults['extras']);
+        $this->assertNull($defaults['size']);
     }
 
     public function test_builder_blocks_can_be_reordered_and_duplicated(): void

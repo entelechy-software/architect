@@ -22,6 +22,9 @@
     $hint     = method_exists($subField, 'getPlaceholder') ? $subField->getPlaceholder() : null;
     $noClosure = fn (string $f): mixed => null;
     $options  = method_exists($subField, 'getOptions') ? $subField->getOptions($noClosure) : [];
+    if ($subField instanceof Fields\YesNoUnknownField) {
+        $options = ['yes' => $subField->getYesLabel(), 'no' => $subField->getNoLabel(), 'unknown' => $subField->getUnknownLabel()];
+    }
 
     $isBoolean = $subField instanceof Fields\CheckboxField || $subField instanceof Fields\Toggle;
     $isNumber  = $subField instanceof Fields\IntegerField
@@ -29,10 +32,14 @@
         || $subField instanceof Fields\CurrencyField
         || $subField instanceof Fields\PercentageField
         || $subField instanceof Fields\NumericStepperField
-        || $subField instanceof Fields\Slider;
+        || $subField instanceof Fields\Slider
+        || $subField instanceof Fields\RatingField
+        || $subField instanceof Fields\DurationField;
+    $isYesNo   = $subField instanceof Fields\YesNoUnknownField;
     $isSelect  = $subField instanceof Fields\SelectField || $subField instanceof Fields\Radio
-        || $subField instanceof Fields\ButtonGroupField || $subField instanceof Fields\SegmentedControlField;
-    $isMulti   = $subField instanceof Fields\MultiSelectField;
+        || $subField instanceof Fields\ButtonGroupField || $subField instanceof Fields\SegmentedControlField
+        || $isYesNo || ($subField instanceof Fields\ToggleButtons && ! $subField->isMultiple());
+    $isMulti   = $subField instanceof Fields\MultiSelectField || ($subField instanceof Fields\ToggleButtons && $subField->isMultiple());
     $isChecks  = $subField instanceof Fields\CheckboxList;
     $isZone    = $subField instanceof Fields\TimezoneField;
     $isTags    = $subField instanceof Fields\TagsInput;
@@ -52,10 +59,18 @@
     $numberAttrs = [];
     if ($isNumber) {
         $step = method_exists($subField, 'getStep') ? $subField->getStep() : null;
+        $whole = $subField instanceof Fields\IntegerField || $subField instanceof Fields\RatingField || $subField instanceof Fields\DurationField;
         $numberAttrs = [
-            'min'  => method_exists($subField, 'getMin') ? $subField->getMin() : null,
-            'max'  => method_exists($subField, 'getMax') ? $subField->getMax() : null,
-            'step' => $step ?? ($subField instanceof Fields\IntegerField ? 1 : 'any'),
+            'min'  => match (true) {
+                $subField instanceof Fields\RatingField => 1,
+                $subField instanceof Fields\DurationField => 0,
+                default => method_exists($subField, 'getMin') ? $subField->getMin() : null,
+            },
+            'max'  => match (true) {
+                $subField instanceof Fields\DurationField => $subField->getMaxMinutes(),
+                default => method_exists($subField, 'getMax') ? $subField->getMax() : null,
+            },
+            'step' => $step ?? ($whole ? 1 : 'any'),
         ];
     }
 @endphp
@@ -148,7 +163,7 @@
                    @if ($required) aria-required="true" @endif>
         @else
             <input type="{{ $subField instanceof Fields\PasswordStrengthField ? 'password' : 'text' }}" class="arch-input" x-model="{{ $model }}"
-                   @if ($maxLen) maxlength="{{ $maxLen }}" @endif
+                   @if ($subField instanceof Fields\OtpField) maxlength="{{ $subField->getLength() }}" inputmode="numeric" autocomplete="one-time-code" @elseif ($maxLen) maxlength="{{ $maxLen }}" @endif
                    @if ($hint !== null) placeholder="{{ $hint }}" @endif
                    @if ($required) aria-required="true" @endif>
         @endif

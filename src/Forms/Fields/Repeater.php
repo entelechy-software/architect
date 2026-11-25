@@ -171,6 +171,7 @@ class Repeater extends Field
     {
         return match (true) {
             $field instanceof self, $field instanceof MultiSelectField, $field instanceof CheckboxList, $field instanceof TagsInput => [],
+            $field instanceof ToggleButtons && $field->isMultiple() => [],
             $field instanceof CheckboxField, $field instanceof Toggle => false,
             default => null,
         };
