@@ -10,6 +10,7 @@ use Entelechy\Architect\Forms\Concerns\SanitizesFormData;
 use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Forms\Events\EventPayload;
 use Entelechy\Architect\Forms\Events\FormEvents;
+use Entelechy\Architect\Forms\FieldAccess;
 use Entelechy\Architect\Forms\FormKeyRegistry;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\ValidationException;
@@ -81,6 +82,11 @@ class FormEngine extends Component
 
         if ($definition->fillData !== null) {
             $this->applyFillData($definition->fillData);
+        }
+
+        // Values of fields the user may not access must never reach the browser.
+        foreach ($this->permissionDeniedFieldNames($definition->structure) as $deniedName) {
+            unset($this->formData[$deniedName]);
         }
 
         $this->originalFormData = $this->formData;
@@ -221,6 +227,10 @@ class FormEngine extends Component
         $rules = [];
 
         foreach ($this->flattenFields($definition->structure) as $field) {
+            if (FieldAccess::isDenied($field)) {
+                continue;
+            }
+
             $rules["formData.{$field->getName()}"] = $field->getRules();
         }
 

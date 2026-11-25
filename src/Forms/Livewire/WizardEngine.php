@@ -12,6 +12,7 @@ use Entelechy\Architect\Forms\Contracts\StructureItem;
 use Entelechy\Architect\Forms\Contracts\WizardDraftStore;
 use Entelechy\Architect\Forms\Events\EventPayload;
 use Entelechy\Architect\Forms\Events\FormEvents;
+use Entelechy\Architect\Forms\FieldAccess;
 use Entelechy\Architect\Forms\FormKeyRegistry;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\View\View;
@@ -122,6 +123,13 @@ class WizardEngine extends Component
                     $draftHistory = $draft['history'] ?? [$draftStepId];
                     $this->history = $draftHistory;
                 }
+            }
+        }
+
+        // Values of fields the user may not access must never reach the browser, even from a draft.
+        foreach ($definition->steps as $step) {
+            foreach ($this->permissionDeniedFieldNames($step['structure']) as $deniedName) {
+                unset($this->formData[$deniedName]);
             }
         }
 
@@ -277,6 +285,10 @@ class WizardEngine extends Component
         $rules = [];
 
         foreach ($this->flattenFields($step['structure']) as $field) {
+            if (FieldAccess::isDenied($field)) {
+                continue;
+            }
+
             $rules["formData.{$field->getName()}"] = $field->getRules();
         }
 

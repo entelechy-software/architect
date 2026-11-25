@@ -192,11 +192,11 @@ abstract class Field implements ArchitectField
     }
 
     /**
-     * Gate this field behind a permission node — hidden from and, more
-     * importantly, non-writable by any user lacking it. Server-enforced:
-     * see Entelechy\Architect\Forms\Concerns\SanitizesFormData, which
-     * reverts any submitted value for a field whose permission() the
-     * current user lacks, regardless of what the client submitted.
+     * Gate this field behind a permission node. A user lacking it never receives
+     * the field: it is not rendered, its value is not loaded into the form state
+     * sent to the browser, it is not validated, and any value submitted for it
+     * is discarded. Server-enforced: see Entelechy\Architect\Forms\FieldAccess
+     * and Entelechy\Architect\Forms\Concerns\SanitizesFormData.
      */
     public function permission(string $node): static
     {

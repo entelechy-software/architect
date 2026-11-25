@@ -13,7 +13,7 @@
     @include('architect::forms.grid', ['grid' => $item, 'get' => $get])
 @elseif ($item instanceof \Entelechy\Architect\Forms\Fields\Fieldset)
     @include('architect::forms.fields.fieldset', ['field' => $item, 'get' => $get])
-@elseif (! ($item instanceof \Entelechy\Architect\Forms\Contracts\ArchitectField) || ! $item->isHidden($get))
+@elseif (! ($item instanceof \Entelechy\Architect\Forms\Contracts\ArchitectField) || (! $item->isHidden($get) && ! \Entelechy\Architect\Forms\FieldAccess::isDenied($item)))
     @php
         $__viewData = method_exists($item, 'getViewData') ? $item->getViewData() : [];
         $__disabled = $item instanceof \Entelechy\Architect\Forms\Contracts\ArchitectField && $item->isDisabled($get);

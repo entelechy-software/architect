@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Concerns;
 
-use Entelechy\Architect\Contracts\PermissionResolver;
 use Entelechy\Architect\Forms\Contracts\StructureItem;
+use Entelechy\Architect\Forms\FieldAccess;
 
 /**
  * Server-side anti-tamper enforcement for form submission (Phase 1 security
@@ -20,12 +20,12 @@ use Entelechy\Architect\Forms\Contracts\StructureItem;
  * - Conditionally hidden fields (->hidden() evaluates true): the submitted
  *   value is dropped entirely. A hidden field's data is not meaningful in
  *   that state.
- * - Conditionally disabled fields, and fields gated by ->permission() the
- *   current user lacks: the submitted value is reverted to whatever the
- *   field held immediately after mount (from fill()/defaults), not simply
+ * - Conditionally disabled fields: the submitted value is reverted to whatever
+ *   the field held immediately after mount (from fill()/defaults), not simply
  *   dropped — these are typically legitimate persisted values the field
- *   just shouldn't have been editable for this state/user.
- *
+ *   just shouldn't have been editable for this state.
+ * - Fields gated by ->permission() the current user lacks: never rendered or
+ *   loaded (see FieldAccess), and any submitted value is dropped.
  * - Undeclared keys: when $allowedKeys is supplied, any top-level key the
  *   client introduced that was not present when the server mounted the form
  *   (declared fields, fill() data, restored drafts) is dropped, so a user
@@ -49,8 +49,6 @@ trait SanitizesFormData
         }
 
         $get = fn (string $f): mixed => data_get($formData, $f);
-        $resolver = app(PermissionResolver::class);
-        $user = auth()->user();
 
         foreach ($this->flattenFields($structure) as $field) {
             $name = $field->getName();
@@ -61,12 +59,15 @@ trait SanitizesFormData
                 continue;
             }
 
-            $blockedByDisabled = $field->isDisabled($get);
-            $blockedByPermission = method_exists($field, 'getPermission')
-                && $field->getPermission() !== null
-                && ! $resolver->can($user, $field->getPermission());
+            // A permission-denied field was never rendered or loaded, so nothing is reverted:
+            // whatever the client sent for it is discarded.
+            if (FieldAccess::isDenied($field)) {
+                unset($formData[$name]);
 
-            if ($blockedByDisabled || $blockedByPermission) {
+                continue;
+            }
+
+            if ($field->isDisabled($get)) {
                 if (array_key_exists($name, $originalFormData)) {
                     $formData[$name] = $originalFormData[$name];
                 } else {
@@ -76,5 +77,24 @@ trait SanitizesFormData
         }
 
         return $formData;
+    }
+
+    /**
+     * Names of the fields the current user is not permitted to access.
+     *
+     * @param  array<int, StructureItem>  $structure
+     * @return array<int, string>
+     */
+    protected function permissionDeniedFieldNames(array $structure): array
+    {
+        $names = [];
+
+        foreach ($this->flattenFields($structure) as $field) {
+            if (FieldAccess::isDenied($field)) {
+                $names[] = $field->getName();
+            }
+        }
+
+        return $names;
     }
 }

@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Security / behaviour change:** `->permission($node)` now withholds a field from users who lack the permission, as documented. Previously the field was still rendered with its value and the value was embedded in the page data sent to the browser; the permission was only checked on submit. Now a denied field is not rendered, its value (including `fill()` and draft values) is not loaded into the form state, it is excluded from validation (so a required denied field no longer blocks the form), and any submitted value for it is discarded. Hosts that relied on a denied field being shown read-only should use `->disabled()` instead.
 - **Security:** `FormEngine` and `WizardEngine` now drop any top-level key the browser adds to `formData` that the server did not seed at mount (declared fields, `fill()` data, restored drafts), so a tampered payload such as `is_admin` never reaches `saveUsing()`. The trusted key list is a locked Livewire property.
 - Diff/merge now works: its resolution map starts empty instead of `null`, so choosing the current or incoming value is saved instead of failing silently.
 - API request builder now works: its value starts on the displayed HTTP method with empty URL and body instead of `null`, which made every edit fail silently.
