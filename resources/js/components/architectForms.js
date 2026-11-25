@@ -1842,6 +1842,7 @@ function architectRulesWorkflowBuilder({ wireField, availableNodeTypes = [] }) {
                 idLabel.className = 'arch-badge';
                 idLabel.dataset.color = 'primary';
                 idLabel.dataset.variant = 'soft';
+                idLabel.dataset.size = 'md';
                 idLabel.textContent = node.id;
                 row.appendChild(idLabel);
 
@@ -1876,7 +1877,10 @@ function architectRulesWorkflowBuilder({ wireField, availableNodeTypes = [] }) {
 
                 const removeBtn = document.createElement('button');
                 removeBtn.type = 'button';
-                removeBtn.className = 'arch-repeater__remove';
+                removeBtn.className = 'arch-button';
+                removeBtn.dataset.variant = 'outline';
+                removeBtn.dataset.color = 'danger';
+                removeBtn.dataset.size = 'sm';
                 removeBtn.textContent = 'Remove';
                 removeBtn.addEventListener('click', () => {
                     this.nodes.splice(index, 1);
@@ -1907,7 +1911,10 @@ function architectRulesWorkflowBuilder({ wireField, availableNodeTypes = [] }) {
 
                 const removeBtn = document.createElement('button');
                 removeBtn.type = 'button';
-                removeBtn.className = 'arch-repeater__remove';
+                removeBtn.className = 'arch-button';
+                removeBtn.dataset.variant = 'outline';
+                removeBtn.dataset.color = 'danger';
+                removeBtn.dataset.size = 'sm';
                 removeBtn.textContent = 'Remove';
                 removeBtn.addEventListener('click', () => {
                     this.edges.splice(index, 1);

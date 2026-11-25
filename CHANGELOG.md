@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Rules workflow builder node badges are properly sized and rows lay out cleanly, with node and edge removal using the standard outlined danger button.
 - Permission matrix checkboxes and headings are centred in their columns, and ticking a box now persists (the value starts as an empty map instead of `null`).
 - Matrix input radios and column headings are centred in their columns, with row dividers and hover highlighting. Selections now persist: the value starts as an empty map instead of `null`, which previously made Livewire fail when setting a row's answer.
 - Rating fields now display a hoverable, keyboard-focusable star scale with a preselected value in the live example.

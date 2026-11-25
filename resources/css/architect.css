@@ -734,6 +734,12 @@
 .arch-rules-workflow-builder__edges { @apply flex flex-col gap-2 mb-2; }
 .arch-rules-workflow-builder__node,
 .arch-rules-workflow-builder__edge { @apply flex items-center gap-2; }
+.arch-rules-workflow-builder__node > .arch-badge { flex: none; }
+.arch-rules-workflow-builder__node > .arch-select { flex: none; width: 10rem; }
+.arch-rules-workflow-builder__node > .arch-input { flex: 1 1 0; min-width: 0; font-family: var(--arch-font-family-mono); }
+.arch-rules-workflow-builder__edge > .arch-select { flex: 1 1 0; min-width: 0; }
+.arch-rules-workflow-builder__node > .arch-button,
+.arch-rules-workflow-builder__edge > .arch-button { flex: none; }
 
 /* Schema-driven object editor */
 .arch-schema-driven-object-editor__object { @apply flex flex-col gap-2; }
