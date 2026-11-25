@@ -108,13 +108,13 @@ final class Rule
     /** @param  array<int, int|string>  $values */
     public static function in(array $values): self
     {
-        return new self('in:'.implode(',', $values));
+        return new self('in:'.self::valueList($values));
     }
 
     /** @param  array<int, int|string>  $values */
     public static function notIn(array $values): self
     {
-        return new self('not_in:'.implode(',', $values));
+        return new self('not_in:'.self::valueList($values));
     }
 
     public static function regex(string $pattern): self
@@ -218,6 +218,23 @@ final class Rule
     public function __toString(): string
     {
         return is_string($this->compiled) ? $this->compiled : self::class;
+    }
+
+    /**
+     * Joins values for a comma-separated rule parameter list (`in:`, `not_in:`). Laravel splits the
+     * list on commas, so a value such as "Smith, John" must be quoted (with `"` doubled) or it is
+     * read as two allowed values and the real one is rejected - or, worse, a fragment is accepted.
+     *
+     * @param  array<int, int|string>  $values
+     */
+    public static function valueList(array $values): string
+    {
+        return implode(',', array_map(
+            static fn (int|string $value): string => preg_match('/[",]/', (string) $value) === 1
+                ? '"'.str_replace('"', '""', (string) $value).'"'
+                : (string) $value,
+            $values,
+        ));
     }
 
     /**

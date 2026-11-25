@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Fields;
 
 use Entelechy\Architect\Forms\Fields\Concerns\HasOptions;
+use Entelechy\Architect\Forms\Validation\Rule;
 
 /**
  * Small number of mutually exclusive choices rendered as a segmented
@@ -25,7 +26,7 @@ class SegmentedControlField extends Field
         $rules = parent::getRules();
 
         if (! ($this->options instanceof \Closure) && $this->options !== []) {
-            $rules[] = 'in:'.implode(',', array_keys($this->options));
+            $rules[] = 'in:'.Rule::valueList(array_keys($this->options));
         }
 
         return $rules;

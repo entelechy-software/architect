@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Fields;
 
 use Entelechy\Architect\Forms\Fields\Concerns\HasOptions;
+use Entelechy\Architect\Forms\Validation\Rule;
 
 /**
  * Exclusive selection via styled radio buttons.
@@ -41,8 +42,7 @@ class Radio extends Field
         // getRules() has no $get resolver, so Closure-based dynamic options
         // skip this constraint.
         if (! ($this->options instanceof \Closure) && $this->options !== []) {
-            $keys = implode(',', array_keys($this->options));
-            $rules[] = "in:{$keys}";
+            $rules[] = 'in:'.Rule::valueList(array_keys($this->options));
         }
 
         return $rules;

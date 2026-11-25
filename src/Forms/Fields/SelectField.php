@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Fields;
 
 use Closure;
+use Entelechy\Architect\Forms\Validation\Rule;
 
 /**
  * Static or dynamic-options select field.
@@ -55,8 +56,7 @@ class SelectField extends Field
         // skip this constraint and rely on required/nullable plus whatever
         // the saveUsing()/model layer enforces.
         if (! ($this->options instanceof Closure) && $this->options !== []) {
-            $keys = implode(',', array_keys($this->options));
-            $rules[] = "in:{$keys}";
+            $rules[] = 'in:'.Rule::valueList(array_keys($this->options));
         }
 
         return $rules;

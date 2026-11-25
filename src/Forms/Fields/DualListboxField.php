@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Fields;
 
 use Entelechy\Architect\Forms\Fields\Concerns\HasOptions;
+use Entelechy\Architect\Forms\Validation\Rule;
 
 /**
  * Transfer-list (dual listbox) selection — Wave B (FORMS_FEATURE_PLAN.md
@@ -56,7 +57,7 @@ class DualListboxField extends Field
         $rules[] = 'array';
 
         if (! ($this->options instanceof \Closure) && $this->options !== []) {
-            $rules[] = 'in:'.implode(',', array_keys($this->options));
+            $rules[] = 'in:'.Rule::valueList(array_keys($this->options));
         }
 
         return $rules;

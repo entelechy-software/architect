@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Security:** option-list validation no longer breaks on commas or quotes. `Rule::in()`, `Rule::notIn()` and the Select, Radio, Multi-select, Button group, Segmented control and Dual listbox fields built `in:a,b` by plain concatenation, so an option such as `Smith, John` was rejected while its fragment `Smith` was accepted. Values are now quoted where needed (new `Rule::valueList()` helper).
 - `Preset::afterField()` / `beforeField()` now work with `DateField`'s `d/m/Y` values. They also applied `Rule::date()` (PHP `strtotime`), which rejected most valid UK-format dates such as `13/05/2026`; `after:` / `before:` already validate that the value is a date.
 - `Rule::requiredIf()` / `Rule::requiredUnless()` now work with boolean and null condition values (`Rule::requiredIf('is_scheduled', true)`, as the rule's own docblock shows). A PHP `true` used to compile to `required_if:is_scheduled,1`, which never matches a checkbox or toggle; it now compiles to `true` / `false` / `null`.
 - **Security:** `WizardEngine::submit()` now validates every step the answers lead through, not only the one on screen. `currentStepId` is client-writable, so a user could previously jump to the last step and submit without satisfying earlier steps' rules. If a step fails, the wizard returns to the first failing step. Steps on a branch that was not taken are not validated.

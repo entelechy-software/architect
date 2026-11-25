@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Fields;
 
 use Entelechy\Architect\Forms\Fields\Concerns\HasOptions;
+use Entelechy\Architect\Forms\Validation\Rule;
 
 /**
  * Multi-value select with chip-style selected-value display — Wave B
@@ -64,7 +65,7 @@ class MultiSelectField extends Field
         }
 
         if (! ($this->options instanceof \Closure) && $this->options !== []) {
-            $rules[] = 'in:'.implode(',', array_keys($this->options));
+            $rules[] = 'in:'.Rule::valueList(array_keys($this->options));
         }
 
         return $rules;
