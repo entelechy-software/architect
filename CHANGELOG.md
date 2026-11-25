@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Recurrence builder now works: its value starts on the displayed frequency with empty interval and end date instead of `null`, which made every edit fail silently.
 - Node graph editor toolbar no longer squashes the **Add node** button: the node-type select has a fixed sensible width and the button keeps its size on one line.
 - Dependency builder shows field, operator and value inline with a short label above each (stacking on narrow screens), and its value now starts on the displayed field and operator instead of `null`, which previously made every edit fail silently.
 - Role builder now works: its value starts with empty permissions, inheritance, scope and exceptions instead of `null` (which made every edit fail silently), and its four controls are labelled and spaced.

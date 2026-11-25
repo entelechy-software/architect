@@ -29,6 +29,24 @@ class RecurrenceBuilderField extends Field
         return $this->frequencies;
     }
 
+    /**
+     * Livewire cannot set nested keys (formData.schedule.freq) on a null parent, and the
+     * frequency select displays its first option, so the value starts on what the user sees.
+     *
+     * @return array<string, mixed>
+     */
+    public function getDefault(): mixed
+    {
+        $default = parent::getDefault();
+
+        return [
+            'freq' => $this->frequencies[0] ?? null,
+            'interval' => null,
+            'until' => null,
+            ...(is_array($default) ? $default : []),
+        ];
+    }
+
     public function getViewName(): string
     {
         return 'architect::forms.fields.recurrence-builder';
