@@ -121,7 +121,7 @@ trait ValidatesFormData
         }
 
         if (method_exists($field, 'getItemRules') && ($itemRules = $field->getItemRules()) !== []) {
-            return [['path' => $rowPath, 'label' => $field->getLabel().' (file :position)', 'rules' => $itemRules]];
+            return [['path' => $rowPath, 'label' => $field->getLabel().' (file '.$this->positionToken($rowPath).')', 'rules' => $itemRules]];
         }
 
         return [];
@@ -147,7 +147,7 @@ trait ValidatesFormData
                 array_unshift($rules, $guard);
             }
 
-            $entries[] = ['path' => $subPath, 'label' => $sub->getLabel()." ({$owner} row :position)", 'rules' => $rules];
+            $entries[] = ['path' => $subPath, 'label' => $sub->getLabel()." ({$owner} row ".$this->positionToken($rowPath).')', 'rules' => $rules];
 
             foreach ($this->nestedFields($sub, $subPath) as $deeper) {
                 if ($guard !== null) {
@@ -159,5 +159,17 @@ trait ValidatesFormData
         }
 
         return $entries;
+    }
+
+    /**
+     * The Laravel message placeholder for the innermost wildcard in a path: `:position` for the first
+     * level, `:second-position` for a repeater nested one level down, and so on.
+     */
+    private function positionToken(string $path): string
+    {
+        $depth = substr_count($path, '*');
+        $prefix = [1 => '', 2 => 'second-', 3 => 'third-', 4 => 'fourth-', 5 => 'fifth-', 6 => 'sixth-', 7 => 'seventh-', 8 => 'eighth-', 9 => 'ninth-'][$depth] ?? '';
+
+        return ':'.$prefix.'position';
     }
 }

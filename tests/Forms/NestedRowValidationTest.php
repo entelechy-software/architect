@@ -90,6 +90,21 @@ class NestedRowValidationTest extends TestCase
         $this->assertSame('The Item name (Items row 2) field is required.', $component->errors()->first('formData.items.1.name'));
     }
 
+    public function test_errors_in_a_nested_repeater_name_the_nested_row(): void
+    {
+        $outer = Repeater::make('groups')->label('Groups')->structure([
+            Repeater::make('parts')->label('Parts')->structure([TextField::make('sku')->label('SKU')->required()]),
+        ]);
+
+        NestedRowFormDefinition::$field = $outer;
+        $component = Livewire::test(FormEngine::class, ['definitionClass' => NestedRowFormDefinition::class])
+            ->set('formData.groups', [['parts' => [['sku' => 'ok']]], ['parts' => [['sku' => 'ok'], ['sku' => '']]]])
+            ->call('submit');
+
+        $this->assertSame(['formData.groups.1.parts.1.sku'], array_keys($component->errors()->toArray()));
+        $this->assertSame('The SKU (Parts row 2) field is required.', $component->errors()->first('formData.groups.1.parts.1.sku'));
+    }
+
     public function test_row_errors_are_rendered_under_the_field(): void
     {
         foreach ([$this->repeater(), $this->builder(), $this->builder(BlockEditor::class)] as $field) {
