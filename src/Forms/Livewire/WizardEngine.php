@@ -15,6 +15,7 @@ use Entelechy\Architect\Forms\Events\FormEvents;
 use Entelechy\Architect\Forms\FormKeyRegistry;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -67,6 +68,15 @@ class WizardEngine extends Component
      */
     protected array $originalFormData = [];
 
+    /**
+     * Top-level formData keys the server seeded at mount (every step's fields, restored draft).
+     * Locked so the browser cannot extend it; keys outside it are dropped on submit.
+     *
+     * @var array<int, string>
+     */
+    #[Locked]
+    public array $seededKeys = [];
+
     public bool $completed = false;
 
     /** @param  class-string  $definitionClass */
@@ -116,6 +126,7 @@ class WizardEngine extends Component
         }
 
         $this->originalFormData = $this->formData;
+        $this->seededKeys = array_keys($this->formData);
 
         $this->dispatch(
             FormEvents::WIZARD_STEP_ENTERED,
@@ -132,7 +143,7 @@ class WizardEngine extends Component
             return;
         }
 
-        $this->formData = $this->sanitizeAgainstFields($step['structure'], $this->formData, $this->originalFormData);
+        $this->formData = $this->sanitizeAgainstFields($step['structure'], $this->formData, $this->originalFormData, $this->allowedKeys());
 
         $this->validate($this->rulesForStep($step));
 
@@ -192,7 +203,7 @@ class WizardEngine extends Component
         $step = $definition->findStep($this->currentStepId);
 
         if ($step !== null) {
-            $this->formData = $this->sanitizeAgainstFields($step['structure'], $this->formData, $this->originalFormData);
+            $this->formData = $this->sanitizeAgainstFields($step['structure'], $this->formData, $this->originalFormData, $this->allowedKeys());
             $this->validate($this->rulesForStep($step));
         }
 
@@ -236,6 +247,14 @@ class WizardEngine extends Component
     public function isDirty(): bool
     {
         return $this->formData !== $this->originalFormData;
+    }
+
+    /**
+     * @return array<int, string>|null
+     */
+    private function allowedKeys(): ?array
+    {
+        return $this->seededKeys !== [] ? $this->seededKeys : null;
     }
 
     private function resolveDefinition(): ArchitectWizardDefinition

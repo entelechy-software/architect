@@ -14,6 +14,7 @@ use Entelechy\Architect\Forms\FormKeyRegistry;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -53,6 +54,15 @@ class FormEngine extends Component
      */
     protected array $originalFormData = [];
 
+    /**
+     * Top-level formData keys the server seeded at mount (declared fields, fill() data).
+     * Locked so the browser cannot extend it; keys outside it are dropped on submit.
+     *
+     * @var array<int, string>
+     */
+    #[Locked]
+    public array $seededKeys = [];
+
     public bool $submitting = false;
 
     public bool $justSaved = false;
@@ -74,12 +84,13 @@ class FormEngine extends Component
         }
 
         $this->originalFormData = $this->formData;
+        $this->seededKeys = array_keys($this->formData);
     }
 
     public function submit(): void
     {
         $definition = $this->resolveDefinition();
-        $this->formData = $this->sanitizeAgainstFields($definition->structure, $this->formData, $this->originalFormData);
+        $this->formData = $this->sanitizeAgainstFields($definition->structure, $this->formData, $this->originalFormData, $this->allowedKeys());
         $rules = $this->buildValidationRules($definition);
         $this->validate($rules);
 
@@ -137,7 +148,7 @@ class FormEngine extends Component
             return;
         }
 
-        $this->formData = $this->sanitizeAgainstFields($definition->structure, $this->formData, $this->originalFormData);
+        $this->formData = $this->sanitizeAgainstFields($definition->structure, $this->formData, $this->originalFormData, $this->allowedKeys());
         $rules = $this->buildValidationRules($definition);
 
         try {
@@ -186,6 +197,14 @@ class FormEngine extends Component
         }
 
         return $class::definition();
+    }
+
+    /**
+     * @return array<int, string>|null
+     */
+    private function allowedKeys(): ?array
+    {
+        return $this->seededKeys !== [] ? $this->seededKeys : null;
     }
 
     private function applyFillData(mixed $data): void
