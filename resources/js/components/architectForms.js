@@ -806,6 +806,26 @@ function architectRichEditor({ wireField, toolbar = [] }) {
 }
 
 /**
+ * Which of the configured password requirements a value satisfies.
+ *
+ * @param {string} value
+ * @param {number} minLength
+ * @param {Array<{key: string, label: string}>} requirements
+ * @returns {Array<{key: string, label: string, met: boolean}>}
+ */
+function architectPasswordChecks(value, minLength, requirements) {
+    const v = value ?? '';
+    const tests = {
+        length: v.length >= minLength,
+        mixedCase: /[a-z]/.test(v) && /[A-Z]/.test(v),
+        numbers: /\d/.test(v),
+        symbols: /[^A-Za-z0-9]/.test(v),
+    };
+
+    return requirements.map((r) => ({ ...r, met: tests[r.key] === true }));
+}
+
+/**
  * Backs PasswordStrengthField — live client-side strength scoring (length
  * + character-class variety, no third-party lib per
  * ARCHITECT_IMPROVEMENT_PLAN.md Phase 1 Wave 1's dependency policy). The
@@ -816,12 +836,13 @@ function architectRichEditor({ wireField, toolbar = [] }) {
  * @param {string} options.wireField
  * @param {number} options.minLength
  */
-function architectPasswordStrength({ wireField, minLength = 12, confirmationField = null, labels = { show: 'Show', hide: 'Hide' } }) {
+function architectPasswordStrength({ wireField, minLength = 12, confirmationField = null, labels = { show: 'Show', hide: 'Hide' }, requirements = [] }) {
     return {
         score: 0,
         label: '',
         revealed: false,
         labels,
+        checks: architectPasswordChecks('', minLength, requirements),
 
         init() {
             const value = this.$wire.get(wireField) ?? '';
@@ -854,6 +875,7 @@ function architectPasswordStrength({ wireField, minLength = 12, confirmationFiel
             if (/\d/.test(v)) score++;
             if (/[^A-Za-z0-9]/.test(v)) score++;
 
+            this.checks = architectPasswordChecks(v, minLength, requirements);
             this.score = Math.min(score, 4);
             const labels = ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'];
             this.label = v === '' ? '' : labels[this.score];

@@ -7,6 +7,15 @@
             confirmationField: @js($field->isConfirmationRequired() ? 'formData.'.$field->getName().'_confirmation' : null),
             minLength: {{ $field->getMinLength() }},
             labels: @js(['show' => __('Show'), 'hide' => __('Hide')]),
+            requirements: @js(collect($field->getRequirementKeys())->map(fn ($key) => [
+                'key' => $key,
+                'label' => match ($key) {
+                    'length' => __('At least :count characters', ['count' => $field->getMinLength()]),
+                    'mixedCase' => __('Upper and lower case letters'),
+                    'numbers' => __('A number'),
+                    'symbols' => __('A symbol'),
+                },
+            ])->values()->all()),
          })">
         <div style="display:flex;align-items:center;gap:0.5rem">
             <input type="password"
@@ -32,6 +41,17 @@
         </div>
         <div class="arch-password-strength__meter" x-ref="meter"></div>
         <p class="arch-password-strength__label" x-show="label !== ''" x-text="label"></p>
+        <ul class="arch-password-strength__requirements" x-show="checks.length > 0" x-cloak
+            style="list-style:none;margin:0.5rem 0 0;padding:0;font-size:0.875rem"
+            aria-label="{{ __('Password requirements') }}">
+            <template x-for="check in checks" :key="check.key">
+                <li :style="{ color: check.met ? '#16a34a' : '#6b7280' }">
+                    <span aria-hidden="true" x-text="check.met ? '\u2713' : '\u25CB'"></span>
+                    <span x-text="check.label"></span>
+                    <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" x-text="check.met ? @js(__('met')) : @js(__('not met'))"></span>
+                </li>
+            </template>
+        </ul>
         @if ($field->isConfirmationRequired())
             <input :type="revealed ? 'text' : 'password'"
                    type="password"

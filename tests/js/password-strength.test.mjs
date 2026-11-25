@@ -3,8 +3,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const source = await readFile(new URL('../../resources/js/components/architectForms.js', import.meta.url), 'utf8');
-const start = source.indexOf('function architectPasswordStrength(');
-const factory = new Function(`${source.slice(start, source.indexOf('\n/**', start))}; return architectPasswordStrength;`)();
+const slice = (name) => {
+    const start = source.indexOf(`function ${name}(`);
+    return source.slice(start, source.indexOf('\n/**', start));
+};
+const checksFn = new Function(`${slice('architectPasswordChecks')}; return architectPasswordChecks;`)();
+const factory = new Function('architectPasswordChecks', `${slice('architectPasswordStrength')}; return architectPasswordStrength;`)(checksFn);
 
 function component(options = {}) {
     const synced = [];
@@ -32,4 +36,35 @@ test('typing in the confirmation writes the companion field, and nothing without
     const none = component();
     none.c.onConfirmInput('abc');
     assert.deepEqual(none.synced, []);
+});
+
+const requirements = [
+    { key: 'length', label: 'Length' },
+    { key: 'mixedCase', label: 'Case' },
+    { key: 'numbers', label: 'Number' },
+    { key: 'symbols', label: 'Symbol' },
+];
+
+test('each requirement is reported as met only when the value satisfies it', () => {
+    const state = (value) => Object.fromEntries(checksFn(value, 8, requirements).map((c) => [c.key, c.met]));
+
+    assert.deepEqual(state(''), { length: false, mixedCase: false, numbers: false, symbols: false });
+    assert.deepEqual(state('abcdefgh'), { length: true, mixedCase: false, numbers: false, symbols: false });
+    assert.deepEqual(state('Abcdefg1!'), { length: true, mixedCase: true, numbers: true, symbols: true });
+    assert.deepEqual(state('ABCDEFGH'), { length: true, mixedCase: false, numbers: false, symbols: false });
+});
+
+test('the checklist follows typing and keeps the provided labels', () => {
+    const { c } = component({ minLength: 8, requirements });
+    assert.deepEqual(c.checks.map((x) => x.label), ['Length', 'Case', 'Number', 'Symbol']);
+    assert.ok(c.checks.every((x) => x.met === false));
+
+    c.evaluate('Abcdefg1!');
+    assert.ok(c.checks.every((x) => x.met));
+});
+
+test('no configured requirements means an empty checklist', () => {
+    const { c } = component({ minLength: 8 });
+    c.evaluate('whatever');
+    assert.deepEqual(c.checks, []);
 });
