@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Security:** `WizardEngine::submit()` now validates every step the answers lead through, not only the one on screen. `currentStepId` is client-writable, so a user could previously jump to the last step and submit without satisfying earlier steps' rules. If a step fails, the wizard returns to the first failing step. Steps on a branch that was not taken are not validated.
 - **Behaviour change:** hidden, disabled and permission-denied fields are no longer validated. Previously a `required` field that was conditionally hidden (or disabled) blocked submission with an error the user could not see or fix; its value is discarded or reverted server-side anyway.
 - Validation errors now name fields by their label ("The Full Name field is required") instead of the internal path ("The form data.full name field is required"), including the other field in cross-field messages. Date range messages use the field label too.
 - Cross-field validation rules now work in forms and wizards. References by bare field name (`Rule::after('start_date')`, `Rule::same('password')`, `Rule::requiredIf('type', 'staff')`, `requiredWith`, `different`, `mustBeAfter()`) previously resolved to nothing, so `different`/`requiredWith` never fired and `same` rejected equal values. Rules written as `formData.x` keep working.

@@ -13,6 +13,7 @@ use Entelechy\Architect\Forms\Contracts\WizardDraftStore;
 use Entelechy\Architect\Forms\Events\EventPayload;
 use Entelechy\Architect\Forms\Events\FormEvents;
 use Entelechy\Architect\Forms\FormKeyRegistry;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -207,12 +208,8 @@ class WizardEngine extends Component
     public function submit(): void
     {
         $definition = $this->resolveDefinition();
-        $step = $definition->findStep($this->currentStepId);
 
-        if ($step !== null) {
-            $this->formData = $this->sanitizeAgainstFields($step['structure'], $this->formData, $this->originalFormData, $this->allowedKeys());
-            $this->validate($this->rulesForStructure($step['structure']), [], $this->validationLabels($step['structure']));
-        }
+        $this->validateEveryStepOnPath($definition);
 
         try {
             if ($definition->saveUsing !== null) {
@@ -247,6 +244,42 @@ class WizardEngine extends Component
 
         if ($definition->completedRoute !== null) {
             $this->redirectRoute($definition->completedRoute);
+        }
+    }
+
+    /**
+     * Submitting validates every step the answers lead through, not just the one on screen:
+     * `currentStepId` is client-writable, so checking only the current step would let a user skip
+     * earlier steps' rules. When a step fails, the wizard returns to it so the errors are visible.
+     */
+    private function validateEveryStepOnPath(ArchitectWizardDefinition $definition): void
+    {
+        $visited = [];
+        $path = [];
+        $stepId = $definition->firstStepId();
+
+        while ($stepId !== null && ! isset($visited[$stepId])) {
+            $step = $definition->findStep($stepId);
+
+            if ($step === null) {
+                break;
+            }
+
+            $visited[$stepId] = true;
+            $path[] = $stepId;
+
+            $this->formData = $this->sanitizeAgainstFields($step['structure'], $this->formData, $this->originalFormData, $this->allowedKeys());
+
+            try {
+                $this->validate($this->rulesForStructure($step['structure']), [], $this->validationLabels($step['structure']));
+            } catch (ValidationException $e) {
+                $this->currentStepId = $stepId;
+                $this->history = $path;
+
+                throw $e;
+            }
+
+            $stepId = $definition->graph->nextStepId($stepId, $this->formData);
         }
     }
 
