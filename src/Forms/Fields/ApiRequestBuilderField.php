@@ -31,6 +31,24 @@ class ApiRequestBuilderField extends Field
         return $this->methods;
     }
 
+    /**
+     * Livewire cannot set nested keys (formData.request.url) on a null parent, and the method
+     * select displays its first option, so the value starts on what the user sees.
+     *
+     * @return array<string, mixed>
+     */
+    public function getDefault(): mixed
+    {
+        $default = parent::getDefault();
+
+        return [
+            'method' => $this->methods[0] ?? null,
+            'url' => null,
+            'body' => null,
+            ...(is_array($default) ? $default : []),
+        ];
+    }
+
     public function getViewName(): string
     {
         return 'architect::forms.fields.api-request-builder';
