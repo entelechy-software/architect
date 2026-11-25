@@ -56,12 +56,15 @@ class InputTest extends TestCase
             return '';
         };
 
-        $this->assertSame('/^\d\d\-[A-Za-z][A-Za-z][A-Za-z0-9][A-Za-z0-9]$/', $rule('99-AA**'));
+        $this->assertSame('/^\d\d-[A-Za-z][A-Za-z][A-Za-z0-9][A-Za-z0-9]$/', $rule('99-AA**'));
         $this->assertSame(1, preg_match($rule('99-AA**'), '12-ab7Z'));
         $this->assertSame(0, preg_match($rule('99-AA**'), '12-ab7'));
         $this->assertSame(0, preg_match($rule('99-AA**'), '12-ab7!'));
         $this->assertSame(1, preg_match($rule('(999) 999-9999'), '(020) 555-0123'));
         $this->assertSame(0, preg_match($rule('(999) 999-9999'), '020 555 0123'));
+        $this->assertSame(1, preg_match($rule('99#99:99'), '12#34:56'));
+        $this->assertSame(0, preg_match($rule('99.99'), '12x34'));
+        $this->assertSame(1, preg_match($rule('99/99'), '12/34'));
     }
 
     public function test_autocomplete_options_are_configured_on_a_text_input(): void

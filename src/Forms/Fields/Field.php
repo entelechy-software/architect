@@ -353,7 +353,9 @@ abstract class Field implements ArchitectField
                     '9' => '\d',
                     'A' => '[A-Za-z]',
                     '*' => '[A-Za-z0-9]',
-                    default => preg_quote($char, '/'),
+                    // Only escape characters that are special in both PCRE and the browser's `pattern` regex;
+                    // `preg_quote` also escapes `-` and `#`, which is a syntax error in a `pattern` attribute.
+                    default => str_contains('\\^$.+?()[]{}|/', $char) ? '\\'.$char : $char,
                 };
             }
 
