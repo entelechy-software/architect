@@ -7,6 +7,7 @@ namespace Entelechy\Architect\Forms\Livewire;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
 use Entelechy\Architect\Forms\Concerns\FlattensStructure;
 use Entelechy\Architect\Forms\Concerns\SanitizesFormData;
+use Entelechy\Architect\Forms\Concerns\ValidatesFormData;
 use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
 use Entelechy\Architect\Forms\Contracts\StructureItem;
 use Entelechy\Architect\Forms\Contracts\WizardDraftStore;
@@ -38,6 +39,7 @@ class WizardEngine extends Component
 {
     use FlattensStructure;
     use SanitizesFormData;
+    use ValidatesFormData;
 
     /** @var class-string */
     public string $definitionClass;

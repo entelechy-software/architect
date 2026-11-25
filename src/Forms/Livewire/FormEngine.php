@@ -7,6 +7,7 @@ namespace Entelechy\Architect\Forms\Livewire;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\Concerns\FlattensStructure;
 use Entelechy\Architect\Forms\Concerns\SanitizesFormData;
+use Entelechy\Architect\Forms\Concerns\ValidatesFormData;
 use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Forms\Events\EventPayload;
 use Entelechy\Architect\Forms\Events\FormEvents;
@@ -37,6 +38,7 @@ class FormEngine extends Component
 {
     use FlattensStructure;
     use SanitizesFormData;
+    use ValidatesFormData;
     use WithFileUploads;
 
     /** @var class-string */
