@@ -465,6 +465,17 @@
 .arch-toggle__switch[data-on="true"] .arch-toggle__thumb { transform: translateX(1rem); }
 .arch-toggle__label { font-size: var(--arch-font-size-sm); color: var(--arch-color-text-muted); }
 
+/* Rating */
+.arch-rating { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 0.125rem; width: fit-content; }
+.arch-rating__star { position: relative; color: var(--arch-color-border); font-size: 1.75rem; line-height: 1; cursor: pointer; transition: color var(--arch-transition), transform var(--arch-transition); }
+.arch-rating__input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.arch-rating__star:has(.arch-rating__input:checked),
+.arch-rating__star:has(.arch-rating__input:checked) ~ .arch-rating__star,
+.arch-rating__star:hover,
+.arch-rating__star:hover ~ .arch-rating__star { color: var(--arch-color-warning); }
+.arch-rating__star:hover { transform: scale(1.12); }
+.arch-rating__input:focus-visible + span { outline: 2px solid var(--arch-color-focus-ring); outline-offset: 3px; border-radius: var(--arch-radius-sm); }
+
 /* Toggle buttons */
 .arch-toggle-buttons { display: inline-flex; flex: none; align-self: flex-start; width: fit-content; max-width: 100%; overflow-x: auto; border-radius: var(--arch-radius-md); border: 1px solid var(--arch-color-border); }
 .arch-toggle-buttons__item { @apply px-3 py-1.5 text-sm font-medium; flex: none; background: var(--arch-color-surface); color: var(--arch-color-text); border-right: 1px solid var(--arch-color-border); cursor: pointer; transition: background-color var(--arch-transition), color var(--arch-transition); }

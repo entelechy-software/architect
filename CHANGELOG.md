@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Rating fields now display a hoverable, keyboard-focusable star scale with a preselected value in the live example.
 - Color picker swatches now open the native color dialog directly; the extra native input no longer appears as an unrelated field.
 - Lookup clear controls align to the far-right edge of the input.
 - Lookup dropdowns render in the browser top layer to escape clipping containers, reposition on scrolling/resizing, and close with Escape.
