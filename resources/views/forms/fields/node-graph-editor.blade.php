@@ -15,6 +15,7 @@
         <div class="arch-node-graph-editor__canvas" x-ref="canvas">
             <svg class="arch-node-graph-editor__edges" x-ref="svg" aria-hidden="true"></svg>
         </div>
+        <ul x-ref="edgeList" aria-label="{{ __('Connections') }}" hidden style="list-style:none;margin:0.5rem 0 0;padding:0;flex-wrap:wrap;gap:0.25rem 1rem"></ul>
         <span x-ref="status" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"></span>
     </div>
 </x-architect::field-wrapper>

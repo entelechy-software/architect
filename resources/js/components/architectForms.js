@@ -2474,9 +2474,20 @@ function architectNodeGraphEditor({ wireField, availableNodeTypes = [] }) {
 
                 return;
             }
-            this.edges.push({ from: this.pendingConnection, to: nodeId });
+            const from = this.pendingConnection;
             this.pendingConnection = null;
+            if (this.edges.some((e) => e.from === from && e.to === nodeId)) return;
+
+            this.edges.push({ from, to: nodeId });
             this.commit();
+        },
+
+        removeEdge(index) {
+            const [edge] = this.edges.splice(index, 1);
+            if (!edge) return;
+
+            this.commit();
+            this.announce(`Connection from ${edge.from} to ${edge.to} removed`);
         },
 
         render() {
@@ -2554,6 +2565,36 @@ function architectNodeGraphEditor({ wireField, availableNodeTypes = [] }) {
                 line.setAttribute('y2', String(to.y + 16));
                 line.setAttribute('class', 'arch-node-graph-editor__edge-line');
                 svg.appendChild(line);
+            });
+
+            this.renderEdgeList();
+        },
+
+        /** Lists every connection with a remove button, so edges can be inspected and deleted without a pointer. */
+        renderEdgeList() {
+            const list = this.$refs.edgeList;
+            if (!list) return;
+
+            list.innerHTML = '';
+            list.hidden = this.edges.length === 0;
+            list.style.display = list.hidden ? 'none' : 'flex';
+
+            this.edges.forEach((edge, index) => {
+                const item = document.createElement('li');
+                item.textContent = `${edge.from} → ${edge.to} `;
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'arch-button';
+                remove.dataset.variant = 'ghost';
+                remove.dataset.color = 'danger';
+                remove.dataset.size = 'sm';
+                remove.textContent = 'Remove';
+                remove.setAttribute('aria-label', `Remove connection from ${edge.from} to ${edge.to}`);
+                remove.addEventListener('click', () => this.removeEdge(index));
+
+                item.appendChild(remove);
+                list.appendChild(item);
             });
         },
     };

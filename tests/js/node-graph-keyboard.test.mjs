@@ -72,3 +72,21 @@ test('deleting a node also removes the edges that touch it', () => {
     assert.deepEqual(component.edges, []);
     assert.deepEqual(synced.at(-1), { nodes: [{ id: 'b', type: 'end', x: 50, y: 60 }], edges: [] });
 });
+
+test('connections can be removed one by one, and a duplicate connection is not added twice', () => {
+    const { component, synced, press } = graph();
+    press(component.nodes[0], 'Enter');
+    press(component.nodes[1], 'Enter');
+    press(component.nodes[0], 'Enter');
+    press(component.nodes[1], 'Enter');
+    assert.equal(component.edges.length, 1);
+
+    component.edges.push({ from: 'b', to: 'a' });
+    component.removeEdge(0);
+    assert.deepEqual(component.edges, [{ from: 'b', to: 'a' }]);
+    assert.deepEqual(synced.at(-1).edges, [{ from: 'b', to: 'a' }]);
+    assert.equal(component.$refs.status.textContent, 'Connection from a to b removed');
+
+    component.removeEdge(5);
+    assert.equal(component.edges.length, 1);
+});
