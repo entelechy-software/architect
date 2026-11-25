@@ -2,7 +2,7 @@
 <x-architect::field-wrapper :field="$field">
     <div class="arch-node-graph-editor"
          wire:ignore
-         x-data="architectNodeGraphEditor({ wireField: 'formData.{{ $field->getName() }}', availableNodeTypes: @js($field->getAvailableNodeTypes()) })">
+         x-data="architectNodeGraphEditor({ wireField: @js('formData.'.$field->getName()), availableNodeTypes: @js($field->getAvailableNodeTypes()) })">
         <div class="arch-node-graph-editor__toolbar">
             <select class="arch-select" x-ref="nodeType">
                 @foreach ($field->getAvailableNodeTypes() as $type)

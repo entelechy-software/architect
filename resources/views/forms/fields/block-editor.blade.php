@@ -7,7 +7,7 @@
 @endphp
 <x-architect::field-wrapper :field="$field">
     <div class="arch-block-editor"
-         x-data="architectBlockEditor({ wireField: 'formData.{{ $field->getName() }}' })">
+         x-data="architectBlockEditor({ wireField: @js('formData.'.$field->getName()) })">
         <template x-for="(row, index) in items" :key="index">
             <div class="arch-block-editor__section"
                  draggable="true"
@@ -21,7 +21,7 @@
                 </div>
 
                 @foreach ($field->getBlocks() as $block)
-                    <div class="arch-block-editor__section-fields" x-show="row.__type === '{{ $block->getName() }}'">
+                    <div class="arch-block-editor__section-fields" x-show="row.__type === @js($block->getName())">
                         @foreach ($block->getStructure() as $subField)
                             @include('architect::forms.partials.row-input', ['subField' => $subField])
                         @endforeach
@@ -33,7 +33,7 @@
         <div class="arch-block-editor__add-menu">
             @foreach ($field->getBlocks() as $block)
                 <button type="button" class="arch-button" data-variant="outline" data-color="primary" data-size="sm"
-                        @click="add({ __type: '{{ $block->getName() }}' })">
+                        @click="add({ __type: @js($block->getName()) })">
                     {{ __('Add') }} {{ $block->getLabel() }}
                 </button>
             @endforeach

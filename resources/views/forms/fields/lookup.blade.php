@@ -13,9 +13,9 @@
          class="arch-combobox"
          data-invalid="{{ $errors->has($errorKey) ? 'true' : 'false' }}"
          x-data="architectCombobox({
-            url: '{{ $field->getSourceUrl() }}',
+            url: @js($field->getSourceUrl()),
             multi: {{ $field->isMulti() ? 'true' : 'false' }},
-            wireField: 'formData.{{ $field->getName() }}',
+            wireField: @js('formData.'.$field->getName()),
          })"
          @click.outside="closeDropdown()">
         <button type="button"

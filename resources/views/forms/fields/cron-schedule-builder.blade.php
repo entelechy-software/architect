@@ -2,7 +2,7 @@
 <x-architect::field-wrapper :field="$field">
     <div class="arch-cron-schedule-builder"
          wire:ignore
-         x-data="architectCronScheduleBuilder({ wireField: 'formData.{{ $field->getName() }}' })">
+         x-data="architectCronScheduleBuilder({ wireField: @js('formData.'.$field->getName()) })">
         <div x-ref="builder"></div>
         <p class="arch-field__preview" x-ref="preview"></p>
     </div>

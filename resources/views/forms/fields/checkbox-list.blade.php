@@ -18,7 +18,7 @@
         <div class="arch-checkbox-list__options">
             @foreach ($field->getOptions($get) as $value => $optionLabel)
                 <label class="arch-checkbox"
-                       @if ($field->isSearchable()) x-show="query === '' || '{{ \Illuminate\Support\Str::lower($optionLabel) }}'.includes(query.toLowerCase())" @endif>
+                       @if ($field->isSearchable()) x-show="query === '' || @js(\Illuminate\Support\Str::lower($optionLabel)).includes(query.toLowerCase())" @endif>
                     <input type="checkbox"
                            class="arch-checkbox__input"
                            value="{{ $value }}"

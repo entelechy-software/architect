@@ -3,7 +3,7 @@
     <div class="arch-tree-select"
          wire:ignore
          x-data="architectTreeSelect({
-            wireField: 'formData.{{ $field->getName() }}',
+            wireField: @js('formData.'.$field->getName()),
             tree: @js($field->getTree($get)),
             selectableBranches: @js($field->areBranchesSelectable()),
          })">

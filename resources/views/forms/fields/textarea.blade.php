@@ -10,9 +10,9 @@
     @if ($field->getShowCharCount() && $field->getMaxLength())
         <div class="arch-field__char-count"
              x-data="architectCharCount({
-                 name: '{{ $field->getName() }}',
+                 name: @js($field->getName()),
                  maxLength: {{ $field->getMaxLength() }},
-                 mode: '{{ $field->getCharCountMode() }}',
+                 mode: @js($field->getCharCountMode()),
                  message: @js($field->getCharCountMessage()),
              })"
              x-text="display">0</div>

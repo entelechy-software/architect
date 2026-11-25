@@ -3,7 +3,7 @@
     <div class="arch-image-comparison-slider"
          wire:ignore
          x-data="architectImageComparisonSlider({
-            wireField: 'formData.{{ $field->getName() }}',
+            wireField: @js('formData.'.$field->getName()),
             beforeImageUrl: @js($field->getBeforeImageUrl()),
             afterImageUrl: @js($field->getAfterImageUrl()),
          })">

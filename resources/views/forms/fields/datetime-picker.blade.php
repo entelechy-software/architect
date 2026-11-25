@@ -4,12 +4,12 @@
             init() {
                 flatpickr(this.$refs.input, {
                     enableTime: {{ $field->isWithTime() ? 'true' : 'false' }},
-                    dateFormat: '{{ $field->getFormat() }}',
+                    dateFormat: @js($field->getFormat()),
                     time_24hr: true,
                     allowInput: true,
-                    @if ($field->getMinDate()) minDate: '{{ $field->getMinDate() }}', @endif
-                    @if ($field->getMaxDate()) maxDate: '{{ $field->getMaxDate() }}', @endif
-                    onChange: (selectedDates, dateStr) => $wire.set('formData.{{ $field->getName() }}', dateStr),
+                    @if ($field->getMinDate()) minDate: @js($field->getMinDate()), @endif
+                    @if ($field->getMaxDate()) maxDate: @js($field->getMaxDate()), @endif
+                    onChange: (selectedDates, dateStr) => $wire.set(@js('formData.'.$field->getName()), dateStr),
                 });
             },
         }">

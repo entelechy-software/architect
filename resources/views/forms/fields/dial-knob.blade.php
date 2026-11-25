@@ -2,7 +2,7 @@
 <x-architect::field-wrapper :field="$field">
     <div class="arch-dial-knob"
          wire:ignore
-         x-data="architectDialKnob({ wireField: 'formData.{{ $field->getName() }}', min: {{ $field->getMin() }}, max: {{ $field->getMax() }} })">
+         x-data="architectDialKnob({ wireField: @js('formData.'.$field->getName()), min: {{ $field->getMin() }}, max: {{ $field->getMax() }} })">
         <div x-ref="dial"></div>
     </div>
 </x-architect::field-wrapper>

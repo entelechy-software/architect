@@ -3,7 +3,7 @@
     <div class="arch-search-with-filters"
          wire:ignore
          x-data="architectSearchWithFilters({
-            wireField: 'formData.{{ $field->getName() }}',
+            wireField: @js('formData.'.$field->getName()),
             availableFilters: @js($field->getAvailableFilters()),
          })">
         <input type="text"

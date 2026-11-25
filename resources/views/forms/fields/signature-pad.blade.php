@@ -3,7 +3,7 @@
     <div class="arch-signature-pad"
          wire:ignore
          x-data="architectSignaturePad({
-            wireField: 'formData.{{ $field->getName() }}',
+            wireField: @js('formData.'.$field->getName()),
             penColor: @js($field->getPenColor()),
             backgroundColor: @js($field->getBackgroundColor()),
          })">

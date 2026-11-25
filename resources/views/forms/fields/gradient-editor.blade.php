@@ -2,7 +2,7 @@
 <x-architect::field-wrapper :field="$field">
     <div class="arch-gradient-editor"
          wire:ignore
-         x-data="architectGradientEditor({ wireField: 'formData.{{ $field->getName() }}' })">
+         x-data="architectGradientEditor({ wireField: @js('formData.'.$field->getName()) })">
         <div class="arch-gradient-editor__preview" x-ref="preview"></div>
         <label class="arch-gradient-editor__angle">
             {{ __('Angle') }}

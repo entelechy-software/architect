@@ -2,7 +2,7 @@
 <x-architect::field-wrapper :field="$field">
     <ul class="arch-sortable-list"
         wire:ignore
-        x-data="architectSortableList({ wireField: 'formData.{{ $field->getName() }}', options: @js($field->getOptions($get)) })">
+        x-data="architectSortableList({ wireField: @js('formData.'.$field->getName()), options: @js($field->getOptions($get)) })">
         <template x-for="(key, index) in order" :key="key">
             <li class="arch-sortable-list__item"
                 draggable="true"

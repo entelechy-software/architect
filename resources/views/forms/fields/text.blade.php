@@ -3,7 +3,7 @@
     @if ($field->hasAutocomplete())
         <div class="arch-autocomplete"
              wire:ignore
-             x-data="architectAutocomplete({ wireField: 'formData.{{ $field->getName() }}', options: @js($field->getAutocompleteOptions($get)) })">
+             x-data="architectAutocomplete({ wireField: @js('formData.'.$field->getName()), options: @js($field->getAutocompleteOptions($get)) })">
             <input type="text"
                    id="field-{{ $field->getName() }}"
                    class="arch-input"
@@ -24,7 +24,7 @@
            class="arch-input"
            @if ($field->getMask() !== null)
                wire:ignore
-               x-data="architectInputMask({ wireField: 'formData.{{ $field->getName() }}', mask: @js($field->getMask()) })"
+               x-data="architectInputMask({ wireField: @js('formData.'.$field->getName()), mask: @js($field->getMask()) })"
                x-on:input="onInput($event)"
            @else
                wire:model="formData.{{ $field->getName() }}"
@@ -38,9 +38,9 @@
     @if ($field->getShowCharCount() && $field->getMaxLength())
         <div class="arch-field__char-count"
              x-data="architectCharCount({
-                 name: '{{ $field->getName() }}',
+                 name: @js($field->getName()),
                  maxLength: {{ $field->getMaxLength() }},
-                 mode: '{{ $field->getCharCountMode() }}',
+                 mode: @js($field->getCharCountMode()),
                  message: @js($field->getCharCountMessage()),
              })"
              x-text="display">0</div>

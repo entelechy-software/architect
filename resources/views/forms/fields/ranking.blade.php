@@ -2,7 +2,7 @@
 <x-architect::field-wrapper :field="$field">
     <ol class="arch-ranking"
         wire:ignore
-        x-data="architectRanking({ wireField: 'formData.{{ $field->getName() }}', options: @js($field->getOptions($get)) })">
+        x-data="architectRanking({ wireField: @js('formData.'.$field->getName()), options: @js($field->getOptions($get)) })">
         <template x-for="(key, index) in order" :key="key">
             <li class="arch-ranking__item"
                 draggable="true"

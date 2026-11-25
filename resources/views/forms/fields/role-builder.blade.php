@@ -24,7 +24,7 @@
             <label class="arch-role-builder__label" for="{{ $id }}-scope">{{ __('Scope') }}</label>
             <input id="{{ $id }}-scope" type="text" class="arch-input" placeholder="{{ __('Scope (optional)') }}" wire:model="formData.{{ $field->getName() }}.scope">
         </div>
-        <div class="arch-role-builder__group" x-data="architectTagsInput({ wireField: 'formData.{{ $field->getName() }}.exceptions' })">
+        <div class="arch-role-builder__group" x-data="architectTagsInput({ wireField: @js('formData.'.$field->getName().'.exceptions') })">
             <label class="arch-role-builder__label" for="{{ $id }}-exceptions">{{ __('Exceptions') }}</label>
             <div class="arch-tags-input__tags" wire:ignore>
                 <template x-for="(tag, index) in tags" :key="index">

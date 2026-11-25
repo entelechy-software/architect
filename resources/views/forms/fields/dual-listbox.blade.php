@@ -3,7 +3,7 @@
     <div class="arch-dual-listbox"
          wire:ignore
          x-data="architectDualListbox({
-            wireField: 'formData.{{ $field->getName() }}',
+            wireField: @js('formData.'.$field->getName()),
             options: @js($field->getOptions($get)),
             availableLabel: @js($field->getAvailableLabel()),
             selectedLabel: @js($field->getSelectedLabel()),

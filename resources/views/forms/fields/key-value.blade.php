@@ -1,6 +1,6 @@
 @php /** @var \Entelechy\Architect\Forms\Fields\KeyValue $field */ @endphp
 <x-architect::field-wrapper :field="$field">
-    <div class="arch-key-value" x-data="architectKeyValue({ wireField: 'formData.{{ $field->getName() }}' })">
+    <div class="arch-key-value" x-data="architectKeyValue({ wireField: @js('formData.'.$field->getName()) })">
         <div class="arch-key-value__header">
             <span>{{ $field->getKeyLabel() }}</span>
             <span>{{ $field->getValueLabel() }}</span>

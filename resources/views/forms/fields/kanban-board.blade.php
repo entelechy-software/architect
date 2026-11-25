@@ -3,7 +3,7 @@
     <div class="arch-kanban-board"
          wire:ignore
          x-data="architectKanbanBoard({
-            wireField: 'formData.{{ $field->getName() }}',
+            wireField: @js('formData.'.$field->getName()),
             columns: @js($field->getColumns()),
             items: @js($field->getItems()),
          })">

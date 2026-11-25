@@ -2,7 +2,7 @@
 <x-architect::field-wrapper :field="$field">
     <div class="arch-timeline-editor"
          wire:ignore
-         x-data="architectTimelineEditor({ wireField: 'formData.{{ $field->getName() }}', totalDuration: {{ $field->getTotalDuration() }} })">
+         x-data="architectTimelineEditor({ wireField: @js('formData.'.$field->getName()), totalDuration: {{ $field->getTotalDuration() }} })">
         <div class="arch-timeline-editor__track" x-ref="track"></div>
     </div>
 </x-architect::field-wrapper>

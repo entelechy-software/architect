@@ -3,7 +3,7 @@
     <div class="arch-data-mapping"
          wire:ignore
          x-data="architectDataMapping({
-            wireField: 'formData.{{ $field->getName() }}',
+            wireField: @js('formData.'.$field->getName()),
             sourceFields: @js($field->getSourceFields()),
             destinationFields: @js($field->getDestinationFields()),
          })">

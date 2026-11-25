@@ -8,7 +8,7 @@
 <x-architect::field-wrapper :field="$field">
     <div class="arch-repeater"
          x-data="architectRepeater({
-            wireField: 'formData.{{ $field->getName() }}',
+            wireField: @js('formData.'.$field->getName()),
             minItems: {{ $field->getMinItems() ?? 'null' }},
             maxItems: {{ $field->getMaxItems() ?? 'null' }},
          })">

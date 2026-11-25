@@ -3,7 +3,7 @@
     <div class="arch-checkbox-tree"
          wire:ignore
          x-data="architectCheckboxTree({
-            wireField: 'formData.{{ $field->getName() }}',
+            wireField: @js('formData.'.$field->getName()),
             tree: @js($field->getTree($get)),
          })">
         <div x-ref="tree"></div>

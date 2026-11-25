@@ -1,7 +1,10 @@
-@php /** @var \Entelechy\Architect\Forms\Fields\NumericStepperField $field */ @endphp
+@php
+    /** @var \Entelechy\Architect\Forms\Fields\NumericStepperField $field */
+    $path = \Illuminate\Support\Js::from('formData.'.$field->getName())->toHtml();
+@endphp
 <x-architect::field-wrapper :field="$field">
     <div class="arch-numeric-stepper">
-        <button type="button" class="arch-button" data-variant="ghost" wire:click="$set('formData.{{ $field->getName() }}', (formData.{{ $field->getName() }} ?? 0) - {{ $field->getStep() }})">&minus;</button>
+        <button type="button" class="arch-button" data-variant="ghost" wire:click="$wire.set({{ $path }}, ($wire.get({{ $path }}) ?? 0) - {{ $field->getStep() }})">&minus;</button>
         <input type="number"
                id="field-{{ $field->getName() }}"
                class="arch-input"
@@ -9,6 +12,6 @@
                @if ($field->getMin() !== null) min="{{ $field->getMin() }}" @endif
                @if ($field->getMax() !== null) max="{{ $field->getMax() }}" @endif
                wire:model="formData.{{ $field->getName() }}">
-        <button type="button" class="arch-button" data-variant="ghost" wire:click="$set('formData.{{ $field->getName() }}', (formData.{{ $field->getName() }} ?? 0) + {{ $field->getStep() }})">+</button>
+        <button type="button" class="arch-button" data-variant="ghost" wire:click="$wire.set({{ $path }}, ($wire.get({{ $path }}) ?? 0) + {{ $field->getStep() }})">+</button>
     </div>
 </x-architect::field-wrapper>

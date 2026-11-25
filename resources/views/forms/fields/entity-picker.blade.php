@@ -3,7 +3,7 @@
     <div class="arch-entity-picker"
          wire:ignore
          x-data="architectEntityPicker({
-            wireField: 'formData.{{ $field->getName() }}',
+            wireField: @js('formData.'.$field->getName()),
             searchUrl: @js($field->getSearchUrl()),
             multiple: @js($field->isMultiple()),
          })">

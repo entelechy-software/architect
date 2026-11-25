@@ -2,7 +2,7 @@
 <x-architect::field-wrapper :field="$field">
     <div class="arch-annotation"
          wire:ignore
-         x-data="architectAnnotation({ wireField: 'formData.{{ $field->getName() }}', imageUrl: @js($field->getImageUrl()) })">
+         x-data="architectAnnotation({ wireField: @js('formData.'.$field->getName()), imageUrl: @js($field->getImageUrl()) })">
         <div class="arch-annotation__toolbar">
             <button type="button" class="arch-button" data-size="sm" data-color="primary" :data-variant="mode === 'point' ? 'solid' : 'outline'" @click="mode = 'point'">{{ __('Point') }}</button>
             <button type="button" class="arch-button" data-size="sm" data-color="primary" :data-variant="mode === 'box' ? 'solid' : 'outline'" @click="mode = 'box'">{{ __('Box') }}</button>

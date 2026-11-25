@@ -2,11 +2,11 @@
 <x-architect::field-wrapper :field="$field">
     <div class="arch-template-editor"
          wire:ignore
-         x-data="architectTemplateEditor({ wireField: 'formData.{{ $field->getName() }}', availableVariables: @js($field->getAvailableVariables()) })">
+         x-data="architectTemplateEditor({ wireField: @js('formData.'.$field->getName()), availableVariables: @js($field->getAvailableVariables()) })">
         @if ($field->getAvailableVariables() !== [])
             <div class="arch-template-editor__variables">
                 @foreach ($field->getAvailableVariables() as $variable)
-                    <button type="button" class="arch-chip" x-on:click="insertVariable('{{ $variable }}')">{{ $variable }}</button>
+                    <button type="button" class="arch-chip" x-on:click="insertVariable(@js($variable))">{{ $variable }}</button>
                 @endforeach
             </div>
         @endif

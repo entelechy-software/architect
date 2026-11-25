@@ -3,7 +3,7 @@
     <div class="arch-relationship-picker"
          wire:ignore
          x-data="architectRelationshipPicker({
-            wireField: 'formData.{{ $field->getName() }}',
+            wireField: @js('formData.'.$field->getName()),
             allowedTypes: @js($field->getAllowedTypes()),
             searchUrl: @js($field->getSearchUrl()),
          })">

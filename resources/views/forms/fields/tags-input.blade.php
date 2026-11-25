@@ -2,7 +2,7 @@
 <x-architect::field-wrapper :field="$field">
     <div class="arch-tags-input"
          x-data="architectTagsInput({
-            wireField: 'formData.{{ $field->getName() }}',
+            wireField: @js('formData.'.$field->getName()),
             suggestions: @js($field->getSuggestions()),
             allowCreate: {{ $field->getAllowCreate() ? 'true' : 'false' }},
          })">

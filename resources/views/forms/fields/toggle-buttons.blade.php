@@ -7,7 +7,7 @@
 <x-architect::field-wrapper :field="$field">
     <div class="arch-toggle-buttons" role="group" aria-label="{{ $field->getLabel() }}" x-data="{
             multi: {{ $field->isMultiple() ? 'true' : 'false' }},
-            value: $wire.entangle('formData.{{ $field->getName() }}'),
+            value: $wire.entangle(@js('formData.'.$field->getName())),
             isActive(v) { return this.multi ? (this.value ?? []).includes(v) : this.value === v; },
             toggle(v) {
                 if (this.multi) {

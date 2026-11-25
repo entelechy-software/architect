@@ -1,6 +1,6 @@
 @php /** @var \Entelechy\Architect\Forms\Fields\Slider $field */ @endphp
 <x-architect::field-wrapper :field="$field">
-    <div class="arch-slider" x-data="{ value: $wire.entangle('formData.{{ $field->getName() }}') }">
+    <div class="arch-slider" x-data="{ value: $wire.entangle(@js('formData.'.$field->getName())) }">
         <input type="range"
                class="arch-slider__input"
                min="{{ $field->getMin() }}"

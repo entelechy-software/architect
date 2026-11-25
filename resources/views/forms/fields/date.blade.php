@@ -5,7 +5,7 @@
                 flatpickr(this.$refs.dateInput, {
                     dateFormat: 'd/m/Y',
                     allowInput: true,
-                    onChange: (selectedDates, dateStr) => $wire.set('formData.{{ $field->getName() }}', dateStr),
+                    onChange: (selectedDates, dateStr) => $wire.set(@js('formData.'.$field->getName()), dateStr),
                 });
             },
         }">

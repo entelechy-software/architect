@@ -2,7 +2,7 @@
 <x-architect::field-wrapper :field="$field">
     <div class="arch-password-strength"
          wire:ignore
-         x-data="architectPasswordStrength({ wireField: 'formData.{{ $field->getName() }}', minLength: {{ $field->getMinLength() }} })">
+         x-data="architectPasswordStrength({ wireField: @js('formData.'.$field->getName()), minLength: {{ $field->getMinLength() }} })">
         <input type="password" id="field-{{ $field->getName() }}" class="arch-input" x-ref="input" x-on:input="onInput($event.target.value)">
         <div class="arch-password-strength__meter" x-ref="meter"></div>
         <p class="arch-password-strength__label" x-show="label !== ''" x-text="label"></p>

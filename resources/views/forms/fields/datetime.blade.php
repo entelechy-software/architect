@@ -7,7 +7,7 @@
                     dateFormat: 'd/m/Y H:i',
                     time_24hr: true,
                     allowInput: true,
-                    onChange: (selectedDates, dateStr) => $wire.set('formData.{{ $field->getName() }}', dateStr),
+                    onChange: (selectedDates, dateStr) => $wire.set(@js('formData.'.$field->getName()), dateStr),
                 });
             },
         }">

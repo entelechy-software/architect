@@ -2,8 +2,8 @@
 <x-architect::field-wrapper :field="$field">
     <div class="arch-color-picker"
          x-data="architectColorPicker({
-            wireField: 'formData.{{ $field->getName() }}',
-            format: '{{ $field->getFormat() }}',
+            wireField: @js('formData.'.$field->getName()),
+            format: @js($field->getFormat()),
             withAlpha: {{ $field->getWithAlpha() ? 'true' : 'false' }},
          })">
         <button type="button"

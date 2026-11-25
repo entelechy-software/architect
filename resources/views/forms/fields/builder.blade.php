@@ -6,7 +6,7 @@
 @endphp
 <x-architect::field-wrapper :field="$field">
     <div class="arch-builder"
-         x-data="architectRepeater({ wireField: 'formData.{{ $field->getName() }}' })">
+         x-data="architectRepeater({ wireField: @js('formData.'.$field->getName()) })">
         <template x-for="(row, index) in items" :key="index">
             <div class="arch-builder__block">
                 <div class="arch-builder__block-header">
@@ -15,7 +15,7 @@
                 </div>
 
                 @foreach ($field->getBlocks() as $block)
-                    <div class="arch-builder__block-fields" x-show="row.__type === '{{ $block->getName() }}'">
+                    <div class="arch-builder__block-fields" x-show="row.__type === @js($block->getName())">
                         @foreach ($block->getStructure() as $subField)
                             @include('architect::forms.partials.row-input', ['subField' => $subField])
                         @endforeach
@@ -27,7 +27,7 @@
         <div class="arch-builder__add-menu">
             @foreach ($field->getBlocks() as $block)
                 <button type="button" class="arch-button" data-variant="outline" data-color="primary" data-size="sm"
-                        @click="add({ __type: '{{ $block->getName() }}' })">
+                        @click="add({ __type: @js($block->getName()) })">
                     {{ __('Add') }} {{ $block->getLabel() }}
                 </button>
             @endforeach
