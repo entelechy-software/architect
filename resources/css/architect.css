@@ -160,7 +160,8 @@
    ─────────────────────────────────────────────────────────────────────── */
 
 /* Badge */
-.arch-badge { @apply inline-flex items-center font-medium; border-radius: var(--arch-radius-full); }
+/* Unsized badges get the compact default so they never render as bare, unpadded text; data-size overrides it. */
+.arch-badge { @apply inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap; line-height: 1.25rem; border-radius: var(--arch-radius-full); }
 .arch-badge[data-size="sm"] { @apply px-2 py-0.5 text-xs; }
 .arch-badge[data-size="md"] { @apply px-2.5 py-1 text-sm; }
 /* Solid */
@@ -213,7 +214,8 @@
 .arch-icon[data-color="muted"]   { color: var(--arch-color-text-muted); }
 
 /* Button */
-.arch-button { @apply inline-flex items-center justify-center gap-2 font-medium transition-colors rounded-md; border-radius: var(--arch-radius-md); }
+/* Unsized buttons get the medium default so they never render as bare, unpadded text; data-size overrides it. */
+.arch-button { @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors rounded-md; line-height: 1.25rem; text-decoration: none; border-radius: var(--arch-radius-md); }
 .arch-button[data-size="sm"] { @apply px-3 py-1.5 text-sm; }
 .arch-button[data-size="md"] { @apply px-4 py-2 text-sm; }
 .arch-button[data-size="lg"] { @apply px-5 py-2.5 text-base; }
@@ -357,6 +359,8 @@
 .arch-wizard__step.is-active .arch-wizard__step-number { background: var(--arch-color-primary); border-color: var(--arch-color-primary); color: #fff; }
 .arch-wizard__connector { flex: 1 1 2rem; height: 1px; margin-top: 0.75rem; min-width: 1rem; background: var(--arch-color-border); }
 .arch-wizard__footer { @apply flex items-center gap-2; }
+.arch-wizard__completed { @apply flex items-center gap-3; }
+.arch-wizard__completed-message { margin: 0; }
 .arch-wizard__footer .arch-spacer { flex: 1; }
 .arch-wizard__step-title { font-size: var(--arch-font-size-lg); font-weight: var(--arch-font-weight-semibold); @apply mb-4; }
 .arch-wizard__step[data-state="complete"] { color: var(--arch-color-success); }
