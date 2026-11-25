@@ -9,8 +9,14 @@ use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Forms\Fields\Block;
 use Entelechy\Architect\Forms\Fields\BlockEditor;
 use Entelechy\Architect\Forms\Fields\Builder;
+use Entelechy\Architect\Forms\Fields\CheckboxField;
+use Entelechy\Architect\Forms\Fields\CurrencyField;
+use Entelechy\Architect\Forms\Fields\IntegerField;
 use Entelechy\Architect\Forms\Fields\Repeater;
+use Entelechy\Architect\Forms\Fields\SelectField;
+use Entelechy\Architect\Forms\Fields\TextareaField;
 use Entelechy\Architect\Forms\Fields\TextField;
+use Entelechy\Architect\Forms\Fields\Toggle;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\Livewire\FormEngine;
 use Entelechy\Architect\Tests\TestCase;
@@ -95,6 +101,36 @@ class NestedRowValidationTest extends TestCase
                 ->call('submit')
                 ->assertSeeHtml('<li>The '.($field instanceof Repeater ? 'Item name (Items' : 'Heading text (Content').' row 1) field is required.</li>');
         }
+    }
+
+    public function test_row_sub_fields_render_a_control_matching_their_type(): void
+    {
+        $repeater = Repeater::make('lines')->structure([
+            TextField::make('note')->maxLength(20),
+            TextareaField::make('details'),
+            IntegerField::make('qty')->min(1)->max(9),
+            CurrencyField::make('price'),
+            CheckboxField::make('taxable'),
+            Toggle::make('gift'),
+            SelectField::make('size')->options(['s' => 'Small', 'm' => 'Medium']),
+        ]);
+
+        NestedRowFormDefinition::$field = $repeater;
+        $component = Livewire::test(FormEngine::class, ['definitionClass' => NestedRowFormDefinition::class]);
+
+        $component
+            ->assertSeeHtml('<input type="text" class="arch-input" x-model="row[&#039;note&#039;]"')
+            ->assertSeeHtml('maxlength="20"')
+            ->assertSeeHtml('<textarea class="arch-textarea"')
+            ->assertSeeHtml('type="number"')
+            ->assertSeeHtml('x-model.number="row[&#039;qty&#039;]"')
+            ->assertSeeHtml('min="1"')
+            ->assertSeeHtml('max="9"')
+            ->assertSeeHtml('x-model.number="row[&#039;price&#039;]"')
+            ->assertSeeHtml('<input type="checkbox" class="arch-checkbox__input" x-model="row[&#039;taxable&#039;]">')
+            ->assertSeeHtml('x-model="row[&#039;gift&#039;]"')
+            ->assertSeeHtml('<select class="arch-input" x-model="row[&#039;size&#039;]"')
+            ->assertSeeHtml('<option value="m">Medium</option>');
     }
 
     public function test_a_row_that_is_not_an_array_is_rejected(): void

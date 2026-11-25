@@ -16,12 +16,7 @@
             <div class="arch-repeater__row">
                 <div class="arch-repeater__row-fields">
                     @foreach ($field->getStructure() as $subField)
-                        <label class="arch-repeater__sub-field">
-                            <span class="arch-field__label">{{ method_exists($subField, 'getLabel') ? $subField->getLabel() : '' }}</span>
-                            <input type="text"
-                                   class="arch-input"
-                                   x-model="row.{{ method_exists($subField, 'getName') ? $subField->getName() : '' }}">
-                        </label>
+                        @include('architect::forms.partials.row-input', ['subField' => $subField])
                     @endforeach
                 </div>
                 <button type="button" class="arch-repeater__remove" @click="remove(index)">{{ __('Remove') }}</button>

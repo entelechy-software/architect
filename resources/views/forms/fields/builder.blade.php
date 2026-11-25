@@ -17,12 +17,7 @@
                 @foreach ($field->getBlocks() as $block)
                     <div class="arch-builder__block-fields" x-show="row.__type === '{{ $block->getName() }}'">
                         @foreach ($block->getStructure() as $subField)
-                            <label class="arch-repeater__sub-field">
-                                <span class="arch-field__label">{{ method_exists($subField, 'getLabel') ? $subField->getLabel() : '' }}</span>
-                                <input type="text"
-                                       class="arch-input"
-                                       x-model="row.{{ method_exists($subField, 'getName') ? $subField->getName() : '' }}">
-                            </label>
+                            @include('architect::forms.partials.row-input', ['subField' => $subField])
                         @endforeach
                     </div>
                 @endforeach
