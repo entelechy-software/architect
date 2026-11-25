@@ -15,6 +15,38 @@ function element(tag) {
     };
 }
 
+test('add edge is unavailable until two nodes exist and then adds each unused pair once', () => {
+    const previous = globalThis.document;
+    globalThis.document = { createElement: element };
+    try {
+        const component = factory({ wireField: 'formData.flow', availableNodeTypes: ['trigger'] });
+        component.$refs = { nodes: element('div'), edges: element('div') };
+        component.$wire = { get: () => null, set() {} };
+        component.init();
+
+        assert.equal(component.canAddEdge, false);
+        assert.match(component.edgeHint, /at least two nodes/);
+        component.addEdge();
+        assert.deepEqual(component.edges, []);
+
+        component.addNode();
+        assert.equal(component.canAddEdge, false);
+        component.addNode();
+        assert.equal(component.canAddEdge, true);
+
+        component.addEdge();
+        component.addEdge();
+        assert.deepEqual(component.edges, [{ from: 'node-0', to: 'node-1' }, { from: 'node-1', to: 'node-0' }]);
+        assert.equal(component.canAddEdge, false);
+        assert.match(component.edgeHint, /already connected/);
+        component.addEdge();
+        assert.equal(component.edges.length, 2);
+    } finally {
+        if (previous === undefined) delete globalThis.document;
+        else globalThis.document = previous;
+    }
+});
+
 test('node badges are sized and node/edge removal use outlined danger buttons', () => {
     const previous = globalThis.document;
     globalThis.document = { createElement: element };

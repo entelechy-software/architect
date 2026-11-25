@@ -740,6 +740,7 @@
 .arch-rules-workflow-builder__edge > .arch-select { flex: 1 1 0; min-width: 0; }
 .arch-rules-workflow-builder__node > .arch-button,
 .arch-rules-workflow-builder__edge > .arch-button { flex: none; }
+.arch-rules-workflow-builder > .arch-button:disabled { opacity: var(--arch-opacity-disabled); cursor: not-allowed; }
 
 /* Schema-driven object editor */
 .arch-schema-driven-object-editor__object { @apply flex flex-col gap-2; }

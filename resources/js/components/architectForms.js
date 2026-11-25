@@ -1820,9 +1820,32 @@ function architectRulesWorkflowBuilder({ wireField, availableNodeTypes = [] }) {
             this.commit();
         },
 
+        get nextEdge() {
+            for (const from of this.nodes) {
+                for (const to of this.nodes) {
+                    if (from.id !== to.id && !this.edges.some((edge) => edge.from === from.id && edge.to === to.id)) {
+                        return { from: from.id, to: to.id };
+                    }
+                }
+            }
+
+            return null;
+        },
+
+        get canAddEdge() {
+            return this.nextEdge !== null;
+        },
+
+        get edgeHint() {
+            return this.nodes.length < 2
+                ? 'Add at least two nodes to connect them.'
+                : 'Every pair of nodes is already connected.';
+        },
+
         addEdge() {
-            if (this.nodes.length < 2) return;
-            this.edges.push({ from: this.nodes[0].id, to: this.nodes[1].id });
+            const edge = this.nextEdge;
+            if (edge === null) return;
+            this.edges.push(edge);
             this.commit();
         },
 
