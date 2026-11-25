@@ -11,9 +11,7 @@ use Entelechy\Architect\Forms\Concerns\ValidatesFormData;
 use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Forms\Events\EventPayload;
 use Entelechy\Architect\Forms\Events\FormEvents;
-use Entelechy\Architect\Forms\FieldAccess;
 use Entelechy\Architect\Forms\FormKeyRegistry;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
@@ -99,7 +97,7 @@ class FormEngine extends Component
     {
         $definition = $this->resolveDefinition();
         $this->formData = $this->sanitizeAgainstFields($definition->structure, $this->formData, $this->originalFormData, $this->allowedKeys());
-        $rules = $this->buildValidationRules($definition);
+        $rules = $this->rulesForStructure($definition->structure);
         $this->validate($rules, [], $this->validationLabels($definition->structure));
 
         $this->submitting = true;
@@ -157,7 +155,7 @@ class FormEngine extends Component
         }
 
         $this->formData = $this->sanitizeAgainstFields($definition->structure, $this->formData, $this->originalFormData, $this->allowedKeys());
-        $rules = $this->buildValidationRules($definition);
+        $rules = $this->rulesForStructure($definition->structure);
 
         try {
             $this->validate($rules, [], $this->validationLabels($definition->structure));
@@ -219,24 +217,6 @@ class FormEngine extends Component
     {
         $source = is_object($data) ? (method_exists($data, 'toArray') ? $data->toArray() : (array) $data) : (array) $data;
         $this->formData = array_merge($this->formData, $source);
-    }
-
-    /**
-     * @return array<string, array<int, string|ValidationRule>>
-     */
-    private function buildValidationRules(ArchitectFormDefinition $definition): array
-    {
-        $rules = [];
-
-        foreach ($this->flattenFields($definition->structure) as $field) {
-            if (FieldAccess::isDenied($field)) {
-                continue;
-            }
-
-            $rules["formData.{$field->getName()}"] = $field->getRules();
-        }
-
-        return $rules;
     }
 
     public function render(): View

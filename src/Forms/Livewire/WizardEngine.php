@@ -9,13 +9,10 @@ use Entelechy\Architect\Forms\Concerns\FlattensStructure;
 use Entelechy\Architect\Forms\Concerns\SanitizesFormData;
 use Entelechy\Architect\Forms\Concerns\ValidatesFormData;
 use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
-use Entelechy\Architect\Forms\Contracts\StructureItem;
 use Entelechy\Architect\Forms\Contracts\WizardDraftStore;
 use Entelechy\Architect\Forms\Events\EventPayload;
 use Entelechy\Architect\Forms\Events\FormEvents;
-use Entelechy\Architect\Forms\FieldAccess;
 use Entelechy\Architect\Forms\FormKeyRegistry;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -155,7 +152,7 @@ class WizardEngine extends Component
 
         $this->formData = $this->sanitizeAgainstFields($step['structure'], $this->formData, $this->originalFormData, $this->allowedKeys());
 
-        $this->validate($this->rulesForStep($step), [], $this->validationLabels($step['structure']));
+        $this->validate($this->rulesForStructure($step['structure']), [], $this->validationLabels($step['structure']));
 
         if ($definition->onStepValidated !== null) {
             ($definition->onStepValidated)($this->currentStepId, $this->formData);
@@ -214,7 +211,7 @@ class WizardEngine extends Component
 
         if ($step !== null) {
             $this->formData = $this->sanitizeAgainstFields($step['structure'], $this->formData, $this->originalFormData, $this->allowedKeys());
-            $this->validate($this->rulesForStep($step), [], $this->validationLabels($step['structure']));
+            $this->validate($this->rulesForStructure($step['structure']), [], $this->validationLabels($step['structure']));
         }
 
         try {
@@ -276,25 +273,6 @@ class WizardEngine extends Component
         }
 
         return $class::definition();
-    }
-
-    /**
-     * @param  array{id: string, label: string, structure: array<int, StructureItem>}  $step
-     * @return array<string, array<int, string|ValidationRule>>
-     */
-    private function rulesForStep(array $step): array
-    {
-        $rules = [];
-
-        foreach ($this->flattenFields($step['structure']) as $field) {
-            if (FieldAccess::isDenied($field)) {
-                continue;
-            }
-
-            $rules["formData.{$field->getName()}"] = $field->getRules();
-        }
-
-        return $rules;
     }
 
     /**

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Concerns;
 
 use Entelechy\Architect\Forms\Contracts\StructureItem;
+use Entelechy\Architect\Forms\FieldAccess;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Arr;
 
 /**
@@ -45,5 +47,29 @@ trait ValidatesFormData
         }
 
         return $labels;
+    }
+
+    /**
+     * Rules for the fields the user can actually fill in. Hidden, disabled and permission-denied
+     * fields are skipped: their submitted value is discarded or reverted by the sanitiser, so a
+     * `required` rule on them would block submission with an error the user cannot see or fix.
+     *
+     * @param  array<int, StructureItem>  $structure
+     * @return array<string, array<int, string|ValidationRule>>
+     */
+    protected function rulesForStructure(array $structure): array
+    {
+        $get = fn (string $field): mixed => data_get($this->formData, $field);
+        $rules = [];
+
+        foreach ($this->flattenFields($structure) as $field) {
+            if (FieldAccess::isDenied($field) || $field->isHidden($get) || $field->isDisabled($get)) {
+                continue;
+            }
+
+            $rules["formData.{$field->getName()}"] = $field->getRules();
+        }
+
+        return $rules;
     }
 }
