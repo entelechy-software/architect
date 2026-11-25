@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Timeline editor segments can be edited with the keyboard: each segment is focusable and labelled, arrows move it, Shift+arrows resize its end, Alt+arrows resize its start and Delete removes it (typing in a segment's label does not move it). The remove control is now a real button with an accessible name. Dragging is unchanged.
 - Kanban board cards can be moved with the keyboard: each card is focusable, Alt+Left/Right moves it to the neighbouring column and Alt+Up/Down reorders it within its column, with the move announced via a live region and focus kept on the card. Columns are exposed as labelled groups and card lists as lists. Drag and drop is unchanged.
 - Gradient editor can be driven by keyboard: adjusting a stop's position or colour, or the angle, no longer rebuilds the stop inputs mid-edit (which dropped focus after the first arrow key press), and each stop's colour, position and remove controls now have accessible names.
 - Ranking and sortable list can now be reordered without a mouse. Each item is focusable, moves with Alt+Up / Alt+Down, and has Move up / Move down buttons; the new position is announced through a polite live region and focus follows the item. Drag and drop still works. Previously the order could only be changed by dragging.

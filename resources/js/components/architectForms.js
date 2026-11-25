@@ -450,6 +450,40 @@ function architectSearchWithFilters({ wireField, availableFilters = [] }) {
 }
 
 /**
+ * Applies a key press to a timeline segment: arrows move it, Shift+arrows resize its end, Alt+arrows
+ * resize its start, Delete/Backspace remove it. Returns {start, end}, 'remove', or null for keys that
+ * should be ignored. Results are clamped to [0, totalDuration] and a segment never shrinks below `step`.
+ *
+ * @param {string} key
+ * @param {{shiftKey?: boolean, altKey?: boolean}} modifiers
+ * @param {{start: number, end: number}} segment
+ * @param {number} totalDuration
+ * @param {number} step
+ * @returns {{start: number, end: number}|'remove'|null}
+ */
+function architectTimelineKey(key, modifiers, segment, totalDuration, step) {
+    if (key === 'Delete' || key === 'Backspace') return 'remove';
+    if (key !== 'ArrowLeft' && key !== 'ArrowRight') return null;
+
+    const delta = key === 'ArrowLeft' ? -step : step;
+    let { start, end } = segment;
+
+    if (modifiers.altKey) {
+        start = Math.max(0, Math.min(end - step, start + delta));
+    } else if (modifiers.shiftKey) {
+        end = Math.min(totalDuration, Math.max(start + step, end + delta));
+    } else {
+        const length = end - start;
+        start = Math.max(0, Math.min(totalDuration - length, start + delta));
+        end = start + length;
+    }
+
+    const round = (v) => Math.round(v * 1000) / 1000;
+
+    return { start: round(start), end: round(end) };
+}
+
+/**
  * Backs TimelineEditorField — place/drag/resize labelled segments along a
  * horizontal axis (FORMS_FEATURE_PLAN.md Phase 3, Wave C). Builds the whole
  * track/segment/toolbar DOM by hand (matches architectImageComparisonSlider's
@@ -544,6 +578,30 @@ function architectTimelineEditor({ wireField, totalDuration = 3600 }) {
                 el.className = 'arch-timeline-editor__segment';
                 el.style.left = `${(segment.start / totalDuration) * 100}%`;
                 el.style.width = `${((segment.end - segment.start) / totalDuration) * 100}%`;
+                el.tabIndex = 0;
+                el.setAttribute('role', 'group');
+                el.setAttribute('aria-label', `${segment.label}, from ${Math.round(segment.start)} to ${Math.round(segment.end)} seconds`);
+                el.setAttribute('aria-description', 'Arrow keys move the segment, Shift and arrows resize its end, Alt and arrows resize its start, Delete removes it.');
+                el.addEventListener('keydown', (e) => {
+                    if (e.target !== el) return; // typing in the label must not move the segment
+
+                    const result = architectTimelineKey(e.key, e, segment, totalDuration, Math.max(1, totalDuration / 100));
+                    if (result === null) return;
+
+                    e.preventDefault();
+                    if (result === 'remove') {
+                        this._focusIndex = Math.min(index, this.segments.length - 2);
+                        this.removeSegment(index);
+
+                        return;
+                    }
+
+                    segment.start = result.start;
+                    segment.end = result.end;
+                    this._focusIndex = index;
+                    this.render();
+                    this.commit();
+                });
                 el.addEventListener('pointerdown', (e) => {
                     const rect = track.getBoundingClientRect();
                     const pct = ((e.clientX - rect.left) / rect.width) * 100;
@@ -561,6 +619,8 @@ function architectTimelineEditor({ wireField, totalDuration = 3600 }) {
                 const label = document.createElement('span');
                 label.className = 'arch-timeline-editor__label';
                 label.contentEditable = 'true';
+                label.setAttribute('role', 'textbox');
+                label.setAttribute('aria-label', 'Segment label');
                 label.textContent = segment.label;
                 label.addEventListener('pointerdown', (e) => e.stopPropagation());
                 label.addEventListener('blur', () => {
@@ -568,9 +628,11 @@ function architectTimelineEditor({ wireField, totalDuration = 3600 }) {
                     this.commit();
                 });
 
-                const remove = document.createElement('span');
+                const remove = document.createElement('button');
+                remove.type = 'button';
                 remove.className = 'arch-timeline-editor__remove';
                 remove.textContent = '×';
+                remove.setAttribute('aria-label', `Remove ${segment.label}`);
                 remove.addEventListener('pointerdown', (e) => e.stopPropagation());
                 remove.addEventListener('click', () => this.removeSegment(index));
 
@@ -581,9 +643,16 @@ function architectTimelineEditor({ wireField, totalDuration = 3600 }) {
                     this.startDrag(index, 'resize-end', track);
                 });
 
+                startHandle.setAttribute('aria-hidden', 'true');
+                endHandle.setAttribute('aria-hidden', 'true');
                 el.append(startHandle, label, remove, endHandle);
                 track.appendChild(el);
             });
+
+            if (this._focusIndex !== null && this._focusIndex !== undefined) {
+                track.children[this._focusIndex]?.focus();
+                this._focusIndex = null;
+            }
         },
     };
 }
