@@ -14,6 +14,7 @@ use Entelechy\Architect\Forms\Fields\TextField;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\Livewire\FormEngine;
 use Entelechy\Architect\Forms\Livewire\WizardEngine;
+use Entelechy\Architect\Forms\Validation\Preset;
 use Entelechy\Architect\Forms\Validation\Rule;
 use Entelechy\Architect\Forms\WizardBuilder;
 use Entelechy\Architect\Tests\TestCase;
@@ -62,6 +63,18 @@ class CrossFieldValidationTest extends TestCase
             $this->assertSame(['end'], $this->errorsFor($structure, ['start' => '10/05/2026', 'end' => '01/05/2026']));
             $this->assertSame([], $this->errorsFor($structure, ['start' => '01/05/2026', 'end' => '20/05/2026']));
         }
+    }
+
+    public function test_date_presets_compare_fields_using_the_date_fields_own_format(): void
+    {
+        $structure = [
+            DateField::make('start'),
+            DateField::make('end')->validate(Preset::afterField('start')),
+            DateField::make('early')->validate(Preset::beforeField('start')),
+        ];
+
+        $this->assertSame(['end', 'early'], $this->errorsFor($structure, ['start' => '13/05/2026', 'end' => '12/05/2026', 'early' => '14/05/2026']));
+        $this->assertSame([], $this->errorsFor($structure, ['start' => '13/05/2026', 'end' => '25/12/2026', 'early' => '01/05/2026']));
     }
 
     public function test_before_and_after_or_equal_rules_resolve_the_other_field(): void

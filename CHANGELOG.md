@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- `Preset::afterField()` / `beforeField()` now work with `DateField`'s `d/m/Y` values. They also applied `Rule::date()` (PHP `strtotime`), which rejected most valid UK-format dates such as `13/05/2026`; `after:` / `before:` already validate that the value is a date.
 - `Rule::requiredIf()` / `Rule::requiredUnless()` now work with boolean and null condition values (`Rule::requiredIf('is_scheduled', true)`, as the rule's own docblock shows). A PHP `true` used to compile to `required_if:is_scheduled,1`, which never matches a checkbox or toggle; it now compiles to `true` / `false` / `null`.
 - **Security:** `WizardEngine::submit()` now validates every step the answers lead through, not only the one on screen. `currentStepId` is client-writable, so a user could previously jump to the last step and submit without satisfying earlier steps' rules. If a step fails, the wizard returns to the first failing step. Steps on a branch that was not taken are not validated.
 - **Behaviour change:** hidden, disabled and permission-denied fields are no longer validated. Previously a `required` field that was conditionally hidden (or disabled) blocked submission with an error the user could not see or fix; its value is discarded or reverted server-side anyway.

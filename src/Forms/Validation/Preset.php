@@ -55,13 +55,13 @@ final class Preset
     /** The field's date must fall after $field's value. */
     public static function afterField(string $field): self
     {
-        return new self([Rule::date(), Rule::after($field)]);
+        return new self([Rule::after($field)]);
     }
 
     /** The field's date must fall before $field's value. */
     public static function beforeField(string $field): self
     {
-        return new self([Rule::date(), Rule::before($field)]);
+        return new self([Rule::before($field)]);
     }
 
     // ─── Numeric & finance ─────────────────────────────────────────────────
