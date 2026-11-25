@@ -120,6 +120,10 @@ trait ValidatesFormData
             return $entries;
         }
 
+        if (method_exists($field, 'getItemRules') && ($itemRules = $field->getItemRules()) !== []) {
+            return [['path' => $rowPath, 'label' => $field->getLabel().' (file :position)', 'rules' => $itemRules]];
+        }
+
         return [];
     }
 

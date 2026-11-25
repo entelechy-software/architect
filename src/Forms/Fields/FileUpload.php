@@ -77,14 +77,53 @@ class FileUpload extends Field
     public function getRules(): array
     {
         $rules = parent::getRules();
-        $rules[] = $this->multiple ? 'array' : 'file';
+
+        if ($this->multiple) {
+            $rules[] = 'array';
+
+            return $rules;
+        }
+
+        return [...$rules, 'file', ...$this->fileRules()];
+    }
+
+    /**
+     * Rules applied to each uploaded file when multiple() is on. The engines validate them against
+     * `formData.{name}.*`, so size and type limits apply per file rather than to the array.
+     *
+     * @return array<int, string>
+     */
+    public function getItemRules(): array
+    {
+        return $this->multiple ? ['file', ...$this->fileRules()] : [];
+    }
+
+    /** @return array<int, string> */
+    private function fileRules(): array
+    {
+        $rules = [];
 
         if ($this->maxSizeKb !== null) {
             $rules[] = "max:{$this->maxSizeKb}";
         }
 
-        if ($this->accept !== null) {
-            $rules[] = 'mimes:'.str_replace(['.', ' '], '', $this->accept);
+        $extensions = [];
+        $mimeTypes = [];
+
+        foreach (array_filter(array_map('trim', explode(',', (string) $this->accept))) as $token) {
+            if (str_contains($token, '/')) {
+                $mimeTypes[] = $token;
+            } else {
+                $extensions[] = ltrim($token, '.');
+            }
+        }
+
+        if ($extensions !== []) {
+            $rules[] = 'mimes:'.implode(',', $extensions);
+        }
+
+        if ($mimeTypes !== []) {
+            $rules[] = 'mimetypes:'.implode(',', $mimeTypes);
         }
 
         return $rules;

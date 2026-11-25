@@ -27,4 +27,5 @@
             </div>
         </div>
     </div>
+    @include('architect::forms.partials.nested-errors')
 </x-architect::field-wrapper>
