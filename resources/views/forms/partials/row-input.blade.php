@@ -1,19 +1,27 @@
 @php
     /**
-     * One sub-field inside a Repeater / Builder / BlockEditor row, bound to the Alpine `row` object.
+     * One sub-field inside a Repeater / Builder / BlockEditor row, bound to the Alpine row object named by $rowVar.
      * Picks a control matching the sub-field's type so row values keep the type its rules expect
-     * (numbers stay numbers, checkboxes stay booleans, selects only offer declared options).
+     * (numbers stay numbers, checkboxes stay booleans, multi-selects stay arrays, selects only offer declared options).
+     * Repeaters nested inside a row recurse through this partial.
      *
      * @var object $subField
+     * @var string $rowVar  Name of the Alpine variable holding the row (defaults to `row`).
+     * @var int    $depth   Nesting level, used to give each level's x-for variables distinct names.
      */
     use Entelechy\Architect\Forms\Fields;
+    use Illuminate\Support\Js;
 
+    $rowVar   = $rowVar ?? 'row';
+    $depth    = $depth ?? 0;
     $name     = method_exists($subField, 'getName') ? $subField->getName() : '';
     $label    = method_exists($subField, 'getLabel') ? $subField->getLabel() : '';
-    $model    = 'row[' . Illuminate\Support\Js::from($name)->toHtml() . ']';
+    $model    = $rowVar . '[' . Js::from($name)->toHtml() . ']';
     $required = method_exists($subField, 'isRequired') && $subField->isRequired();
     $maxLen   = method_exists($subField, 'getMaxLength') ? $subField->getMaxLength() : null;
     $hint     = method_exists($subField, 'getPlaceholder') ? $subField->getPlaceholder() : null;
+    $noClosure = fn (string $f): mixed => null;
+    $options  = method_exists($subField, 'getOptions') ? $subField->getOptions($noClosure) : [];
 
     $isBoolean = $subField instanceof Fields\CheckboxField || $subField instanceof Fields\Toggle;
     $isNumber  = $subField instanceof Fields\IntegerField
@@ -22,9 +30,22 @@
         || $subField instanceof Fields\PercentageField
         || $subField instanceof Fields\NumericStepperField
         || $subField instanceof Fields\Slider;
-    $isSelect  = ($subField instanceof Fields\SelectField || $subField instanceof Fields\Radio
-        || $subField instanceof Fields\ButtonGroupField || $subField instanceof Fields\SegmentedControlField)
-        && method_exists($subField, 'getOptions');
+    $isSelect  = $subField instanceof Fields\SelectField || $subField instanceof Fields\Radio
+        || $subField instanceof Fields\ButtonGroupField || $subField instanceof Fields\SegmentedControlField;
+    $isMulti   = $subField instanceof Fields\MultiSelectField;
+    $isChecks  = $subField instanceof Fields\CheckboxList;
+    $isZone    = $subField instanceof Fields\TimezoneField;
+    $isTags    = $subField instanceof Fields\TagsInput;
+    $isColor   = $subField instanceof Fields\ColorPicker;
+    $isArea    = $subField instanceof Fields\TextareaField || $subField instanceof Fields\RichEditor;
+    $isNested  = $subField instanceof Fields\Repeater;
+    $isSilent  = $subField instanceof Fields\Hidden || $subField instanceof Fields\DisplayField;
+
+    if ($subField instanceof Fields\DateField) {
+        $hint ??= 'dd/mm/yyyy';
+    } elseif ($subField instanceof Fields\DateTimeField) {
+        $hint ??= 'dd/mm/yyyy hh:mm';
+    }
 
     $numberAttrs = [];
     if ($isNumber) {
@@ -36,23 +57,82 @@
         ];
     }
 @endphp
-@if ($isBoolean)
+@if ($isSilent)
+    {{-- Hidden and display-only fields have no control inside a row; their value is carried by the row data. --}}
+@elseif ($isNested)
+    @php
+        $inner = 'row' . ($depth + 1);
+        $innerIndex = 'index' . ($depth + 1);
+    @endphp
+    <div class="arch-repeater__sub-field arch-repeater arch-repeater--nested"
+         x-data="architectRowRepeater({
+            row: {{ $rowVar }},
+            key: @js($name),
+            minItems: {{ $subField->getMinItems() ?? 'null' }},
+            maxItems: {{ $subField->getMaxItems() ?? 'null' }},
+            rowDefaults: @js($subField->getRowDefaults()),
+         })">
+        <span class="arch-field__label">{{ $label }}</span>
+        <template x-for="({{ $inner }}, {{ $innerIndex }}) in items" :key="{{ $innerIndex }}">
+            <div class="arch-repeater__row">
+                <div class="arch-repeater__row-fields">
+                    @foreach ($subField->getStructure() as $nestedSub)
+                        @include('architect::forms.partials.row-input', ['subField' => $nestedSub, 'rowVar' => $inner, 'depth' => $depth + 1])
+                    @endforeach
+                </div>
+                <button type="button" class="arch-repeater__remove" @click="remove({{ $innerIndex }})">{{ __('Remove') }}</button>
+            </div>
+        </template>
+        <button type="button" class="arch-button" data-variant="outline" data-color="primary" data-size="sm" @click="add()">
+            {{ $subField->getAddButtonLabel() }}
+        </button>
+    </div>
+@elseif ($isBoolean)
     <label class="arch-checkbox">
         <input type="checkbox" class="arch-checkbox__input" x-model="{{ $model }}">
         <span class="arch-field__label">{{ $label }}</span>
     </label>
+@elseif ($isChecks)
+    <fieldset class="arch-repeater__sub-field" style="border:0;margin:0;padding:0;min-width:0">
+        <legend class="arch-field__label">{{ $label }}</legend>
+        @foreach ($options as $optionValue => $optionLabel)
+            <label class="arch-checkbox">
+                <input type="checkbox" class="arch-checkbox__input" value="{{ $optionValue }}" x-model="{{ $model }}">
+                <span>{{ $optionLabel }}</span>
+            </label>
+        @endforeach
+    </fieldset>
 @else
     <label class="arch-repeater__sub-field">
         <span class="arch-field__label">{{ $label }}@if ($required)<span class="arch-field__required">*</span>@endif</span>
         @if ($isSelect)
             <select class="arch-input" x-model="{{ $model }}" @if ($required) aria-required="true" @endif>
                 <option value="">{{ __('— Select —') }}</option>
-                @foreach ($subField->getOptions(fn (string $f): mixed => null) as $optionValue => $optionLabel)
+                @foreach ($options as $optionValue => $optionLabel)
                     <option value="{{ $optionValue }}">{{ $optionLabel }}</option>
                 @endforeach
             </select>
-        @elseif ($subField instanceof Fields\TextareaField)
-            <textarea class="arch-textarea" rows="{{ $subField->getRows() }}" x-model="{{ $model }}"
+        @elseif ($isMulti)
+            <select multiple class="arch-input" x-model="{{ $model }}" @if ($required) aria-required="true" @endif>
+                @foreach ($options as $optionValue => $optionLabel)
+                    <option value="{{ $optionValue }}">{{ $optionLabel }}</option>
+                @endforeach
+            </select>
+        @elseif ($isZone)
+            <select class="arch-input" x-model="{{ $model }}" @if ($required) aria-required="true" @endif>
+                <option value="">{{ __('— Select —') }}</option>
+                @foreach ($subField->getTimezones() as $zone)
+                    <option value="{{ $zone }}">{{ $zone }}</option>
+                @endforeach
+            </select>
+        @elseif ($isTags)
+            <input type="text" class="arch-input" placeholder="{{ __('Comma-separated') }}"
+                   :value="({{ $model }} ?? []).join(', ')"
+                   @change="{{ $model }} = $event.target.value.split(',').map((t) => t.trim()).filter(Boolean)">
+        @elseif ($isColor)
+            <input type="color" class="arch-input" x-model="{{ $model }}">
+        @elseif ($isArea)
+            <textarea class="arch-textarea" rows="{{ method_exists($subField, 'getRows') ? $subField->getRows() : 4 }}" x-model="{{ $model }}"
                       @if ($maxLen) maxlength="{{ $maxLen }}" @endif
                       @if ($hint !== null) placeholder="{{ $hint }}" @endif
                       @if ($required) aria-required="true" @endif></textarea>
@@ -62,7 +142,7 @@
                    @if ($hint !== null) placeholder="{{ $hint }}" @endif
                    @if ($required) aria-required="true" @endif>
         @else
-            <input type="text" class="arch-input" x-model="{{ $model }}"
+            <input type="{{ $subField instanceof Fields\PasswordStrengthField ? 'password' : 'text' }}" class="arch-input" x-model="{{ $model }}"
                    @if ($maxLen) maxlength="{{ $maxLen }}" @endif
                    @if ($hint !== null) placeholder="{{ $hint }}" @endif
                    @if ($required) aria-required="true" @endif>

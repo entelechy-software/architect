@@ -72,7 +72,7 @@ class Repeater extends Field
 
         foreach ($this->structure as $item) {
             if ($item instanceof ArchitectField) {
-                $defaults[$item->getName()] = $item->getDefault() ?? ($item instanceof CheckboxField || $item instanceof Toggle ? false : null);
+                $defaults[$item->getName()] = $item->getDefault() ?? self::emptyRowValue($item);
             }
         }
 
@@ -113,5 +113,15 @@ class Repeater extends Field
         }
 
         return $rules;
+    }
+
+    /** What a blank row holds for a sub-field: an empty list, `false` or `null`, matching the control used. */
+    private static function emptyRowValue(ArchitectField $field): mixed
+    {
+        return match (true) {
+            $field instanceof self, $field instanceof MultiSelectField, $field instanceof CheckboxList, $field instanceof TagsInput => [],
+            $field instanceof CheckboxField, $field instanceof Toggle => false,
+            default => null,
+        };
     }
 }

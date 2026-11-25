@@ -10,12 +10,21 @@ use Entelechy\Architect\Forms\Fields\Block;
 use Entelechy\Architect\Forms\Fields\BlockEditor;
 use Entelechy\Architect\Forms\Fields\Builder;
 use Entelechy\Architect\Forms\Fields\CheckboxField;
+use Entelechy\Architect\Forms\Fields\CheckboxList;
+use Entelechy\Architect\Forms\Fields\ColorPicker;
 use Entelechy\Architect\Forms\Fields\CurrencyField;
+use Entelechy\Architect\Forms\Fields\DateField;
+use Entelechy\Architect\Forms\Fields\DateTimeField;
+use Entelechy\Architect\Forms\Fields\Hidden;
 use Entelechy\Architect\Forms\Fields\IntegerField;
+use Entelechy\Architect\Forms\Fields\MultiSelectField;
 use Entelechy\Architect\Forms\Fields\Repeater;
+use Entelechy\Architect\Forms\Fields\RichEditor;
 use Entelechy\Architect\Forms\Fields\SelectField;
+use Entelechy\Architect\Forms\Fields\TagsInput;
 use Entelechy\Architect\Forms\Fields\TextareaField;
 use Entelechy\Architect\Forms\Fields\TextField;
+use Entelechy\Architect\Forms\Fields\TimezoneField;
 use Entelechy\Architect\Forms\Fields\Toggle;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\Livewire\FormEngine;
@@ -146,6 +155,62 @@ class NestedRowValidationTest extends TestCase
             ->assertSeeHtml('x-model="row[&#039;gift&#039;]"')
             ->assertSeeHtml('<select class="arch-input" x-model="row[&#039;size&#039;]"')
             ->assertSeeHtml('<option value="m">Medium</option>');
+    }
+
+    public function test_row_sub_fields_of_other_types_render_matching_controls(): void
+    {
+        $repeater = Repeater::make('lines')->structure([
+            DateField::make('due'),
+            DateTimeField::make('at'),
+            MultiSelectField::make('flags')->options(['a' => 'Alpha', 'b' => 'Beta']),
+            CheckboxList::make('perks')->options(['x' => 'Ex', 'y' => 'Why']),
+            TagsInput::make('tags'),
+            ColorPicker::make('colour'),
+            TimezoneField::make('zone'),
+            RichEditor::make('remark'),
+            Hidden::make('ref'),
+        ]);
+
+        $this->assertSame(
+            ['due' => null, 'at' => null, 'flags' => [], 'perks' => [], 'tags' => [], 'colour' => null, 'zone' => null, 'remark' => null, 'ref' => null],
+            $repeater->getRowDefaults(),
+        );
+
+        NestedRowFormDefinition::$field = $repeater;
+        Livewire::test(FormEngine::class, ['definitionClass' => NestedRowFormDefinition::class])
+            ->assertSeeHtml('placeholder="dd/mm/yyyy"')
+            ->assertSeeHtml('placeholder="dd/mm/yyyy hh:mm"')
+            ->assertSeeHtml('<select multiple class="arch-input" x-model="row[&#039;flags&#039;]"')
+            ->assertSeeHtml('<input type="checkbox" class="arch-checkbox__input" value="y" x-model="row[&#039;perks&#039;]">')
+            ->assertSeeHtml('<input type="color" class="arch-input" x-model="row[&#039;colour&#039;]">')
+            ->assertSeeHtml('<option value="Europe/London">Europe/London</option>')
+            ->assertSeeHtml('<textarea class="arch-textarea" rows="4" x-model="row[&#039;remark&#039;]"')
+            ->assertDontSeeHtml('row[&#039;ref&#039;]')
+            ->assertSeeHtml('@change="row[&#039;tags&#039;] = $event.target.value.split');
+    }
+
+    public function test_a_repeater_nested_in_a_row_renders_its_own_rows_and_controls(): void
+    {
+        $outer = Repeater::make('groups')->structure([
+            TextField::make('title'),
+            Repeater::make('items')->label('Group items')->addButtonLabel('Add part')->structure([
+                TextField::make('sku'),
+                Repeater::make('notes')->structure([TextField::make('text')]),
+            ]),
+        ]);
+
+        $this->assertSame(['title' => null, 'items' => []], $outer->getRowDefaults());
+
+        NestedRowFormDefinition::$field = $outer;
+        Livewire::test(FormEngine::class, ['definitionClass' => NestedRowFormDefinition::class])
+            ->assertSeeHtml('x-data="architectRowRepeater({')
+            ->assertSeeHtml('row: row,')
+            ->assertSeeHtml('<template x-for="(row1, index1) in items" :key="index1">')
+            ->assertSeeHtml('x-model="row1[&#039;sku&#039;]"')
+            ->assertSeeHtml('row: row1,')
+            ->assertSeeHtml('<template x-for="(row2, index2) in items" :key="index2">')
+            ->assertSeeHtml('x-model="row2[&#039;text&#039;]"')
+            ->assertSee('Add part');
     }
 
     public function test_new_repeater_rows_start_with_every_sub_field_key(): void

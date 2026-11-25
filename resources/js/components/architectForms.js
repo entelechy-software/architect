@@ -170,6 +170,39 @@ function architectCombobox({ url, multi = false, wireField }) {
 }
 
 /**
+ * Backs a Repeater nested inside another Repeater's row. It edits the array held by the parent row
+ * (`row[key]`) in place, so the parent's own watcher keeps the whole tree synced to Livewire.
+ *
+ * @param {Object}      options
+ * @param {Object}      options.row          The parent row's reactive object.
+ * @param {string}      options.key          The sub-field name that holds this repeater's rows.
+ * @param {number|null} options.minItems
+ * @param {number|null} options.maxItems
+ * @param {Object}      options.rowDefaults  Starting value for each sub-field of a new row.
+ */
+function architectRowRepeater({ row, key, minItems = null, maxItems = null, rowDefaults = {} }) {
+    return {
+        init() {
+            if (!Array.isArray(row[key])) row[key] = [];
+        },
+
+        get items() {
+            return Array.isArray(row[key]) ? row[key] : [];
+        },
+
+        add(newRow = {}) {
+            if (maxItems !== null && this.items.length >= maxItems) return;
+            row[key] = [...this.items, { ...rowDefaults, ...newRow }];
+        },
+
+        remove(index) {
+            if (minItems !== null && this.items.length <= minItems) return;
+            row[key] = this.items.filter((_, i) => i !== index);
+        },
+    };
+}
+
+/**
  * Backs Repeater and Builder — an ordered, addable/removable list of rows.
  * Row sub-fields are plain objects synced back to Livewire as a whole array
  * (see resources/views/forms/fields/repeater.blade.php for the known
@@ -2911,6 +2944,7 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectSearchWithFilters', architectSearchWithFilters);
     Alpine.data('architectTimelineEditor', architectTimelineEditor);
     Alpine.data('architectRepeater', architectRepeater);
+    Alpine.data('architectRowRepeater', architectRowRepeater);
     Alpine.data('architectBlockEditor', architectBlockEditor);
     Alpine.data('architectAnnotation', architectAnnotation);
     Alpine.data('architectTagsInput', architectTagsInput);
