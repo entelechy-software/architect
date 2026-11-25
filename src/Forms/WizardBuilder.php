@@ -57,6 +57,8 @@ final class WizardBuilder
 
     private ?string $completedRoute = null;
 
+    private ?string $completedMessage = null;
+
     private bool $draftsEnabled = false;
 
     private ?string $resumeKey = null;
@@ -199,6 +201,14 @@ final class WizardBuilder
         return $this;
     }
 
+    /** Message shown in place of the wizard once it has been submitted (when not redirecting). */
+    public function completedMessage(string $message): static
+    {
+        $this->completedMessage = $message;
+
+        return $this;
+    }
+
     /**
      * Dispatch an additional custom browser event after successful
      * completion, alongside the standard architect:wizard:completed event
@@ -271,6 +281,7 @@ final class WizardBuilder
             onSaveSuccess: $this->onSaveSuccess,
             onSaveFailure: $this->onSaveFailure,
             supersearchLabel: $this->supersearchLabel,
+            completedMessage: $this->completedMessage,
         );
     }
 

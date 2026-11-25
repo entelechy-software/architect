@@ -68,6 +68,32 @@ class WizardSubmitValidationTest extends TestCase
         $this->assertSame('Ada', PathWizardDefinition::$saved['name'] ?? null);
     }
 
+    public function test_a_completed_wizard_shows_a_message_instead_of_the_form(): void
+    {
+        Livewire::test(WizardEngine::class, ['definitionClass' => PathWizardDefinition::class])
+            ->set('formData.name', 'Ada')
+            ->set('formData.email', 'ada@example.test')
+            ->set('formData.note', 'hi')
+            ->set('currentStepId', 'last')
+            ->assertSee('Finish')
+            ->call('submit')
+            ->assertSet('completed', true)
+            ->assertSee('All done, thanks!')
+            ->assertDontSee('Finish')
+            ->assertSeeHtml('role="status"');
+    }
+
+    public function test_a_completed_wizard_falls_back_to_a_default_message(): void
+    {
+        Livewire::test(WizardEngine::class, ['definitionClass' => BranchingWizardDefinition::class])
+            ->set('formData.kind', 'a')
+            ->call('nextStep')
+            ->set('formData.a_detail', 'x')
+            ->call('nextStep')
+            ->call('submit')
+            ->assertSee('your submission is complete');
+    }
+
     public function test_steps_on_an_untaken_branch_are_not_validated(): void
     {
         Livewire::test(WizardEngine::class, ['definitionClass' => BranchingWizardDefinition::class])
@@ -109,6 +135,7 @@ final class PathWizardDefinition implements ProvidesWizardDefinition
             ->step(id: 'first', label: 'First', structure: [TextField::make('name')->required()])
             ->step(id: 'middle', label: 'Middle', structure: [TextField::make('email')->required()])
             ->step(id: 'last', label: 'Last', structure: [TextField::make('note')->required()])
+            ->completedMessage('All done, thanks!')
             ->saveUsing(function (array $data): void {
                 self::$saved = $data;
             })

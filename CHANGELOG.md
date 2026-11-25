@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- A wizard now shows a completion message (with `role="status"`) in place of its steps once submitted, instead of leaving the last step and its Finish button on screen. Set the text with the new `WizardBuilder::completedMessage()`; `completedRoute()` still redirects instead.
 - Custom input masks containing `-` or `#` (for example `99-AA**`) now produce a browser-valid `pattern` attribute. The pattern used to escape those characters (`\-`), which browsers reject, so the client-side check was silently skipped. Server-side validation is unchanged.
 - **Behaviour change:** rows of a Repeater, Builder or BlockEditor are now validated. Their sub-fields' rules (`required`, `max`, ...) were declared but never enforced, so empty or oversized rows saved silently. Builder rows are checked against their own block's rules and must name a declared block; nested repeaters are covered. Errors read "The Item name (Items row 2) field is required" and are listed under the field. Note that row sub-fields render as plain text inputs, so rules written for other control types (for example `boolean`) will see strings.
 - **Behaviour change:** `->validate(Preset::x())` now stacks. Calling it twice applies both presets (it used to keep only the last), and a bare `->validate()` after a preset no longer discards it.

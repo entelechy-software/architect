@@ -28,6 +28,7 @@ final class ArchitectWizardDefinition
      * @param  bool  $guardDirtyNavigation  Whether leaving with unsaved changes requires confirmation.
      * @param  Closure|null  $onStepValidated  Called with (string $stepId, array $data) after each successful step validation.
      * @param  array<string, mixed>  $onSavedDispatchPayload
+     * @param  string|null  $completedMessage  Shown in place of the wizard once it completes; null uses the default.
      */
     public function __construct(
         public readonly string $key,
@@ -46,6 +47,7 @@ final class ArchitectWizardDefinition
         public readonly ?Closure $onSaveSuccess = null,
         public readonly ?Closure $onSaveFailure = null,
         public readonly ?string $supersearchLabel = null,
+        public readonly ?string $completedMessage = null,
     ) {}
 
     public function totalSteps(): int

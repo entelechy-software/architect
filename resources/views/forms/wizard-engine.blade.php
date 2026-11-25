@@ -10,7 +10,13 @@ $step       = $definition->findStep($currentStepId);
 $isDirty    = $definition->guardDirtyNavigation && $this->isDirty();
 @endphp
 
-<div class="arch-wizard" data-key="{{ $definition->key }}">
+<div class="arch-wizard @if ($completed) arch-wizard--completed @endif" data-key="{{ $definition->key }}">
+@if ($completed)
+    <div class="arch-wizard__completed" role="status">
+        <span class="arch-badge" data-color="success" data-variant="soft">{{ __('Complete') }}</span>
+        <p class="arch-wizard__completed-message">{{ $definition->completedMessage ?? __('Thank you — your submission is complete.') }}</p>
+    </div>
+@else
     {{-- Step progress bar --}}
     <div class="arch-wizard__progress">
         @foreach ($definition->steps as $idx => $s)
@@ -94,4 +100,5 @@ $isDirty    = $definition->guardDirtyNavigation && $this->isDirty();
             </button>
         @endif
     </div>
+@endif
 </div>
