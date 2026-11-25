@@ -69,7 +69,7 @@ $isDirty    = $definition->guardDirtyNavigation && $this->isDirty();
     {{-- Navigation --}}
     <div class="arch-wizard__footer">
         @if ($definition->cancelRoute && $currentNum === 1)
-            <a href="{{ route($definition->cancelRoute) }}" class="arch-button" data-variant="ghost" data-color="secondary">
+            <a href="{{ route($definition->cancelRoute) }}" class="arch-button" data-size="md" data-variant="ghost" data-color="secondary">
                 {{ __('Cancel') }}
             </a>
         @endif
@@ -78,6 +78,7 @@ $isDirty    = $definition->guardDirtyNavigation && $this->isDirty();
             <button
                 type="button"
                 class="arch-button"
+                data-size="md"
                 data-variant="ghost"
                 data-color="secondary"
                 wire:click="previousStep"
@@ -90,11 +91,11 @@ $isDirty    = $definition->guardDirtyNavigation && $this->isDirty();
         <div class="arch-spacer"></div>
 
         @if ($definition->graph->nextStepId($currentStepId, $formData) !== null)
-            <button type="button" class="arch-button" data-variant="solid" data-color="primary" wire:click="nextStep">
+            <button type="button" class="arch-button" data-size="md" data-variant="solid" data-color="primary" wire:click="nextStep">
                 {{ __('Next') }}
             </button>
         @else
-            <button type="button" class="arch-button" data-variant="solid" data-color="primary" wire:click="submit" wire:loading.attr="disabled" wire:target="submit">
+            <button type="button" class="arch-button" data-size="md" data-variant="solid" data-color="primary" wire:click="submit" wire:loading.attr="disabled" wire:target="submit">
                 <span wire:loading.remove wire:target="submit">{{ __('Finish') }}</span>
                 <span wire:loading wire:target="submit">{{ __('Saving…') }}</span>
             </button>

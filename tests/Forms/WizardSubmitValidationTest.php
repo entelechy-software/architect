@@ -68,6 +68,15 @@ class WizardSubmitValidationTest extends TestCase
         $this->assertSame('Ada', PathWizardDefinition::$saved['name'] ?? null);
     }
 
+    public function test_wizard_navigation_buttons_have_a_size_so_they_are_not_squashed(): void
+    {
+        $html = Livewire::test(WizardEngine::class, ['definitionClass' => PathWizardDefinition::class])->html();
+
+        $this->assertMatchesRegularExpression('/<button[^>]*class="arch-button"[^>]*data-size="md"[^>]*wire:click="nextStep"/', $html);
+        $this->assertStringContainsString('arch-wizard__progress', $html);
+        $this->assertStringContainsString('arch-wizard__connector', $html);
+    }
+
     public function test_a_completed_wizard_shows_a_message_instead_of_the_form(): void
     {
         Livewire::test(WizardEngine::class, ['definitionClass' => PathWizardDefinition::class])
