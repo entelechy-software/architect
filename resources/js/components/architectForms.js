@@ -2345,6 +2345,32 @@ function architectSchemaDrivenObjectEditor({ wireField, schema = {} }) {
 }
 
 /**
+ * Maps a key press on a graph node to an action: arrows move it (Shift moves further), Enter/Space
+ * starts or completes a connection, Escape cancels one in progress, Delete/Backspace remove the node.
+ * Returns null for keys that should be ignored.
+ *
+ * @param {string}  key
+ * @param {boolean} shiftKey
+ * @returns {{type: string, dx?: number, dy?: number}|null}
+ */
+function architectNodeKey(key, shiftKey) {
+    const step = shiftKey ? 40 : 10;
+
+    switch (key) {
+        case 'ArrowLeft': return { type: 'move', dx: -step, dy: 0 };
+        case 'ArrowRight': return { type: 'move', dx: step, dy: 0 };
+        case 'ArrowUp': return { type: 'move', dx: 0, dy: -step };
+        case 'ArrowDown': return { type: 'move', dx: 0, dy: step };
+        case 'Enter':
+        case ' ': return { type: 'connect' };
+        case 'Escape': return { type: 'cancel' };
+        case 'Delete':
+        case 'Backspace': return { type: 'remove' };
+        default: return null;
+    }
+}
+
+/**
  * Backs NodeGraphEditorField — draggable, positioned nodes connected by
  * SVG edges (ARCHITECT_IMPROVEMENT_PLAN.md Phase 1 Wave 4). Value
  * shape: {nodes: Array<{id, type, x, y}>, edges: Array<{from, to}>}.
@@ -2362,6 +2388,7 @@ function architectNodeGraphEditor({ wireField, availableNodeTypes = [] }) {
         nodes: [],
         edges: [],
         pendingConnection: null,
+        status: '',
 
         init() {
             const initial = this.$wire.get(wireField) ?? { nodes: [], edges: [] };
@@ -2384,6 +2411,58 @@ function architectNodeGraphEditor({ wireField, availableNodeTypes = [] }) {
 
         beginConnection(nodeId) {
             this.pendingConnection = nodeId;
+        },
+
+        announce(message) {
+            this.status = message;
+            if (this.$refs.status) this.$refs.status.textContent = message;
+        },
+
+        removeNode(nodeId) {
+            this.nodes = this.nodes.filter((n) => n.id !== nodeId);
+            this.edges = this.edges.filter((e) => e.from !== nodeId && e.to !== nodeId);
+            if (this.pendingConnection === nodeId) this.pendingConnection = null;
+            this.commit();
+            this.renderNodes();
+        },
+
+        /** Keyboard alternative to dragging, clicking and shift-clicking nodes. */
+        onNodeKey(node, event) {
+            const action = architectNodeKey(event.key, event.shiftKey);
+            if (action === null) return;
+
+            event.preventDefault();
+
+            if (action.type === 'move') {
+                node.x = Math.max(0, node.x + action.dx);
+                node.y = Math.max(0, node.y + action.dy);
+                this._focusNodeId = node.id;
+                this.commit();
+                this.renderNodes();
+                this.announce(`${node.type} moved to ${node.x}, ${node.y}`);
+            } else if (action.type === 'connect') {
+                if (this.pendingConnection && this.pendingConnection !== node.id) {
+                    const from = this.pendingConnection;
+                    this.completeConnection(node.id);
+                    this._focusNodeId = node.id;
+                    this.renderNodes();
+                    this.announce(`Connected ${from} to ${node.id}`);
+                } else {
+                    this.beginConnection(node.id);
+                    this._focusNodeId = node.id;
+                    this.renderNodes();
+                    this.announce(`Connecting from ${node.type}. Move to another node and press Enter, or Escape to cancel.`);
+                }
+            } else if (action.type === 'cancel') {
+                this.pendingConnection = null;
+                this._focusNodeId = node.id;
+                this.renderNodes();
+                this.announce('Connection cancelled');
+            } else if (action.type === 'remove') {
+                this.removeNode(node.id);
+                this.announce(`${node.type} removed`);
+                this.$refs.canvas.querySelector('.arch-node-graph-editor__node')?.focus();
+            }
         },
 
         completeConnection(nodeId) {
@@ -2412,9 +2491,16 @@ function architectNodeGraphEditor({ wireField, availableNodeTypes = [] }) {
                 el.style.left = `${node.x}px`;
                 el.style.top = `${node.y}px`;
                 el.textContent = `${node.type} (${node.id})`;
+                el.tabIndex = 0;
+                el.setAttribute('role', 'button');
+                el.setAttribute('aria-pressed', String(this.pendingConnection === node.id));
+                el.setAttribute('aria-description', 'Arrow keys move the node, Enter starts or completes a connection, Escape cancels, Delete removes it.');
+                const links = this.edges.filter((e) => e.from === node.id || e.to === node.id).length;
+                el.setAttribute('aria-label', `${node.type} ${node.id}, ${links} connection${links === 1 ? '' : 's'}`);
+                el.addEventListener('keydown', (event) => this.onNodeKey(node, event));
 
                 el.addEventListener('click', (event) => {
-                    if (event.shiftKey) {
+                    if (event.shiftKey || (this.pendingConnection && this.pendingConnection !== node.id)) {
                         this.completeConnection(node.id);
                     } else {
                         this.beginConnection(node.id);
@@ -2442,6 +2528,10 @@ function architectNodeGraphEditor({ wireField, availableNodeTypes = [] }) {
                 });
 
                 canvas.appendChild(el);
+                if (this._focusNodeId === node.id) {
+                    el.focus();
+                    this._focusNodeId = null;
+                }
             });
         },
 

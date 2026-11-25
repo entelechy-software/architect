@@ -10,10 +10,11 @@
                 @endforeach
             </select>
             <button type="button" class="arch-button" data-variant="outline" data-color="primary" data-size="sm" x-on:click="addNode($refs.nodeType.value)">{{ __('Add node') }}</button>
-            <span class="arch-field__hint" x-show="pendingConnection" x-cloak>{{ __('Click a target node to connect…') }}</span>
+            <span class="arch-field__hint" x-show="pendingConnection" x-cloak>{{ __('Click a target node (or focus it and press Enter) to connect…') }}</span>
         </div>
         <div class="arch-node-graph-editor__canvas" x-ref="canvas">
-            <svg class="arch-node-graph-editor__edges" x-ref="svg"></svg>
+            <svg class="arch-node-graph-editor__edges" x-ref="svg" aria-hidden="true"></svg>
         </div>
+        <span x-ref="status" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"></span>
     </div>
 </x-architect::field-wrapper>
