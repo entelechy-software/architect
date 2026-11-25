@@ -879,6 +879,41 @@ function architectCheckboxTree({ wireField, tree = [] }) {
 }
 
 /**
+ * Maps a key press to the new value of a slider-role widget, following the WAI-ARIA slider pattern
+ * (arrows step, PageUp/PageDown take ten steps, Home/End jump to the limits). Returns null for keys
+ * the widget should ignore, so callers only preventDefault() on keys they actually handle.
+ *
+ * @param {string} key
+ * @param {number} value  Current value.
+ * @param {number} min
+ * @param {number} max
+ * @param {number} step
+ * @returns {number|null}
+ */
+function architectSliderKeyValue(key, value, min, max, step) {
+    const clamp = (v) => Math.min(max, Math.max(min, Math.round(v * 1e6) / 1e6));
+
+    switch (key) {
+        case 'ArrowRight':
+        case 'ArrowUp':
+            return clamp(value + step);
+        case 'ArrowLeft':
+        case 'ArrowDown':
+            return clamp(value - step);
+        case 'PageUp':
+            return clamp(value + step * 10);
+        case 'PageDown':
+            return clamp(value - step * 10);
+        case 'Home':
+            return min;
+        case 'End':
+            return max;
+        default:
+            return null;
+    }
+}
+
+/**
  * Backs DialKnobField — a draggable rotational control (pointer drag maps
  * to a 270° sweep between min/max), built with plain DOM/pointer-event
  * APIs (no third-party lib, per Wave 1's dependency policy).
@@ -887,8 +922,9 @@ function architectCheckboxTree({ wireField, tree = [] }) {
  * @param {string} options.wireField
  * @param {number} options.min
  * @param {number} options.max
+ * @param {string} options.label  Accessible name for the slider.
  */
-function architectDialKnob({ wireField, min = 0, max = 100 }) {
+function architectDialKnob({ wireField, min = 0, max = 100, label = '' }) {
     return {
         value: 0,
         angle: 0,
@@ -907,9 +943,36 @@ function architectDialKnob({ wireField, min = 0, max = 100 }) {
             this.readoutEl.className = 'arch-dial-knob__value';
 
             container.append(this.pointerEl, this.readoutEl);
+            this.faceEl = container;
+
+            container.setAttribute('role', 'slider');
+            container.tabIndex = 0;
+            container.setAttribute('aria-valuemin', String(min));
+            container.setAttribute('aria-valuemax', String(max));
+            if (label) container.setAttribute('aria-label', label);
             this.paint();
 
             container.addEventListener('pointerdown', (event) => this.startDrag(event, container));
+            container.addEventListener('keydown', (event) => this.onKey(event));
+        },
+
+        stepSize() {
+            return max - min >= 100 ? 1 : (max - min) / 100;
+        },
+
+        onKey(event) {
+            const next = architectSliderKeyValue(event.key, this.value, min, max, this.stepSize());
+            if (next === null) return;
+
+            event.preventDefault();
+            this.setValue(next);
+        },
+
+        setValue(value) {
+            this.value = value;
+            this.angle = this.angleFor(value);
+            this.paint();
+            this.$wire.set(wireField, value);
         },
 
         angleFor(value) {
@@ -920,6 +983,7 @@ function architectDialKnob({ wireField, min = 0, max = 100 }) {
         paint() {
             this.pointerEl.style.transform = `rotate(${this.angle}deg)`;
             this.readoutEl.textContent = Math.round(this.value * 100) / 100;
+            this.faceEl.setAttribute('aria-valuenow', String(Math.round(this.value * 100) / 100));
         },
 
         startDrag(event, container) {
@@ -1075,8 +1139,9 @@ function architectKanbanBoard({ wireField, columns = [], items = {} }) {
  * @param {string}      options.wireField
  * @param {string|null} options.beforeImageUrl
  * @param {string|null} options.afterImageUrl
+ * @param {string}      options.label  Accessible name for the divider.
  */
-function architectImageComparisonSlider({ wireField, beforeImageUrl = null, afterImageUrl = null }) {
+function architectImageComparisonSlider({ wireField, beforeImageUrl = null, afterImageUrl = null, label = '' }) {
     return {
         position: 50,
 
@@ -1089,16 +1154,24 @@ function architectImageComparisonSlider({ wireField, beforeImageUrl = null, afte
             const before = document.createElement('img');
             before.className = 'arch-image-comparison-slider__before';
             before.src = beforeImageUrl ?? '';
+            before.alt = 'Before';
 
             const afterWrap = document.createElement('div');
             afterWrap.className = 'arch-image-comparison-slider__after-wrap';
             const after = document.createElement('img');
             after.className = 'arch-image-comparison-slider__after';
             after.src = afterImageUrl ?? '';
+            after.alt = 'After';
             afterWrap.appendChild(after);
 
             const handle = document.createElement('div');
             handle.className = 'arch-image-comparison-slider__handle';
+            handle.tabIndex = 0;
+            handle.setAttribute('role', 'slider');
+            handle.setAttribute('aria-orientation', 'horizontal');
+            handle.setAttribute('aria-valuemin', '0');
+            handle.setAttribute('aria-valuemax', '100');
+            handle.setAttribute('aria-label', label || 'Comparison position');
 
             container.append(before, afterWrap, handle);
             this._afterWrap = afterWrap;
@@ -1119,12 +1192,21 @@ function architectImageComparisonSlider({ wireField, beforeImageUrl = null, afte
             });
             handle.addEventListener('pointermove', (e) => { if (dragging) move(e.clientX); });
             handle.addEventListener('pointerup', () => { dragging = false; });
+            handle.addEventListener('keydown', (e) => {
+                const next = architectSliderKeyValue(e.key, this.position, 0, 100, e.shiftKey ? 10 : 1);
+                if (next === null) return;
+
+                e.preventDefault();
+                this.updatePosition(next);
+                this.$wire.set(wireField, next);
+            });
         },
 
         updatePosition(pct) {
             this.position = pct;
             this._afterWrap.style.width = `${pct}%`;
             this._handle.style.left = `${pct}%`;
+            this._handle.setAttribute('aria-valuenow', String(Math.round(pct)));
         },
     };
 }

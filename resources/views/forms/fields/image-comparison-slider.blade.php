@@ -6,6 +6,7 @@
             wireField: @js('formData.'.$field->getName()),
             beforeImageUrl: @js($field->getBeforeImageUrl()),
             afterImageUrl: @js($field->getAfterImageUrl()),
+            label: @js($field->getLabel()),
          })">
         <div x-ref="slider"></div>
     </div>
