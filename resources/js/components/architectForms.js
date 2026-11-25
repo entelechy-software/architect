@@ -16,14 +16,238 @@ import { architectDateRange } from './dateRange.js';
 import { architectNumericBounds } from './numericBounds.js';
 
 /**
- * Drag state for the FileUpload dropzone. The actual upload is handled by
- * Livewire's native wire:model file binding; this only tracks the
- * dragover/dragleave visual state (toggled via @dragover/@dragleave in
- * the Blade view through the `dragging` property).
+ * Human-readable file size ("1.4 MB").
+ *
+ * @param {number} bytes
+ * @returns {string}
  */
-function architectFileUpload() {
+function architectFormatBytes(bytes) {
+    if (!Number.isFinite(bytes) || bytes < 0) return '';
+    if (bytes < 1024) return `${bytes} B`;
+
+    const units = ['KB', 'MB', 'GB', 'TB'];
+    let value = bytes / 1024;
+    let unit = 0;
+    while (value >= 1024 && unit < units.length - 1) {
+        value /= 1024;
+        unit += 1;
+    }
+
+    return `${value >= 10 || Number.isInteger(value) ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
+}
+
+/**
+ * Client-side pre-check of one file against a FileUpload's accept list and size limit. The server
+ * re-validates every upload; this only saves a round trip and explains the problem next to the file.
+ *
+ * @param {{name: string, size: number, type?: string}} file
+ * @param {{accept?: string|null, maxSizeKb?: number|null}} limits
+ * @returns {string|null} A message, or null when the file is acceptable.
+ */
+function architectFileUploadCheck(file, { accept = null, maxSizeKb = null } = {}) {
+    if (maxSizeKb !== null && file.size > maxSizeKb * 1024) {
+        return `Larger than the ${architectFormatBytes(maxSizeKb * 1024)} limit`;
+    }
+
+    const tokens = String(accept ?? '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
+    if (tokens.length === 0) return null;
+
+    const name = String(file.name ?? '').toLowerCase();
+    const type = String(file.type ?? '').toLowerCase();
+    const allowed = tokens.some((token) => {
+        if (token.startsWith('.')) return name.endsWith(token);
+        if (token.endsWith('/*')) return type.startsWith(token.slice(0, -1));
+        if (token.includes('/')) return type === token;
+
+        return name.endsWith(`.${token}`);
+    });
+
+    return allowed ? null : 'This file type is not accepted';
+}
+
+/**
+ * Splits dropped/selected files into those to upload and those rejected up front (wrong type, too
+ * large, or beyond the file limit). A single-file field always takes only the first valid file and
+ * replaces what was there.
+ *
+ * @param {Array<{name: string, size: number, type?: string}>} files
+ * @param {{multiple: boolean, existing: number, maxFiles?: number|null, accept?: string|null, maxSizeKb?: number|null}} options
+ * @returns {{accepted: Array, rejected: Array<{file: Object, error: string}>}}
+ */
+function architectFileUploadPlan(files, { multiple, existing = 0, maxFiles = null, accept = null, maxSizeKb = null }) {
+    const accepted = [];
+    const rejected = [];
+    const room = multiple ? (maxFiles === null ? Infinity : Math.max(0, maxFiles - existing)) : 1;
+
+    files.forEach((file) => {
+        const problem = architectFileUploadCheck(file, { accept, maxSizeKb });
+
+        if (problem !== null) {
+            rejected.push({ file, error: problem });
+        } else if (accepted.length >= room) {
+            rejected.push({ file, error: multiple ? `Only ${maxFiles} file${maxFiles === 1 ? '' : 's'} allowed` : 'Only one file allowed' });
+        } else {
+            accepted.push(file);
+        }
+    });
+
+    return { accepted, rejected };
+}
+
+/**
+ * Backs FileUpload: click-to-browse, real drag and drop, a progress bar driven by Livewire's upload
+ * events, and a list of the chosen files (name, size, image thumbnail, per-file error, remove button).
+ * Files are sent with Livewire's own `$upload`/`$uploadMultiple`, so the property ends up holding the
+ * same temporary uploads a `wire:model` file input would produce.
+ *
+ * @param {Object}      options
+ * @param {string}      options.wireField
+ * @param {boolean}     options.multiple
+ * @param {string|null} options.accept
+ * @param {number|null} options.maxSizeKb
+ * @param {number|null} options.maxFiles
+ * @param {Object}      options.labels  Translated messages.
+ */
+function architectFileUpload({ wireField, multiple = false, accept = null, maxSizeKb = null, maxFiles = null, labels = {} }) {
+    let sequence = 0;
+
     return {
         dragging: false,
+        entries: [],
+        progress: null,
+        status: '',
+
+        init() {
+            // $el resolves to the element running the current handler, so keep the component root.
+            this.rootEl = this.$el;
+            const value = this.$wire.get(wireField);
+            const list = Array.isArray(value) ? value : (value ? [value] : []);
+
+            this.entries = list
+                .filter((item) => typeof item === 'string')
+                .map((item) => this.entryFor({ name: item.split('/').pop().replace(/^livewire-file:/, '') }, item.startsWith('livewire-file:') ? item.slice(14) : null));
+        },
+
+        entryFor(file, tmp = null, error = null) {
+            sequence += 1;
+
+            return {
+                id: sequence,
+                name: file.name,
+                size: file.size ?? null,
+                preview: file.type?.startsWith?.('image/') && typeof URL !== 'undefined' && URL.createObjectURL ? URL.createObjectURL(file) : null,
+                tmp,
+                error,
+                uploading: false,
+            };
+        },
+
+        get uploading() {
+            return this.entries.some((e) => e.uploading);
+        },
+
+        get full() {
+            return multiple && maxFiles !== null && this.entries.filter((e) => !e.error).length >= maxFiles;
+        },
+
+        sizeLabel(entry) {
+            return entry.size === null ? '' : architectFormatBytes(entry.size);
+        },
+
+        browse() {
+            this.$refs.input.click();
+        },
+
+        onChange(event) {
+            this.add(Array.from(event.target.files ?? []));
+            event.target.value = '';
+        },
+
+        onDrop(event) {
+            this.dragging = false;
+            this.add(Array.from(event.dataTransfer?.files ?? []));
+        },
+
+        onDragLeave(event) {
+            if (!this.rootEl.contains(event.relatedTarget)) this.dragging = false;
+        },
+
+        add(files) {
+            if (files.length === 0) return;
+
+            const existing = this.entries.filter((e) => !e.error).length;
+            const { accepted, rejected } = architectFileUploadPlan(files, { multiple, existing, maxFiles, accept, maxSizeKb });
+
+            // Earlier rejections are dismissed once the user tries again.
+            this.entries = this.entries.filter((e) => !e.error);
+            rejected.forEach(({ file, error }) => this.entries.push(this.entryFor(file, null, error)));
+
+            if (accepted.length === 0) return;
+
+            if (!multiple) this.discardAll();
+
+            const batch = accepted.map((file) => {
+                const entry = this.entryFor(file);
+                entry.uploading = true;
+                this.entries.push(entry);
+
+                // Alpine wraps pushed objects in a reactive proxy; mutate that, not the raw object.
+                return this.entries[this.entries.length - 1];
+            });
+
+            this.upload(accepted, batch);
+        },
+
+        upload(files, batch) {
+            const finish = (result) => {
+                const names = Array.isArray(result) ? result : [result];
+                batch.forEach((entry, i) => {
+                    entry.tmp = names[i] ?? null;
+                    entry.uploading = false;
+                });
+                this.progress = null;
+                this.status = `${batch.length} ${batch.length === 1 ? (labels.fileUploaded ?? 'file uploaded') : (labels.filesUploaded ?? 'files uploaded')}`;
+            };
+            const fail = () => {
+                batch.forEach((entry) => {
+                    entry.uploading = false;
+                    entry.error = labels.uploadFailed ?? 'Upload failed';
+                });
+                this.progress = null;
+            };
+            const progress = (event) => {
+                this.progress = event.detail?.progress ?? null;
+            };
+
+            if (multiple) {
+                this.$wire.$uploadMultiple(wireField, files, finish, fail, progress);
+            } else {
+                this.$wire.$upload(wireField, files[0], finish, fail, progress);
+            }
+        },
+
+        discardAll() {
+            this.entries.slice().forEach((entry) => this.release(entry));
+            this.entries = [];
+        },
+
+        release(entry) {
+            if (entry.preview && typeof URL !== 'undefined' && URL.revokeObjectURL) URL.revokeObjectURL(entry.preview);
+        },
+
+        remove(entry) {
+            this.release(entry);
+            const rest = this.entries.filter((e) => e.id !== entry.id);
+
+            if (entry.tmp && multiple) {
+                this.$wire.$removeUpload(wireField, entry.tmp, () => {});
+            } else if (!entry.error) {
+                this.$wire.set(wireField, multiple ? rest.filter((e) => !e.error && e.tmp).map((e) => `livewire-file:${e.tmp}`) : null);
+            }
+
+            this.entries = rest;
+            this.status = `${entry.name} ${labels.removed ?? 'removed'}`;
+        },
     };
 }
 

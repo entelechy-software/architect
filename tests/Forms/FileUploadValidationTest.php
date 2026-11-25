@@ -76,6 +76,22 @@ class FileUploadValidationTest extends TestCase
             ->assertSeeHtml('<li>The Documents (file 2) field must not be greater than 50 kilobytes.</li>');
     }
 
+    public function test_the_dropzone_renders_drop_handling_progress_and_a_file_list(): void
+    {
+        UploadDefinition::$field = FileUpload::make('docs')->multiple()->accept('.pdf')->maxSize(2048);
+
+        $html = Livewire::test(FormEngine::class, ['definitionClass' => UploadDefinition::class])->html();
+
+        $this->assertStringContainsString('architectFileUpload({', $html);
+        $this->assertStringContainsString('x-on:drop.prevent="onDrop($event)"', $html);
+        $this->assertStringContainsString('role="progressbar"', $html);
+        $this->assertStringContainsString('arch-file-upload__list', $html);
+        $this->assertStringContainsString('Up to 2 MB per file', $html);
+        $this->assertStringContainsString('maxSizeKb: 2048', $html);
+        $this->assertStringContainsString('multiple: true', $html);
+        $this->assertStringNotContainsString('wire:model="formData.docs"', $html, 'uploads go through $wire.$upload, not a wire:model input');
+    }
+
     public function test_each_file_in_a_multiple_upload_is_validated(): void
     {
         $ok = UploadedFile::fake()->create('a.pdf', 10, 'application/pdf');
