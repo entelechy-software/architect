@@ -132,6 +132,7 @@ class WizardEngine extends Component
             foreach ($this->permissionDeniedFieldNames($step['structure']) as $deniedName) {
                 unset($this->formData[$deniedName]);
             }
+            $this->formData = $this->withoutDeniedRowValues($step['structure'], $this->formData);
         }
 
         $this->originalFormData = $this->formData;

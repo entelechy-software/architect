@@ -90,6 +90,7 @@ class FormEngine extends Component
         foreach ($this->permissionDeniedFieldNames($definition->structure) as $deniedName) {
             unset($this->formData[$deniedName]);
         }
+        $this->formData = $this->withoutDeniedRowValues($definition->structure, $this->formData);
 
         $this->originalFormData = $this->formData;
         $this->seededKeys = array_keys($this->formData);

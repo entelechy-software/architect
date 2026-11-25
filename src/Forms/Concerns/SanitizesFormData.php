@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Concerns;
 
+use Entelechy\Architect\Forms\Contracts\ArchitectField;
 use Entelechy\Architect\Forms\Contracts\StructureItem;
 use Entelechy\Architect\Forms\FieldAccess;
+use Entelechy\Architect\Forms\Fields\Builder;
+use Entelechy\Architect\Forms\Fields\Repeater;
 use Entelechy\Architect\Forms\Fields\RichEditor;
 use Entelechy\Architect\Forms\Support\HtmlSanitizer;
 
@@ -86,6 +89,11 @@ trait SanitizesFormData
             if ($field instanceof RichEditor && is_string($formData[$name] ?? null)) {
                 $formData[$name] = HtmlSanitizer::clean($formData[$name]);
             }
+
+            // Rows of a Repeater/Builder hold sub-fields that need the same treatment.
+            if (array_key_exists($name, $formData)) {
+                $formData[$name] = $this->sanitizeRowValue($field, $formData[$name], cleanHtml: true);
+            }
         }
 
         return $formData;
@@ -108,5 +116,89 @@ trait SanitizesFormData
         }
 
         return $names;
+    }
+
+    /**
+     * Removes the values of permission-denied sub-fields from Repeater/Builder rows, so they never
+     * reach the browser (used when the form is first filled).
+     *
+     * @param  array<int, StructureItem>  $structure
+     * @param  array<string, mixed>  $formData
+     * @return array<string, mixed>
+     */
+    protected function withoutDeniedRowValues(array $structure, array $formData): array
+    {
+        foreach ($this->flattenFields($structure) as $field) {
+            if (array_key_exists($field->getName(), $formData)) {
+                $formData[$field->getName()] = $this->sanitizeRowValue($field, $formData[$field->getName()], cleanHtml: false);
+            }
+        }
+
+        return $formData;
+    }
+
+    /**
+     * Applies sub-field access rules to the rows of a Repeater, Builder or BlockEditor, recursing into
+     * nested repeaters: denied sub-fields are dropped, and (when $cleanHtml) RichEditor HTML is sanitised.
+     * Other keys in a row are left alone, since rows legitimately carry keys such as a record `id`.
+     */
+    private function sanitizeRowValue(ArchitectField $field, mixed $value, bool $cleanHtml): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        if ($field instanceof Repeater) {
+            return array_map(
+                fn (mixed $row): mixed => is_array($row) ? $this->sanitizeRow($field->getStructure(), $row, $cleanHtml) : $row,
+                $value,
+            );
+        }
+
+        if ($field instanceof Builder) {
+            return array_map(function (mixed $row) use ($field, $cleanHtml): mixed {
+                if (! is_array($row)) {
+                    return $row;
+                }
+
+                foreach ($field->getBlocks() as $block) {
+                    if ($block->getName() === ($row['__type'] ?? null)) {
+                        return $this->sanitizeRow($block->getStructure(), $row, $cleanHtml);
+                    }
+                }
+
+                return $row;
+            }, $value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param  array<int, StructureItem>  $structure
+     * @param  array<mixed>  $row
+     * @return array<mixed>
+     */
+    private function sanitizeRow(array $structure, array $row, bool $cleanHtml): array
+    {
+        foreach ($this->flattenFields($structure) as $sub) {
+            $name = $sub->getName();
+
+            if (FieldAccess::isDenied($sub)) {
+                unset($row[$name]);
+
+                continue;
+            }
+
+            if (! array_key_exists($name, $row)) {
+                continue;
+            }
+
+            $row[$name] = $cleanHtml && $sub instanceof RichEditor && is_string($row[$name])
+                ? HtmlSanitizer::clean($row[$name])
+                : $this->sanitizeRowValue($sub, $row[$name], $cleanHtml);
+        }
+
+        return $row;
     }
 }
