@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Kanban board cards can be moved with the keyboard: each card is focusable, Alt+Left/Right moves it to the neighbouring column and Alt+Up/Down reorders it within its column, with the move announced via a live region and focus kept on the card. Columns are exposed as labelled groups and card lists as lists. Drag and drop is unchanged.
 - Gradient editor can be driven by keyboard: adjusting a stop's position or colour, or the angle, no longer rebuilds the stop inputs mid-edit (which dropped focus after the first arrow key press), and each stop's colour, position and remove controls now have accessible names.
 - Ranking and sortable list can now be reordered without a mouse. Each item is focusable, moves with Alt+Up / Alt+Down, and has Move up / Move down buttons; the new position is announced through a polite live region and focus follows the item. Drag and drop still works. Previously the order could only be changed by dragging.
 - Dial knob and image comparison slider are now keyboard accessible: they expose `role="slider"` with `aria-valuemin`/`aria-valuemax`/`aria-valuenow` and an accessible name, take focus, and respond to the standard slider keys (arrows step, PageUp/PageDown take ten steps, Home/End jump to the limits; Shift+arrows step by ten on the comparison slider). Previously both could only be changed by dragging with a pointer.

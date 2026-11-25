@@ -1180,12 +1180,15 @@ function architectKanbanBoard({ wireField, columns = [], items = {} }) {
         board: {},
 
         init() {
+            // $el resolves to the element running the current handler, so keep the board root.
+            this.boardEl = this.$el;
+            this.statusEl = this.$refs.status ?? null;
             const stored = this.$wire.get(wireField);
             this.board = stored && Object.keys(stored).length > 0
                 ? stored
                 : { [columns[0]]: Object.keys(items), ...Object.fromEntries(columns.slice(1).map((c) => [c, []])) };
 
-            this.$el.querySelectorAll('[data-column-items]').forEach((container) => {
+            this.boardEl.querySelectorAll('[data-column-items]').forEach((container) => {
                 const column = container.dataset.columnItems;
                 (this.board[column] ?? []).forEach((itemKey) => container.appendChild(this.buildCard(itemKey)));
 
@@ -1217,7 +1220,7 @@ function architectKanbanBoard({ wireField, columns = [], items = {} }) {
         onCardKey(card, event) {
             if (!event.altKey || !event.key.startsWith('Arrow')) return;
 
-            const columnsEl = Array.from(this.$el.querySelectorAll('[data-column-items]'));
+            const columnsEl = Array.from(this.boardEl.querySelectorAll('[data-column-items]'));
             const from = columnsEl.indexOf(card.parentElement);
             const rows = Array.from(card.parentElement.children);
             const row = rows.indexOf(card);
@@ -1232,14 +1235,14 @@ function architectKanbanBoard({ wireField, columns = [], items = {} }) {
             this.syncBoard();
 
             const title = target.closest('[data-column]')?.dataset.column ?? '';
-            if (this.$refs.status) {
-                this.$refs.status.textContent = `${card.textContent} moved to ${title}, position ${move.row + 1} of ${target.children.length}`;
+            if (this.statusEl) {
+                this.statusEl.textContent = `${card.textContent} moved to ${title}, position ${move.row + 1} of ${target.children.length}`;
             }
         },
 
         syncBoard() {
             const board = {};
-            this.$el.querySelectorAll('[data-column-items]').forEach((container) => {
+            this.boardEl.querySelectorAll('[data-column-items]').forEach((container) => {
                 board[container.dataset.columnItems] = Array.from(container.children).map((el) => el.dataset.item);
             });
             this.board = board;
