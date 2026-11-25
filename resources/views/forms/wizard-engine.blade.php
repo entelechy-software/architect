@@ -2,6 +2,7 @@
 /**
  * @var \Entelechy\Architect\Forms\ArchitectWizardDefinition $definition
  * @var string $currentStepId
+ * @var array<int, string> $computedDependencies
  */
 $totalSteps = $definition->totalSteps();
 $stepIndex  = $definition->stepIndex($currentStepId);
@@ -10,7 +11,8 @@ $step       = $definition->findStep($currentStepId);
 $isDirty    = $definition->guardDirtyNavigation && $this->isDirty();
 @endphp
 
-<div class="arch-wizard @if ($completed) arch-wizard--completed @endif" data-key="{{ $definition->key }}">
+<div class="arch-wizard @if ($completed) arch-wizard--completed @endif" data-key="{{ $definition->key }}"
+     @if (! empty($computedDependencies)) x-data="architectComputed({ dependencies: @js($computedDependencies) })" @endif>
 @if ($completed)
     <div class="arch-wizard__completed" role="status">
         <span class="arch-badge" data-color="success" data-variant="soft">{{ __('Complete') }}</span>

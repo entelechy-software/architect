@@ -16,7 +16,8 @@
 @elseif (! ($item instanceof \Entelechy\Architect\Forms\Contracts\ArchitectField) || (! $item->isHidden($get) && ! \Entelechy\Architect\Forms\FieldAccess::isDenied($item)))
     @php
         $__viewData = method_exists($item, 'getViewData') ? $item->getViewData() : [];
-        $__disabled = $item instanceof \Entelechy\Architect\Forms\Contracts\ArchitectField && $item->isDisabled($get);
+        $__disabled = $item instanceof \Entelechy\Architect\Forms\Contracts\ArchitectField
+            && ($item->isDisabled($get) || (method_exists($item, 'isComputed') && $item->isComputed() && ! $item instanceof \Entelechy\Architect\Forms\Fields\DisplayField));
         // Read by the delegated clipboard guards in architectForms.js (see blockCopy()/blockPaste()).
         $__clipboard = (method_exists($item, 'isCopyBlocked') && $item->isCopyBlocked($get) ? ' data-block-copy' : '')
             . (method_exists($item, 'isPasteBlocked') && $item->isPasteBlocked($get) ? ' data-block-paste' : '');

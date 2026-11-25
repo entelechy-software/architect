@@ -68,7 +68,7 @@ class ArchitectListFieldsTool extends Tool
             ['class' => 'SelectField',       'input_type' => 'select',     'description' => 'Dropdown select, single or multiple.', 'key_methods' => ['options(array|Closure)', 'searchable(bool)', 'multiple(bool)', 'placeholder(string)']],
             ['class' => 'LookupField',       'input_type' => 'async-select', 'description' => 'AJAX-powered select with server search.', 'key_methods' => ['source(string $url)', 'searchParam(string)', 'minChars(int)']],
             ['class' => 'TextareaField',     'input_type' => 'textarea',   'description' => 'Multi-line text area.',                'key_methods' => ['rows(int)', 'maxLength(int)', 'autosize(bool)']],
-            ['class' => 'DisplayField',      'input_type' => 'display',    'description' => 'Read-only computed value display.',    'key_methods' => ['formatUsing(Closure)', 'content(string|Closure)']],
+            ['class' => 'DisplayField',      'input_type' => 'display',    'description' => 'Read-only computed value display.',    'key_methods' => ['formatUsing(Closure)', 'computedFrom(array, Closure)']],
             ['class' => 'Toggle',            'input_type' => 'toggle',     'description' => 'Pill-style on/off toggle.',            'key_methods' => ['onLabel(string)', 'offLabel(string)', 'onColor(string)']],
             ['class' => 'CheckboxList',      'input_type' => 'checkbox-group', 'description' => 'Multiple-select checkbox group.',  'key_methods' => ['options(array|Closure)', 'columns(int)', 'searchable(bool)']],
             ['class' => 'Radio',             'input_type' => 'radio',      'description' => 'Radio button group.',                  'key_methods' => ['options(array|Closure)', 'inline(bool)']],

@@ -53,6 +53,11 @@ abstract class Field implements ArchitectField
 
     protected ?string $permission = null;
 
+    /** @var array<int, string> */
+    protected array $computedFrom = [];
+
+    protected ?Closure $compute = null;
+
     protected bool|Closure $blockCopy = false;
 
     protected bool|Closure $blockPaste = false;
@@ -167,6 +172,53 @@ abstract class Field implements ArchitectField
         $clone->rules = is_string($rules) ? explode('|', $rules) : $rules;
 
         return $clone;
+    }
+
+    /**
+     * Calculate this field's value from other fields. The server recomputes it whenever the form is
+     * rendered, and again — authoritatively, overwriting anything the browser sent — before the form
+     * is validated and saved. The field is read-only for the user. $compute receives the current values of
+     * the named fields, keyed by name (null when empty), and must be a pure function of them.
+     *
+     * @param  array<int, string>  $dependsOn  Names of the fields the value depends on.
+     * @param  Closure(array<string, mixed>): mixed  $compute
+     */
+    public function computedFrom(array $dependsOn, Closure $compute): static
+    {
+        if ($dependsOn === [] || in_array($this->name, $dependsOn, true)) {
+            throw new \InvalidArgumentException('A computed field needs at least one dependency and cannot depend on itself.');
+        }
+
+        $clone = clone $this;
+        $clone->computedFrom = array_values($dependsOn);
+        $clone->compute = $compute;
+
+        return $clone;
+    }
+
+    public function isComputed(): bool
+    {
+        return $this->compute !== null;
+    }
+
+    /** @return array<int, string> */
+    public function getComputedDependencies(): array
+    {
+        return $this->computedFrom;
+    }
+
+    /**
+     * @param  array<string, mixed>  $formData
+     */
+    public function computeValue(array $formData): mixed
+    {
+        $values = [];
+
+        foreach ($this->computedFrom as $dependency) {
+            $values[$dependency] = data_get($formData, $dependency);
+        }
+
+        return $this->compute !== null ? ($this->compute)($values) : null;
     }
 
     /** Hide the field when $condition is true. */

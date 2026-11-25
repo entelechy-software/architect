@@ -1,12 +1,14 @@
 @php
     /** @var \Entelechy\Architect\Forms\Fields\DisplayField $field */
-    $displayValue = $field->getDefault();
+    // A computed field shows the server's latest calculation; otherwise the static default.
+    $displayValue = $field->isComputed() ? $get($field->getName()) : $field->getDefault();
+    $displayValue = $field->formatValue($displayValue);
     if ($field->isRedacted()) {
         $bypass = $field->getRedactUnlessPermission();
         $isBypassed = $bypass !== null
             && app(\Entelechy\Architect\Contracts\PermissionResolver::class)->can(auth()->user(), $bypass);
         if (! $isBypassed) {
-            $displayValue = $field->applyRedaction((string) $displayValue);
+            $displayValue = $field->applyRedaction($displayValue);
         }
     }
 @endphp

@@ -2,12 +2,14 @@
 /**
  * @var \Entelechy\Architect\Forms\ArchitectFormDefinition $definition
  * @var \Closure(string): mixed $get
+ * @var array<int, string> $computedDependencies
  */
 @endphp
 <form
     class="arch-form"
     novalidate
     wire:submit.prevent="submit"
+    @if (! empty($computedDependencies)) x-data="architectComputed({ dependencies: @js($computedDependencies) })" @endif
     @if ($definition->autosaveInterval) wire:poll.{{ $definition->autosaveInterval }}s="autosave" @endif
 >
     @foreach ($definition->structure as $item)

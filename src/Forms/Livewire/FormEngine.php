@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Livewire;
 
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
+use Entelechy\Architect\Forms\Concerns\ComputesFieldValues;
 use Entelechy\Architect\Forms\Concerns\FlattensStructure;
 use Entelechy\Architect\Forms\Concerns\SanitizesFormData;
 use Entelechy\Architect\Forms\Concerns\StoresUploadedFiles;
@@ -35,6 +36,7 @@ use Livewire\WithFileUploads;
  */
 class FormEngine extends Component
 {
+    use ComputesFieldValues;
     use FlattensStructure;
     use SanitizesFormData;
     use StoresUploadedFiles;
@@ -97,6 +99,7 @@ class FormEngine extends Component
             unset($this->formData[$deniedName]);
         }
         $this->formData = $this->withoutDeniedRowValues($definition->structure, $this->formData);
+        $this->recomputeFields($definition->structure);
 
         $this->originalFormData = $this->formData;
         $this->seededKeys = array_keys($this->formData);
@@ -106,6 +109,7 @@ class FormEngine extends Component
     {
         $definition = $this->resolveDefinition();
         $this->formData = $this->sanitizeAgainstFields($definition->structure, $this->formData, $this->originalFormData, $this->allowedKeys());
+        $this->recomputeFields($definition->structure);
         $rules = $this->rulesForStructure($definition->structure);
         $this->validate($rules, [], $this->validationLabels($definition->structure));
 
@@ -166,6 +170,7 @@ class FormEngine extends Component
         }
 
         $this->formData = $this->sanitizeAgainstFields($definition->structure, $this->formData, $this->originalFormData, $this->allowedKeys());
+        $this->recomputeFields($definition->structure);
         $rules = $this->rulesForStructure($definition->structure);
 
         try {
@@ -235,11 +240,13 @@ class FormEngine extends Component
     public function render(): View
     {
         $definition = $this->resolveDefinition();
+        $this->recomputeFields($definition->structure);
         $get = fn (string $field): mixed => data_get($this->formData, $field);
 
         return view('architect::forms.engine', [
             'definition' => $definition,
             'get' => $get,
+            'computedDependencies' => $this->computedDependencyNames($definition->structure),
         ]);
     }
 }

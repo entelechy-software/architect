@@ -394,6 +394,36 @@ function architectCombobox({ url, multi = false, wireField }) {
 }
 
 /**
+ * Keeps fields declared with computedFrom() fresh: when any field they depend on changes in the browser,
+ * asks the server to recompute (after a short pause so typing is not interrupted). The deferred values
+ * travel with that request, and the recalculated values come back in its response.
+ *
+ * @param {Object}         options
+ * @param {Array<string>}  options.dependencies  formData keys that computed fields read.
+ * @param {number}         options.delay         Debounce in milliseconds.
+ */
+function architectComputed({ dependencies = [], delay = 300 } = {}) {
+    return {
+        timer: null,
+
+        init() {
+            dependencies.forEach((name) => {
+                this.$wire.$watch(`formData.${name}`, () => this.schedule());
+            });
+        },
+
+        schedule() {
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => this.$wire.$refresh(), delay);
+        },
+
+        destroy() {
+            clearTimeout(this.timer);
+        },
+    };
+}
+
+/**
  * Returns a copy of `rows` with the row at `from` moved to `to`; out-of-range moves leave the list as it is.
  *
  * @param {Array}  rows
@@ -3960,6 +3990,7 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectSearchWithFilters', architectSearchWithFilters);
     Alpine.data('architectTimelineEditor', architectTimelineEditor);
     Alpine.data('architectRepeater', architectRepeater);
+    Alpine.data('architectComputed', architectComputed);
     Alpine.data('architectRowRepeater', architectRowRepeater);
     Alpine.data('architectBlockEditor', architectBlockEditor);
     Alpine.data('architectAnnotation', architectAnnotation);

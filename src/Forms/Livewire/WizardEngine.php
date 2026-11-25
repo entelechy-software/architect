@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Livewire;
 
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
+use Entelechy\Architect\Forms\Concerns\ComputesFieldValues;
 use Entelechy\Architect\Forms\Concerns\FlattensStructure;
 use Entelechy\Architect\Forms\Concerns\SanitizesFormData;
 use Entelechy\Architect\Forms\Concerns\StoresUploadedFiles;
@@ -38,6 +39,7 @@ use Livewire\WithFileUploads;
  */
 class WizardEngine extends Component
 {
+    use ComputesFieldValues;
     use FlattensStructure;
     use SanitizesFormData;
     use StoresUploadedFiles;
@@ -144,6 +146,8 @@ class WizardEngine extends Component
             $this->formData = $this->withoutDeniedRowValues($step['structure'], $this->formData);
         }
 
+        $this->recomputeFields($this->allStructure($definition));
+
         $this->originalFormData = $this->formData;
         $this->seededKeys = array_keys($this->formData);
 
@@ -163,6 +167,7 @@ class WizardEngine extends Component
         }
 
         $this->formData = $this->sanitizeAgainstFields($step['structure'], $this->formData, $this->originalFormData, $this->allowedKeys());
+        $this->recomputeFields($this->allStructure($definition));
 
         $this->validate($this->rulesForStructure($step['structure']), [], $this->validationLabels($step['structure']));
 
@@ -282,6 +287,7 @@ class WizardEngine extends Component
             $path[] = $stepId;
 
             $this->formData = $this->sanitizeAgainstFields($step['structure'], $this->formData, $this->originalFormData, $this->allowedKeys());
+            $this->recomputeFields($this->allStructure($definition));
 
             try {
                 $this->validate($this->rulesForStructure($step['structure']), [], $this->validationLabels($step['structure']));
@@ -405,9 +411,12 @@ class WizardEngine extends Component
     {
         $definition = $this->resolveDefinition();
 
+        $this->recomputeFields($this->allStructure($definition));
+
         return view('architect::forms.wizard-engine', [
             'definition' => $definition,
             'currentStepId' => $this->currentStepId,
+            'computedDependencies' => $this->computedDependencyNames($this->allStructure($definition)),
         ]);
     }
 }
