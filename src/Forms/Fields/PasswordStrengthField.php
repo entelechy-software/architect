@@ -42,6 +42,12 @@ class PasswordStrengthField extends Field
         return $this->requireConfirmation;
     }
 
+    /** @return array<int, string> */
+    public function getCompanionKeys(): array
+    {
+        return $this->requireConfirmation ? [$this->getName().'_confirmation'] : [];
+    }
+
     public function getViewName(): string
     {
         return 'architect::forms.fields.password-strength';

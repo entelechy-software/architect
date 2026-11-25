@@ -93,6 +93,10 @@ class WizardEngine extends Component
         foreach ($definition->steps as $step) {
             foreach ($this->flattenFields($step['structure']) as $field) {
                 $this->formData[$field->getName()] = $field->getDefault();
+
+                foreach ($this->companionKeys($field) as $companion) {
+                    $this->formData[$companion] = null;
+                }
             }
         }
 

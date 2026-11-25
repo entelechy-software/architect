@@ -59,9 +59,10 @@ trait SanitizesFormData
 
         foreach ($this->flattenFields($structure) as $field) {
             $name = $field->getName();
+            $owned = [$name, ...$this->companionKeys($field)];
 
             if ($field->isHidden($get)) {
-                unset($formData[$name]);
+                $formData = array_diff_key($formData, array_flip($owned));
 
                 continue;
             }
@@ -69,16 +70,18 @@ trait SanitizesFormData
             // A permission-denied field was never rendered or loaded, so nothing is reverted:
             // whatever the client sent for it is discarded.
             if (FieldAccess::isDenied($field)) {
-                unset($formData[$name]);
+                $formData = array_diff_key($formData, array_flip($owned));
 
                 continue;
             }
 
             if ($field->isDisabled($get)) {
-                if (array_key_exists($name, $originalFormData)) {
-                    $formData[$name] = $originalFormData[$name];
-                } else {
-                    unset($formData[$name]);
+                foreach ($owned as $key) {
+                    if (array_key_exists($key, $originalFormData)) {
+                        $formData[$key] = $originalFormData[$key];
+                    } else {
+                        unset($formData[$key]);
+                    }
                 }
 
                 continue;
@@ -111,7 +114,7 @@ trait SanitizesFormData
 
         foreach ($this->flattenFields($structure) as $field) {
             if (FieldAccess::isDenied($field)) {
-                $names[] = $field->getName();
+                $names = [...$names, $field->getName(), ...$this->companionKeys($field)];
             }
         }
 

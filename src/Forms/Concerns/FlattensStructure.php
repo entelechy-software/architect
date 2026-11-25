@@ -41,4 +41,15 @@ trait FlattensStructure
 
         return $fields;
     }
+
+    /**
+     * Extra form keys a field reads and writes alongside its own name (see Field::getCompanionKeys()).
+     * Custom ArchitectField implementations that do not provide it have none.
+     *
+     * @return array<int, string>
+     */
+    protected function companionKeys(ArchitectField $field): array
+    {
+        return method_exists($field, 'getCompanionKeys') ? $field->getCompanionKeys() : [];
+    }
 }

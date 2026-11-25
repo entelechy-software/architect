@@ -80,6 +80,10 @@ class FormEngine extends Component
 
         foreach ($this->flattenFields($definition->structure) as $field) {
             $this->formData[$field->getName()] = $field->getDefault();
+
+            foreach ($this->companionKeys($field) as $companion) {
+                $this->formData[$companion] = null;
+            }
         }
 
         if ($definition->fillData !== null) {

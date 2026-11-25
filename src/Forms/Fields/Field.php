@@ -307,6 +307,18 @@ abstract class Field implements ArchitectField
         return $this->tooltip;
     }
 
+    /**
+     * Extra top-level form keys this field reads and writes alongside its own (for example a
+     * password's `{name}_confirmation`). The engines seed them, so the browser may set them, and
+     * apply the field's hidden/disabled/permission handling to them too.
+     *
+     * @return array<int, string>
+     */
+    public function getCompanionKeys(): array
+    {
+        return [];
+    }
+
     public function getDefault(): mixed
     {
         return $this->default;
