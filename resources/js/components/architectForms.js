@@ -750,6 +750,26 @@ function architectPasswordStrength({ wireField, minLength = 12 }) {
 }
 
 /**
+ * Returns a copy of `order` with the item at `index` moved by `delta` places, or null when the move
+ * would fall off either end. Backs the keyboard and button alternatives to drag-and-drop reordering.
+ *
+ * @param {Array}  order
+ * @param {number} index
+ * @param {number} delta
+ * @returns {Array|null}
+ */
+function architectMoveItem(order, index, delta) {
+    const target = index + delta;
+    if (index < 0 || index >= order.length || target < 0 || target >= order.length) return null;
+
+    const next = [...order];
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
+
+    return next;
+}
+
+/**
  * Shared native-drag-and-drop reorder logic backing both SortableListField
  * and RankingField — functionally identical (see RankingField's own
  * docblock), kept as two Alpine.data registrations purely so each field's
@@ -770,6 +790,8 @@ function architectOrderableList({ wireField, options = {} }) {
         dragIndex: null,
 
         init() {
+            // $el resolves to the element running the current handler, so keep the component root.
+            this.listEl = this.$el;
             const existing = this.$wire.get(wireField);
             const keys = Object.keys(options);
             this.order = Array.isArray(existing) && existing.length
@@ -797,6 +819,43 @@ function architectOrderableList({ wireField, options = {} }) {
             this.order.splice(index, 0, moved);
             this.dragIndex = null;
             this.$wire.set(wireField, this.order);
+        },
+
+        status: '',
+
+        /** Keyboard / button alternative to dragging: move the item `delta` places and announce it. */
+        move(index, delta) {
+            const next = architectMoveItem(this.order, index, delta);
+            if (next === null) return;
+
+            const key = this.order[index];
+            this.order = next;
+            this.$wire.set(wireField, this.order);
+            this.status = `${this.label(key)} moved to position ${index + delta + 1} of ${this.order.length}`;
+            this.restoreFocus(key);
+        },
+
+        /** Alpine re-renders the moved row, which drops focus; put it back once the DOM has settled. */
+        restoreFocus(key) {
+            const focus = () => {
+                const items = Array.from(this.listEl.querySelectorAll('[data-orderable-item]'));
+                const row = items.find((el) => el.dataset.key === String(key));
+                if (row && document.activeElement !== row) row.focus();
+            };
+
+            this.$nextTick(() => {
+                focus();
+                setTimeout(focus, 0);
+                setTimeout(focus, 80);
+            });
+        },
+
+        onKey(index, event) {
+            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+            if (!event.altKey && !event.ctrlKey && !event.metaKey) return;
+
+            event.preventDefault();
+            this.move(index, event.key === 'ArrowUp' ? -1 : 1);
         },
     };
 }

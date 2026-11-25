@@ -68,3 +68,45 @@ test('a wide integer range steps by one', () => {
     const knob = dial({ wireField: 'formData.x', min: 0, max: 360 });
     assert.equal(knob.stepSize(), 1);
 });
+
+const moveItem = new Function(`${slice('architectMoveItem')}; return architectMoveItem;`)();
+const orderable = new Function('architectMoveItem', `${slice('architectOrderableList')}; return architectOrderableList;`)(moveItem);
+
+test('moving an item returns a reordered copy, or null off either end', () => {
+    const order = ['a', 'b', 'c'];
+    assert.deepEqual(moveItem(order, 1, -1), ['b', 'a', 'c']);
+    assert.deepEqual(moveItem(order, 1, 1), ['a', 'c', 'b']);
+    assert.equal(moveItem(order, 0, -1), null);
+    assert.equal(moveItem(order, 2, 1), null);
+    assert.deepEqual(order, ['a', 'b', 'c'], 'the original is not mutated');
+});
+
+test('orderable lists reorder from the keyboard, sync to Livewire and announce the move', () => {
+    const synced = [];
+    const list = orderable({ wireField: 'formData.rank', options: { a: 'Alpha', b: 'Beta', c: 'Gamma' } });
+    list.$wire = { get: () => null, set: (field, value) => synced.push([field, [...value]]) };
+    list.$nextTick = (fn) => fn();
+    const rows = ['a', 'b', 'c'].map((key) => ({ dataset: { key }, focus() { focused.push(key); } }));
+    list.$el = list.listEl = { querySelectorAll: () => rows };
+    const focused = [];
+    globalThis.document = { activeElement: null };
+    const realSetTimeout = globalThis.setTimeout;
+    globalThis.setTimeout = (fn) => fn();
+    list.init();
+    assert.deepEqual(list.order, ['a', 'b', 'c']);
+
+    let prevented = 0;
+    list.onKey(1, { key: 'ArrowUp', altKey: true, preventDefault: () => prevented++ });
+    assert.deepEqual(list.order, ['b', 'a', 'c']);
+    assert.deepEqual(synced.at(-1), ['formData.rank', ['b', 'a', 'c']]);
+    assert.equal(list.status, 'Beta moved to position 1 of 3');
+    assert.deepEqual(focused.filter((k, i) => i === 0), ['b'], 'focus is restored on the moved item');
+
+    list.onKey(0, { key: 'ArrowUp', altKey: true, preventDefault: () => prevented++ });
+    assert.deepEqual(list.order, ['b', 'a', 'c'], 'cannot move past the top');
+
+    list.onKey(0, { key: 'ArrowDown', preventDefault: () => prevented++ });
+    assert.equal(prevented, 2, 'plain arrows are left for normal navigation');
+    assert.equal(synced.length, 1);
+    globalThis.setTimeout = realSetTimeout;
+});
