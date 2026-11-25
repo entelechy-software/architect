@@ -16,6 +16,8 @@ class PasswordStrengthField extends Field
 
     private bool $requireConfirmation = false;
 
+    private bool $showToggle = false;
+
     public function minLength(int $length): static
     {
         $clone = clone $this;
@@ -30,6 +32,23 @@ class PasswordStrengthField extends Field
         $clone->requireConfirmation = $require;
 
         return $clone;
+    }
+
+    /**
+     * Adds a Show/Hide button that reveals the typed password (and its confirmation) as plain text.
+     * (Named showToggle() because revealable() already means permission-gated unmasking of redacted values.)
+     */
+    public function showToggle(bool $show = true): static
+    {
+        $clone = clone $this;
+        $clone->showToggle = $show;
+
+        return $clone;
+    }
+
+    public function hasShowToggle(): bool
+    {
+        return $this->showToggle;
     }
 
     public function getMinLength(): int

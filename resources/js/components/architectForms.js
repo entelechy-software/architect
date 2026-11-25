@@ -816,15 +816,28 @@ function architectRichEditor({ wireField, toolbar = [] }) {
  * @param {string} options.wireField
  * @param {number} options.minLength
  */
-function architectPasswordStrength({ wireField, minLength = 12 }) {
+function architectPasswordStrength({ wireField, minLength = 12, confirmationField = null, labels = { show: 'Show', hide: 'Hide' } }) {
     return {
         score: 0,
         label: '',
+        revealed: false,
+        labels,
 
         init() {
             const value = this.$wire.get(wireField) ?? '';
             this.$refs.input.value = value;
+            if (confirmationField && this.$refs.confirm) {
+                this.$refs.confirm.value = this.$wire.get(confirmationField) ?? '';
+            }
             this.evaluate(value);
+        },
+
+        toggleReveal() {
+            this.revealed = !this.revealed;
+        },
+
+        onConfirmInput(value) {
+            if (confirmationField) this.$wire.set(confirmationField, value);
         },
 
         onInput(value) {
