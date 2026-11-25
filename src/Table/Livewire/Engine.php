@@ -8,6 +8,7 @@ use Entelechy\Architect\Breadcrumbs\AutomaticBreadcrumbsResolver;
 use Entelechy\Architect\Contracts\StateStore;
 use Entelechy\Architect\Contracts\TenantResolver;
 use Entelechy\Architect\Supersearch\Contracts\HasSupersearchHook;
+use Entelechy\Architect\Support\ArchitectUser;
 use Entelechy\Architect\Table\AbstractEloquentDataModel;
 use Entelechy\Architect\Table\Actions\BulkStatusAction;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
@@ -1640,7 +1641,7 @@ class Engine extends Component
             return $this->cachedUser;
         }
 
-        $this->cachedUser = auth()->user();
+        $this->cachedUser = ArchitectUser::current();
         $this->cachedUserResolved = true;
 
         return $this->cachedUser;

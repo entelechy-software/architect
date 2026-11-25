@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Toolbar\Livewire;
 
 use Entelechy\Architect\Contracts\PermissionResolver;
+use Entelechy\Architect\Support\ArchitectUser;
 use Entelechy\Architect\Toolbar\ArchitectToolbarDefinition;
 use Entelechy\Architect\Toolbar\Contracts\ProvidesToolbarDefinition;
 use Entelechy\Architect\Toolbar\Items\Contracts\ToolbarItem;
@@ -700,7 +701,7 @@ class ToolbarEngine extends Component
     private function resolveUser(): ?Authenticatable
     {
         if (! $this->cachedUserResolved) {
-            $this->cachedUser = auth()->user();
+            $this->cachedUser = ArchitectUser::current();
             $this->cachedUserResolved = true;
         }
 

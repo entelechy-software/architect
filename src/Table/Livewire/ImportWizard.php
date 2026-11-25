@@ -6,6 +6,7 @@ namespace Entelechy\Architect\Table\Livewire;
 
 use Entelechy\Architect\Contracts\PermissionResolver;
 use Entelechy\Architect\Contracts\TenantResolver;
+use Entelechy\Architect\Support\ArchitectUser;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Column;
 use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
@@ -850,7 +851,7 @@ class ImportWizard extends Component
 
     private function currentUser(): ?Authenticatable
     {
-        return auth()->user();
+        return ArchitectUser::current();
     }
 
     /**

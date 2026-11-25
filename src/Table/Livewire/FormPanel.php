@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Table\Livewire;
 
 use Carbon\CarbonImmutable;
+use Entelechy\Architect\Contracts\ArchitectDefinitionProvider;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
-use Entelechy\Architect\Contracts\ArchitectDefinitionProvider;
+use Entelechy\Architect\Support\ArchitectUser;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Column;
 use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
@@ -531,7 +532,7 @@ class FormPanel extends Component
 
     private function currentUser(): ?Authenticatable
     {
-        return auth()->user();
+        return ArchitectUser::current();
     }
 
     /**

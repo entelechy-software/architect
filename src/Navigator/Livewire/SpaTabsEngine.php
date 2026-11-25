@@ -9,6 +9,8 @@ use Entelechy\Architect\Contracts\PermissionResolver;
 use Entelechy\Architect\Navigator\ArchitectNavigatorDefinition;
 use Entelechy\Architect\Navigator\Contracts\ProvidesNavigatorDefinition;
 use Entelechy\Architect\Navigator\Items\Tab;
+use Entelechy\Architect\Support\ArchitectUser;
+use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -67,7 +69,7 @@ class SpaTabsEngine extends Component
             $definition = ($this->definitionClass)::definition();
 
             if ($definition->permission !== null
-                && ! app(PermissionResolver::class)->can(auth()->user(), $definition->permission)) {
+                && ! app(PermissionResolver::class)->can(ArchitectUser::current(), $definition->permission)) {
                 throw new AuthorizationException('You do not have permission to view this page.');
             }
 
@@ -86,7 +88,7 @@ class SpaTabsEngine extends Component
                     /** @var class-string $tableClass */
                     $tableClass = $item->getArchitectClass();
 
-                    if (is_subclass_of($tableClass, \Entelechy\Architect\Table\Contracts\ProvidesTableDefinition::class)) {
+                    if (is_subclass_of($tableClass, ProvidesTableDefinition::class)) {
                         $tableDef = $tableClass::definition();
                         $tabBreadcrumbs[$item->getSlug()] = $tableDef->breadcrumbMode === 'automatic'
                             ? app(AutomaticBreadcrumbsResolver::class)->forTable($tableDef, request())

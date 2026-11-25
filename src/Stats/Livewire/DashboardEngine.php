@@ -12,6 +12,7 @@ use Entelechy\Architect\Stats\ArchitectStatDefinition;
 use Entelechy\Architect\Stats\Contracts\ProvidesStatDefinition;
 use Entelechy\Architect\Stats\DateRange;
 use Entelechy\Architect\Stats\Elements\MetricCard;
+use Entelechy\Architect\Support\ArchitectUser;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Container;
 use Illuminate\View\View;
@@ -103,7 +104,7 @@ class DashboardEngine extends Component
 
         try {
             if ($definition->permission !== null
-                && ! app(PermissionResolver::class)->can(auth()->user(), $definition->permission)) {
+                && ! app(PermissionResolver::class)->can(ArchitectUser::current(), $definition->permission)) {
                 throw new AuthorizationException('You do not have permission to view this dashboard.');
             }
 

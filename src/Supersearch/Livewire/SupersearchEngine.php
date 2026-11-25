@@ -10,6 +10,7 @@ use Entelechy\Architect\Supersearch\Contracts\HasSupersearchHook;
 use Entelechy\Architect\Supersearch\Contracts\ProvidesSupersearchDefinition;
 use Entelechy\Architect\Supersearch\SearchSets\ModelSearchSet;
 use Entelechy\Architect\Supersearch\SearchSets\NavigationSearchSet;
+use Entelechy\Architect\Support\ArchitectUser;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\View\View;
@@ -367,7 +368,7 @@ class SupersearchEngine extends Component
     private function currentUser(): ?Authenticatable
     {
         if (! $this->cachedUserResolved) {
-            $this->cachedUser = auth()->user();
+            $this->cachedUser = ArchitectUser::current();
             $this->cachedUserResolved = true;
         }
 

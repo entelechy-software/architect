@@ -8,6 +8,7 @@ use Entelechy\Architect\Contracts\PermissionResolver;
 use Entelechy\Architect\Navigator\ArchitectNavigatorDefinition;
 use Entelechy\Architect\Navigator\Contracts\ProvidesNavigatorDefinition;
 use Entelechy\Architect\Navigator\WorkspaceTabsDefinition;
+use Entelechy\Architect\Support\ArchitectUser;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\View\View;
 use Livewire\Attributes\On;
@@ -98,7 +99,7 @@ class ModuleTabsManager extends Component
         }
 
         if ($navDef->permission !== null
-            && ! app(PermissionResolver::class)->can(auth()->user(), $navDef->permission)) {
+            && ! app(PermissionResolver::class)->can(ArchitectUser::current(), $navDef->permission)) {
             throw new AuthorizationException('You do not have permission to view this workspace.');
         }
 
