@@ -53,6 +53,10 @@ abstract class Field implements ArchitectField
 
     protected ?string $permission = null;
 
+    protected bool $blockCopy = false;
+
+    protected bool $blockPaste = false;
+
     /** @var array<int, Preset> */
     protected array $presets = [];
 
@@ -199,6 +203,40 @@ abstract class Field implements ArchitectField
      * is discarded. Server-enforced: see Entelechy\Architect\Forms\FieldAccess
      * and Entelechy\Architect\Forms\Concerns\SanitizesFormData.
      */
+    /**
+     * Stops the browser copying (or cutting) text out of this field. A usability measure only: it is
+     * enforced in the browser, so it deters casual copying but is not a security boundary.
+     */
+    public function blockCopy(bool $block = true): static
+    {
+        $clone = clone $this;
+        $clone->blockCopy = $block;
+
+        return $clone;
+    }
+
+    /**
+     * Stops text being pasted or dropped into this field (for example to make a user retype a password
+     * or email). Browser-side only, so a deterrent rather than a security boundary.
+     */
+    public function blockPaste(bool $block = true): static
+    {
+        $clone = clone $this;
+        $clone->blockPaste = $block;
+
+        return $clone;
+    }
+
+    public function isCopyBlocked(): bool
+    {
+        return $this->blockCopy;
+    }
+
+    public function isPasteBlocked(): bool
+    {
+        return $this->blockPaste;
+    }
+
     public function permission(string $node): static
     {
         $clone = clone $this;

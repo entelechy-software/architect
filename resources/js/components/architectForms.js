@@ -3031,6 +3031,49 @@ function architectBlockEditor({ wireField }) {
 }
 
 /**
+ * Installs delegated listeners that enforce Field::blockCopy() and Field::blockPaste(). The form
+ * views mark a field's wrapper with `data-block-copy` / `data-block-paste`; copy and cut events from
+ * inside such a wrapper, and paste events or text drops into it, are cancelled before any other
+ * handler sees them. A bubbling `architect-clipboard-blocked` event ({detail: {action}}) is
+ * dispatched so a host app can show a hint. Installed once per document.
+ *
+ * @param {Document} doc
+ */
+export function installClipboardGuards(doc = document) {
+    if (doc.__architectClipboardGuards) return;
+    doc.__architectClipboardGuards = true;
+
+    const holderFor = (event, attribute) => {
+        const target = event.target;
+        const element = target && target.nodeType === 1 ? target : target?.parentElement ?? null;
+
+        return element?.closest?.(`[${attribute}]`) ?? doc.activeElement?.closest?.(`[${attribute}]`) ?? null;
+    };
+
+    const guard = (attribute, action, applies = () => true) => (event) => {
+        if (!applies(event)) return;
+
+        const holder = holderFor(event, attribute);
+        if (holder === null) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        holder.dispatchEvent(new CustomEvent('architect-clipboard-blocked', { bubbles: true, detail: { action } }));
+    };
+
+    const blockCopy = guard('data-block-copy', 'copy');
+    const blockPaste = guard('data-block-paste', 'paste');
+    const textDrop = (event) => Array.from(event.dataTransfer?.types ?? []).some((type) => type === 'text/plain' || type === 'Text');
+    const insertsFromClipboard = (event) => /^insertFrom(Paste|Drop|PasteAsQuotation)/.test(event.inputType ?? '');
+
+    doc.addEventListener('copy', blockCopy, true);
+    doc.addEventListener('cut', guard('data-block-copy', 'cut'), true);
+    doc.addEventListener('paste', blockPaste, true);
+    doc.addEventListener('drop', guard('data-block-paste', 'drop', textDrop), true);
+    doc.addEventListener('beforeinput', guard('data-block-paste', 'paste', insertsFromClipboard), true);
+}
+
+/**
  * Backs AnnotationField — draws point/box annotations over a background
  * image using plain mouse events (no third-party lib). Coordinates are
  * stored as percentages of the canvas's own dimensions (not pixels), so
@@ -3114,6 +3157,8 @@ function architectAnnotation({ wireField, imageUrl = null }) {
 }
 
 export function registerArchitectForms(Alpine) {
+    installClipboardGuards();
+
     Alpine.data('architectNumericBounds', architectNumericBounds);
     Alpine.data('architectDateRange', architectDateRange);
     Alpine.data('architectCharCount', architectCharCount);

@@ -39,6 +39,8 @@
     $isColor   = $subField instanceof Fields\ColorPicker;
     $isArea    = $subField instanceof Fields\TextareaField || $subField instanceof Fields\RichEditor;
     $isNested  = $subField instanceof Fields\Repeater;
+    $clip      = (method_exists($subField, 'isCopyBlocked') && $subField->isCopyBlocked() ? ' data-block-copy' : '')
+        . (method_exists($subField, 'isPasteBlocked') && $subField->isPasteBlocked() ? ' data-block-paste' : '');
     $isSilent  = $subField instanceof Fields\Hidden || $subField instanceof Fields\DisplayField;
 
     if ($subField instanceof Fields\DateField) {
@@ -88,12 +90,12 @@
         </button>
     </div>
 @elseif ($isBoolean)
-    <label class="arch-checkbox">
+    <label class="arch-checkbox" {!! $clip !!}>
         <input type="checkbox" class="arch-checkbox__input" x-model="{{ $model }}">
         <span class="arch-field__label">{{ $label }}</span>
     </label>
 @elseif ($isChecks)
-    <fieldset class="arch-repeater__sub-field" style="border:0;margin:0;padding:0;min-width:0">
+    <fieldset class="arch-repeater__sub-field" style="border:0;margin:0;padding:0;min-width:0" {!! $clip !!}>
         <legend class="arch-field__label">{{ $label }}</legend>
         @foreach ($options as $optionValue => $optionLabel)
             <label class="arch-checkbox">
@@ -103,7 +105,7 @@
         @endforeach
     </fieldset>
 @else
-    <label class="arch-repeater__sub-field">
+    <label class="arch-repeater__sub-field" {!! $clip !!}>
         <span class="arch-field__label">{{ $label }}@if ($required)<span class="arch-field__required">*</span>@endif</span>
         @if ($isSelect)
             <select class="arch-input" x-model="{{ $model }}" @if ($required) aria-required="true" @endif>

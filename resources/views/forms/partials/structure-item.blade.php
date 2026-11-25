@@ -17,19 +17,22 @@
     @php
         $__viewData = method_exists($item, 'getViewData') ? $item->getViewData() : [];
         $__disabled = $item instanceof \Entelechy\Architect\Forms\Contracts\ArchitectField && $item->isDisabled($get);
+        // Read by the delegated clipboard guards in architectForms.js (see blockCopy()/blockPaste()).
+        $__clipboard = (method_exists($item, 'isCopyBlocked') && $item->isCopyBlocked() ? ' data-block-copy' : '')
+            . (method_exists($item, 'isPasteBlocked') && $item->isPasteBlocked() ? ' data-block-paste' : '');
     @endphp
     @if ($__disabled)
         {{-- A disabled fieldset natively disables every descendant control (no focus, no typing, skipped by
              form submission) while keeping it announced as "dimmed". Controls built from tabindex'd divs are
              not covered by that, so they are taken out of the tab order and flagged explicitly. --}}
-        <fieldset disabled aria-disabled="true" data-disabled="true"
+        <fieldset disabled aria-disabled="true" data-disabled="true" {!! $__clipboard !!}
                   style="border:0;margin:0;padding:0;min-width:0;pointer-events:none"
                   x-data
                   x-init="$el.querySelectorAll('[tabindex]').forEach(e => { e.tabIndex = -1; e.setAttribute('aria-disabled', 'true') })">
             @include($item->getViewName(), array_merge(['field' => $item, 'get' => $get], $__viewData))
         </fieldset>
     @else
-        <div>
+        <div {!! $__clipboard !!}>
             @include($item->getViewName(), array_merge(['field' => $item, 'get' => $get], $__viewData))
         </div>
     @endif
