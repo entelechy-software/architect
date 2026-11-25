@@ -39,8 +39,8 @@
     $isColor   = $subField instanceof Fields\ColorPicker;
     $isArea    = $subField instanceof Fields\TextareaField || $subField instanceof Fields\RichEditor;
     $isNested  = $subField instanceof Fields\Repeater;
-    $clip      = (method_exists($subField, 'isCopyBlocked') && $subField->isCopyBlocked() ? ' data-block-copy' : '')
-        . (method_exists($subField, 'isPasteBlocked') && $subField->isPasteBlocked() ? ' data-block-paste' : '');
+    $clip      = (method_exists($subField, 'isCopyBlocked') && $subField->isCopyBlocked($get ?? null) ? ' data-block-copy' : '')
+        . (method_exists($subField, 'isPasteBlocked') && $subField->isPasteBlocked($get ?? null) ? ' data-block-paste' : '');
     $isSilent  = $subField instanceof Fields\Hidden || $subField instanceof Fields\DisplayField;
 
     if ($subField instanceof Fields\DateField) {

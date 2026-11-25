@@ -53,9 +53,9 @@ abstract class Field implements ArchitectField
 
     protected ?string $permission = null;
 
-    protected bool $blockCopy = false;
+    protected bool|Closure $blockCopy = false;
 
-    protected bool $blockPaste = false;
+    protected bool|Closure $blockPaste = false;
 
     /** @var array<int, Preset> */
     protected array $presets = [];
@@ -204,13 +204,14 @@ abstract class Field implements ArchitectField
      * and Entelechy\Architect\Forms\Concerns\SanitizesFormData.
      */
     /**
-     * Stops the browser copying (or cutting) text out of this field. A usability measure only: it is
-     * enforced in the browser, so it deters casual copying but is not a security boundary.
+     * Stops the browser copying (or cutting) text out of this field. Takes a boolean or a closure that
+     * receives a field-value getter, like hidden()/disabled(). A usability measure only: it is enforced
+     * in the browser, so it deters casual copying but is not a security boundary.
      */
-    public function blockCopy(bool $block = true): static
+    public function blockCopy(bool|Closure $condition = true): static
     {
         $clone = clone $this;
-        $clone->blockCopy = $block;
+        $clone->blockCopy = $condition;
 
         return $clone;
     }
@@ -219,22 +220,33 @@ abstract class Field implements ArchitectField
      * Stops text being pasted or dropped into this field (for example to make a user retype a password
      * or email). Browser-side only, so a deterrent rather than a security boundary.
      */
-    public function blockPaste(bool $block = true): static
+    public function blockPaste(bool|Closure $condition = true): static
     {
         $clone = clone $this;
-        $clone->blockPaste = $block;
+        $clone->blockPaste = $condition;
 
         return $clone;
     }
 
-    public function isCopyBlocked(): bool
+    /**
+     * @param  Closure(string): mixed|null  $get  Resolver for other fields' current values, used when blockCopy() was given a closure.
+     */
+    public function isCopyBlocked(?Closure $get = null): bool
     {
-        return $this->blockCopy;
+        return $this->evaluateClipboardRule($this->blockCopy, $get);
     }
 
-    public function isPasteBlocked(): bool
+    /**
+     * @param  Closure(string): mixed|null  $get  Resolver for other fields' current values, used when blockPaste() was given a closure.
+     */
+    public function isPasteBlocked(?Closure $get = null): bool
     {
-        return $this->blockPaste;
+        return $this->evaluateClipboardRule($this->blockPaste, $get);
+    }
+
+    private function evaluateClipboardRule(bool|Closure $rule, ?Closure $get): bool
+    {
+        return is_bool($rule) ? $rule : (bool) $rule($get ?? static fn (string $field): mixed => null);
     }
 
     public function permission(string $node): static

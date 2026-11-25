@@ -27,7 +27,8 @@ class ClipboardBlockTest extends TestCase
         Config::set('app.key', 'base64:'.base64_encode(random_bytes(32)));
     }
 
-    private function html(object $field): string
+    /** @param  object|array<int, object>  $field */
+    private function html(object|array $field): string
     {
         ClipboardFormDefinition::$field = $field;
 
@@ -57,6 +58,31 @@ class ClipboardBlockTest extends TestCase
         $this->assertFalse($paste->isCopyBlocked());
         $this->assertFalse($copy->blockCopy(false)->isCopyBlocked());
         $this->assertFalse(TextField::make('a')->isCopyBlocked(), 'builders return clones');
+    }
+
+    public function test_a_closure_decides_from_other_field_values(): void
+    {
+        $field = TextField::make('confirm')->blockPaste(fn (callable $get) => $get('mode') === 'strict')->blockCopy(fn (callable $get) => $get('mode') === 'strict');
+
+        $this->assertTrue($field->isPasteBlocked(fn (string $f) => $f === 'mode' ? 'strict' : null));
+        $this->assertFalse($field->isPasteBlocked(fn (string $f) => 'relaxed'));
+        $this->assertTrue($field->isCopyBlocked(fn (string $f) => 'strict'));
+        $this->assertFalse($field->isPasteBlocked(), 'without a resolver the closure sees no values');
+    }
+
+    public function test_the_engine_re_evaluates_the_condition_when_the_controlling_field_changes(): void
+    {
+        ClipboardFormDefinition::$field = [
+            SelectField::make('mode')->options(['relaxed' => 'Relaxed', 'strict' => 'Strict'])->default('relaxed'),
+            TextField::make('confirm')->blockPaste(fn (callable $get) => $get('mode') === 'strict'),
+        ];
+
+        Livewire::test(FormEngine::class, ['definitionClass' => ClipboardFormDefinition::class])
+            ->assertDontSeeHtml('data-block-paste')
+            ->set('formData.mode', 'strict')
+            ->assertSeeHtml('data-block-paste')
+            ->set('formData.mode', 'relaxed')
+            ->assertDontSeeHtml('data-block-paste');
     }
 
     public function test_the_wrapper_is_marked_so_the_browser_guards_can_find_it(): void
@@ -99,6 +125,6 @@ final class ClipboardFormDefinition implements ProvidesFormDefinition
 
     public static function definition(): ArchitectFormDefinition
     {
-        return FormBuilder::make('clip')->structure([self::$field])->saveUsing(fn (array $data) => null)->build();
+        return FormBuilder::make('clip')->structure(is_array(self::$field) ? self::$field : [self::$field])->saveUsing(fn (array $data) => null)->build();
     }
 }

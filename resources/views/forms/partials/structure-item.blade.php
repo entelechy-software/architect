@@ -18,8 +18,8 @@
         $__viewData = method_exists($item, 'getViewData') ? $item->getViewData() : [];
         $__disabled = $item instanceof \Entelechy\Architect\Forms\Contracts\ArchitectField && $item->isDisabled($get);
         // Read by the delegated clipboard guards in architectForms.js (see blockCopy()/blockPaste()).
-        $__clipboard = (method_exists($item, 'isCopyBlocked') && $item->isCopyBlocked() ? ' data-block-copy' : '')
-            . (method_exists($item, 'isPasteBlocked') && $item->isPasteBlocked() ? ' data-block-paste' : '');
+        $__clipboard = (method_exists($item, 'isCopyBlocked') && $item->isCopyBlocked($get) ? ' data-block-copy' : '')
+            . (method_exists($item, 'isPasteBlocked') && $item->isPasteBlocked($get) ? ' data-block-paste' : '');
     @endphp
     @if ($__disabled)
         {{-- A disabled fieldset natively disables every descendant control (no focus, no typing, skipped by
