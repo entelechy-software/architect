@@ -75,7 +75,12 @@
     --arch-transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
 
     /* Interactive states */
-    --arch-color-focus-ring:  #7dd3fc;   /* sky-300 — visible focus outline */
+    /* Focus ring — see the Focus Ring docs. blue-700 is ≥ 3:1 against the white and slate-50 surfaces (WCAG 2.2 SC 1.4.11) */
+    --arch-focus-ring-color:    #1d4ed8;
+    --arch-focus-ring-contrast: #ffffff;   /* thin halo between the element and the ring, so it reads on any background */
+    --arch-focus-ring-width:    2px;
+    --arch-focus-ring-offset:   2px;       /* a negative value draws the ring inside the element (see .arch-focus-ring--inset) */
+    --arch-color-focus-ring:    var(--arch-focus-ring-color);   /* kept for existing rules and host overrides */
     --arch-opacity-disabled:  0.5;
 
     /* Z-index stack — prevents stacking conflicts between floating layers */
@@ -105,6 +110,36 @@
     --arch-color-text:          #f1f5f9;
     --arch-color-text-muted:    #94a3b8;
     --arch-color-surface-glass: rgba(15, 23, 42, 0.88);
+}
+
+/* Focus ring on dark surfaces. Also matches a Tailwind-style .dark class, since hosts often set only that. */
+.dark, [data-theme="dark"] {
+    --arch-focus-ring-color:    #7dd3fc;   /* sky-300 on slate-900 */
+    --arch-focus-ring-contrast: #0f172a;
+}
+
+/* Focus ring for people who ask for more contrast (OS "increase contrast"). Config can force it on:
+   architect.focus_ring.high_contrast = 'always'. */
+@media (prefers-contrast: more) {
+    :root {
+        --arch-focus-ring-width:    3px;
+        --arch-focus-ring-color:    #000000;
+        --arch-focus-ring-contrast: #ffffff;
+    }
+    .dark, [data-theme="dark"] {
+        --arch-focus-ring-color:    #ffffff;
+        --arch-focus-ring-contrast: #000000;
+    }
+}
+/* Windows High Contrast / forced colours: use the system focus colour. Shadows are removed in this mode,
+   so the ring is an outline. */
+@media (forced-colors: active) {
+    :root,
+    .dark,
+    [data-theme="dark"] {
+        --arch-focus-ring-color:    Highlight;
+        --arch-focus-ring-contrast: Canvas;
+    }
 }
 
 /* Reduced motion — one block covers every component automatically */
@@ -455,12 +490,13 @@
 .arch-textarea { @apply w-full px-3 py-2 text-sm; background: var(--arch-color-surface); color: var(--arch-color-text); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); transition: border-color var(--arch-transition); }
 .arch-input:focus,
 .arch-select:focus,
-.arch-textarea:focus { outline: none; border-color: var(--arch-color-primary); box-shadow: 0 0 0 2px var(--arch-color-focus-ring); }
+.arch-textarea:focus { border-color: var(--arch-color-primary); }
 .arch-textarea { resize: vertical; min-height: 4rem; }
 
 /* Date and datetime ranges share one border and validation state. */
 .arch-range-input { display: flex; align-items: stretch; min-width: 0; border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); background: var(--arch-color-surface); transition: border-color var(--arch-transition); }
-.arch-range-input:focus-within { border-color: var(--arch-color-primary); box-shadow: 0 0 0 2px var(--arch-color-focus-ring); }
+.arch-range-input:focus-within { border-color: var(--arch-color-primary); }
+.arch-range-input:has(:focus-visible) { outline: var(--arch-focus-ring-width) solid var(--arch-focus-ring-color); outline-offset: var(--arch-focus-ring-offset); }
 .arch-field[data-invalid="true"] .arch-range-input { border-color: var(--arch-color-danger); box-shadow: 0 0 0 1px var(--arch-color-danger); }
 .arch-range-input .arch-input,
 .arch-field[data-invalid="true"] .arch-range-input .arch-input { flex: 1 1 0; min-width: 0; width: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
@@ -495,7 +531,7 @@
 .arch-rating__star:hover,
 .arch-rating__star:hover ~ .arch-rating__star { color: var(--arch-color-warning); }
 .arch-rating__star:hover { transform: scale(1.12); }
-.arch-rating__input:focus-visible + span { outline: 2px solid var(--arch-color-focus-ring); outline-offset: 3px; border-radius: var(--arch-radius-sm); }
+.arch-rating__input:focus-visible + span { outline: var(--arch-focus-ring-width) solid var(--arch-focus-ring-color); outline-offset: 3px; border-radius: var(--arch-radius-sm); }
 
 /* Toggle buttons */
 .arch-toggle-buttons { display: inline-flex; flex: none; align-self: flex-start; width: fit-content; max-width: 100%; overflow-x: auto; border-radius: var(--arch-radius-md); border: 1px solid var(--arch-color-border); }
@@ -503,7 +539,6 @@
 .arch-toggle-buttons__item:last-child { border-right: none; }
 .arch-toggle-buttons__item:hover:not([data-active="true"]) { background: var(--arch-color-surface-alt); }
 .arch-toggle-buttons__item[data-active="true"] { background: var(--arch-color-primary); color: #fff; }
-.arch-toggle-buttons__item:focus-visible { outline: 2px solid var(--arch-color-focus-ring); outline-offset: -3px; box-shadow: inset 0 0 0 2px var(--arch-color-focus-ring); }
 
 /* Numeric stepper */
 .arch-numeric-stepper { display: flex; align-items: stretch; gap: var(--arch-gap-sm); min-width: 0; width: 100%; }
@@ -566,7 +601,7 @@
 .arch-file-upload__dropzone { @apply flex flex-col items-center justify-center text-center px-6 py-8 gap-1; border: 2px dashed var(--arch-color-border); border-radius: var(--arch-radius-md); background: var(--arch-color-surface-alt); cursor: pointer; transition: border-color var(--arch-transition), background-color var(--arch-transition); }
 .arch-file-upload__dropzone:hover { border-color: var(--arch-color-primary); }
 .arch-file-upload[data-dragging="true"] .arch-file-upload__dropzone { border-color: var(--arch-color-primary); background: var(--arch-color-primary-muted); }
-.arch-file-upload:focus-within .arch-file-upload__dropzone { border-color: var(--arch-color-primary); box-shadow: 0 0 0 2px var(--arch-color-focus-ring); }
+.arch-file-upload:has(:focus-visible) .arch-file-upload__dropzone { border-color: var(--arch-color-primary); outline: var(--arch-focus-ring-width) solid var(--arch-focus-ring-color); outline-offset: var(--arch-focus-ring-offset); }
 .arch-file-upload__text { font-size: var(--arch-font-size-sm); color: var(--arch-color-text); }
 .arch-file-upload__hint { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
 /* Visually hidden but still focusable, so keyboard users can open the picker. */
@@ -699,7 +734,6 @@
     transition: background-color var(--arch-transition), color var(--arch-transition);
 }
 .arch-tags-input__remove:hover { background: var(--arch-color-danger-muted); color: var(--arch-color-danger); }
-.arch-tags-input__remove:focus-visible { outline: 2px solid var(--arch-color-focus-ring); outline-offset: 2px; box-shadow: 0 0 0 2px var(--arch-color-focus-ring); }
 [data-theme="dark"] .arch-tags-input__tag { background: var(--arch-color-surface-alt); }
 
 /* Key/value */
@@ -936,10 +970,29 @@
 .arch-chart { }
 
 /* Universal interactive state hooks */
-[class*="arch-"]:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--arch-color-focus-ring);
+
+/* Focus ring — one treatment for every interactive element Architect renders.
+   - Only :focus-visible, so a mouse click on a button shows nothing; keyboard focus and focus in text fields do.
+   - An outline (kept in forced-colours mode) plus a thin halo in the surface colour, so it reads on any background.
+   - Matches interactive elements inside any arch-* container (tables, toolbars, navigators, forms…) and any arch-*
+     control itself, whether or not it has its own class. Opt in elsewhere with .arch-focus-ring, out with
+     .arch-focus-ring-none. Components that sit in a clipping container set --arch-focus-ring-offset to draw it inside. */
+.arch-focus-ring:focus-visible,
+:is(:is([class*="arch-"], [data-arch-root]) :is(a[href], button, input, select, textarea, summary, [role="button"], [role="tab"], [role="menuitem"], [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], [contenteditable="true"], [tabindex]:not([tabindex^="-"])), :is(a[href], button, input, select, textarea, summary, [role="button"], [role="tab"], [role="menuitem"], [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], [contenteditable="true"], [tabindex]:not([tabindex^="-"]))[class*="arch-"]):focus-visible:not(.arch-focus-ring-none, .arch-focus-ring-none *, .arch-rating__input, .arch-file-upload__input, .arch-color-picker__native) {
+    outline: var(--arch-focus-ring-width) solid var(--arch-focus-ring-color);
+    outline-offset: var(--arch-focus-ring-offset);
+    box-shadow: 0 0 0 max(var(--arch-focus-ring-offset), 0px) var(--arch-focus-ring-contrast);
 }
+/* Draw the ring inside the element: for items in scrolling or overflow:hidden containers, where an outside ring is clipped.
+   Architect's own scroll containers do it automatically; for yours, add the class to the element or any ancestor. */
+.arch-focus-ring--inset { --arch-focus-ring-offset: calc(var(--arch-focus-ring-width) * -1); }
+:where(.arch-table-wrap, .arch-toggle-buttons, .arch-rich-editor, .arch-slide-over-body, .arch-combobox__options, .arch-popover__body) { --arch-focus-ring-offset: calc(var(--arch-focus-ring-width) * -1); }
+/* A container that shows the ring while something inside it has keyboard focus (composite widgets whose real control is hidden). */
+.arch-focus-ring-within:has(:focus-visible) { outline: var(--arch-focus-ring-width) solid var(--arch-focus-ring-color); outline-offset: var(--arch-focus-ring-offset); box-shadow: 0 0 0 max(var(--arch-focus-ring-offset), 0px) var(--arch-focus-ring-contrast); }
+/* The host draws its own indicator. */
+.arch-focus-ring-none:focus-visible,
+.arch-focus-ring-none :focus-visible { outline: none; box-shadow: none; }
+/* Visually hidden controls show their focus on the control they stand in for (.arch-rating__star, the dropzone, the swatch). */
 [class*="arch-"][disabled],
 [class*="arch-"][data-disabled="true"] {
     opacity: var(--arch-opacity-disabled);
@@ -1152,7 +1205,6 @@
     position: absolute; inset: 0;
     background: url("data:image/svg+xml,%3Csvg viewBox='0 0 10 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 4l3 3 5-6' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/0.6rem no-repeat;
 }
-.arch-check-input:focus-visible { outline: 2px solid var(--arch-color-primary); outline-offset: 2px; }
 .arch-check-label { font-size: var(--arch-font-size-sm); color: var(--arch-color-text); }
 
 /* Toggle switch */
@@ -1176,7 +1228,6 @@
 }
 .arch-switch-input:checked { background: var(--arch-color-primary); }
 .arch-switch-input:checked::after { left: calc(100% - 0.875rem - 1px); }
-.arch-switch-input:focus-visible { outline: 2px solid var(--arch-color-primary); outline-offset: 2px; }
 
 /* Chip (removable tag) */
 .arch-chip { @apply inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full; background-color: var(--arch-color-primary-muted); color: var(--arch-color-primary-dark); }
@@ -1191,7 +1242,7 @@
 .arch-timeline-editor__track { position: relative; height: 3rem; background: var(--arch-color-surface-alt); border-radius: var(--arch-radius-md); border: 1px solid var(--arch-color-border); }
 .arch-timeline-editor__segment { position: absolute; top: 0.25rem; bottom: 0.25rem; display: flex; align-items: center; gap: 0.25rem; padding: 0 0.375rem; background: var(--arch-color-primary-muted); border: 1px solid var(--arch-color-primary); border-radius: var(--arch-radius-sm); cursor: grab; overflow: hidden; }
 .arch-timeline-editor__segment:active { cursor: grabbing; }
-.arch-timeline-editor__label { flex: 1; font-size: var(--arch-font-size-xs); color: var(--arch-color-primary-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; outline: none; }
+.arch-timeline-editor__label { flex: 1; font-size: var(--arch-font-size-xs); color: var(--arch-color-primary-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .arch-timeline-editor__remove { cursor: pointer; opacity: 0.7; font-size: var(--arch-font-size-xs); color: var(--arch-color-primary-dark); }
 .arch-timeline-editor__handle { width: 4px; align-self: stretch; background: var(--arch-color-primary); cursor: ew-resize; flex-shrink: 0; }
 

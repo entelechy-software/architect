@@ -21,6 +21,7 @@
     $spaLazy     = $definition->loadingStrategy === 'lazy';
 @endphp
 <div
+    data-arch-root
     class="flex gap-4"
     x-data="{
         activeTab: '{{ $spaInitial }}',

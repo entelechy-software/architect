@@ -11,6 +11,7 @@
     event that Alpine catches here and calls $wire.onHookUnmounted(componentId).
 --}}
 <div
+    data-arch-root
     x-data="architectSupersearch({
         key:          '{{ $definition->key }}',
         shortcut:     '{{ $definition->shortcut }}',
@@ -58,7 +59,7 @@
                         @keydown.arrow-up.prevent="navigateUp()"
                         @keydown.arrow-down.prevent="navigateDown()"
                         @keydown.enter.prevent="selectActive()"
-                        class="flex-1 bg-transparent px-3 py-4 text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none"
+                        class="flex-1 bg-transparent px-3 py-4 text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 arch-focus-ring arch-focus-ring--inset"
                         :placeholder="placeholder"
                         autocomplete="off"
                         spellcheck="false"

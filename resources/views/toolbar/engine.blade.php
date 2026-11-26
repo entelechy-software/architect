@@ -14,6 +14,7 @@
     <x-architect::callout type="danger">{{ $errorMessage }}</x-architect::callout>
 @else
 <div
+    data-arch-root
     data-loading="{{ $isLoading ? 'true' : 'false' }}"
     wire:key="architect-toolbar-{{ $toolbarKey }}"
     x-data="architectToolbar({

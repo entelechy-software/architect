@@ -22,6 +22,7 @@
     $spaLazy     = $definition->loadingStrategy === 'lazy';
 @endphp
 <div
+    data-arch-root
     x-data="{
         activeTab: '{{ $spaInitial }}',
         switchTab(slug) {

@@ -28,6 +28,7 @@
 @endphp
 
 <div
+    data-arch-root
     data-loading="{{ $isLoading ? 'true' : 'false' }}"
     x-data="dashboardEdit({ dashboardKey: @js($dashboardKey), sections: @js($sectionsMeta) })"
     x-cloak
@@ -177,7 +178,7 @@
                                     :checked="s.visible"
                                     @change="toggleVisible(s.key)"
                                     :disabled="visibleKeys.length <= 1 && s.visible"
-                                    class="rounded text-primary-600 focus:ring-primary-500"
+                                    class="rounded text-primary-600 arch-focus-ring"
                                 />
                                 <span
                                     class="text-sm text-gray-700 dark:text-gray-200"

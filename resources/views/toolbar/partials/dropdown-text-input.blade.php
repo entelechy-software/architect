@@ -39,7 +39,7 @@
             x-on:input.debounce.{{ $debounceMs }}ms="$wire.call('setTextValue', '{{ $compoundKey }}', $el.value)"
             @class([
                 'block w-full rounded border px-2 py-1 text-sm',
-                'border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500',
+                'border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:border-primary-500 arch-focus-ring',
                 'dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500',
                 'opacity-50 cursor-not-allowed' => $dropdownItem->isDisabled(),
             ])

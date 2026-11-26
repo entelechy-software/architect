@@ -50,6 +50,7 @@
 @endif
 
 <div
+    data-arch-root
     class="relative"
     data-loading="{{ $isLoading ? 'true' : 'false' }}"
     @if (config('architect.animations', true) && $definition->animateButtons) data-arch-anim-buttons @endif

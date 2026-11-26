@@ -78,7 +78,7 @@
                 'pl-3' => $item->getIcon() === '',
                 'pr-8' => $item->isClearable(),
                 'pr-3' => !$item->isClearable(),
-                'border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500',
+                'border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:border-primary-500 arch-focus-ring',
                 'dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:border-primary-400',
                 'opacity-50 cursor-not-allowed' => $item->isDisabled(),
             ])
@@ -91,7 +91,7 @@
                 x-show="{{ $alpineId }}_val !== ''"
                 wire:click="clearSearch('{{ $searchKey }}')"
                 @click="{{ $alpineId }}_val = ''"
-                class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none"
+                class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                 aria-label="Clear search"
                 tabindex="-1"
             >
