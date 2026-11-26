@@ -31,6 +31,12 @@ final class StyleProps
     /** Heights: keywords and the first part of the same scale. */
     private const HEIGHTS = ['auto', 'full', 'fit', 'min', 'max', 'screen', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'];
 
+    /** Screen classes for hide-on / show-on: mobile is below md (768px), tablet is md up to lg (1024px), desktop is lg and up. */
+    public const DEVICES = ['mobile', 'tablet', 'desktop'];
+
+    /** The breakpoints a `prop:breakpoint` attribute may name (Tailwind's min-widths). */
+    public const BREAKPOINTS = ['sm', 'md', 'lg', 'xl', '2xl'];
+
     private const SPACE_AUTO = ['none', 'xs', 'sm', 'md', 'lg', 'xl', 'auto'];
 
     /**
@@ -39,9 +45,9 @@ final class StyleProps
      * `flag` is the value a bare prop (`<x-architect::card border>`) stands for. `bool` maps true/false (and the strings
      * 'true'/'false') to a value; an empty one means "leave the component's own default". `native` marks a prop that is
      * also a real HTML attribute (`width`, `height`): a value that is not one of the tokens is left on the element as the
-     * attribute it always was, instead of being rejected.
+     * attribute it always was, instead of being rejected. `multi` takes a space or comma separated list of tokens.
      *
-     * @var array<string, array{attr: string, tokens: list<string>, flag?: string, bool?: array{true: string, false: string}, native?: true}>
+     * @var array<string, array{attr: string, tokens: list<string>, flag?: string, bool?: array{true: string, false: string}, native?: true, multi?: true}>
      */
     private const PROPS = [
         'background' => [
@@ -65,6 +71,8 @@ final class StyleProps
         'height' => ['attr' => 'data-arch-h', 'tokens' => self::HEIGHTS, 'native' => true],
         'min-height' => ['attr' => 'data-arch-minh', 'tokens' => self::HEIGHTS],
         'max-height' => ['attr' => 'data-arch-maxh', 'tokens' => [...self::HEIGHTS, 'none']],
+        'hide-on' => ['attr' => 'data-arch-hide', 'tokens' => self::DEVICES, 'multi' => true],
+        'show-on' => ['attr' => 'data-arch-show', 'tokens' => self::DEVICES, 'multi' => true],
         'shadow' => ['attr' => 'data-arch-shadow', 'tokens' => ['none', 'sm', 'md', 'lg'], 'bool' => ['true' => '', 'false' => 'none']],
     ];
 
@@ -108,7 +116,17 @@ final class StyleProps
             }
         }
 
+        $responsive = [];
+
         foreach ($bag->getAttributes() as $key => $value) {
+            if (preg_match('/^([A-Za-z][A-Za-z0-9-]*):('.implode('|', self::BREAKPOINTS).')$/', (string) $key, $match) === 1) {
+                $found = true;
+                unset($attributes[$key]);
+                self::collectResponsive($responsive, self::kebab($match[1]), $match[2], $value);
+
+                continue;
+            }
+
             $prop = self::prop((string) $key);
 
             if ($prop === null || in_array($prop, $declared, true)) {
@@ -135,7 +153,43 @@ final class StyleProps
             }
         }
 
+        if ($responsive !== []) {
+            // An attribute bag writes quotes as \" rather than &quot;, which JSON cannot survive, so the quotes are entities here.
+            $attributes['data-arch-responsive'] = htmlspecialchars((string) json_encode($responsive, JSON_UNESCAPED_SLASHES), ENT_QUOTES);
+        }
+
         return $found ? new ComponentAttributeBag($attributes) : $bag;
+    }
+
+    /**
+     * Records one `prop:breakpoint` override: which attribute to change at which breakpoint, and to what.
+     *
+     * A helper prop changes its own data attribute and takes the same values as without a breakpoint. Any other prop
+     * changes `data-{prop}`, the attribute components render their `size`, `color` and `variant` as, and takes a plain word.
+     *
+     * @param  array<string, array<string, string>>  $responsive
+     */
+    private static function collectResponsive(array &$responsive, string $prop, string $breakpoint, mixed $value): void
+    {
+        if (isset(self::PROPS[$prop]) && ! isset(self::PROPS[$prop]['multi'])) {
+            $attribute = self::PROPS[$prop]['attr'];
+            $token = self::token($prop, $value);
+        } elseif (isset(self::PROPS[$prop])) {
+            $attribute = null;
+            $token = null;
+        } else {
+            $attribute = 'data-'.$prop;
+            $token = is_string($value) || is_int($value) ? (string) $value : null;
+            $token = $token !== null && preg_match('/^[A-Za-z0-9_.\/-]{1,40}$/', $token) === 1 ? $token : null;
+        }
+
+        if ($attribute === null || $token === null) {
+            self::reject($prop.':'.$breakpoint, $value);
+
+            return;
+        }
+
+        $responsive[$attribute][$breakpoint] = $token;
     }
 
     /** The token a prop value stands for, or null when it is not allowed. */
@@ -143,6 +197,10 @@ final class StyleProps
     {
         if (! isset(self::PROPS[$prop])) {
             return null;
+        }
+
+        if (isset(self::PROPS[$prop]['multi'])) {
+            return self::tokenList($prop, $value);
         }
 
         if (isset(self::PROPS[$prop]['flag']) && ($value === true || $value === '')) {
@@ -168,6 +226,22 @@ final class StyleProps
         $value = trim($value);
 
         return in_array($value, self::PROPS[$prop]['tokens'], true) ? $value : null;
+    }
+
+    /** A list of tokens ("mobile tablet" or "mobile, tablet"), as one canonical string; null if any is not allowed or none is given. */
+    private static function tokenList(string $prop, mixed $value): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $parts = preg_split('/[\s,]+/', strtolower(trim($value)), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        if ($parts === [] || array_diff($parts, self::PROPS[$prop]['tokens']) !== []) {
+            return null;
+        }
+
+        return implode(' ', array_values(array_intersect(self::PROPS[$prop]['tokens'], $parts)));
     }
 
     /**
