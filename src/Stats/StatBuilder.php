@@ -6,6 +6,7 @@ namespace Entelechy\Architect\Stats;
 
 use Closure;
 use Entelechy\Architect\Stats\Elements\MetricCard;
+use Entelechy\Architect\Support\LiveRefresh;
 use Illuminate\Support\Str;
 
 /**
@@ -89,6 +90,8 @@ final class StatBuilder
     private string $defaultGranularity = 'D';
 
     private ?int $pollSeconds = null;
+
+    private ?LiveRefresh $liveRefresh = null;
 
     private bool $exportEnabled = false;
 
@@ -228,6 +231,23 @@ final class StatBuilder
     {
         $clone = clone $this;
         $clone->defaultGranularity = $granularity;
+
+        return $clone;
+    }
+
+    /**
+     * Keeps a dashboard fresh: re-reads every section every $seconds, but only while the browser tab is visible and online
+     * (it catches up at once when shown again), waits longer after failed refreshes, holds off while the user is dragging or
+     * typing, and shows "Updated 12 s ago" with a pause button. Prefer this to poll(), which it replaces.
+     *
+     * @param  int  $seconds  Seconds between refreshes; 5 or more.
+     * @param  bool  $pauseWhenHidden  Stop asking while the tab is hidden.
+     * @param  bool  $indicator  Show the "Updated just now" text and pause button.
+     */
+    public function liveRefresh(int $seconds = 30, bool $pauseWhenHidden = true, bool $indicator = true): self
+    {
+        $clone = clone $this;
+        $clone->liveRefresh = LiveRefresh::make($seconds, $pauseWhenHidden, $indicator);
 
         return $clone;
     }
@@ -377,6 +397,10 @@ final class StatBuilder
         // DateRange injected at render time.
         $requiresDateRange = $this->computeRequiresDateRange();
 
+        if ($this->liveRefresh !== null && $this->pollSeconds !== null) {
+            throw new \LogicException('StatBuilder: liveRefresh() replaces poll(); use one or the other.');
+        }
+
         // Auto-derive key from title if not explicitly set.
         $key = $this->key ?? ($this->title !== null ? Str::slug($this->title) : null);
 
@@ -402,6 +426,7 @@ final class StatBuilder
             dataRequiresDateRange: $this->dataRequiresDateRange,
             scrollableHeight: $this->scrollableHeight,
             permission: $this->permission,
+            liveRefresh: $this->liveRefresh,
         );
     }
 

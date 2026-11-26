@@ -75,6 +75,20 @@ return [
         'position' => 'bottom-left',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Live refresh
+    |--------------------------------------------------------------------------
+    | Defaults for `liveRefresh()` on tables, dashboards and calendars.
+    |
+    |   min_seconds          Shortest interval a builder may ask for.
+    |   max_backoff_seconds  After failed refreshes the wait doubles, up to this many seconds.
+    */
+    'live_refresh' => [
+        'min_seconds' => 5,
+        'max_backoff_seconds' => 300,
+    ],
+
     'notifications' => [
         'driver' => 'database',
         'polling_interval' => '30s',

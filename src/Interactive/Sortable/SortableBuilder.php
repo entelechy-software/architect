@@ -8,6 +8,7 @@ use Closure;
 use Entelechy\Architect\Interactive\Support\AuthorizesInteraction;
 use Entelechy\Architect\Interactive\Support\ClosurePayload;
 use Entelechy\Architect\Interactive\Support\OrderColumn;
+use Entelechy\Architect\Support\LiveRefresh;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
@@ -49,6 +50,8 @@ final class SortableBuilder implements Htmlable
     private bool $disabled = false;
 
     private ?Closure $onReordered = null;
+
+    private ?LiveRefresh $liveRefresh = null;
 
     private string $ariaLabel = 'Sortable list';
 
@@ -284,6 +287,26 @@ final class SortableBuilder implements Htmlable
         return $this->description === null ? null : $this->resolveText($this->description, $record);
     }
 
+    /**
+     * Re-reads the data every $seconds, but only while the browser tab is visible and online (it catches up at once when shown
+     * again), waiting longer after failed refreshes and holding off while the user is dragging or typing. Shows "Updated 12 s ago"
+     * with a pause button. See Live Refresh.
+     *
+     * @param  int  $seconds  Seconds between refreshes; 5 or more.
+     */
+    public function liveRefresh(?int $seconds, bool $pauseWhenHidden = true, bool $indicator = true): self
+    {
+        $clone = clone $this;
+        $clone->liveRefresh = $seconds === null ? null : LiveRefresh::make($seconds, $pauseWhenHidden, $indicator);
+
+        return $clone;
+    }
+
+    public function getLiveRefresh(): ?LiveRefresh
+    {
+        return $this->liveRefresh;
+    }
+
     public function render(): string
     {
         return Blade::render('<livewire:architect-sortable :payload="$payload" />', ['payload' => $this->toPayload()]);
@@ -313,6 +336,7 @@ final class SortableBuilder implements Htmlable
             'onReordered' => $this->onReordered,
             'authorization' => $this->authorization,
             'ariaLabel' => $this->ariaLabel,
+            'liveRefresh' => $this->liveRefresh?->toArray(),
             'name' => $this->name,
         ]);
     }
@@ -330,6 +354,7 @@ final class SortableBuilder implements Htmlable
             ->disabled($data['disabled'])
             ->authorize($data['authorization'])
             ->ariaLabel($data['ariaLabel'])
+            ->liveRefresh($data['liveRefresh']['seconds'] ?? null, $data['liveRefresh']['pauseWhenHidden'] ?? true, $data['liveRefresh']['indicator'] ?? true)
             ->name($data['name']);
 
         foreach ($data['scopes'] as $scope) {

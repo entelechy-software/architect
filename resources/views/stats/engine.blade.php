@@ -38,6 +38,12 @@
         <x-architect::callout type="danger" class="mb-4">{{ $errorMessage }}</x-architect::callout>
     @endif
 
+    @if ($definition->liveRefresh)
+        <div class="mb-2 flex justify-end">
+            <x-architect::live-refresh-status :options="$definition->liveRefresh" name="dashboard" />
+        </div>
+    @endif
+
     {{-- ── Controls bar ────────────────────────────────────────────────── --}}
     {{-- overflow: visible overrides the card's overflow: clip so that the absolute-
          positioned dropdown panels can extend below the card boundary. --}}

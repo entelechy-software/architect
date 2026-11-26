@@ -3,6 +3,12 @@
     /** @var list<array{value: string, label: string, records: \Illuminate\Support\Collection}> $board */
     /** @var bool $editable */
 @endphp
+<div>
+    @if ($kanban->getLiveRefresh())
+        <div class="mb-2 flex justify-end">
+            <x-architect::live-refresh-status :options="$kanban->getLiveRefresh()" name="kanban" />
+        </div>
+    @endif
 <div class="arch-kanban"
      @if (! $editable) data-readonly="true" @endif
      role="group"
@@ -45,4 +51,5 @@
         </section>
     @endforeach
     <span class="arch-sr-only" role="status" aria-live="polite" x-ref="status"></span>
+</div>
 </div>

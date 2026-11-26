@@ -310,6 +310,14 @@
                     </span>
                 </x-architect::button>
 
+                @if ($definition->liveRefresh)
+                    <x-architect::live-refresh-status
+                        :options="$definition->liveRefresh"
+                        :method="$definition->liveRefresh->fingerprintOn !== null ? 'checkAutoRefreshFingerprint' : '$refresh'"
+                        :args="$definition->liveRefresh->fingerprintOn !== null ? [$instanceKey] : []"
+                        name="table" />
+                @endif
+
                 {{-- 4b. Built-in CSV Import button (when ->importable() declared) --}}
                 @if ($definition->importDefinition && app(\Entelechy\Architect\Contracts\PermissionResolver::class)->can(auth()->user(), $definition->importDefinition->permission))
                     <x-architect::button

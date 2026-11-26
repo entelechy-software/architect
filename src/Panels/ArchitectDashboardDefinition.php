@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Panels;
 
 use Entelechy\Architect\Panels\Contracts\Panel;
+use Entelechy\Architect\Support\LiveRefresh;
 
 /**
  * Immutable value object for a full Architect dashboard.
@@ -20,5 +21,6 @@ final class ArchitectDashboardDefinition
     public function __construct(
         public readonly string $key,
         public readonly array $panels,
+        public readonly ?LiveRefresh $liveRefresh = null,
     ) {}
 }

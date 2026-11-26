@@ -6,6 +6,11 @@
 @endphp
 
 <div class="arch-dashboard" data-key="{{ $definition->key }}">
+    @if ($definition->liveRefresh)
+        <div class="mb-2 flex justify-end">
+            <x-architect::live-refresh-status :options="$definition->liveRefresh" name="panels" />
+        </div>
+    @endif
     <div class="arch-dashboard__grid">
         @foreach ($definition->panels as $slot)
             @php

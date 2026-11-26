@@ -6,6 +6,7 @@ namespace Entelechy\Architect\Stats;
 
 use Closure;
 use Entelechy\Architect\Stats\Elements\MetricCard;
+use Entelechy\Architect\Support\LiveRefresh;
 
 /**
  * Immutable value object produced by StatBuilder::build().
@@ -68,5 +69,6 @@ final class ArchitectStatDefinition
         public readonly bool $dataRequiresDateRange,
         public readonly ?int $scrollableHeight = null,
         public readonly ?string $permission = null,
+        public readonly ?LiveRefresh $liveRefresh = null,
     ) {}
 }

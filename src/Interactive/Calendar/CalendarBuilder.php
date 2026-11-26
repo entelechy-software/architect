@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use DateTimeInterface;
 use Entelechy\Architect\Interactive\Support\ClosurePayload;
+use Entelechy\Architect\Support\LiveRefresh;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -74,6 +75,8 @@ final class CalendarBuilder implements Htmlable
     private ?string $name = null;
 
     private string $ariaLabel = 'Calendar';
+
+    private ?LiveRefresh $liveRefresh = null;
 
     /** @var class-string<Model> */
     private readonly string $model;
@@ -423,6 +426,26 @@ final class CalendarBuilder implements Htmlable
         return $this->onEventClick !== null;
     }
 
+    /**
+     * Re-reads the data every $seconds, but only while the browser tab is visible and online (it catches up at once when shown
+     * again), waiting longer after failed refreshes and holding off while the user is dragging or typing. Shows "Updated 12 s ago"
+     * with a pause button. See Live Refresh.
+     *
+     * @param  int  $seconds  Seconds between refreshes; 5 or more.
+     */
+    public function liveRefresh(?int $seconds, bool $pauseWhenHidden = true, bool $indicator = true): self
+    {
+        $clone = clone $this;
+        $clone->liveRefresh = $seconds === null ? null : LiveRefresh::make($seconds, $pauseWhenHidden, $indicator);
+
+        return $clone;
+    }
+
+    public function getLiveRefresh(): ?LiveRefresh
+    {
+        return $this->liveRefresh;
+    }
+
     public function render(): string
     {
         return Blade::render('<livewire:architect-calendar :payload="$payload" />', ['payload' => $this->toPayload()]);
@@ -460,6 +483,7 @@ final class CalendarBuilder implements Htmlable
             'maxPerDay' => $this->maxPerDay,
             'name' => $this->name,
             'ariaLabel' => $this->ariaLabel,
+            'liveRefresh' => $this->liveRefresh?->toArray(),
         ]);
     }
 
@@ -480,7 +504,8 @@ final class CalendarBuilder implements Htmlable
             ->allDay($data['allDay'])
             ->maxEventsPerDay($data['maxPerDay'])
             ->name($data['name'])
-            ->ariaLabel($data['ariaLabel']);
+            ->ariaLabel($data['ariaLabel'])
+            ->liveRefresh($data['liveRefresh']['seconds'] ?? null, $data['liveRefresh']['pauseWhenHidden'] ?? true, $data['liveRefresh']['indicator'] ?? true);
 
         if ($data['dateColumn'] !== null) {
             $builder = $builder->dateColumn($data['dateColumn']);

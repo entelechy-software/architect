@@ -1314,6 +1314,20 @@
 .arch-context-menu__shortcut { margin-left: 1rem; font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
 .arch-context-menu__separator { height: 1px; margin: 0.25rem 0; background: var(--arch-color-border); }
 
+/* Live refresh */
+.arch-live-refresh { display: inline-flex; align-items: center; gap: 0.375rem; font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
+.arch-live-refresh[hidden] { display: none; }
+.arch-live-refresh__dot { width: 0.5rem; height: 0.5rem; border-radius: var(--arch-radius-full); background: #16a34a; flex: none; }
+.arch-live-refresh[data-status="paused"] .arch-live-refresh__dot, .arch-live-refresh[data-status="hidden"] .arch-live-refresh__dot, .arch-live-refresh[data-status="stopped"] .arch-live-refresh__dot { background: var(--arch-color-text-muted); }
+.arch-live-refresh[data-status="offline"] .arch-live-refresh__dot, .arch-live-refresh[data-status="retrying"] .arch-live-refresh__dot { background: #d97706; }
+.arch-live-refresh[data-status="refreshing"] .arch-live-refresh__dot { background: var(--arch-color-primary); animation: arch-live-refresh-pulse 1s ease-in-out infinite; }
+.arch-live-refresh__label { white-space: nowrap; }
+.arch-live-refresh__toggle { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border: 0; border-radius: var(--arch-radius-sm); background: transparent; color: inherit; cursor: pointer; }
+.arch-live-refresh__toggle:hover { background: var(--arch-color-surface-alt); color: var(--arch-color-text); }
+.arch-live-refresh-wrap > .arch-live-refresh { display: flex; justify-content: flex-end; margin-bottom: 0.5rem; }
+@keyframes arch-live-refresh-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .arch-live-refresh[data-status="refreshing"] .arch-live-refresh__dot { animation: none; } }
+
 /* Picture */
 .arch-picture__img { max-width: 100%; height: auto; }
 .arch-picture__img[data-picture-state="error"] { opacity: 0.6; }

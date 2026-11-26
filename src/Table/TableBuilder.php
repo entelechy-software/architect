@@ -8,6 +8,7 @@ use Entelechy\Architect\Breadcrumbs\BreadcrumbTrail;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
 use Entelechy\Architect\Navigator\ArchitectNavigatorDefinition;
+use Entelechy\Architect\Support\LiveRefresh;
 use Entelechy\Architect\Table\Actions\BulkArchiveAction;
 use Entelechy\Architect\Table\Actions\BulkCopyAction;
 use Entelechy\Architect\Table\Actions\BulkDeleteAction;
@@ -208,6 +209,8 @@ final class TableBuilder
 
     /** Right-click / long-press on a row opens its row actions as a menu. */
     private bool $rowContextMenu = false;
+
+    private ?LiveRefresh $liveRefresh = null;
 
     /** When true, the create form stays open and clears its fields after a successful save. */
     private bool $persistOnCreate = false;
@@ -1078,6 +1081,26 @@ final class TableBuilder
     }
 
     /**
+     * Keeps the table fresh: re-reads it every $seconds, but only while the browser tab is visible and online (when it comes
+     * back it catches up at once), waits longer after failed refreshes, holds off while a row is being edited or the pointer is
+     * down, and shows "Updated 12 s ago" with a pause button next to the refresh control.
+     *
+     * It replaces autoRefresh(); use one or the other.
+     *
+     * @param  int  $seconds  Seconds between refreshes; 5 or more.
+     * @param  bool  $pauseWhenHidden  Stop asking while the tab is hidden.
+     * @param  bool  $indicator  Show the "Updated just now" text and pause button.
+     * @param  string|null  $fingerprintOn  As for autoRefresh(): skip the redraw when the data has not changed.
+     */
+    public function liveRefresh(int $seconds = 30, bool $pauseWhenHidden = true, bool $indicator = true, ?string $fingerprintOn = null): self
+    {
+        $clone = clone $this;
+        $clone->liveRefresh = LiveRefresh::make($seconds, $pauseWhenHidden, $indicator, $fingerprintOn);
+
+        return $clone;
+    }
+
+    /**
      * Opens a row's own actions as a menu when it is right-clicked, long-pressed, or has Shift+F10 pressed inside it.
      *
      * The menu is built from the action buttons the row already shows (so permissions, visibility and confirmations
@@ -1253,6 +1276,10 @@ final class TableBuilder
             throw new \LogicException('TableBuilder: permissions() is required');
         }
 
+        if ($this->liveRefresh !== null && $this->autoRefreshSeconds !== null) {
+            throw new \LogicException('TableBuilder: liveRefresh() replaces autoRefresh(); use one or the other.');
+        }
+
         if ($this->formMode === 'wizard') {
             if ($this->creatable && $this->customCreateForm === null) {
                 throw new \LogicException("TableBuilder: formMode('wizard') requires customForm(for: 'create', ...) when create flow is enabled.");
@@ -1415,6 +1442,7 @@ final class TableBuilder
             visibleRows: $this->visibleRows,
             isPaginated: $this->isPaginated,
             rowContextMenu: $this->rowContextMenu,
+            liveRefresh: $this->liveRefresh,
         );
     }
 

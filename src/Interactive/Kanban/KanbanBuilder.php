@@ -8,6 +8,7 @@ use Closure;
 use Entelechy\Architect\Interactive\Support\AuthorizesInteraction;
 use Entelechy\Architect\Interactive\Support\ClosurePayload;
 use Entelechy\Architect\Interactive\Support\OrderColumn;
+use Entelechy\Architect\Support\LiveRefresh;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
@@ -59,6 +60,8 @@ final class KanbanBuilder implements Htmlable
     private bool $disabled = false;
 
     private ?string $name = null;
+
+    private ?LiveRefresh $liveRefresh = null;
 
     private string $ariaLabel = 'Board';
 
@@ -302,6 +305,26 @@ final class KanbanBuilder implements Htmlable
         return $this->cardSubtitle === null ? null : $this->resolveText($this->cardSubtitle, $record);
     }
 
+    /**
+     * Re-reads the data every $seconds, but only while the browser tab is visible and online (it catches up at once when shown
+     * again), waiting longer after failed refreshes and holding off while the user is dragging or typing. Shows "Updated 12 s ago"
+     * with a pause button. See Live Refresh.
+     *
+     * @param  int  $seconds  Seconds between refreshes; 5 or more.
+     */
+    public function liveRefresh(?int $seconds, bool $pauseWhenHidden = true, bool $indicator = true): self
+    {
+        $clone = clone $this;
+        $clone->liveRefresh = $seconds === null ? null : LiveRefresh::make($seconds, $pauseWhenHidden, $indicator);
+
+        return $clone;
+    }
+
+    public function getLiveRefresh(): ?LiveRefresh
+    {
+        return $this->liveRefresh;
+    }
+
     public function render(): string
     {
         return Blade::render('<livewire:architect-kanban :payload="$payload" />', ['payload' => $this->toPayload()]);
@@ -332,6 +355,7 @@ final class KanbanBuilder implements Htmlable
             'authorization' => $this->authorization,
             'name' => $this->name,
             'ariaLabel' => $this->ariaLabel,
+            'liveRefresh' => $this->liveRefresh?->toArray(),
         ]);
     }
 
@@ -346,7 +370,8 @@ final class KanbanBuilder implements Htmlable
             ->disabled($data['disabled'])
             ->authorize($data['authorization'])
             ->name($data['name'])
-            ->ariaLabel($data['ariaLabel']);
+            ->ariaLabel($data['ariaLabel'])
+            ->liveRefresh($data['liveRefresh']['seconds'] ?? null, $data['liveRefresh']['pauseWhenHidden'] ?? true, $data['liveRefresh']['indicator'] ?? true);
 
         if ($data['groupBy'] !== null) {
             $builder = $builder->groupBy($data['groupBy']);

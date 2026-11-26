@@ -6,6 +6,7 @@ namespace Entelechy\Architect\Table;
 
 use Entelechy\Architect\Navigator\ArchitectNavigatorDefinition;
 use Entelechy\Architect\Stats\ArchitectStatDefinition;
+use Entelechy\Architect\Support\LiveRefresh;
 use Entelechy\Architect\Table\Actions\HeaderAction;
 use Entelechy\Architect\Table\Actions\RowAction;
 use Entelechy\Architect\Table\Contracts\ArchitectBulkAction;
@@ -189,6 +190,8 @@ final class ArchitectTableDefinition
         public readonly array $customRowActions = [],
         /** Right-click / long-press on a row opens its row actions as a menu. */
         public readonly bool $rowContextMenu = false,
+        /** Keep the table fresh: refresh on an interval while the page is visible (see Support\LiveRefresh). */
+        public readonly ?LiveRefresh $liveRefresh = null,
     ) {
         if (! in_array($formMode, ['slide-over', 'wizard', 'modal'], true)) {
             throw new \InvalidArgumentException("formMode must be 'slide-over', 'wizard', or 'modal', got '{$formMode}'");

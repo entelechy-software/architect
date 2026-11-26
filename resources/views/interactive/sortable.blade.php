@@ -4,6 +4,12 @@
     /** @var bool $editable */
     $useHandle = $sortable->hasHandle();
 @endphp
+<div>
+    @if ($sortable->getLiveRefresh())
+        <div class="mb-2 flex justify-end">
+            <x-architect::live-refresh-status :options="$sortable->getLiveRefresh()" name="sortable" />
+        </div>
+    @endif
 <div class="arch-sortable"
      @if (! $editable) data-readonly="true" @endif
      x-data="architectSortable({
@@ -45,4 +51,5 @@
         @endforelse
     </ul>
     <span class="arch-sr-only" role="status" aria-live="polite" x-ref="status"></span>
+</div>
 </div>

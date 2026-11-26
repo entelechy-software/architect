@@ -7,6 +7,12 @@
     $eventStyle = fn (?string $color): string => $color !== null && str_starts_with($color, '#') ? '--arch-cal-color: '.$color.';' : '';
     $eventColor = fn (?string $color): ?string => $color !== null && ! str_starts_with($color, '#') ? $color : null;
 @endphp
+<div>
+    @if ($calendar->getLiveRefresh())
+        <div class="mb-2 flex justify-end">
+            <x-architect::live-refresh-status :options="$calendar->getLiveRefresh()" name="calendar" />
+        </div>
+    @endif
 <div class="arch-calendar"
      data-view="{{ $view }}"
      x-data="architectCalendar({
@@ -136,4 +142,5 @@
             </div>
         </div>
     @endif
+</div>
 </div>
