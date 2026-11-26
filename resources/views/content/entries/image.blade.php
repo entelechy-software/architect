@@ -3,15 +3,33 @@
     /** @var mixed $record */
     $value = $entry->resolveValue($record);
     $src = ($value === null || $value === '') ? $entry->getFallback() : $value;
+
+    if ($src !== null) {
+        $picture = \Entelechy\Architect\Elemental\Picture::make((string) $src)
+            ->alt($entry->getLabel())
+            ->class('arch-entry__image')
+            ->sources($entry->getSources());
+
+        if ($entry->getWidth() !== null) {
+            $picture = $picture->width($entry->getWidth());
+        }
+
+        if ($entry->getHeight() !== null) {
+            $picture = $picture->height($entry->getHeight());
+        }
+
+        if ($entry->getLoading() !== null) {
+            $picture = $picture->loading($entry->getLoading());
+        }
+
+        if ($entry->isRounded()) {
+            $picture = $picture->attributes(['data-rounded' => 'true']);
+        }
+    }
 @endphp
 <x-architect::entry-wrapper :entry="$entry">
     @if ($src !== null)
-        <img src="{{ $src }}"
-             alt="{{ $entry->getLabel() }}"
-             class="arch-entry__image"
-             @if ($entry->isRounded()) data-rounded="true" @endif
-             @if ($entry->getWidth() !== null) width="{{ $entry->getWidth() }}" @endif
-             @if ($entry->getHeight() !== null) height="{{ $entry->getHeight() }}" @endif>
+        {{ $picture }}
     @else
         <span class="arch-entry__placeholder">—</span>
     @endif

@@ -1205,6 +1205,10 @@
 .arch-entry__placeholder { color: var(--arch-color-text-muted); font-style: italic; }
 .arch-entry__copy { @apply inline-flex items-center justify-center w-6 h-6 rounded-md; background: transparent; color: var(--arch-color-text-muted); cursor: pointer; }
 .arch-entry__copy:hover { background-color: var(--arch-color-surface-alt); }
+/* Picture */
+.arch-picture__img { max-width: 100%; height: auto; }
+.arch-picture__img[data-picture-state="error"] { opacity: 0.6; }
+
 .arch-entry__image { border-radius: var(--arch-radius-md); max-width: 100%; }
 .arch-entry__image[data-rounded="true"] { border-radius: var(--arch-radius-full); }
 .arch-entry__swatch { @apply inline-block w-5 h-5; border-radius: var(--arch-radius-sm); border: 1px solid var(--arch-color-border); }

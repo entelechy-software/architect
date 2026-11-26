@@ -6,6 +6,7 @@ namespace Entelechy\Architect;
 
 use Entelechy\Architect\Actions\ActionBuilder;
 use Entelechy\Architect\Content\ContentBuilder;
+use Entelechy\Architect\Elemental\Picture;
 use Entelechy\Architect\Elemental\Popover;
 use Entelechy\Architect\Forms\ControlRegistry;
 use Entelechy\Architect\Forms\FormBuilder;
@@ -315,6 +316,18 @@ final class Architect
     public static function progress(string $key): ProgressBuilder
     {
         return ProgressBuilder::make($key);
+    }
+
+    /**
+     * A responsive image: a native <picture> with art-directed or format-negotiated sources and a fallback <img>.
+     *
+     * Usage:
+     *   {{ Architect::picture('/img/hero.jpg')->alt('Dashboard')->dimensions(1200, 630)->lazy()
+     *       ->source('/img/hero-small.webp', media: '(max-width: 640px)', type: 'image/webp') }}
+     */
+    public static function picture(string $src): Picture
+    {
+        return Picture::make($src);
     }
 
     /**
