@@ -415,6 +415,7 @@ final class ImportProcessor
         int $userId,
         bool $skipDuplicates,
         string $definitionClass = '',
+        ?\Closure $onProgress = null,
     ): ImportBatch {
         $importDef = $definition->importDefinition;
         if ($importDef === null) {
@@ -466,8 +467,14 @@ final class ImportProcessor
         $imported = 0;
         $failed = 0;
         $rowNumber = 0;
+        $eligibleCount = count($eligible);
 
         foreach ($eligible as $row) {
+            // Rows finished so far, out of those being imported; the caller decides how often to write it anywhere.
+            if ($onProgress !== null) {
+                $onProgress($rowNumber, $eligibleCount);
+            }
+
             $rowNumber++;
             $values = $row['values'];
 
@@ -513,6 +520,10 @@ final class ImportProcessor
                 ]);
                 $failed++;
             }
+        }
+
+        if ($onProgress !== null) {
+            $onProgress($eligibleCount, $eligibleCount);
         }
 
         $batch->update([

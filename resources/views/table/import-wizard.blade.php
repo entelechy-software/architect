@@ -136,6 +136,7 @@
                                 </button>
                                 <button type="button" class="arch-btn arch-btn-success"
                                     wire:click="commitImport"
+                                    x-on:click="$dispatch('architect:progress:poll')"
                                     wire:loading.attr="disabled"
                                     @disabled(!$this->canCommit)
                                 >

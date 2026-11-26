@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Table\Livewire;
 
+use Entelechy\Architect\Architect;
 use Entelechy\Architect\Contracts\PermissionResolver;
 use Entelechy\Architect\Contracts\TenantResolver;
 use Entelechy\Architect\Support\ArchitectUser;
@@ -619,17 +620,46 @@ class ImportWizard extends Component
             return;
         }
 
-        $batch = $processor->commit(
-            definition: $def,
-            rows: $rowsToCommit,
-            importColumns: $importColumns,
-            filename: is_object($this->file) && method_exists($this->file, 'getClientOriginalName')
-                ? $this->file->getClientOriginalName()
-                : 'upload.csv',
-            userId: $userId,
-            skipDuplicates: $this->skipDuplicates,
-            definitionClass: $this->definitionClass,
-        );
+        $filename = is_object($this->file) && method_exists($this->file, 'getClientOriginalName')
+            ? $this->file->getClientOriginalName()
+            : 'upload.csv';
+
+        // Live progress for <livewire:architect-progress-notifications />, so a big import is not a silent spinner.
+        $progressKey = 'import-'.md5($this->definitionClass);
+        $progressLabel = __('Importing :file', ['file' => $filename]);
+        $report = function (callable $send): void {
+            try {
+                $send();
+            } catch (\Throwable $e) {
+                // Progress is a convenience: a host that has not run the architect_progress migration must still import.
+                logger()->warning('Import progress could not be reported: '.$e->getMessage());
+            }
+        };
+
+        try {
+            $batch = $processor->commit(
+                definition: $def,
+                rows: $rowsToCommit,
+                importColumns: $importColumns,
+                filename: $filename,
+                userId: $userId,
+                skipDuplicates: $this->skipDuplicates,
+                definitionClass: $this->definitionClass,
+                onProgress: function (int $done, int $total) use ($report, $userId, $progressKey, $progressLabel): void {
+                    $report(fn () => Architect::progress($progressKey)->for($userId)->label($progressLabel)->update($done, $total)->send());
+                },
+            );
+        } catch (\Throwable $e) {
+            $report(fn () => Architect::progress($progressKey)->for($userId)->label($progressLabel)->fail(__('The import stopped: :reason', ['reason' => $e->getMessage()]))->send());
+
+            throw $e;
+        }
+
+        $report(fn () => Architect::progress($progressKey)->for($userId)->label($progressLabel)->complete(
+            $batch->failed_rows > 0
+                ? __(':imported imported, :failed failed', ['imported' => $batch->imported_rows, 'failed' => $batch->failed_rows])
+                : __(':imported rows imported', ['imported' => $batch->imported_rows]),
+        )->send());
 
         $this->lastBatchId = $batch->id;
         $this->lastImported = $batch->imported_rows;
