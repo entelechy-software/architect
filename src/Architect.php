@@ -12,6 +12,7 @@ use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\WizardBuilder;
 use Entelechy\Architect\Navigator\NavigatorBuilder;
 use Entelechy\Architect\Notifications\NotificationBuilder;
+use Entelechy\Architect\Notifications\ProgressBuilder;
 use Entelechy\Architect\Panels\DashboardBuilder;
 use Entelechy\Architect\Persistence\Models\ArchitectUploads;
 use Entelechy\Architect\Stats\StatBuilder;
@@ -302,6 +303,18 @@ final class Architect
     public static function controls(): ControlRegistry
     {
         return app(ControlRegistry::class);
+    }
+
+    /**
+     * Progress notification: report how far a long-running job has got to the person who started it.
+     *
+     * Usage (inside a queued job):
+     *   Architect::progress('export-'.$id)->for($user)->label('Exporting…')->update(340, 1200)->send();
+     *   Architect::progress('export-'.$id)->for($user)->complete('Export ready')->url($url, 'Download')->send();
+     */
+    public static function progress(string $key): ProgressBuilder
+    {
+        return ProgressBuilder::make($key);
     }
 
     /**

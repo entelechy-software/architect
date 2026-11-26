@@ -44,6 +44,37 @@ return [
         'duration' => 4000,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Progress notifications
+    |--------------------------------------------------------------------------
+    | Live status of long-running jobs (Architect::progress()). A job writes a
+    | row to architect_progress; <livewire:architect-progress-notifications />
+    | polls it. Old rows are removed by `php artisan model:prune`.
+    |
+    |   enabled                   Master switch; false makes send() a no-op and hides the tray.
+    |   poll_interval             Seconds between polls while a job is running.
+    |   idle_poll_interval        Seconds between polls when nothing is running (to notice new jobs).
+    |   throttle_ms               Minimum milliseconds between running updates written by one process.
+    |   complete_visible_seconds  How long a finished job stays in the tray (failures stay until dismissed).
+    |   stale_after_minutes       A running job not updated for this long is shown as stalled.
+    |   retention_hours           Rows older than this are pruned.
+    |   max_items                 Most entries shown at once.
+    |   position                  Tray corner: bottom-left, bottom-right, top-left, top-right.
+    |
+    */
+    'progress' => [
+        'enabled' => true,
+        'poll_interval' => 2,
+        'idle_poll_interval' => 15,
+        'throttle_ms' => 500,
+        'complete_visible_seconds' => 30,
+        'stale_after_minutes' => 10,
+        'retention_hours' => 24,
+        'max_items' => 5,
+        'position' => 'bottom-left',
+    ],
+
     'notifications' => [
         'driver' => 'database',
         'polling_interval' => '30s',
