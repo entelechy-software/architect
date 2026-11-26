@@ -98,6 +98,7 @@ final class RowPolicy
         /** @var Builder<Model> $query */
         $query = $modelClass::query();
 
-        return method_exists($modelClass, 'withTrashed') ? $query->withoutGlobalScope(SoftDeletingScope::class) : $query;
+        // `withTrashed` is a builder macro, not a model method, so the scope is simply lifted (it is a no-op without soft deletes).
+        return $query->withoutGlobalScope(SoftDeletingScope::class);
     }
 }

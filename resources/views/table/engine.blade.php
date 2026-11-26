@@ -162,6 +162,10 @@
         </div>
     @endif
 
+    @if ($definition->approval !== null)
+        <livewire:architect-approvals :definition-class="$definitionClass" :key="'approvals-'.$instanceKey" />
+    @endif
+
     <div class="arch-card-body border-b border-gray-200 dark:border-white/10 module-table-toolbar">
         <div class="flex flex-wrap gap-2 items-center justify-between">
 
@@ -1268,7 +1272,10 @@
                             </td>
                         @endforeach
                         <td class="arch-row-actions text-right">
-                            @php $rowIsArchived = (bool) ($row['archived'] ?? false); @endphp
+                            @php
+                                $rowIsArchived = (bool) ($row['archived'] ?? false);
+                                $rowPending = $approvalPending[(int) ($row['id'] ?? 0)] ?? null;
+                            @endphp
 
                             {{-- Row-mode Save / Cancel: only visible while a row-edit is open
                                  for THIS row. Replaces the standard action buttons (which
@@ -1502,8 +1509,12 @@
                                 @endforeach
                             @endif
 
+                            @if ($rowPending)
+                                <span class="arch-badge" data-variant="soft" data-color="warning" data-approval-pending="{{ $rowPending->action }}" title="{{ __('Waiting for approval, asked by :who', ['who' => $rowPending->requested_by_label ?? __('someone')]) }}">{{ __('Pending approval') }}</span>
+                            @endif
+
                             {{-- Standard Edit Button --}}
-                            @if (! $rowIsArchived && $definition->modifiable && $nodeCan['modify'] && ($policyAbilities[(int) ($row['id'] ?? 0)]['update'] ?? true))
+                            @if (! $rowPending && ! $rowIsArchived && $definition->modifiable && $nodeCan['modify'] && ($policyAbilities[(int) ($row['id'] ?? 0)]['update'] ?? true))
                                 @if ($definition->customModifyForm)
                                     @php
                                         $customModify = $definition->customModifyForm;
@@ -1587,7 +1598,7 @@
                             @endif
 
                             {{-- Archive / Unarchive Buttons --}}
-                            @if ($definition->archivable && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
+                            @if (! $rowPending && $definition->archivable && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
                                 @if ($rowIsArchived && $definition->allowUnarchive && $nodeCan['restore'])
                                     <x-architect::button
                                         size="sm"
@@ -1611,7 +1622,7 @@
                             @endif
 
                             {{-- Delete Button: active records (requires deletable()) --}}
-                            @if (! $rowIsArchived && $definition->deletable && $nodeCan['remove'] && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
+                            @if (! $rowPending && ! $rowIsArchived && $definition->deletable && $nodeCan['remove'] && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
                                 <x-architect::button
                                     size="sm"
                                     outlined
@@ -1623,7 +1634,7 @@
                             @endif
 
                             {{-- Delete Button: archived records (requires allowDelete on archivable()) --}}
-                            @if ($rowIsArchived && $definition->archivable && $definition->allowDelete && $nodeCan['remove'] && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
+                            @if (! $rowPending && $rowIsArchived && $definition->archivable && $definition->allowDelete && $nodeCan['remove'] && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
                                 <x-architect::button
                                     size="sm"
                                     outlined

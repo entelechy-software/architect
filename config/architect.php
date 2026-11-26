@@ -76,11 +76,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Governance and consent
+    | Governance, consent and approvals
     |--------------------------------------------------------------------------
     |
-    | `connection` is the database connection for the architect_consents table
-    | (null: the default connection). Run the package migrations to create it.
+    | `connection` is the database connection for the architect_consents and
+    | architect_approvals tables (null: the default connection). Run the package
+    | migrations to create them.
     |
     | governance.policies: organisation-wide rules over table actions, by
     | pattern. Each entry:
@@ -104,6 +105,8 @@ return [
     |
     |   'marketing-emails' => ['label' => 'Marketing emails', 'version' => '2024-01',
     |                          'text' => 'I agree to receive...', 'url' => '/privacy'],
+    |
+    | Approvals need no settings: a table asks for them with ->requiresApproval().
     |
     */
     'governance' => [

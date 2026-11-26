@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Table\Livewire;
 
+use Entelechy\Architect\Access\Approvals\ApprovalException;
+use Entelechy\Architect\Access\Approvals\ApprovalService;
 use Entelechy\Architect\Access\Governance\GovernanceRegistry;
 use Entelechy\Architect\Breadcrumbs\AutomaticBreadcrumbsResolver;
 use Entelechy\Architect\Contracts\StateStore;
@@ -547,6 +549,14 @@ class Engine extends Component
             verb: 'archive',
         );
 
+        if ($this->heldForApproval('archive', $id, [], $reason !== '' ? $reason : null)) {
+            $this->pendingArchiveId = null;
+            $this->archiveReason = '';
+            $this->archiveError = null;
+
+            return;
+        }
+
         $this->dataModel()->archive($id, $reason !== '' ? $reason : null);
 
         $this->pendingArchiveId = null;
@@ -575,6 +585,10 @@ class Engine extends Component
             policyAbility: 'restore',
             verb: 'restore',
         );
+
+        if ($this->heldForApproval('restore', $id)) {
+            return;
+        }
 
         $this->dataModel()->restore($id);
     }
@@ -669,10 +683,10 @@ class Engine extends Component
             $gate->assertCanActOnRecord($user, $def, $this->dataModel(), 'remove', $id, $key === 'restore' ? 'restore' : null, in_array($key, ['archive', 'delete', 'restore'], true) ? $key : 'delete');
         }
 
-        $count = count($this->selected);
-        $result = $action->handle($this->selected, $this->dataModel(), $reason);
+        [$ids, $held] = $this->splitHeldForApproval($key, array_values(array_map('intval', $this->selected)), $reason);
+        $result = $ids === [] ? ['success' => true, 'message' => ''] : $action->handle($ids, $this->dataModel(), $reason);
 
-        $this->bulkMessage = $result['success'] ? $result['message'] : null;
+        $this->bulkMessage = $result['success'] ? trim($this->approvalSummary($held).' '.$result['message']) : null;
         $this->bulkError = $result['success'] ? null : $result['message'];
 
         $this->selected = [];
@@ -745,6 +759,14 @@ class Engine extends Component
             $id,
         );
 
+        if ($this->heldForApproval('delete', $id, [], $reason !== '' ? $reason : null)) {
+            $this->pendingDeleteId = null;
+            $this->deleteReason = '';
+            $this->deleteError = null;
+
+            return;
+        }
+
         $this->dataModel()->delete($id, $reason !== '' ? $reason : null);
 
         $this->pendingDeleteId = null;
@@ -815,6 +837,12 @@ class Engine extends Component
             'modify',
             $rowId,
         );
+
+        if ($this->heldForApproval('update', $rowId, [$column->getEditKey() => $value])) {
+            $this->dispatch('inline-edit:error', message: $this->rowActionMessage ?? $this->rowActionError ?? 'Held for approval.');
+
+            return;
+        }
 
         // Persist.
         $this->dataModel()->modify(
@@ -888,6 +916,12 @@ class Engine extends Component
             'modify',
             $rowId,
         );
+
+        if ($this->heldForApproval('update', $rowId, $coerced)) {
+            $this->dispatch('row-edit:errors', rowId: $rowId, errors: ['_approval' => [$this->rowActionMessage ?? $this->rowActionError ?? 'Held for approval.']]);
+
+            return;
+        }
 
         // Persist all fields in a single call.
         $this->dataModel()->modify($rowId, $coerced);
@@ -1080,9 +1114,19 @@ class Engine extends Component
             return;
         }
 
-        $result = $action->handle($this->selected, $this->dataModel());
+        [$ids, $held] = $this->splitHeldForApproval($key, array_values(array_map('intval', $this->selected)));
 
-        $this->bulkMessage = $result['success'] ? $result['message'] : null;
+        if ($ids === []) {
+            $this->bulkMessage = $this->approvalSummary($held);
+            $this->selected = [];
+            $this->selectAllOnPage = false;
+
+            return;
+        }
+
+        $result = $action->handle($ids, $this->dataModel());
+
+        $this->bulkMessage = $result['success'] ? trim($this->approvalSummary($held).' '.$result['message']) : null;
         $this->bulkError = $result['success'] ? null : $result['message'];
 
         $this->selected = [];
@@ -1353,6 +1397,13 @@ class Engine extends Component
         // immediately when the bound data model supports it, rather than
         // dispatching a browser event that nothing listens for by default.
         if ($action->getKey() === 'clone') {
+            if ($def->approval?->covers('create') === true) {
+                $this->rowActionMessage = null;
+                $this->rowActionError = 'This table holds new records for approval, so a record cannot be cloned. Create it from the form instead.';
+
+                return;
+            }
+
             $dataModel = $this->dataModel();
             if ($dataModel instanceof AbstractEloquentDataModel) {
                 $dataModel->duplicate($id, $def->clonableExcept);
@@ -1627,6 +1678,7 @@ class Engine extends Component
             'policyCanCreate' => $def->policy === null || app(PermissionGate::class)->policyAllows($user, $def, 'create'),
             'nodeCan' => $this->buttonAccess($user, $def),
             'governanceNotices' => $this->governanceNotices($user, $def),
+            'approvalPending' => $def->approval !== null ? app(ApprovalService::class)->pendingForRecords($this->definitionClass, array_values(array_filter(array_map(fn ($row): int => (int) ($row['id'] ?? 0), $rows)))) : [],
             'paginator' => $paginator,
             // Stable per-instance identifier used for offcanvas IDs,
             // localStorage keys, the Alpine state-mirror store, and
@@ -1701,6 +1753,98 @@ class Engine extends Component
         $def = $class::definition();
 
         return $this->cachedDefinition = $def;
+    }
+
+    /**
+     * Holds a change for approval when the table asks for it. True when the change was held, or refused, and so must not be
+     * applied now; the person is told which in the banner above the table.
+     *
+     * @param  'update'|'delete'|'archive'|'restore'  $action
+     * @param  array<string, mixed>  $changes
+     */
+    private function heldForApproval(string $action, int $id, array $changes = [], ?string $reason = null): bool
+    {
+        $def = $this->definition();
+
+        if ($def->approval === null) {
+            return false;
+        }
+
+        try {
+            $request = app(ApprovalService::class)->hold($this->definitionClass, $def, $this->dataModel(), $this->currentUser(), $action, $id, $changes, $reason);
+        } catch (ApprovalException $e) {
+            $this->rowActionMessage = null;
+            $this->rowActionError = $e->getMessage();
+
+            return true;
+        }
+
+        if ($request === null) {
+            return false;
+        }
+
+        $this->rowActionError = null;
+        $this->rowActionMessage = 'Sent for approval: it will take effect once someone approves it.';
+        $this->dispatch('architect:approvals-changed', instanceKey: md5($this->definitionClass));
+
+        return true;
+    }
+
+    /**
+     * For a bulk archive, delete or restore: puts the records that need approval forward as requests and returns the rest.
+     *
+     * @param  list<int>  $ids
+     * @return array{0: list<int>, 1: array{held: int, refused: int}} the ids to apply now, and how many were held or refused
+     */
+    private function splitHeldForApproval(string $key, array $ids, ?string $reason = null): array
+    {
+        $def = $this->definition();
+        $summary = ['held' => 0, 'refused' => 0];
+
+        if ($def->approval === null || ! in_array($key, ['archive', 'delete', 'restore'], true)) {
+            return [$ids, $summary];
+        }
+
+        $service = app(ApprovalService::class);
+        $apply = [];
+
+        foreach ($ids as $id) {
+            try {
+                $request = $service->hold($this->definitionClass, $def, $this->dataModel(), $this->currentUser(), $key, (int) $id, [], $reason !== null && $reason !== '' ? $reason : null);
+            } catch (ApprovalException) {
+                $summary['refused']++;
+
+                continue;
+            }
+
+            if ($request === null) {
+                $apply[] = (int) $id;
+            } else {
+                $summary['held']++;
+            }
+        }
+
+        if ($summary['held'] > 0) {
+            $this->dispatch('architect:approvals-changed', instanceKey: md5($this->definitionClass));
+        }
+
+        return [$apply, $summary];
+    }
+
+    /** @param  array{held: int, refused: int}  $held */
+    private function approvalSummary(array $held): string
+    {
+        $parts = [];
+
+        if ($held['held'] > 0) {
+            $parts[] = $held['held'].' sent for approval.';
+        }
+
+        if ($held['refused'] > 0) {
+            $parts[] = $held['refused'].' skipped: already waiting for approval.';
+        }
+
+        return implode(' ', $parts);
     }
 
     /**

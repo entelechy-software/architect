@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Table;
 
+use Entelechy\Architect\Access\Approvals\TableApproval;
 use Entelechy\Architect\Access\Policies\TablePolicy;
 use Entelechy\Architect\Navigator\ArchitectNavigatorDefinition;
 use Entelechy\Architect\Stats\ArchitectStatDefinition;
@@ -200,6 +201,8 @@ final class ArchitectTableDefinition
         public readonly ?TablePolicy $policy = null,
         /** The name this table's actions go by in governance policies (`resource.verb`); the model's table name when null. */
         public readonly ?string $resource = null,
+        /** Changes held for approval before they apply. */
+        public readonly ?TableApproval $approval = null,
     ) {
         if (! in_array($formMode, ['slide-over', 'wizard', 'modal'], true)) {
             throw new \InvalidArgumentException("formMode must be 'slide-over', 'wizard', or 'modal', got '{$formMode}'");

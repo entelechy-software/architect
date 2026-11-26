@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Entelechy\Architect;
 
 use Composer\InstalledVersions;
+use Entelechy\Architect\Access\AccessNotifications;
+use Entelechy\Architect\Access\Approvals\ApprovalService;
+use Entelechy\Architect\Access\Approvals\Livewire\ApprovalQueue;
 use Entelechy\Architect\Access\Consent\ConsentManager;
 use Entelechy\Architect\Access\Governance\GovernanceRegistry;
 use Entelechy\Architect\Access\Roles\RoleGate;
@@ -153,9 +156,10 @@ class ArchitectServiceProvider extends ServiceProvider
         // The roles (config/architect.php `roles`) and who holds them.
         $this->app->singleton(RoleRegistry::class);
 
-        // Governance policies and the consent ledger.
+        // Governance policies, the consent ledger and approval requests.
         $this->app->singleton(GovernanceRegistry::class);
         $this->app->singleton(ConsentManager::class);
+        $this->app->singleton(ApprovalService::class);
 
         // The named themes (config/architect.php `themes`); the one in force is decided per request from the request itself.
         $this->app->singleton(Themes::class);
@@ -244,6 +248,9 @@ class ArchitectServiceProvider extends ServiceProvider
         if (config('architect.roles.gate', false)) {
             RoleGate::register($this->app->make(GateContract::class), $this->app->make(RoleRegistry::class));
         }
+
+        // Approvals, governance and consent as notification triggers.
+        AccessNotifications::register();
 
         // Blade directives
         Blade::directive('architectStyles', function (): string {
@@ -544,6 +551,11 @@ class ArchitectServiceProvider extends ServiceProvider
         Livewire::component(
             'architect-alert-banner-manager',
             AlertBannerManager::class,
+        );
+
+        Livewire::component(
+            'architect-approvals',
+            ApprovalQueue::class,
         );
 
         Livewire::component(

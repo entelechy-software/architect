@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Table\Livewire;
 
 use Carbon\CarbonImmutable;
+use Entelechy\Architect\Access\Approvals\ApprovalException;
+use Entelechy\Architect\Access\Approvals\ApprovalService;
 use Entelechy\Architect\Access\Governance\GovernanceException;
 use Entelechy\Architect\Contracts\ArchitectDefinitionProvider;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
+use Entelechy\Architect\Interactive\Support\DispatchesToasts;
 use Entelechy\Architect\Support\ArchitectUser;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Column;
@@ -51,6 +54,7 @@ use Livewire\WithFileUploads;
 #[Layout('layouts.app')]
 class FormPanel extends Component
 {
+    use DispatchesToasts;
     use WithFileUploads;
 
     public string $definitionClass = '';
@@ -421,13 +425,23 @@ class FormPanel extends Component
         $this->storeUploadedFiles($editableColumns, $validated);
 
         try {
-            if ($isCreate) {
+            $held = app(ApprovalService::class)->hold($this->definitionClass, $def, $dataModel, $user, $isCreate ? 'create' : 'update', $isCreate ? null : (int) $this->recordId, $validated);
+
+            if ($held !== null) {
+                $this->dispatch('architect:approvals-changed', instanceKey: md5($this->definitionClass));
+                $this->toast('Sent for approval: it will take effect once someone approves it.', 'info');
+            } elseif ($isCreate) {
                 $newId = $dataModel->create($validated);
                 $this->dispatch('architect:created', id: $newId);
             } else {
                 $dataModel->modify((int) $this->recordId, $validated);
                 $this->dispatch('architect:updated', id: (int) $this->recordId);
             }
+        } catch (ApprovalException $e) {
+            $this->hasError = true;
+            $this->errorMessage = $e->getMessage();
+
+            return;
         } catch (\Throwable $e) {
             $this->hasError = true;
             $this->errorMessage = $e->getMessage();

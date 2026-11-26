@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect;
 
+use Entelechy\Architect\Access\Approvals\ApprovalService;
 use Entelechy\Architect\Access\Consent\ConsentManager;
 use Entelechy\Architect\Access\Governance\GovernanceRegistry;
 use Entelechy\Architect\Access\Roles\RoleRegistry;
@@ -467,6 +468,14 @@ final class Architect
     public static function consent(): ConsentManager
     {
         return app(ConsentManager::class);
+    }
+
+    /**
+     * Change requests held by `requiresApproval()` tables: list, approve, reject and cancel them from code.
+     */
+    public static function approvals(): ApprovalService
+    {
+        return app(ApprovalService::class);
     }
 
     /**

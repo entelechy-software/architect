@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Table;
 
 use Closure;
+use Entelechy\Architect\Access\Approvals\ApprovalContext;
+use Entelechy\Architect\Access\Approvals\TableApproval;
 use Entelechy\Architect\Access\Policies\TablePolicy;
 use Entelechy\Architect\Breadcrumbs\BreadcrumbTrail;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
@@ -76,6 +78,8 @@ final class TableBuilder
     private ?TablePolicy $policy = null;
 
     private ?string $resource = null;
+
+    private ?TableApproval $approval = null;
 
     /** Whether the New button / create flow is enabled. Defaults to on. */
     private bool $creatable = true;
@@ -378,6 +382,39 @@ final class TableBuilder
 
         $clone = clone $this;
         $clone->resource = $resource;
+
+        return $clone;
+    }
+
+    /**
+     * Holds changes for approval: instead of applying, a matching create, update or delete is recorded as a request that
+     * someone holding `$approverPermission` approves (and it is then applied) or rejects. Nothing changes until then.
+     *
+     * @param  Closure(Model, ApprovalContext): bool|bool  $when  decides, per change, whether it needs approval; the model holds the proposed values. true holds every change of the kinds named.
+     * @param  string  $approverPermission  permission node an approver must hold (answered by the permission resolver, so roles, the Gate and Spatie all work)
+     * @param  list<string>  $actions  any of create, update, delete (archive is a delete; restore is an update)
+     * @param  bool  $allowSelfApproval  whether the person who asked may approve their own request
+     * @param  bool  $rejectionNeedsReason  whether a rejection must say why
+     */
+    public function requiresApproval(
+        Closure|bool $when = true,
+        string $approverPermission = '',
+        array $actions = TableApproval::KINDS,
+        bool $allowSelfApproval = false,
+        bool $rejectionNeedsReason = true,
+    ): self {
+        if ($approverPermission === '') {
+            throw new \InvalidArgumentException('TableBuilder::requiresApproval(): approverPermission is required.');
+        }
+
+        $unknown = array_diff($actions, TableApproval::KINDS);
+
+        if ($unknown !== [] || $actions === []) {
+            throw new \InvalidArgumentException("TableBuilder::requiresApproval(): actions must be some of create, update, delete; got '".implode("', '", $unknown ?: ['(none)'])."'.");
+        }
+
+        $clone = clone $this;
+        $clone->approval = new TableApproval($when, $approverPermission, array_values(array_unique($actions)), $allowSelfApproval, $rejectionNeedsReason);
 
         return $clone;
     }
@@ -1548,6 +1585,7 @@ final class TableBuilder
             grouping: $this->grouping,
             policy: $this->policy,
             resource: $this->resource,
+            approval: $this->approval,
         );
     }
 
