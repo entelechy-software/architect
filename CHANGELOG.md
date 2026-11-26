@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Style helpers: `padding`, `padding-x`, `padding-y`, `margin`, `margin-x`, `margin-y` and `gap` (none, xs, sm, md, lg, xl from the `--arch-gap-*` scale; margins also `auto`) work on every `<x-architect::…>` component. `<x-architect::card>`'s `padding` prop keeps its boolean meaning for the body and now also takes a token.
 - Style helpers: `shadow` (none, sm, md, lg) works on every `<x-architect::…>` component. `<x-architect::card>`'s boolean `shadow` prop is now handled by the helper (`:shadow="false"` still means none, `true` keeps the default), and a focused element keeps the focus-ring halo alongside its elevation.
 - Style helpers: `border` (solid, dashed, dotted, none; a bare `border` is solid), `border-width` (0, 1, 2, 4), `border-color` (default, the semantic colours, muted, text) and `radius` (none, sm, md, lg, full) work on every `<x-architect::…>` component, for one-off overrides of the global border tokens.
 - Style helpers: `background="surface-alt"` (and the other design-token backgrounds) now works on every `<x-architect::…>` component. A view composer (`StyleComposer`, via `StyleProps`) turns the prop into a `data-arch-bg` hook with one stylesheet rule per value, so no component needs to declare it, a prop a component declares itself is left alone, and the pale tints are readable on the dark theme. `card`, `link`, `badge`, `callout` and `section` now merge your `class` instead of emitting a second `class` attribute that browsers ignore.

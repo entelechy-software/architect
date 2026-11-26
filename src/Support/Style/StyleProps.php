@@ -22,6 +22,11 @@ use InvalidArgumentException;
  */
 final class StyleProps
 {
+    /** The spacing scale: the `--arch-gap-*` tokens, plus none. */
+    private const SPACE = ['none', 'xs', 'sm', 'md', 'lg', 'xl'];
+
+    private const SPACE_AUTO = ['none', 'xs', 'sm', 'md', 'lg', 'xl', 'auto'];
+
     /**
      * Helper prop => its data attribute and the values it accepts.
      *
@@ -39,6 +44,13 @@ final class StyleProps
         'border-color' => ['attr' => 'data-arch-border-color', 'tokens' => ['default', 'primary', 'success', 'warning', 'danger', 'info', 'muted', 'text']],
         'border-width' => ['attr' => 'data-arch-border-width', 'tokens' => ['0', '1', '2', '4']],
         'radius' => ['attr' => 'data-arch-radius', 'tokens' => ['none', 'sm', 'md', 'lg', 'full']],
+        'padding' => ['attr' => 'data-arch-p', 'tokens' => self::SPACE],
+        'padding-x' => ['attr' => 'data-arch-px', 'tokens' => self::SPACE],
+        'padding-y' => ['attr' => 'data-arch-py', 'tokens' => self::SPACE],
+        'margin' => ['attr' => 'data-arch-m', 'tokens' => self::SPACE_AUTO],
+        'margin-x' => ['attr' => 'data-arch-mx', 'tokens' => self::SPACE_AUTO],
+        'margin-y' => ['attr' => 'data-arch-my', 'tokens' => self::SPACE_AUTO],
+        'gap' => ['attr' => 'data-arch-gap', 'tokens' => self::SPACE],
         'shadow' => ['attr' => 'data-arch-shadow', 'tokens' => ['none', 'sm', 'md', 'lg'], 'bool' => ['true' => '', 'false' => 'none']],
     ];
 
