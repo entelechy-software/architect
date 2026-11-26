@@ -57,7 +57,7 @@ final readonly class PermissionGate
     }
 
     /**
-     * Layer 3 (data scope) gate. Combines the action's node check with
+     * Layer 3 (data scope) gate. Combines the action's node check, the table policy's answer for the record and
      * the data model's per-record canActOn() decision.
      */
     public function assertCanActOnRecord(
@@ -66,10 +66,15 @@ final readonly class PermissionGate
         ArchitectDataModel $dataModel,
         string $action,
         int $recordId,
+        ?string $policyAbility = null,
     ): void {
         $node = $this->nodeForAction($def->permissions, $action);
         $this->require($user, $node);
-        $this->requirePolicyOnRecord($user, $def, $dataModel, $action, $recordId);
+
+        // `$policyAbility` asks the policy a different question than the action implies (restore, for a bulk restore).
+        $policyAbility === null
+            ? $this->requirePolicyOnRecord($user, $def, $dataModel, $action, $recordId)
+            : $this->assertAbilityOnRecord($user, $def, $dataModel, $policyAbility, $recordId);
 
         // Per-record (Layer 3) check only applies when there is an authenticated
         // Eloquent user to scope against. When $user is null or not an Eloquent

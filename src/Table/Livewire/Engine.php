@@ -1033,7 +1033,7 @@ class Engine extends Component
         // For destructive actions, enforce per-record scope before proceeding.
         if (in_array($key, ['archive', 'delete', 'restore'], true)) {
             foreach ($this->selected as $id) {
-                $gate->assertCanActOnRecord($user, $def, $this->dataModel(), 'remove', $id);
+                $gate->assertCanActOnRecord($user, $def, $this->dataModel(), 'remove', $id, $key === 'restore' ? 'restore' : null);
             }
         }
 
@@ -1614,6 +1614,11 @@ class Engine extends Component
             'groupHeaders' => $groupHeaders,
             'policyAbilities' => $policyAbilities,
             'policyCanCreate' => $def->policy === null || app(PermissionGate::class)->policyAllows($user, $def, 'create'),
+            'nodeCan' => [
+                'create' => app(PermissionGate::class)->userCan($user, $def->permissions->create),
+                'modify' => app(PermissionGate::class)->userCan($user, $def->permissions->modify),
+                'remove' => app(PermissionGate::class)->userCan($user, $def->permissions->remove),
+            ],
             'paginator' => $paginator,
             // Stable per-instance identifier used for offcanvas IDs,
             // localStorage keys, the Alpine state-mirror store, and

@@ -161,7 +161,7 @@
             <div class="flex flex-wrap gap-2 items-center">
 
                 {{-- Create button (Layer 2 gate is enforced by FormPanel) --}}
-                @if ($definition->creatable && $policyCanCreate)
+                @if ($definition->creatable && $policyCanCreate && $nodeCan['create'])
                     @if ($definition->customCreateForm)
                         @php
                             $customCreate = $definition->customCreateForm;
@@ -1495,7 +1495,7 @@
                             @endif
 
                             {{-- Standard Edit Button --}}
-                            @if (! $rowIsArchived && $definition->modifiable && ($policyAbilities[(int) ($row['id'] ?? 0)]['update'] ?? true))
+                            @if (! $rowIsArchived && $definition->modifiable && $nodeCan['modify'] && ($policyAbilities[(int) ($row['id'] ?? 0)]['update'] ?? true))
                                 @if ($definition->customModifyForm)
                                     @php
                                         $customModify = $definition->customModifyForm;
@@ -1579,7 +1579,7 @@
                             @endif
 
                             {{-- Archive / Unarchive Buttons --}}
-                            @if ($definition->archivable && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
+                            @if ($definition->archivable && $nodeCan['remove'] && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
                                 @if ($rowIsArchived && $definition->allowUnarchive)
                                     <x-architect::button
                                         size="sm"
@@ -1603,7 +1603,7 @@
                             @endif
 
                             {{-- Delete Button: active records (requires deletable()) --}}
-                            @if (! $rowIsArchived && $definition->deletable && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
+                            @if (! $rowIsArchived && $definition->deletable && $nodeCan['remove'] && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
                                 <x-architect::button
                                     size="sm"
                                     outlined
@@ -1615,7 +1615,7 @@
                             @endif
 
                             {{-- Delete Button: archived records (requires allowDelete on archivable()) --}}
-                            @if ($rowIsArchived && $definition->archivable && $definition->allowDelete && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
+                            @if ($rowIsArchived && $definition->archivable && $definition->allowDelete && $nodeCan['remove'] && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
                                 <x-architect::button
                                     size="sm"
                                     outlined

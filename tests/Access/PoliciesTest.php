@@ -236,6 +236,20 @@ class PoliciesTest extends AccessTestCase
         $gate->assertCanActOnRecord($this->as('Adm'), $def, $model, 'remove', 2);
     }
 
+    public function test_a_restore_asks_the_policys_restore_ability_not_delete(): void
+    {
+        $gate = app(PermissionGate::class);
+        $def = PolicyOnlyTable::definition();
+        $model = app(PolOrderModel::class);
+        $ann = $this->as('Ann');
+
+        // The policy has no restore method, so update stands in: Ann may restore her own order but not delete it.
+        $gate->assertCanActOnRecord($ann, $def, $model, 'remove', 1, 'restore');
+
+        $this->expectException(AuthorizationException::class);
+        $gate->assertCanActOnRecord($ann, $def, $model, 'remove', 2, 'restore');
+    }
+
     public function test_a_refusal_carries_the_policys_message(): void
     {
         $this->expectException(AuthorizationException::class);
@@ -282,6 +296,32 @@ class PoliciesTest extends AccessTestCase
         // and the other way round: the node allows, the policy refuses
         $this->expectException(AuthorizationException::class);
         $gate->assertCanActOnRecord($ann, $def, app(PolOrderModel::class), 'read', 2);
+    }
+
+    public function test_buttons_follow_the_permission_nodes_as_well_as_the_policy(): void
+    {
+        $this->as('Adm');
+        $html = $this->html(BothTable::class);
+        $this->assertStringContainsString("open-create', { definitionClass", $html);
+        $this->assertStringContainsString("architect:open-edit', { definitionClass", $html);
+
+        $this->app->bind(PermissionResolver::class, fn () => new class implements PermissionResolver
+        {
+            public function can(?Authenticatable $user, string $node): bool
+            {
+                return ! in_array($node, ['o.create', 'o.modify'], true);
+            }
+
+            public function canOnRecord(?Authenticatable $user, string $action, mixed $record): bool
+            {
+                return true;
+            }
+        });
+
+        $html = $this->html(BothTable::class);
+        $this->assertStringContainsString('Ann order', $html);
+        $this->assertStringNotContainsString("open-create', { definitionClass", $html, 'the policy allows create, the node does not');
+        $this->assertStringNotContainsString("architect:open-edit', { definitionClass", $html);
     }
 
     public function test_a_table_without_a_policy_is_unchanged(): void
