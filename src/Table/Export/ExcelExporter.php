@@ -4,15 +4,10 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Table\Export;
 
-use Carbon\CarbonImmutable;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
-use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
-use Entelechy\Architect\Table\Permissions\FieldVisibilityFilter;
-use Entelechy\Architect\Table\Permissions\RedactionFilter;
 use Entelechy\Architect\Table\QueryContext;
 use Illuminate\Contracts\Auth\Authenticatable;
-use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\FromGenerator;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Excel as ExcelType;
 use Maatwebsite\Excel\Facades\Excel;
@@ -43,97 +38,28 @@ final class ExcelExporter
         ?array $selectedIds,
         ?Authenticatable $user,
     ): BinaryFileResponse {
-        $dataModel = app($definition->dataModelClass);
-        if (! $dataModel instanceof ArchitectDataModel) {
-            throw new \LogicException(
-                'TableBuilder export: dataModelClass must implement ArchitectDataModel'
-            );
-        }
+        $data = new ExportData($definition, $context, $selectedIds, $user, self::MAX_ROWS);
 
-        $visibility = app(FieldVisibilityFilter::class);
-        $redaction = app(RedactionFilter::class);
-        $columns = $visibility->visibleColumns($user, $definition);
-        $allowedFlip = $visibility->allowedKeysForRow($columns);
-        $selectedFlip = $selectedIds !== null && $selectedIds !== []
-            ? array_flip($selectedIds)
-            : null;
+        return Excel::download(self::sheet($data), ExportWriter::filename($definition, 'xlsx'), ExcelType::XLSX);
+    }
 
-        // Collect rows in memory (capped at MAX_ROWS).
-        $headings = [];
-        foreach ($columns as $column) {
-            $headings[] = $column->getLabel();
-        }
-
-        $rows = [];
-        $written = 0;
-
-        foreach (ExportRowIterator::iterate($dataModel, $context, self::MAX_ROWS) as $row) {
-            $id = isset($row['id']) ? (int) $row['id'] : 0;
-            if ($selectedFlip !== null && ! isset($selectedFlip[$id])) {
-                continue;
-            }
-
-            $stripped = $redaction->redactRow($user, $columns, $visibility->stripRowUsingAllowed($row, $allowedFlip));
-
-            $line = [];
-            foreach ($columns as $column) {
-                $value = $stripped[$column->getKey()] ?? '';
-                if (is_bool($value)) {
-                    $value = $value ? 'Yes' : 'No';
-                } elseif (is_array($value)) {
-                    $value = json_encode($value);
-                }
-                $line[] = $value;
-            }
-            $rows[] = $line;
-            $written++;
-            if ($written >= self::MAX_ROWS) {
-                break;
-            }
-        }
-
-        $sheet = new class($headings, $rows) implements FromCollection, WithHeadings
+    /** The export as a spreadsheet that reads its rows one at a time, so a large one is not held in memory. */
+    public static function sheet(ExportData $data): FromGenerator&WithHeadings
+    {
+        return new class($data) implements FromGenerator, WithHeadings
         {
-            /** @var list<string> */
-            private array $headings;
-
-            /** @var list<list<mixed>> */
-            private array $rows;
-
-            /**
-             * @param  list<string>  $headings
-             * @param  list<list<mixed>>  $rows
-             */
-            public function __construct(array $headings, array $rows)
-            {
-                $this->headings = $headings;
-                $this->rows = $rows;
-            }
+            public function __construct(private readonly ExportData $data) {}
 
             /** @return list<string> */
             public function headings(): array
             {
-                return $this->headings;
+                return $this->data->headings();
             }
 
-            /** @return Collection<int, list<mixed>> */
-            public function collection(): Collection
+            public function generator(): \Generator
             {
-                return collect($this->rows);
+                return $this->data->lines();
             }
         };
-
-        return Excel::download($sheet, self::filename($definition), ExcelType::XLSX);
-    }
-
-    private static function filename(ArchitectTableDefinition $definition): string
-    {
-        $slug = preg_replace('/[^a-z0-9]+/i', '-', strtolower($definition->title ?? 'export')) ?? 'export';
-        $slug = trim($slug, '-');
-        if ($slug === '') {
-            $slug = 'export';
-        }
-
-        return $slug.'-'.CarbonImmutable::now('UTC')->format('Ymd-His').'.xlsx';
     }
 }
