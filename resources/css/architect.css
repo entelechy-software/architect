@@ -1613,3 +1613,27 @@ body.modal-open { overflow: hidden; }
 [data-theme="dark"] [data-arch-bg="warning-muted"][data-arch-bg][data-arch-bg], .dark [data-arch-bg="warning-muted"][data-arch-bg][data-arch-bg] { background-color: color-mix(in srgb, var(--arch-color-warning) 22%, var(--arch-color-surface)); }
 [data-theme="dark"] [data-arch-bg="danger-muted"][data-arch-bg][data-arch-bg], .dark [data-arch-bg="danger-muted"][data-arch-bg][data-arch-bg] { background-color: color-mix(in srgb, var(--arch-color-danger) 22%, var(--arch-color-surface)); }
 [data-theme="dark"] [data-arch-bg="info-muted"][data-arch-bg][data-arch-bg], .dark [data-arch-bg="info-muted"][data-arch-bg][data-arch-bg] { background-color: color-mix(in srgb, var(--arch-color-info) 22%, var(--arch-color-surface)); }
+
+/* Borders: style first, then width and colour, so each helper can be given alone or together. */
+[data-arch-border="solid"][data-arch-border][data-arch-border] { border-style: solid; border-width: 1px; border-color: var(--arch-color-border); }
+[data-arch-border="dashed"][data-arch-border][data-arch-border] { border-style: dashed; border-width: 1px; border-color: var(--arch-color-border); }
+[data-arch-border="dotted"][data-arch-border][data-arch-border] { border-style: dotted; border-width: 1px; border-color: var(--arch-color-border); }
+[data-arch-border="none"][data-arch-border][data-arch-border] { border-style: none; border-width: 0; }
+[data-arch-border-width="0"][data-arch-border-width][data-arch-border-width] { border-width: 0; border-style: none; }
+[data-arch-border-width="1"][data-arch-border-width][data-arch-border-width] { border-width: 1px; }
+[data-arch-border-width="2"][data-arch-border-width][data-arch-border-width] { border-width: 2px; }
+[data-arch-border-width="4"][data-arch-border-width][data-arch-border-width] { border-width: 4px; }
+[data-arch-border-width]:not([data-arch-border]):not([data-arch-border-width="0"]) { border-style: solid; }
+[data-arch-border-color="default"][data-arch-border-color][data-arch-border-color] { border-color: var(--arch-color-border); }
+[data-arch-border-color="primary"][data-arch-border-color][data-arch-border-color] { border-color: var(--arch-color-primary); }
+[data-arch-border-color="success"][data-arch-border-color][data-arch-border-color] { border-color: var(--arch-color-success); }
+[data-arch-border-color="warning"][data-arch-border-color][data-arch-border-color] { border-color: var(--arch-color-warning); }
+[data-arch-border-color="danger"][data-arch-border-color][data-arch-border-color] { border-color: var(--arch-color-danger); }
+[data-arch-border-color="info"][data-arch-border-color][data-arch-border-color] { border-color: var(--arch-color-info); }
+[data-arch-border-color="muted"][data-arch-border-color][data-arch-border-color] { border-color: var(--arch-color-text-muted); }
+[data-arch-border-color="text"][data-arch-border-color][data-arch-border-color] { border-color: var(--arch-color-text); }
+[data-arch-radius="none"][data-arch-radius][data-arch-radius] { border-radius: 0; }
+[data-arch-radius="sm"][data-arch-radius][data-arch-radius] { border-radius: var(--arch-radius-sm); }
+[data-arch-radius="md"][data-arch-radius][data-arch-radius] { border-radius: var(--arch-radius-md); }
+[data-arch-radius="lg"][data-arch-radius][data-arch-radius] { border-radius: var(--arch-radius-lg); }
+[data-arch-radius="full"][data-arch-radius][data-arch-radius] { border-radius: var(--arch-radius-full); }

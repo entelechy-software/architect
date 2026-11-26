@@ -25,13 +25,19 @@ final class StyleProps
     /**
      * Helper prop => its data attribute and the values it accepts.
      *
-     * @var array<string, array{attr: string, tokens: list<string>}>
+     * `flag` is the value a bare prop (`<x-architect::card border>`) stands for.
+     *
+     * @var array<string, array{attr: string, tokens: list<string>, flag?: string}>
      */
     private const PROPS = [
         'background' => [
             'attr' => 'data-arch-bg',
             'tokens' => ['surface', 'surface-alt', 'glass', 'primary-muted', 'success-muted', 'warning-muted', 'danger-muted', 'info-muted', 'transparent'],
         ],
+        'border' => ['attr' => 'data-arch-border', 'tokens' => ['solid', 'dashed', 'dotted', 'none'], 'flag' => 'solid'],
+        'border-color' => ['attr' => 'data-arch-border-color', 'tokens' => ['default', 'primary', 'success', 'warning', 'danger', 'info', 'muted', 'text']],
+        'border-width' => ['attr' => 'data-arch-border-width', 'tokens' => ['0', '1', '2', '4']],
+        'radius' => ['attr' => 'data-arch-radius', 'tokens' => ['none', 'sm', 'md', 'lg', 'full']],
     ];
 
     /** @var array<string, list<string>> */
@@ -85,7 +91,19 @@ final class StyleProps
     /** The token a prop value stands for, or null when it is not allowed. */
     public static function token(string $prop, mixed $value): ?string
     {
-        if (! is_string($value) || ! isset(self::PROPS[$prop])) {
+        if (! isset(self::PROPS[$prop])) {
+            return null;
+        }
+
+        if (isset(self::PROPS[$prop]['flag']) && ($value === true || $value === '')) {
+            return self::PROPS[$prop]['flag'];
+        }
+
+        if (is_int($value)) {
+            $value = (string) $value;
+        }
+
+        if (! is_string($value)) {
             return null;
         }
 
