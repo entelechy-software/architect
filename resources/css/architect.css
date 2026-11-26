@@ -1800,3 +1800,6 @@ body.modal-open { overflow: hidden; }
 [data-arch-maxh="2xl"][data-arch-maxh][data-arch-maxh] { max-height: 42rem; }
 [data-arch-maxh="3xl"][data-arch-maxh][data-arch-maxh] { max-height: 48rem; }
 [data-arch-maxh="none"][data-arch-maxh][data-arch-maxh] { max-height: none; }
+
+/* Visibility. visible="false" stops a component rendering at all; this only backs it up if it renders anyway. */
+[data-arch-hidden][data-arch-hidden][data-arch-hidden] { display: none !important; }

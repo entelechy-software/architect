@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Style helpers: `visible` (a boolean or closure) and `can` (a permission node checked by the `PermissionResolver`) on any `<x-architect::…>` component skip rendering it entirely, so hidden content never reaches the HTML. Architect sets Laravel's component resolver to do this and keeps any resolver the application already set; `Button` gained `visible` and `can` constructor parameters (`HasStyleVisibility`).
 - Style helpers: `width`, `min-width`, `max-width`, `height`, `min-height` and `max-height` (keywords, a container scale from `xs` 20rem to `5xl` 64rem, fractions of the parent) work on every `<x-architect::…>` component. A component that declares `width`/`height` itself (slide-over, popover, picture) keeps them, and a `width`/`height` that is not a token stays a plain HTML attribute.
 - Style helpers: `padding`, `padding-x`, `padding-y`, `margin`, `margin-x`, `margin-y` and `gap` (none, xs, sm, md, lg, xl from the `--arch-gap-*` scale; margins also `auto`) work on every `<x-architect::…>` component. `<x-architect::card>`'s `padding` prop keeps its boolean meaning for the body and now also takes a token.
 - Style helpers: `shadow` (none, sm, md, lg) works on every `<x-architect::…>` component. `<x-architect::card>`'s boolean `shadow` prop is now handled by the helper (`:shadow="false"` still means none, `true` keeps the default), and a focused element keeps the focus-ring halo alongside its elevation.

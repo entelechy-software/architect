@@ -121,6 +121,7 @@ use Entelechy\Architect\Stats\Livewire\DashboardEngine;
 use Entelechy\Architect\Supersearch\Livewire\SupersearchEngine;
 use Entelechy\Architect\Support\Maturity;
 use Entelechy\Architect\Support\Style\StyleComposer;
+use Entelechy\Architect\Support\Style\StyleVisibility;
 use Entelechy\Architect\Table\Http\LookupController;
 use Entelechy\Architect\Table\Livewire\Engine;
 use Entelechy\Architect\Table\Livewire\FormPanel;
@@ -438,6 +439,9 @@ class ArchitectServiceProvider extends ServiceProvider
         }
 
         View::composer($views, StyleComposer::class.'@compose');
+
+        // `visible` / `can` stop a component from rendering at all.
+        StyleVisibility::install();
     }
 
     private function registerLivewireComponents(): void

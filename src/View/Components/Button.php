@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\View\Components;
 
+use Entelechy\Architect\Support\Style\HasStyleVisibility;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -17,6 +18,8 @@ use Illuminate\View\Component;
  */
 class Button extends Component
 {
+    use HasStyleVisibility;
+
     public ?string $resolvedIcon;
 
     public ?string $resolvedTrailingIcon;
@@ -68,6 +71,8 @@ class Button extends Component
         public ?string $icon = null,
         public ?string $trailingIcon = null,
         public ?string $href = null,
+        public mixed $visible = true,
+        public ?string $can = null,
     ) {
         $this->resolvedVariant = $variant ?? ($outlined ? 'outline' : 'solid');
         $this->resolvedSize = $size === '' ? 'md' : $size;

@@ -93,6 +93,21 @@ final class StyleProps
         $attributes = $bag->getAttributes();
         $found = false;
 
+        // `visible` and `can` are decided before rendering (StyleVisibility). They are removed here so they never show
+        // up as HTML attributes; if the component is rendering anyway (an application replaced Blade's component
+        // resolver), it is hidden from view as a fallback rather than shown.
+        $gate = array_intersect_key($attributes, array_flip(array_diff(['visible', 'can'], $declared)));
+
+        if ($gate !== []) {
+            $found = true;
+            $attributes = array_diff_key($attributes, $gate);
+
+            if (! StyleVisibility::allowed($gate)) {
+                $attributes['hidden'] = 'hidden';
+                $attributes['data-arch-hidden'] = '';
+            }
+        }
+
         foreach ($bag->getAttributes() as $key => $value) {
             $prop = self::prop((string) $key);
 
