@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect;
 
+use Entelechy\Architect\Access\Roles\RoleRegistry;
 use Entelechy\Architect\Actions\ActionBuilder;
 use Entelechy\Architect\Content\ContentBuilder;
+use Entelechy\Architect\Contracts\PermissionResolver;
 use Entelechy\Architect\Elemental\ContextMenu;
 use Entelechy\Architect\Elemental\Picture;
 use Entelechy\Architect\Elemental\Popover;
@@ -24,6 +26,7 @@ use Entelechy\Architect\Panels\DashboardBuilder;
 use Entelechy\Architect\Persistence\Models\ArchitectUploads;
 use Entelechy\Architect\Stats\StatBuilder;
 use Entelechy\Architect\Supersearch\SupersearchBuilder;
+use Entelechy\Architect\Support\ArchitectUser;
 use Entelechy\Architect\Support\Theme\Themes;
 use Entelechy\Architect\Table\TableBuilder;
 use Entelechy\Architect\Toolbar\ToolbarBuilder;
@@ -425,6 +428,53 @@ final class Architect
     public static function resolveThemeUsing(\Closure $resolver): void
     {
         app(Themes::class)->resolveUsing($resolver);
+    }
+
+    /**
+     * Architect's roles: who holds which, and what they allow. See the Roles docs.
+     *
+     * Usage:
+     *   Architect::roles()->hasRole($user, 'billing-admin');
+     *   Architect::roles()->can($user, 'invoices.view');   // by roles alone
+     */
+    public static function roles(): RoleRegistry
+    {
+        return app(RoleRegistry::class);
+    }
+
+    /**
+     * Says which roles a user holds, for every check. Return a list of role names (or null for none).
+     *
+     * Usage (AppServiceProvider::boot):
+     *   Architect::resolveRolesUsing(fn (?Authenticatable $user) => $user?->team->roles->pluck('name'));
+     *
+     * @param  \Closure(?Authenticatable): mixed  $resolver
+     */
+    public static function resolveRolesUsing(\Closure $resolver): void
+    {
+        app(RoleRegistry::class)->resolveUsing($resolver);
+    }
+
+    /**
+     * Supplies role definitions from code, for roles kept in a database. Return the same shape as
+     * config('architect.roles.definitions'); a role named here replaces a config role of the same name.
+     *
+     * @param  \Closure(): array<string, mixed>  $definitions
+     */
+    public static function defineRolesUsing(\Closure $definitions): void
+    {
+        app(RoleRegistry::class)->defineUsing($definitions);
+    }
+
+    /**
+     * Whether the signed-in user may use a permission node, by whatever PermissionResolver the application uses.
+     *
+     * Usage:
+     *   if (Architect::can('invoices.export')) { ... }
+     */
+    public static function can(string $node): bool
+    {
+        return app(PermissionResolver::class)->can(ArchitectUser::current(), $node);
     }
 
     /** The name of the theme in force for this request, or null. */

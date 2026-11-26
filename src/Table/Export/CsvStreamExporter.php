@@ -9,6 +9,7 @@ use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
 use Entelechy\Architect\Table\Permissions\FieldVisibilityFilter;
 use Entelechy\Architect\Table\Permissions\RedactionFilter;
+use Entelechy\Architect\Table\Permissions\RowPolicy;
 use Entelechy\Architect\Table\QueryContext;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -64,7 +65,7 @@ final class CsvStreamExporter
         $filename = self::filename($definition);
 
         $response = new StreamedResponse(function () use (
-            $context, $dataModel, $visibility, $redaction, $columns, $allowedFlip, $selectedFlip, $user
+            $context, $dataModel, $visibility, $redaction, $columns, $allowedFlip, $selectedFlip, $user, $definition
         ): void {
             $out = fopen('php://output', 'w');
             if ($out === false) {
@@ -80,7 +81,7 @@ final class CsvStreamExporter
 
             $written = 0;
 
-            foreach (ExportRowIterator::iterate($dataModel, $context, self::MAX_ROWS) as $row) {
+            foreach (self::viewable($definition, $dataModel, $user, ExportRowIterator::iterate($dataModel, $context, self::MAX_ROWS)) as $row) {
                 $id = isset($row['id']) ? (int) $row['id'] : 0;
                 if ($selectedFlip !== null && ! isset($selectedFlip[$id])) {
                     continue;
@@ -117,6 +118,39 @@ final class CsvStreamExporter
         $response->headers->set('Pragma', 'no-cache');
 
         return $response;
+    }
+
+    /**
+     * The rows of an export the table's policy lets the user view (all of them for a table without a policy), asked in
+     * batches so a large export does not run a query per row.
+     *
+     * @param  iterable<array<string, mixed>>  $rows
+     * @return \Generator<int, array<string, mixed>>
+     */
+    private static function viewable(ArchitectTableDefinition $definition, ArchitectDataModel $dataModel, ?Authenticatable $user, iterable $rows): \Generator
+    {
+        $policy = RowPolicy::for($definition, $dataModel->modelClass());
+
+        if ($policy === null) {
+            yield from $rows;
+
+            return;
+        }
+
+        $batch = [];
+
+        foreach ($rows as $row) {
+            $batch[] = $row;
+
+            if (count($batch) >= 200) {
+                yield from $policy->apply($user, $batch)[0];
+                $batch = [];
+            }
+        }
+
+        if ($batch !== []) {
+            yield from $policy->apply($user, $batch)[0];
+        }
     }
 
     private static function filename(ArchitectTableDefinition $definition): string

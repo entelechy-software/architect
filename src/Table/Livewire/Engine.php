@@ -25,6 +25,7 @@ use Entelechy\Architect\Table\Grouping\RowGrouper;
 use Entelechy\Architect\Table\Permissions\FieldVisibilityFilter;
 use Entelechy\Architect\Table\Permissions\PermissionGate;
 use Entelechy\Architect\Table\Permissions\RedactionFilter;
+use Entelechy\Architect\Table\Permissions\RowPolicy;
 use Entelechy\Architect\Table\QueryContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -1291,6 +1292,11 @@ class Engine extends Component
             }
         }
 
+        // A row action that names a policy ability: the table's policy must allow it for this record.
+        if ($action->getAbility() !== null) {
+            app(PermissionGate::class)->assertAbilityOnRecord($user, $def, $this->dataModel(), $action->getAbility(), $id);
+        }
+
         // Visibility check: fetch the actual row to confirm it exists.
         $row = $this->dataModel()->forList(new QueryContext(
             search: '',
@@ -1542,6 +1548,7 @@ class Engine extends Component
             $context = $this->buildQueryContext();
 
             $paginator = $this->dataModel()->forList($context);
+            $policyAbilities = [];
 
             $redaction = app(RedactionFilter::class);
             $rows = array_map(
@@ -1550,6 +1557,13 @@ class Engine extends Component
                 ),
                 $paginator->items()
             );
+
+            // A table gated by a Laravel policy: leave out rows the user may not view, and note per row what they may do.
+            $rowPolicy = RowPolicy::for($def, $this->dataModel()->modelClass());
+
+            if ($rowPolicy !== null) {
+                [$rows, $policyAbilities] = $rowPolicy->apply($user, array_values($rows));
+            }
 
             // When viewing the archived set of an archivable table, every row returned
             // by the query is by definition archived. Inject the flag so the blade does
@@ -1566,6 +1580,7 @@ class Engine extends Component
             $this->dispatch('architect:unauthorized');
             $columns = [];
             $rows = [];
+            $policyAbilities = [];
             $paginator = new LengthAwarePaginator([], 0, $this->perPage, $this->page);
         } catch (\Throwable $e) {
             $this->hasError = true;
@@ -1573,6 +1588,7 @@ class Engine extends Component
             report($e);
             $columns = [];
             $rows = [];
+            $policyAbilities = [];
             $paginator = new LengthAwarePaginator([], 0, $this->perPage, $this->page);
         } finally {
             $this->isLoading = false;
@@ -1596,6 +1612,8 @@ class Engine extends Component
             'columns' => $columns,
             'rows' => $rows,
             'groupHeaders' => $groupHeaders,
+            'policyAbilities' => $policyAbilities,
+            'policyCanCreate' => $def->policy === null || app(PermissionGate::class)->policyAllows($user, $def, 'create'),
             'paginator' => $paginator,
             // Stable per-instance identifier used for offcanvas IDs,
             // localStorage keys, the Alpine state-mirror store, and

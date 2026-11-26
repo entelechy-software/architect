@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Table;
 
+use Entelechy\Architect\Access\Policies\TablePolicy;
 use Entelechy\Architect\Navigator\ArchitectNavigatorDefinition;
 use Entelechy\Architect\Stats\ArchitectStatDefinition;
 use Entelechy\Architect\Support\LiveRefresh;
@@ -195,6 +196,8 @@ final class ArchitectTableDefinition
         public readonly ?LiveRefresh $liveRefresh = null,
         /** Group rows under collapsible headers. */
         public readonly ?TableGrouping $grouping = null,
+        /** A Laravel policy the table defers to, alongside or instead of the permission nodes. */
+        public readonly ?TablePolicy $policy = null,
     ) {
         if (! in_array($formMode, ['slide-over', 'wizard', 'modal'], true)) {
             throw new \InvalidArgumentException("formMode must be 'slide-over', 'wizard', or 'modal', got '{$formMode}'");

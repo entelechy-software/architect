@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Entelechy\Architect;
 
 use Composer\InstalledVersions;
+use Entelechy\Architect\Access\Roles\RoleGate;
+use Entelechy\Architect\Access\Roles\RoleRegistry;
 use Entelechy\Architect\Actions\Livewire\ActionEngine;
 use Entelechy\Architect\Console\Commands\ArchitectDoctorCommand;
 use Entelechy\Architect\Console\Commands\ArchitectFormsAuditKeysCommand;
@@ -130,6 +132,7 @@ use Entelechy\Architect\Table\Livewire\ImportWizard;
 use Entelechy\Architect\Tenancy\NullTenantResolver;
 use Entelechy\Architect\Toolbar\Livewire\ToolbarEngine;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
@@ -144,6 +147,9 @@ class ArchitectServiceProvider extends ServiceProvider
             __DIR__.'/../config/architect.php',
             'architect'
         );
+
+        // The roles (config/architect.php `roles`) and who holds them.
+        $this->app->singleton(RoleRegistry::class);
 
         // The named themes (config/architect.php `themes`); the one in force is decided per request from the request itself.
         $this->app->singleton(Themes::class);
@@ -227,6 +233,11 @@ class ArchitectServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../lang' => $this->app->langPath('vendor/architect'),
         ], 'architect-lang');
+
+        // `architect.roles.gate`: let Laravel's Gate (`$user->can()`, `@can`) honour Architect's roles too.
+        if (config('architect.roles.gate', false)) {
+            RoleGate::register($this->app->make(GateContract::class), $this->app->make(RoleRegistry::class));
+        }
 
         // Blade directives
         Blade::directive('architectStyles', function (): string {

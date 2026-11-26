@@ -25,4 +25,13 @@ final readonly class PermissionMap
         public string $modify,
         public string $remove,
     ) {}
+
+    /**
+     * No nodes at all, for a table that is gated by a Laravel policy alone (`TableBuilder::policy()` without `permissions()`).
+     * An empty node is always satisfied; the policy still has to allow each action.
+     */
+    public static function none(): self
+    {
+        return new self('', '', '', '');
+    }
 }

@@ -10,6 +10,7 @@ use Entelechy\Architect\Support\Doctor\ControlMaturityAuditor;
 use Entelechy\Architect\Support\Doctor\DefinitionInterfaceAuditor;
 use Entelechy\Architect\Support\Doctor\DocMaturityAuditor;
 use Entelechy\Architect\Support\Doctor\FocusRingAuditor;
+use Entelechy\Architect\Support\Doctor\RoleAuditor;
 use Entelechy\Architect\Support\Doctor\StubbedFeatureAuditor;
 use Entelechy\Architect\Support\Doctor\TenantScopeAuditor;
 use Entelechy\Architect\Support\Doctor\ThemeAuditor;
@@ -79,8 +80,13 @@ class ArchitectDoctorCommand extends Command
             (new ThemeAuditor)->findings(),
         );
 
+        $rolesClean = $this->report(
+            'Roles (architect.roles must be valid and, if defined, in force)',
+            (new RoleAuditor)->findings(),
+        );
+
         $clean = $controlsClean && $actionsClean && $definitionInterfacesClean && $tenantScopeClean
-            && $stubbedFeaturesClean && $docMaturityClean && $focusRingClean && $themesClean;
+            && $stubbedFeaturesClean && $docMaturityClean && $focusRingClean && $themesClean && $rolesClean;
 
         $this->newLine();
 

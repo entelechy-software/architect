@@ -27,6 +27,8 @@ final class RowAction
 
     private string $key;
 
+    private ?string $ability = null;
+
     private string $label;
 
     private ?string $icon = null;
@@ -104,6 +106,27 @@ final class RowAction
     /**
      * Confirmation prompt shown before executing the action.
      */
+    /**
+     * Asks the table's Laravel policy about a record before showing or running this action: `->ability('approve')` calls
+     * `$policy->approve($user, $record)`. Needs TableBuilder::policy(); without one it is ignored.
+     */
+    public function ability(?string $ability): self
+    {
+        if ($ability !== null && preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $ability) !== 1) {
+            throw new \InvalidArgumentException("RowAction::ability() takes a policy method name, '{$ability}' given.");
+        }
+
+        $clone = clone $this;
+        $clone->ability = $ability;
+
+        return $clone;
+    }
+
+    public function getAbility(): ?string
+    {
+        return $this->ability;
+    }
+
     public function confirm(string $message): self
     {
         $clone = clone $this;

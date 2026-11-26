@@ -24,8 +24,54 @@ return [
 
     'auth_guard' => env('ARCHITECT_AUTH_GUARD', 'web'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Permissions
+    |--------------------------------------------------------------------------
+    | `resolver` answers "may this user do <node>?" for every builder. Built in:
+    |
+    |   AllowAllPermissionResolver  (default) everything is allowed
+    |   RolePermissionResolver      answers from the `roles` below
+    |   GatePermissionResolver      asks Laravel's Gate (Gate::define(), Spatie, ...)
+    |
+    | or your own PermissionResolver. `inner` is what RolePermissionResolver asks
+    | while no roles are defined and for per-record questions (default
+    | AllowAllPermissionResolver; GatePermissionResolver lets your policies decide
+    | per record).
+    |
+    */
     'permissions' => [
         'resolver' => AllowAllPermissionResolver::class,
+        'inner' => null,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Roles
+    |--------------------------------------------------------------------------
+    | Named bundles of permission nodes. `invoices.*` covers every node that
+    | starts `invoices.`, `*` covers all, and a pattern with a leading `!` denies
+    | (a denial beats any grant). A role can inherit others. Who holds a role comes
+    | from Architect::resolveRolesUsing(), the user implementing HasRoles, a
+    | Spatie-style getRoleNames(), or a `roles` / `role` attribute on the user.
+    |
+    |   'definitions' => [
+    |       'support-agent' => ['permissions' => ['tickets.*', 'members.view']],
+    |       'billing-admin' => [
+    |           'label'       => 'Billing Admin',
+    |           'permissions' => ['invoices.*', '!invoices.delete'],
+    |           'inherits'    => ['support-agent'],
+    |       ],
+    |   ],
+    |
+    | They take effect once `permissions.resolver` is RolePermissionResolver.
+    | `gate` also makes Laravel's own Gate (`$user->can()`, `@can`) honour them.
+    | Problems are listed by `php artisan architect:doctor`.
+    |
+    */
+    'roles' => [
+        'definitions' => [],
+        'gate' => false,
     ],
 
     'lookup_route' => 'architect.lookup',

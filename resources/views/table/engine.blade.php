@@ -161,7 +161,7 @@
             <div class="flex flex-wrap gap-2 items-center">
 
                 {{-- Create button (Layer 2 gate is enforced by FormPanel) --}}
-                @if ($definition->creatable)
+                @if ($definition->creatable && $policyCanCreate)
                     @if ($definition->customCreateForm)
                         @php
                             $customCreate = $definition->customCreateForm;
@@ -1294,6 +1294,9 @@
                                 @foreach ($definition->rowActions as $rowAction)
                                     @php
                                         $canUseAction = $rowAction->getPermission() === null || app(\Entelechy\Architect\Contracts\PermissionResolver::class)->can(auth()->user(), $rowAction->getPermission());
+                                        if ($rowAction->getAbility() !== null) {
+                                            $canUseAction = $canUseAction && ($policyAbilities[(int) ($row['id'] ?? 0)][$rowAction->getAbility()] ?? true);
+                                        }
                                         $isVisible = $rowAction->isVisibleFor($row);
                                           $rowActionIcon = $rowAction->getIcon();
                                           $rowActionUsesLegacyIcon = is_string($rowActionIcon)
@@ -1442,7 +1445,7 @@
                                 @foreach ($definition->customRowActions as $customRowAction)
                                     @php
                                         $customRowActionNode = $customRowAction->permissionNode() ?? $definition->permissions->modify;
-                                        $canUseCustomRowAction = app(\Entelechy\Architect\Contracts\PermissionResolver::class)->can(auth()->user(), $customRowActionNode);
+                                        $canUseCustomRowAction = app(\Entelechy\Architect\Table\Permissions\PermissionGate::class)->userCan(auth()->user(), $customRowActionNode);
                                         $customRowActionIsVisible = $customRowAction->isVisibleFor($row);
                                         $customRowActionIcon = $customRowAction->icon();
                                         $customRowActionUsesLegacyIcon = is_string($customRowActionIcon)
@@ -1492,7 +1495,7 @@
                             @endif
 
                             {{-- Standard Edit Button --}}
-                            @if (! $rowIsArchived && $definition->modifiable)
+                            @if (! $rowIsArchived && $definition->modifiable && ($policyAbilities[(int) ($row['id'] ?? 0)]['update'] ?? true))
                                 @if ($definition->customModifyForm)
                                     @php
                                         $customModify = $definition->customModifyForm;
@@ -1576,7 +1579,7 @@
                             @endif
 
                             {{-- Archive / Unarchive Buttons --}}
-                            @if ($definition->archivable)
+                            @if ($definition->archivable && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
                                 @if ($rowIsArchived && $definition->allowUnarchive)
                                     <x-architect::button
                                         size="sm"
@@ -1600,7 +1603,7 @@
                             @endif
 
                             {{-- Delete Button: active records (requires deletable()) --}}
-                            @if (! $rowIsArchived && $definition->deletable)
+                            @if (! $rowIsArchived && $definition->deletable && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
                                 <x-architect::button
                                     size="sm"
                                     outlined
@@ -1612,7 +1615,7 @@
                             @endif
 
                             {{-- Delete Button: archived records (requires allowDelete on archivable()) --}}
-                            @if ($rowIsArchived && $definition->archivable && $definition->allowDelete)
+                            @if ($rowIsArchived && $definition->archivable && $definition->allowDelete && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
                                 <x-architect::button
                                     size="sm"
                                     outlined

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Table;
 
 use Closure;
+use Entelechy\Architect\Access\Policies\TablePolicy;
 use Entelechy\Architect\Breadcrumbs\BreadcrumbTrail;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
@@ -70,6 +71,8 @@ final class TableBuilder
     private ?string $dataModelClass = null;
 
     private ?PermissionMap $permissions = null;
+
+    private ?TablePolicy $policy = null;
 
     /** Whether the New button / create flow is enabled. Defaults to on. */
     private bool $creatable = true;
@@ -337,6 +340,25 @@ final class TableBuilder
     {
         $clone = clone $this;
         $clone->dataModelClass = $class;
+
+        return $clone;
+    }
+
+    /**
+     * Defers to a Laravel policy (`viewAny`, `create`, `view`, `update`, `delete`, `restore`), per record, alongside the
+     * permission nodes if you also call permissions(), or on its own. Pass the policy class, or nothing to use the policy
+     * Laravel resolves for the model. See the Policies docs for which method guards what.
+     *
+     * @param  class-string|null  $policy
+     */
+    public function policy(?string $policy = null): self
+    {
+        if ($policy !== null && ! class_exists($policy)) {
+            throw new \InvalidArgumentException("TableBuilder::policy(): class '{$policy}' does not exist.");
+        }
+
+        $clone = clone $this;
+        $clone->policy = new TablePolicy($policy);
 
         return $clone;
     }
@@ -1326,8 +1348,8 @@ final class TableBuilder
             throw new \LogicException('TableBuilder: model() is required');
         }
 
-        if ($this->permissions === null) {
-            throw new \LogicException('TableBuilder: permissions() is required');
+        if ($this->permissions === null && $this->policy === null) {
+            throw new \LogicException('TableBuilder: permissions() or policy() is required');
         }
 
         if ($this->grouping !== null && is_string($this->grouping->by) && ! str_contains($this->grouping->by, '.')) {
@@ -1362,8 +1384,7 @@ final class TableBuilder
 
         /** @var class-string<ArchitectDataModel> $dataModelClass */
         $dataModelClass = $this->dataModelClass;
-        /** @var PermissionMap $permissions */
-        $permissions = $this->permissions;
+        $permissions = $this->permissions ?? PermissionMap::none();
 
         // Collect filters from columns (inline) and merge with standalone filters
         $allFilters = $this->filters;
@@ -1506,6 +1527,7 @@ final class TableBuilder
             rowContextMenu: $this->rowContextMenu,
             liveRefresh: $this->liveRefresh,
             grouping: $this->grouping,
+            policy: $this->policy,
         );
     }
 
