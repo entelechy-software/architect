@@ -11,6 +11,7 @@ use Entelechy\Architect\Elemental\Popover;
 use Entelechy\Architect\Forms\ControlRegistry;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\WizardBuilder;
+use Entelechy\Architect\Interactive\Sortable\SortableBuilder;
 use Entelechy\Architect\Navigator\NavigatorBuilder;
 use Entelechy\Architect\Notifications\NotificationBuilder;
 use Entelechy\Architect\Notifications\ProgressBuilder;
@@ -20,6 +21,7 @@ use Entelechy\Architect\Stats\StatBuilder;
 use Entelechy\Architect\Supersearch\SupersearchBuilder;
 use Entelechy\Architect\Table\TableBuilder;
 use Entelechy\Architect\Toolbar\ToolbarBuilder;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Unified entry point for the Architect framework.
@@ -316,6 +318,20 @@ final class Architect
     public static function progress(string $key): ProgressBuilder
     {
         return ProgressBuilder::make($key);
+    }
+
+    /**
+     * A list of records the user reorders by dragging, with the order saved to the record's own column.
+     *
+     * Usage:
+     *   {{ Architect::sortable(Category::class)->orderColumn('sort_order')->label('name')
+     *       ->scoped(fn ($query) => $query->where('parent_id', $parentId)) }}
+     *
+     * @param  class-string<Model>  $model
+     */
+    public static function sortable(string $model): SortableBuilder
+    {
+        return SortableBuilder::make($model);
     }
 
     /**

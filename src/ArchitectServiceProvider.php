@@ -99,6 +99,7 @@ use Entelechy\Architect\Forms\Fields\YesNoUnknownField;
 use Entelechy\Architect\Forms\FormKeyRegistry;
 use Entelechy\Architect\Forms\Livewire\FormEngine;
 use Entelechy\Architect\Forms\Livewire\WizardEngine;
+use Entelechy\Architect\Interactive\Livewire\SortableList;
 use Entelechy\Architect\Navigator\Livewire\ModuleTabsManager;
 use Entelechy\Architect\Navigator\Livewire\SpaTabsEngine;
 use Entelechy\Architect\Notifications\Livewire\AlertBannerManager;
@@ -515,6 +516,11 @@ class ArchitectServiceProvider extends ServiceProvider
         Livewire::component(
             'architect-announcement-banner',
             AnnouncementBanner::class,
+        );
+
+        Livewire::component(
+            'architect-sortable',
+            SortableList::class,
         );
     }
 

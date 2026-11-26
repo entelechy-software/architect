@@ -24,6 +24,7 @@ import { registerArchitectPopover }     from './components/architectPopover.js';
 import { registerArchitectProgress }    from './components/architectProgress.js';
 import { registerArchitectScrollspy }   from './components/architectScrollspy.js';
 import { registerArchitectPicture }     from './components/architectPicture.js';
+import { registerArchitectSortable }    from './components/architectSortable.js';
 
 export function registerArchitectComponents(Alpine) {
     registerArchitectToolbar(Alpine);
@@ -39,6 +40,7 @@ export function registerArchitectComponents(Alpine) {
     registerArchitectProgress(Alpine);
     registerArchitectScrollspy(Alpine);
     registerArchitectPicture(Alpine);
+    registerArchitectSortable(Alpine);
 }
 
 // Expose flatpickr globally so blade views can call flatpickr(...) directly.
