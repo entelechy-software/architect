@@ -1338,6 +1338,39 @@
 .arch-group-summary { margin-left: auto; font-weight: var(--arch-font-weight-medium); color: var(--arch-color-text-muted); }
 @media (prefers-reduced-motion: reduce) { .arch-group-chevron { transition: none; } }
 
+/* Explorer */
+.arch-explorer { display: flex; flex-direction: column; gap: 0.75rem; color: var(--arch-color-text); }
+.arch-explorer__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.arch-explorer__title { flex: 1 1 auto; font-size: var(--arch-font-size-lg, 1.125rem); font-weight: var(--arch-font-weight-semibold); }
+.arch-explorer__modes, .arch-explorer__actions { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; }
+.arch-explorer__controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0.75rem; }
+.arch-explorer__panel { margin: 0; min-width: 0; padding: 0.5rem 0.75rem 0.75rem; border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); background: var(--arch-color-surface); }
+.arch-explorer__panel > legend { padding: 0 0.375rem; font-size: var(--arch-font-size-xs); font-weight: var(--arch-font-weight-semibold); text-transform: uppercase; letter-spacing: 0.05em; color: var(--arch-color-text-muted); }
+.arch-explorer__checks { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.arch-explorer__check { display: inline-flex; align-items: center; gap: 0.375rem; font-size: var(--arch-font-size-sm, 0.875rem); cursor: pointer; }
+.arch-explorer__row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; margin-bottom: 0.5rem; }
+.arch-explorer__field { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
+.arch-explorer__field .arch-select, .arch-explorer__field .arch-input { min-width: 7rem; max-width: 14rem; }
+.arch-explorer__error { margin: 0 0 0.5rem; font-size: var(--arch-font-size-xs); color: var(--arch-color-danger); }
+.arch-explorer__chips { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
+.arch-explorer__chip { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0.25rem 0.125rem 0.625rem; font-size: var(--arch-font-size-xs); border-radius: var(--arch-radius-full); background: var(--arch-color-primary-muted); border: 1px solid var(--arch-color-border); }
+.arch-explorer__chip button { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border: 0; border-radius: 9999px; background: transparent; color: inherit; cursor: pointer; }
+.arch-explorer__chip button:hover { background: var(--arch-color-border); }
+.arch-explorer__status { font-size: var(--arch-font-size-sm, 0.875rem); color: var(--arch-color-text-muted); }
+.arch-explorer__status.is-loading { opacity: 0.6; }
+.arch-explorer__notice { margin-left: 0.5rem; padding: 0.125rem 0.5rem; border-radius: var(--arch-radius-md); background: var(--arch-color-warning-muted); color: #92400e; }
+.arch-explorer__denied { padding: 1rem; border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); background: var(--arch-color-surface-alt); }
+.arch-explorer__scroll { overflow: auto; max-height: 32rem; border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); }
+.arch-explorer__table { width: 100%; border-collapse: collapse; font-size: var(--arch-font-size-sm, 0.875rem); }
+.arch-explorer__table th, .arch-explorer__table td { padding: 0.375rem 0.75rem; text-align: left; border-bottom: 1px solid var(--arch-color-border); white-space: nowrap; max-width: 24rem; overflow: hidden; text-overflow: ellipsis; }
+.arch-explorer__table thead th { position: sticky; top: 0; background: var(--arch-color-surface-alt); font-weight: var(--arch-font-weight-semibold); z-index: 1; }
+.arch-explorer__table .is-numeric { text-align: right; font-variant-numeric: tabular-nums; }
+.arch-explorer__table tfoot td { font-weight: var(--arch-font-weight-semibold); background: var(--arch-color-surface-alt); border-top: 2px solid var(--arch-color-border); }
+.arch-explorer__sort { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.arch-explorer__sort .fa-sort { opacity: 0.35; }
+.arch-explorer__pager { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; font-size: var(--arch-font-size-sm, 0.875rem); }
+[data-theme="dark"] .arch-explorer__notice, .dark .arch-explorer__notice { color: #fcd34d; background: rgba(217, 119, 6, 0.2); }
+
 /* Picture */
 .arch-picture__img { max-width: 100%; height: auto; }
 .arch-picture__img[data-picture-state="error"] { opacity: 0.6; }

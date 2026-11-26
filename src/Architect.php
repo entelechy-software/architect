@@ -12,6 +12,7 @@ use Entelechy\Architect\Elemental\Popover;
 use Entelechy\Architect\Forms\ControlRegistry;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\WizardBuilder;
+use Entelechy\Architect\Insight\Explorer\ExplorerBuilder;
 use Entelechy\Architect\Interactive\Calendar\CalendarBuilder;
 use Entelechy\Architect\Interactive\Kanban\KanbanBuilder;
 use Entelechy\Architect\Interactive\Sortable\SortableBuilder;
@@ -378,6 +379,25 @@ final class Architect
     public static function calendar(string $model): CalendarBuilder
     {
         return CalendarBuilder::make($model);
+    }
+
+    /**
+     * A query builder for people with the right permission: they pick columns, filters, a sort and an optional summary,
+     * inside the limits the developer sets.
+     *
+     * Usage:
+     *   {{ Architect::explorer(Order::class)
+     *       ->allowColumns(['id', 'status', 'total', 'customer.name' => 'Customer'])
+     *       ->allowFilters(['status', 'total'])
+     *       ->allowAggregates(['count', 'sum'])
+     *       ->maxRows(5000)
+     *       ->permission('reports.explore') }}
+     *
+     * @param  class-string<Model>  $model
+     */
+    public static function explorer(string $model): ExplorerBuilder
+    {
+        return ExplorerBuilder::make($model);
     }
 
     /**

@@ -99,6 +99,7 @@ use Entelechy\Architect\Forms\Fields\YesNoUnknownField;
 use Entelechy\Architect\Forms\FormKeyRegistry;
 use Entelechy\Architect\Forms\Livewire\FormEngine;
 use Entelechy\Architect\Forms\Livewire\WizardEngine;
+use Entelechy\Architect\Insight\Livewire\ExplorerView;
 use Entelechy\Architect\Interactive\Livewire\CalendarView;
 use Entelechy\Architect\Interactive\Livewire\KanbanBoard;
 use Entelechy\Architect\Interactive\Livewire\SortableList;
@@ -539,6 +540,11 @@ class ArchitectServiceProvider extends ServiceProvider
         Livewire::component(
             'architect-calendar',
             CalendarView::class,
+        );
+
+        Livewire::component(
+            'architect-explorer',
+            ExplorerView::class,
         );
     }
 
