@@ -9,6 +9,7 @@ use Entelechy\Architect\Support\Doctor\ActionWiringAuditor;
 use Entelechy\Architect\Support\Doctor\ControlMaturityAuditor;
 use Entelechy\Architect\Support\Doctor\DefinitionInterfaceAuditor;
 use Entelechy\Architect\Support\Doctor\DocMaturityAuditor;
+use Entelechy\Architect\Support\Doctor\FocusRingAuditor;
 use Entelechy\Architect\Support\Doctor\StubbedFeatureAuditor;
 use Entelechy\Architect\Support\Doctor\TenantScopeAuditor;
 use Illuminate\Console\Command;
@@ -67,8 +68,13 @@ class ArchitectDoctorCommand extends Command
             (new DocMaturityAuditor($this->laravel->make(ControlRegistry::class)))->findings(),
         );
 
+        $focusRingClean = $this->report(
+            'Focus ring config (architect.focus_ring values must be valid)',
+            (new FocusRingAuditor)->findings(),
+        );
+
         $clean = $controlsClean && $actionsClean && $definitionInterfacesClean && $tenantScopeClean
-            && $stubbedFeaturesClean && $docMaturityClean;
+            && $stubbedFeaturesClean && $docMaturityClean && $focusRingClean;
 
         $this->newLine();
 

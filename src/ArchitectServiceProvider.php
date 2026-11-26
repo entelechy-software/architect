@@ -221,7 +221,8 @@ class ArchitectServiceProvider extends ServiceProvider
             // Use a root-relative URL so assets always load from the current origin/port.
             $url = '/vendor/architect/architect.css?v='.$v;
 
-            return "<link rel=\"stylesheet\" href=\"{$url}\">";
+            // The second part carries the app's focus_ring config overrides (empty when there are none).
+            return "<link rel=\"stylesheet\" href=\"{$url}\"><?php echo \\Entelechy\\Architect\\Support\\FocusRing::styleTag(); ?>";
         });
 
         Blade::directive('architectScripts', function (): string {

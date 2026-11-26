@@ -69,6 +69,31 @@ return [
     */
     'animations' => true,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Focus ring
+    |--------------------------------------------------------------------------
+    | Every interactive Architect element shows a keyboard focus ring (see the
+    | Focus Ring docs). The defaults meet WCAG 2.2 non-text contrast and follow
+    | the OS "increase contrast" and forced-colours settings; override them here.
+    |
+    |   color          A CSS colour, or ['light' => '#…', 'dark' => '#…'].
+    |   width          Thickness in pixels (1–8).
+    |   offset         Gap between element and ring in pixels (-8–8; negative draws inside).
+    |   high_contrast  'auto' follows the OS preference; 'always' uses the strong
+    |                  black/white ring for everyone.
+    |
+    | Applied by @architectStyles. Invalid values are ignored and reported by
+    | `php artisan architect:doctor`.
+    |
+    */
+    'focus_ring' => [
+        'color' => null,
+        'width' => null,
+        'offset' => null,
+        'high_contrast' => 'auto',
+    ],
+
     'features' => [
         'tables' => true,
         'navigator' => true,
