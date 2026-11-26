@@ -1237,6 +1237,23 @@
 .arch-kanban__card--ghost { opacity: 0.45; background: var(--arch-color-primary-muted); }
 .arch-kanban__card--drag { box-shadow: var(--arch-shadow-md, 0 6px 16px rgba(0, 0, 0, 0.18)); }
 
+/* Treeview */
+.arch-treeview__controls { display: flex; gap: 0.25rem; @apply mb-2; }
+.arch-treeview__list { list-style: none; margin: 0; padding: 0; }
+.arch-treeview__item { outline-offset: -2px; }
+.arch-treeview__item[hidden] { display: none; }
+.arch-treeview__row { display: flex; align-items: center; gap: 0.375rem; border-radius: var(--arch-radius-sm); padding: 0.25rem 0.5rem 0.25rem calc(var(--arch-tree-depth, 0) * 1.25rem + 0.25rem); font-size: var(--arch-font-size-sm); cursor: pointer; }
+.arch-treeview__row:hover { background: var(--arch-color-surface-alt); }
+.arch-treeview__item[aria-selected="true"] > .arch-treeview__row { background: var(--arch-color-primary-muted); color: var(--arch-color-primary); font-weight: var(--arch-font-weight-medium); }
+.arch-treeview__toggle, .arch-treeview__spacer { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; flex: none; color: var(--arch-color-text-muted); font-size: 0.65rem; }
+.arch-treeview__toggle i { transition: transform 120ms ease; }
+.arch-treeview__item[aria-expanded="true"] > .arch-treeview__row .arch-treeview__toggle i { transform: rotate(90deg); }
+.arch-treeview__icon { color: var(--arch-color-text-muted); }
+.arch-treeview__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arch-treeview__badge { margin-left: auto; font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); background: var(--arch-color-surface-alt); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-full); padding: 0 0.4rem; }
+.arch-treeview__empty { margin: 0; font-size: var(--arch-font-size-sm); color: var(--arch-color-text-muted); }
+@media (prefers-reduced-motion: reduce) { .arch-treeview__toggle i { transition: none; } }
+
 /* Picture */
 .arch-picture__img { max-width: 100%; height: auto; }
 .arch-picture__img[data-picture-state="error"] { opacity: 0.6; }

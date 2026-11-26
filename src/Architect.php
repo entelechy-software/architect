@@ -13,6 +13,7 @@ use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\WizardBuilder;
 use Entelechy\Architect\Interactive\Kanban\KanbanBuilder;
 use Entelechy\Architect\Interactive\Sortable\SortableBuilder;
+use Entelechy\Architect\Interactive\Treeview\TreeviewBuilder;
 use Entelechy\Architect\Navigator\NavigatorBuilder;
 use Entelechy\Architect\Notifications\NotificationBuilder;
 use Entelechy\Architect\Notifications\ProgressBuilder;
@@ -347,6 +348,20 @@ final class Architect
     public static function kanban(string $model): KanbanBuilder
     {
         return KanbanBuilder::make($model);
+    }
+
+    /**
+     * A browsable tree of records that point at their parent through a self-referencing column.
+     *
+     * Usage:
+     *   {{ Architect::treeview(Category::class)->parentColumn('parent_id')->label('name')
+     *       ->onSelect(fn ($category) => redirect()->route('categories.show', $category)) }}
+     *
+     * @param  class-string<Model>  $model
+     */
+    public static function treeview(string $model): TreeviewBuilder
+    {
+        return TreeviewBuilder::make($model);
     }
 
     /**

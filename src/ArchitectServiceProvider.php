@@ -101,6 +101,7 @@ use Entelechy\Architect\Forms\Livewire\FormEngine;
 use Entelechy\Architect\Forms\Livewire\WizardEngine;
 use Entelechy\Architect\Interactive\Livewire\KanbanBoard;
 use Entelechy\Architect\Interactive\Livewire\SortableList;
+use Entelechy\Architect\Interactive\Livewire\TreeView;
 use Entelechy\Architect\Navigator\Livewire\ModuleTabsManager;
 use Entelechy\Architect\Navigator\Livewire\SpaTabsEngine;
 use Entelechy\Architect\Notifications\Livewire\AlertBannerManager;
@@ -527,6 +528,11 @@ class ArchitectServiceProvider extends ServiceProvider
         Livewire::component(
             'architect-kanban',
             KanbanBoard::class,
+        );
+
+        Livewire::component(
+            'architect-treeview',
+            TreeView::class,
         );
     }
 

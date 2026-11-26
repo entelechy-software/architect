@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Entelechy\Architect\Elemental\Picture picture(string $src)
  * @method static \Entelechy\Architect\Interactive\Kanban\KanbanBuilder kanban(string $model)
  * @method static \Entelechy\Architect\Interactive\Sortable\SortableBuilder sortable(string $model)
+ * @method static \Entelechy\Architect\Interactive\Treeview\TreeviewBuilder treeview(string $model)
  * @method static \Entelechy\Architect\Elemental\Popover popover(string $name)
  * @method static \Entelechy\Architect\Notifications\ProgressBuilder progress(string $key)
  *
