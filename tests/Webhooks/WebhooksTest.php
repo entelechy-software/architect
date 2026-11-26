@@ -769,6 +769,14 @@ final class WebhooksTest extends AccessTestCase
         $orders->assertSeeHtml('data-delivery-id');
     }
 
+    public function test_the_log_can_refresh_itself(): void
+    {
+        $this->actingAs($this->user(['name' => 'Ops', 'role' => 'ops']));
+
+        $this->assertStringContainsString('wire:poll.3s', Livewire::test(WebhookDeliveries::class, ['poll' => 3])->html());
+        $this->assertStringNotContainsString('wire:poll', Livewire::test(WebhookDeliveries::class)->html());
+    }
+
     public function test_the_log_says_when_there_is_nothing(): void
     {
         $this->actingAs($this->user(['name' => 'Ops', 'role' => 'ops']));

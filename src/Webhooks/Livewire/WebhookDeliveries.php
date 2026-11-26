@@ -37,10 +37,14 @@ class WebhookDeliveries extends Component
 
     public int $limit = 15;
 
-    public function mount(?string $endpoint = null, ?string $resource = null): void
+    /** Seconds between refreshes, for a log left open while webhooks are being sent (null: no refresh). */
+    public ?int $poll = null;
+
+    public function mount(?string $endpoint = null, ?string $resource = null, ?int $poll = null): void
     {
         $this->endpoint = $endpoint;
         $this->resource = $resource;
+        $this->poll = $poll !== null && $poll > 0 ? $poll : null;
         $this->authorise();
     }
 

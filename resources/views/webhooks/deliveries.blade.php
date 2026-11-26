@@ -1,7 +1,7 @@
 @php
     $colors = ['delivered' => 'success', 'failed' => 'danger', 'pending' => 'warning'];
 @endphp
-<div class="arch-webhooks" data-arch-webhooks>
+<div class="arch-webhooks" data-arch-webhooks @if ($poll) wire:poll.{{ $poll }}s @endif>
     @if ($message)
         <div class="arch-alert arch-alert-success" role="status" data-webhooks-message>{{ $message }}</div>
     @endif
