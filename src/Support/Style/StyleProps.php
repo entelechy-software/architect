@@ -25,15 +25,23 @@ final class StyleProps
     /** The spacing scale: the `--arch-gap-*` tokens, plus none. */
     private const SPACE = ['none', 'xs', 'sm', 'md', 'lg', 'xl'];
 
+    /** Widths: keywords, the container scale (20rem to 64rem, plus prose) and fractions of the parent. */
+    private const WIDTHS = ['auto', 'full', 'fit', 'min', 'max', 'screen', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', 'prose', '1/2', '1/3', '2/3', '1/4', '3/4'];
+
+    /** Heights: keywords and the first part of the same scale. */
+    private const HEIGHTS = ['auto', 'full', 'fit', 'min', 'max', 'screen', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'];
+
     private const SPACE_AUTO = ['none', 'xs', 'sm', 'md', 'lg', 'xl', 'auto'];
 
     /**
      * Helper prop => its data attribute and the values it accepts.
      *
      * `flag` is the value a bare prop (`<x-architect::card border>`) stands for. `bool` maps true/false (and the strings
-     * 'true'/'false') to a value; an empty one means "leave the component's own default".
+     * 'true'/'false') to a value; an empty one means "leave the component's own default". `native` marks a prop that is
+     * also a real HTML attribute (`width`, `height`): a value that is not one of the tokens is left on the element as the
+     * attribute it always was, instead of being rejected.
      *
-     * @var array<string, array{attr: string, tokens: list<string>, flag?: string, bool?: array{true: string, false: string}}>
+     * @var array<string, array{attr: string, tokens: list<string>, flag?: string, bool?: array{true: string, false: string}, native?: true}>
      */
     private const PROPS = [
         'background' => [
@@ -51,6 +59,12 @@ final class StyleProps
         'margin-x' => ['attr' => 'data-arch-mx', 'tokens' => self::SPACE_AUTO],
         'margin-y' => ['attr' => 'data-arch-my', 'tokens' => self::SPACE_AUTO],
         'gap' => ['attr' => 'data-arch-gap', 'tokens' => self::SPACE],
+        'width' => ['attr' => 'data-arch-w', 'tokens' => self::WIDTHS, 'native' => true],
+        'min-width' => ['attr' => 'data-arch-minw', 'tokens' => self::WIDTHS],
+        'max-width' => ['attr' => 'data-arch-maxw', 'tokens' => [...self::WIDTHS, 'none']],
+        'height' => ['attr' => 'data-arch-h', 'tokens' => self::HEIGHTS, 'native' => true],
+        'min-height' => ['attr' => 'data-arch-minh', 'tokens' => self::HEIGHTS],
+        'max-height' => ['attr' => 'data-arch-maxh', 'tokens' => [...self::HEIGHTS, 'none']],
         'shadow' => ['attr' => 'data-arch-shadow', 'tokens' => ['none', 'sm', 'md', 'lg'], 'bool' => ['true' => '', 'false' => 'none']],
     ];
 
@@ -86,9 +100,14 @@ final class StyleProps
                 continue;
             }
 
+            $token = self::token($prop, $value);
+
+            if ($token === null && isset(self::PROPS[$prop]['native'])) {
+                continue;
+            }
+
             $found = true;
             unset($attributes[$key]);
-            $token = self::token($prop, $value);
 
             if ($token === null) {
                 self::reject($prop, $value);

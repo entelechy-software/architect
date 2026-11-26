@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Style helpers: `width`, `min-width`, `max-width`, `height`, `min-height` and `max-height` (keywords, a container scale from `xs` 20rem to `5xl` 64rem, fractions of the parent) work on every `<x-architect::…>` component. A component that declares `width`/`height` itself (slide-over, popover, picture) keeps them, and a `width`/`height` that is not a token stays a plain HTML attribute.
 - Style helpers: `padding`, `padding-x`, `padding-y`, `margin`, `margin-x`, `margin-y` and `gap` (none, xs, sm, md, lg, xl from the `--arch-gap-*` scale; margins also `auto`) work on every `<x-architect::…>` component. `<x-architect::card>`'s `padding` prop keeps its boolean meaning for the body and now also takes a token.
 - Style helpers: `shadow` (none, sm, md, lg) works on every `<x-architect::…>` component. `<x-architect::card>`'s boolean `shadow` prop is now handled by the helper (`:shadow="false"` still means none, `true` keeps the default), and a focused element keeps the focus-ring halo alongside its elevation.
 - Style helpers: `border` (solid, dashed, dotted, none; a bare `border` is solid), `border-width` (0, 1, 2, 4), `border-color` (default, the semantic colours, muted, text) and `radius` (none, sm, md, lg, full) work on every `<x-architect::…>` component, for one-off overrides of the global border tokens.
