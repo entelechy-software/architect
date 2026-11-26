@@ -411,6 +411,19 @@ final class QueuedExportsTest extends AccessTestCase
         $this->assertSame(route('architect.exports.download', $export->id), $progress->action_url);
     }
 
+    public function test_on_the_sync_queue_the_finished_progress_is_not_overwritten_by_the_start(): void
+    {
+        config(['queue.default' => 'sync']);
+
+        $export = $this->queue()->queue(QueueTable::class, QueueTable::definition(), 'csv', $this->context(), null, $this->user)->fresh();
+        $progress = ArchitectProgress::query()->where('key', 'export-'.$export->id)->get();
+
+        $this->assertSame(QueuedExport::COMPLETED, $export->status);
+        $this->assertCount(1, $progress);
+        $this->assertSame(ArchitectProgress::COMPLETED, $progress->first()->status);
+        $this->assertSame(route('architect.exports.download', $export->id), $progress->first()->action_url);
+    }
+
     public function test_a_failure_is_reported_as_progress_too(): void
     {
         Queue::fake();

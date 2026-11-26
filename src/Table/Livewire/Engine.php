@@ -1841,8 +1841,9 @@ class Engine extends Component
         $progressKey = 'bulk-'.Str::uuid();
         $job = new RunQueuedBulkAction($this->definitionClass, $key, $ids, $reason !== null && $reason !== '' ? $reason : null, $manager->capture($user)->toArray(), $progressKey, $def->bulkQueue->chunk);
         $manager->route($job, $def->bulkQueue->connection, $def->bulkQueue->queue);
-        dispatch($job);
+        // Reported before the dispatch: on the sync queue the job has finished when dispatch returns.
         QueueProgress::report($progressKey, $user, fn ($p) => $p->label($action->getLabel().': '.($def->title ?? 'records'))->indeterminate());
+        dispatch($job);
 
         return ['success' => true, 'message' => count($ids).' records are being processed in the background. You will see how it is going in your notifications.'];
     }

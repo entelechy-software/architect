@@ -714,8 +714,9 @@ class ImportWizard extends Component
         $progressKey = 'import-'.md5($this->definitionClass).'-'.Str::ulid();
         $job = new RunQueuedImport($this->definitionClass, $disk, $path, $filename, $this->skipDuplicates, $manager->capture($user)->toArray(), $progressKey);
         $manager->route($job, $queue->connection, $queue->queue);
-        dispatch($job);
+        // Reported before the dispatch: on the sync queue the job has finished when dispatch returns.
         QueueProgress::report($progressKey, $user, fn ($p) => $p->label(__('Importing :file', ['file' => $filename]))->indeterminate());
+        dispatch($job);
 
         $this->lastBatchId = null;
         $this->lastImported = 0;

@@ -73,11 +73,13 @@ final class ExportQueue
             'selected_ids' => $selectedIds !== null && $selectedIds !== [] ? array_values($selectedIds) : null,
         ]);
 
+        // Before the dispatch: on the sync queue, or with a quick worker, the job has finished by the time dispatch returns,
+        // and "being prepared" must not overwrite "ready".
+        $this->reportProgress($export, $user, fn (ProgressBuilder $p) => $p->label($this->label($definition))->indeterminate());
+
         $job = new GenerateQueuedExport($export->id);
         $manager->route($job, $definition->exportQueue?->connection, $definition->exportQueue?->queue);
         dispatch($job);
-
-        $this->reportProgress($export, $user, fn (ProgressBuilder $p) => $p->label($this->label($definition))->indeterminate());
 
         return $export;
     }

@@ -355,6 +355,25 @@ final class QueuedWorkTest extends AccessTestCase
         Storage::disk('local')->assertMissing($job->path);
     }
 
+    public function test_on_the_sync_queue_the_finished_progress_is_not_overwritten_by_the_start(): void
+    {
+        config(['queue.default' => 'sync']);
+
+        $this->actingAs($this->user);
+        Livewire::test(Engine::class, ['definitionClass' => QueueBulkTable::class])->set('selected', [1, 2, 3, 4, 5, 6])->call('bulkAction', 'archive');
+        $bulk = ArchitectProgress::query()->where('key', 'like', 'bulk-%')->get();
+
+        $this->assertCount(1, $bulk);
+        $this->assertSame(ArchitectProgress::COMPLETED, $bulk->first()->status);
+
+        $this->wizard(6)->call('commitImport');
+        $import = ArchitectProgress::query()->where('key', 'like', 'import-%')->get();
+
+        $this->assertCount(1, $import);
+        $this->assertSame(ArchitectProgress::COMPLETED, $import->first()->status);
+        $this->assertSame('6 rows imported', $import->first()->message);
+    }
+
     public function test_an_import_is_decided_again_when_the_job_runs(): void
     {
         Queue::fake();
