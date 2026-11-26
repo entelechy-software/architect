@@ -1818,3 +1818,36 @@ body.modal-open { overflow: hidden; }
     [data-arch-hide~="desktop"][data-arch-hide][data-arch-hide],
     [data-arch-show]:not([data-arch-show~="desktop"])[data-arch-show][data-arch-show] { display: none !important; }
 }
+
+/* Typography: <x-architect::text>. A prop that is not given inherits; the scale is the --arch-font-* / --arch-line-height-* tokens. */
+.arch-text { margin: 0; font-family: var(--arch-font-family-sans); }
+.arch-text[data-size="xs"] { font-size: var(--arch-font-size-xs); }
+.arch-text[data-size="sm"] { font-size: var(--arch-font-size-sm); }
+.arch-text[data-size="md"] { font-size: var(--arch-font-size-md); }
+.arch-text[data-size="lg"] { font-size: var(--arch-font-size-lg); }
+.arch-text[data-size="xl"] { font-size: var(--arch-font-size-xl); }
+.arch-text[data-size="2xl"] { font-size: var(--arch-font-size-2xl); }
+.arch-text[data-weight="normal"] { font-weight: var(--arch-font-weight-normal); }
+.arch-text[data-weight="medium"] { font-weight: var(--arch-font-weight-medium); }
+.arch-text[data-weight="semibold"] { font-weight: var(--arch-font-weight-semibold); }
+.arch-text[data-weight="bold"] { font-weight: var(--arch-font-weight-bold); }
+.arch-text[data-leading="tight"] { line-height: var(--arch-line-height-tight); }
+.arch-text[data-leading="normal"] { line-height: var(--arch-line-height-normal); }
+.arch-text[data-leading="loose"] { line-height: var(--arch-line-height-loose); }
+.arch-text[data-color="default"] { color: var(--arch-color-text); }
+.arch-text[data-color="muted"] { color: var(--arch-color-text-muted); }
+.arch-text[data-color="primary"] { color: var(--arch-color-primary); }
+.arch-text[data-color="success"] { color: var(--arch-color-success); }
+.arch-text[data-color="warning"] { color: var(--arch-color-warning); }
+.arch-text[data-color="danger"] { color: var(--arch-color-danger); }
+.arch-text[data-color="info"] { color: var(--arch-color-info); }
+.arch-text[data-align="left"] { text-align: left; }
+.arch-text[data-align="center"] { text-align: center; }
+.arch-text[data-align="right"] { text-align: right; }
+.arch-text[data-align="justify"] { text-align: justify; }
+.arch-text[data-transform="uppercase"] { text-transform: uppercase; }
+.arch-text[data-transform="lowercase"] { text-transform: lowercase; }
+.arch-text[data-transform="capitalize"] { text-transform: capitalize; }
+.arch-text[data-truncate="true"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arch-text[data-mono="true"] { font-family: var(--arch-font-family-mono); }
+.arch-text[data-italic="true"] { font-style: italic; }
