@@ -139,6 +139,29 @@ return [
         'high_contrast' => 'auto',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Themes
+    |--------------------------------------------------------------------------
+    | Named visual themes beyond the built-in light and dark appearances: a set
+    | of --arch-* custom properties each. Either the same properties for both
+    | appearances, or separate ones:
+    |
+    |   'acme'  => ['--arch-color-primary' => '#7c3aed'],
+    |   'plain' => ['label' => 'Plain', 'light' => [...], 'dark' => [...]],
+    |
+    | Which theme is used: Architect::useTheme('acme') for the request, else the
+    | callback given to Architect::resolveThemeUsing(fn ($user) => ...), else the
+    | `theme` in the TenantContext metadata, else `default_theme` below. Applied
+    | by @architectStyles; <x-architect::theme name="acme"> scopes one to part of
+    | a page. Only --arch-* names and plain CSS values are accepted; the rest is
+    | ignored and reported by `php artisan architect:doctor`.
+    |
+    */
+    'themes' => [],
+
+    'default_theme' => null,
+
     'features' => [
         'tables' => true,
         'navigator' => true,

@@ -12,6 +12,7 @@ use Entelechy\Architect\Support\Doctor\DocMaturityAuditor;
 use Entelechy\Architect\Support\Doctor\FocusRingAuditor;
 use Entelechy\Architect\Support\Doctor\StubbedFeatureAuditor;
 use Entelechy\Architect\Support\Doctor\TenantScopeAuditor;
+use Entelechy\Architect\Support\Doctor\ThemeAuditor;
 use Illuminate\Console\Command;
 
 /**
@@ -73,8 +74,13 @@ class ArchitectDoctorCommand extends Command
             (new FocusRingAuditor)->findings(),
         );
 
+        $themesClean = $this->report(
+            'Themes (architect.themes must define valid names and plain --arch-* values)',
+            (new ThemeAuditor)->findings(),
+        );
+
         $clean = $controlsClean && $actionsClean && $definitionInterfacesClean && $tenantScopeClean
-            && $stubbedFeaturesClean && $docMaturityClean && $focusRingClean;
+            && $stubbedFeaturesClean && $docMaturityClean && $focusRingClean && $themesClean;
 
         $this->newLine();
 

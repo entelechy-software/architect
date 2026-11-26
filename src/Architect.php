@@ -24,8 +24,10 @@ use Entelechy\Architect\Panels\DashboardBuilder;
 use Entelechy\Architect\Persistence\Models\ArchitectUploads;
 use Entelechy\Architect\Stats\StatBuilder;
 use Entelechy\Architect\Supersearch\SupersearchBuilder;
+use Entelechy\Architect\Support\Theme\Themes;
 use Entelechy\Architect\Table\TableBuilder;
 use Entelechy\Architect\Toolbar\ToolbarBuilder;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -398,6 +400,37 @@ final class Architect
     public static function explorer(string $model): ExplorerBuilder
     {
         return ExplorerBuilder::make($model);
+    }
+
+    /**
+     * Uses a named theme (defined in config('architect.themes')) for the rest of the current request.
+     *
+     * Usage:
+     *   Architect::useTheme('acme');   // e.g. in middleware, once the tenant is known
+     */
+    public static function useTheme(string $name): void
+    {
+        app(Themes::class)->use($name);
+    }
+
+    /**
+     * Chooses the theme from the signed-in user on every request: a column on the user, their tenant, a preference.
+     * Return a defined theme's name, or null to fall through to the tenant and the default.
+     *
+     * Usage (AppServiceProvider::boot):
+     *   Architect::resolveThemeUsing(fn (?Authenticatable $user) => $user?->theme);
+     *
+     * @param  \Closure(?Authenticatable): (string|null)  $resolver
+     */
+    public static function resolveThemeUsing(\Closure $resolver): void
+    {
+        app(Themes::class)->resolveUsing($resolver);
+    }
+
+    /** The name of the theme in force for this request, or null. */
+    public static function activeTheme(): ?string
+    {
+        return app(Themes::class)->activeName();
     }
 
     /**

@@ -122,6 +122,7 @@ use Entelechy\Architect\Supersearch\Livewire\SupersearchEngine;
 use Entelechy\Architect\Support\Maturity;
 use Entelechy\Architect\Support\Style\StyleComposer;
 use Entelechy\Architect\Support\Style\StyleVisibility;
+use Entelechy\Architect\Support\Theme\Themes;
 use Entelechy\Architect\Table\Http\LookupController;
 use Entelechy\Architect\Table\Livewire\Engine;
 use Entelechy\Architect\Table\Livewire\FormPanel;
@@ -143,6 +144,9 @@ class ArchitectServiceProvider extends ServiceProvider
             __DIR__.'/../config/architect.php',
             'architect'
         );
+
+        // The named themes (config/architect.php `themes`); the one in force is decided per request from the request itself.
+        $this->app->singleton(Themes::class);
 
         // Bind the permission resolver — host apps override in their AppServiceProvider
         // or via config('architect.permissions.resolver').
@@ -230,8 +234,8 @@ class ArchitectServiceProvider extends ServiceProvider
             // Use a root-relative URL so assets always load from the current origin/port.
             $url = '/vendor/architect/architect.css?v='.$v;
 
-            // The second part carries the app's focus_ring config overrides (empty when there are none).
-            return "<link rel=\"stylesheet\" href=\"{$url}\"><?php echo \\Entelechy\\Architect\\Support\\FocusRing::styleTag(); ?>";
+            // The second part carries the app's focus_ring config overrides, the third the theme in force (each empty when there is none).
+            return "<link rel=\"stylesheet\" href=\"{$url}\"><?php echo \\Entelechy\\Architect\\Support\\FocusRing::styleTag(); ?><?php echo app(\\Entelechy\\Architect\\Support\\Theme\\Themes::class)->styleTag(); ?>";
         });
 
         Blade::directive('architectScripts', function (): string {
