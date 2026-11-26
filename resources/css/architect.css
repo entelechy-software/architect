@@ -284,6 +284,37 @@
 /* Link */
 .arch-link { color: var(--arch-color-primary); text-decoration: underline; text-underline-offset: 2px; }
 .arch-link:hover { color: var(--arch-color-primary-dark); }
+/* Colored links: data-color on a link. Success and warning are darkened a little so small text keeps contrast on a light surface;
+   on the dark theme every colour is lightened instead. primary is the brand colour as it always was. */
+.arch-link[data-color="primary"] { color: var(--arch-color-primary); }
+.arch-link[data-color="primary"]:hover { color: var(--arch-color-primary-dark); }
+.arch-link[data-color="secondary"] { color: var(--arch-color-text-muted); }
+.arch-link[data-color="secondary"]:hover { color: var(--arch-color-text); }
+.arch-link[data-color="gray"] { color: var(--arch-color-text-muted); }
+.arch-link[data-color="gray"]:hover { color: var(--arch-color-text); }
+.arch-link[data-color="success"] { color: color-mix(in srgb, var(--arch-color-success) 75%, black); }
+.arch-link[data-color="success"]:hover { color: color-mix(in srgb, var(--arch-color-success) 55%, black); }
+.arch-link[data-color="warning"] { color: color-mix(in srgb, var(--arch-color-warning) 70%, black); }
+.arch-link[data-color="warning"]:hover { color: color-mix(in srgb, var(--arch-color-warning) 52%, black); }
+.arch-link[data-color="danger"] { color: var(--arch-color-danger); }
+.arch-link[data-color="danger"]:hover { color: color-mix(in srgb, var(--arch-color-danger) 78%, black); }
+.arch-link[data-color="info"] { color: var(--arch-color-info); }
+.arch-link[data-color="info"]:hover { color: color-mix(in srgb, var(--arch-color-info) 78%, black); }
+[data-theme="dark"] .arch-link[data-color="primary"], .dark .arch-link[data-color="primary"] { color: color-mix(in srgb, var(--arch-color-primary) 55%, white); }
+[data-theme="dark"] .arch-link[data-color="primary"]:hover, .dark .arch-link[data-color="primary"]:hover { color: color-mix(in srgb, var(--arch-color-primary) 35%, white); }
+[data-theme="dark"] .arch-link[data-color="success"], .dark .arch-link[data-color="success"] { color: color-mix(in srgb, var(--arch-color-success) 55%, white); }
+[data-theme="dark"] .arch-link[data-color="success"]:hover, .dark .arch-link[data-color="success"]:hover { color: color-mix(in srgb, var(--arch-color-success) 35%, white); }
+[data-theme="dark"] .arch-link[data-color="warning"], .dark .arch-link[data-color="warning"] { color: color-mix(in srgb, var(--arch-color-warning) 55%, white); }
+[data-theme="dark"] .arch-link[data-color="warning"]:hover, .dark .arch-link[data-color="warning"]:hover { color: color-mix(in srgb, var(--arch-color-warning) 35%, white); }
+[data-theme="dark"] .arch-link[data-color="danger"], .dark .arch-link[data-color="danger"] { color: color-mix(in srgb, var(--arch-color-danger) 55%, white); }
+[data-theme="dark"] .arch-link[data-color="danger"]:hover, .dark .arch-link[data-color="danger"]:hover { color: color-mix(in srgb, var(--arch-color-danger) 35%, white); }
+[data-theme="dark"] .arch-link[data-color="info"], .dark .arch-link[data-color="info"] { color: color-mix(in srgb, var(--arch-color-info) 55%, white); }
+[data-theme="dark"] .arch-link[data-color="info"]:hover, .dark .arch-link[data-color="info"]:hover { color: color-mix(in srgb, var(--arch-color-info) 35%, white); }
+[data-theme="dark"] .arch-link[data-color="secondary"], [data-theme="dark"] .arch-link[data-color="gray"], .dark .arch-link[data-color="secondary"], .dark .arch-link[data-color="gray"] { color: var(--arch-color-text-muted); }
+.arch-link[data-underline="hover"] { text-decoration-color: transparent; }
+.arch-link[data-underline="hover"]:hover { text-decoration-color: currentColor; }
+.arch-link[data-underline="none"], .arch-link[data-underline="none"]:hover { text-decoration: none; }
+
 
 /* Kbd */
 .arch-kbd { @apply inline-flex items-center; font-family: var(--arch-font-family-mono); font-size: var(--arch-font-size-xs); background: var(--arch-color-surface-alt); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-sm); box-shadow: 0 1px 0 var(--arch-color-border); padding: 0.125rem 0.375rem; }
