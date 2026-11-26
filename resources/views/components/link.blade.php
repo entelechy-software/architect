@@ -5,9 +5,8 @@
 ])
 
 <a href="{{ $href }}"
-   class="arch-link"
    @if($external) target="_blank" rel="noopener noreferrer" @endif
-   {{ $attributes }}>
+   {{ $attributes->merge(['class' => 'arch-link']) }}>
     @if($icon)
         <i class="{{ $icon }}"></i>
     @endif

@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Entelechy\Architect\Support\Style;
+
+use Illuminate\View\ComponentAttributeBag;
+use InvalidArgumentException;
+
+/**
+ * Style helper props that work on every Architect Blade component: `background="surface-alt"`, `shadow="lg"`,
+ * `padding="md"` and so on.
+ *
+ * A component never has to know about them. StyleComposer runs on every `architect::components.*` view, hands the
+ * component's attribute bag to apply(), and gets back a bag where each helper prop has been replaced by plain markup:
+ * a `data-arch-*` attribute (`data-arch-bg="surface-alt"`) that the stylesheet has one rule for per allowed value.
+ * Only values from a fixed list are accepted, and nothing the template author writes reaches the page as CSS.
+ *
+ * Because the values are design tokens, they follow dark mode and named themes without any extra work.
+ *
+ * A prop that the component declares itself in `@props([...])` (a modal's `size`, a picture's `width`) is left alone.
+ */
+final class StyleProps
+{
+    /**
+     * Helper prop => its data attribute and the values it accepts.
+     *
+     * @var array<string, array{attr: string, tokens: list<string>}>
+     */
+    private const PROPS = [
+        'background' => [
+            'attr' => 'data-arch-bg',
+            'tokens' => ['surface', 'surface-alt', 'glass', 'primary-muted', 'success-muted', 'warning-muted', 'danger-muted', 'info-muted', 'transparent'],
+        ],
+    ];
+
+    /** @var array<string, list<string>> */
+    private static array $declared = [];
+
+    /** @return list<string> the helper props this version knows */
+    public static function names(): array
+    {
+        return array_keys(self::PROPS);
+    }
+
+    /** @return list<string> the values a helper prop accepts */
+    public static function tokens(string $prop): array
+    {
+        return self::PROPS[$prop]['tokens'] ?? [];
+    }
+
+    /**
+     * Replaces the helper props in the bag with their markup.
+     *
+     * @param  list<string>  $declared  Props the component declares itself; these are not touched.
+     */
+    public static function apply(ComponentAttributeBag $bag, array $declared = []): ComponentAttributeBag
+    {
+        $attributes = $bag->getAttributes();
+        $found = false;
+
+        foreach ($bag->getAttributes() as $key => $value) {
+            $prop = self::prop((string) $key);
+
+            if ($prop === null || in_array($prop, $declared, true)) {
+                continue;
+            }
+
+            $found = true;
+            unset($attributes[$key]);
+            $token = self::token($prop, $value);
+
+            if ($token === null) {
+                self::reject($prop, $value);
+
+                continue;
+            }
+
+            $attributes[self::PROPS[$prop]['attr']] = $token;
+        }
+
+        return $found ? new ComponentAttributeBag($attributes) : $bag;
+    }
+
+    /** The token a prop value stands for, or null when it is not allowed. */
+    public static function token(string $prop, mixed $value): ?string
+    {
+        if (! is_string($value) || ! isset(self::PROPS[$prop])) {
+            return null;
+        }
+
+        $value = trim($value);
+
+        return in_array($value, self::PROPS[$prop]['tokens'], true) ? $value : null;
+    }
+
+    /**
+     * The props a component's template declares in `@props([...])`, so a component that owns `width` keeps it.
+     *
+     * @return list<string>
+     */
+    public static function declaredBy(string $path): array
+    {
+        if (isset(self::$declared[$path])) {
+            return self::$declared[$path];
+        }
+
+        $names = [];
+        $source = is_file($path) ? (string) file_get_contents($path) : '';
+
+        if (preg_match('/@props\(\s*\[(.*?)\]\s*\)/s', $source, $block) === 1) {
+            preg_match_all('/[\'"]([A-Za-z][A-Za-z0-9_-]*)[\'"]\s*(?:=>|,|\])/', $block[1].']', $matches);
+            $names = array_map(fn (string $name): string => self::kebab($name), $matches[1]);
+        }
+
+        return self::$declared[$path] = array_values(array_unique($names));
+    }
+
+    private static function prop(string $key): ?string
+    {
+        $name = self::kebab($key);
+
+        return isset(self::PROPS[$name]) ? $name : null;
+    }
+
+    private static function kebab(string $name): string
+    {
+        return strtolower((string) preg_replace('/(?<!^)[A-Z]/', '-$0', $name));
+    }
+
+    /** A bad value is a template mistake: loud while developing, ignored in production so a page never breaks over it. */
+    private static function reject(string $prop, mixed $value): void
+    {
+        if (config('app.debug')) {
+            throw new InvalidArgumentException("'".(is_scalar($value) ? (string) $value : gettype($value))."' is not a valid value for the {$prop} prop.");
+        }
+    }
+}

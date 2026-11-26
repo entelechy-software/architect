@@ -4,10 +4,9 @@
     'size'    => 'md',
 ])
 
-<span class="arch-badge"
-      data-color="{{ $color }}"
+<span data-color="{{ $color }}"
       data-variant="{{ $variant }}"
       data-size="{{ $size }}"
-      {{ $attributes }}>
+      {{ $attributes->merge(['class' => 'arch-badge']) }}>
     {{ $slot }}
 </span>

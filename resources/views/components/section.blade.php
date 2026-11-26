@@ -4,7 +4,7 @@
     'divided' => false,
 ])
 
-<section class="arch-section" @if ($divided) data-divided="true" @endif {{ $attributes }}>
+<section @if ($divided) data-divided="true" @endif {{ $attributes->merge(['class' => 'arch-section']) }}>
     <div class="arch-section__header">
         <div>
             <h2 class="arch-section__title">{{ $title }}</h2>

@@ -1592,3 +1592,24 @@ body.modal-open { overflow: hidden; }
 .arch-module-tabs__context-item:hover { background: var(--arch-color-surface-alt); }
 .arch-module-tabs__context-item--danger { color: var(--arch-color-danger); }
 .arch-module-tabs__context-divider { border-top: 1px solid var(--arch-color-border); margin: 0.25rem 0; }
+
+/* ── Style helper props ─────────────────────────────────────────────────
+   background="…", border="…", shadow="…" and friends work on any component. StyleProps (PHP) turns each prop into a
+   data-arch-* hook with one rule per allowed value.
+   The repeated attribute selector raises specificity so a one-off helper beats the component's own default.
+   ─────────────────────────────────────────────────────────────────────── */
+[data-arch-bg="surface"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-surface); }
+[data-arch-bg="surface-alt"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-surface-alt); }
+[data-arch-bg="glass"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-surface-glass); }
+[data-arch-bg="transparent"][data-arch-bg][data-arch-bg] { background-color: transparent; }
+[data-arch-bg="primary-muted"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-primary-muted); }
+[data-arch-bg="success-muted"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-success-muted); }
+[data-arch-bg="warning-muted"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-warning-muted); }
+[data-arch-bg="danger-muted"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-danger-muted); }
+[data-arch-bg="info-muted"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-info-muted); }
+/* The pale "-muted" tints are light colours; on dark surfaces they become a tint of the colour over the surface. */
+[data-theme="dark"] [data-arch-bg="primary-muted"][data-arch-bg][data-arch-bg], .dark [data-arch-bg="primary-muted"][data-arch-bg][data-arch-bg] { background-color: color-mix(in srgb, var(--arch-color-primary) 22%, var(--arch-color-surface)); }
+[data-theme="dark"] [data-arch-bg="success-muted"][data-arch-bg][data-arch-bg], .dark [data-arch-bg="success-muted"][data-arch-bg][data-arch-bg] { background-color: color-mix(in srgb, var(--arch-color-success) 22%, var(--arch-color-surface)); }
+[data-theme="dark"] [data-arch-bg="warning-muted"][data-arch-bg][data-arch-bg], .dark [data-arch-bg="warning-muted"][data-arch-bg][data-arch-bg] { background-color: color-mix(in srgb, var(--arch-color-warning) 22%, var(--arch-color-surface)); }
+[data-theme="dark"] [data-arch-bg="danger-muted"][data-arch-bg][data-arch-bg], .dark [data-arch-bg="danger-muted"][data-arch-bg][data-arch-bg] { background-color: color-mix(in srgb, var(--arch-color-danger) 22%, var(--arch-color-surface)); }
+[data-theme="dark"] [data-arch-bg="info-muted"][data-arch-bg][data-arch-bg], .dark [data-arch-bg="info-muted"][data-arch-bg][data-arch-bg] { background-color: color-mix(in srgb, var(--arch-color-info) 22%, var(--arch-color-surface)); }

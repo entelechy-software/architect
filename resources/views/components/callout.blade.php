@@ -4,10 +4,9 @@
     'dismissable' => false,
 ])
 
-<div class="arch-callout"
-     data-type="{{ $type }}"
+<div data-type="{{ $type }}"
      @if($dismissable) data-dismissable="true" @endif
-     {{ $attributes }}>
+     {{ $attributes->merge(['class' => 'arch-callout']) }}>
     <div class="arch-callout__icon">
         @switch($type)
             @case('info')    <i class="fas fa-circle-info"></i> @break

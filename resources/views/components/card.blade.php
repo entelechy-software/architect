@@ -3,9 +3,8 @@
     'shadow' => true,
 ])
 
-<div class="arch-card"
-     @if (! $shadow) data-shadow="false" @endif
-     {{ $attributes }}>
+<div @if (! $shadow) data-shadow="false" @endif
+     {{ $attributes->merge(['class' => 'arch-card']) }}>
     @isset($header)
         <div class="arch-card-header">{{ $header }}</div>
     @endisset

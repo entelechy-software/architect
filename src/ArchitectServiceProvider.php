@@ -120,6 +120,7 @@ use Entelechy\Architect\Persistence\LocalStateStore;
 use Entelechy\Architect\Stats\Livewire\DashboardEngine;
 use Entelechy\Architect\Supersearch\Livewire\SupersearchEngine;
 use Entelechy\Architect\Support\Maturity;
+use Entelechy\Architect\Support\Style\StyleComposer;
 use Entelechy\Architect\Table\Http\LookupController;
 use Entelechy\Architect\Table\Livewire\Engine;
 use Entelechy\Architect\Table\Livewire\FormPanel;
@@ -129,6 +130,7 @@ use Entelechy\Architect\Toolbar\Livewire\ToolbarEngine;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 
@@ -424,6 +426,18 @@ class ArchitectServiceProvider extends ServiceProvider
         // resources/views/components/badge.blade.php.
         // Usage: <x-architect.badge color="success">Active</x-architect.badge>
         Blade::anonymousComponentPath(__DIR__.'/../resources/views/components', 'architect');
+
+        // Style helper props (background, border, shadow, ...) work on every component without each one declaring them.
+        // Anonymous components are given a hashed view namespace, class-backed ones the plain `architect::` one.
+        $views = ['architect::components.*'];
+
+        foreach (Blade::getAnonymousComponentPaths() as $path) {
+            if (($path['prefix'] ?? null) === 'architect') {
+                $views[] = $path['prefixHash'].'::*';
+            }
+        }
+
+        View::composer($views, StyleComposer::class.'@compose');
     }
 
     private function registerLivewireComponents(): void
