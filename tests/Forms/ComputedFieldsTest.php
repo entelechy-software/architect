@@ -13,6 +13,7 @@ use Entelechy\Architect\Forms\Fields\DecimalField;
 use Entelechy\Architect\Forms\Fields\DisplayField;
 use Entelechy\Architect\Forms\Fields\Hidden;
 use Entelechy\Architect\Forms\Fields\IntegerField;
+use Entelechy\Architect\Forms\Fields\Repeater;
 use Entelechy\Architect\Forms\Fields\TextField;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\Livewire\FormEngine;
@@ -194,6 +195,75 @@ class ComputedFieldsTest extends TestCase
 
         $without = $this->engine(TextField::make('name'))->html();
         $this->assertStringNotContainsString('architectComputed', $without);
+    }
+
+    private function lineItems(): Repeater
+    {
+        return Repeater::make('lines')->structure([
+            IntegerField::make('qty')->default(1),
+            IntegerField::make('price')->default(0),
+            IntegerField::make('subtotal')->computedFrom(['qty', 'price'], fn (array $v) => ($v['qty'] ?? 0) * ($v['price'] ?? 0)),
+        ]);
+    }
+
+    public function test_a_field_inside_a_repeater_row_is_computed_from_its_siblings(): void
+    {
+        $this->engine($this->lineItems())
+            ->set('formData.lines', [['qty' => 2, 'price' => 5, 'subtotal' => null], ['qty' => 3, 'price' => 4, 'subtotal' => 999]])
+            ->assertSet('formData.lines.0.subtotal', 10)
+            ->assertSet('formData.lines.1.subtotal', 12);
+    }
+
+    public function test_row_values_are_overwritten_on_submit_and_a_top_level_field_can_sum_them(): void
+    {
+        $this->engine(
+            $this->lineItems(),
+            IntegerField::make('grand_total')->computedFrom(['lines'], fn (array $v) => array_sum(array_column($v['lines'] ?? [], 'subtotal'))),
+        )
+            ->set('formData.lines', [['qty' => 2, 'price' => 5, 'subtotal' => 1], ['qty' => 1, 'price' => 7, 'subtotal' => 1]])
+            ->assertSet('formData.grand_total', 17)
+            ->call('submit')
+            ->assertHasNoErrors();
+
+        $this->assertSame([10, 7], array_column(ComputedFormDefinition::$saved['lines'], 'subtotal'));
+        $this->assertSame(17, ComputedFormDefinition::$saved['grand_total']);
+    }
+
+    public function test_computed_fields_in_nested_repeaters_and_chains_within_a_row(): void
+    {
+        $this->engine(Repeater::make('orders')->structure([
+            IntegerField::make('base')->default(1),
+            IntegerField::make('triple')->computedFrom(['double'], fn (array $v) => $v['double'] * 3),
+            IntegerField::make('double')->computedFrom(['base'], fn (array $v) => $v['base'] * 2),
+            Repeater::make('items')->structure([
+                IntegerField::make('n')->default(1),
+                IntegerField::make('square')->computedFrom(['n'], fn (array $v) => $v['n'] ** 2),
+            ]),
+        ]))
+            ->set('formData.orders', [['base' => 2, 'double' => 0, 'triple' => 0, 'items' => [['n' => 3, 'square' => 0]]]])
+            ->assertSet('formData.orders.0.triple', 12)
+            ->assertSet('formData.orders.0.items.0.square', 9);
+    }
+
+    public function test_the_form_watches_a_repeater_that_holds_computed_rows(): void
+    {
+        $html = $this->engine($this->lineItems())->html();
+
+        $this->assertStringContainsString('architectComputed', $html);
+        $this->assertStringContainsString('lines', $html);
+    }
+
+    public function test_a_computed_row_input_is_locked_and_a_computed_display_shows_its_value(): void
+    {
+        $html = $this->engine(Repeater::make('lines')->structure([
+            IntegerField::make('qty')->default(1),
+            IntegerField::make('subtotal')->computedFrom(['qty'], fn (array $v) => $v['qty']),
+            DisplayField::make('note')->computedFrom(['qty'], fn (array $v) => 'x'.$v['qty']),
+        ]))->html();
+
+        $this->assertStringContainsString('<fieldset disabled', $html);
+        $this->assertStringContainsString('data-computed', $html);
+        $this->assertStringContainsString('arch-field__static', $html);
     }
 
     public function test_a_wizard_computes_across_steps(): void

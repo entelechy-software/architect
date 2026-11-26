@@ -423,6 +423,43 @@ function architectComputed({ dependencies = [], delay = 300 } = {}) {
     };
 }
 
+/** Deep copy of plain data (rows of form values). */
+function architectClone(value) {
+    return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+}
+
+/**
+ * Updates `target` in place so it holds the same data as `source`, touching only what differs. Keeps
+ * object identity (and so focus, caret and reactivity) for everything that did not change.
+ *
+ * @param {Array|Object} target
+ * @param {Array|Object} source
+ */
+function architectSyncInto(target, source) {
+    const isContainer = (v) => v !== null && typeof v === 'object';
+    const assign = (key, value) => {
+        const current = target[key];
+
+        if (isContainer(value) && isContainer(current) && Array.isArray(value) === Array.isArray(current)) {
+            architectSyncInto(current, value);
+        } else if (current !== value) {
+            target[key] = isContainer(value) ? architectClone(value) : value;
+        }
+    };
+
+    if (Array.isArray(target)) {
+        source.forEach((value, index) => assign(index, value));
+        if (target.length > source.length) target.splice(source.length);
+
+        return;
+    }
+
+    Object.keys(source).forEach((key) => assign(key, source[key]));
+    Object.keys(target).forEach((key) => {
+        if (!(key in source)) delete target[key];
+    });
+}
+
 /**
  * Returns a copy of `rows` with the row at `from` moved to `to`; out-of-range moves leave the list as it is.
  *
@@ -640,10 +677,16 @@ function architectRepeater({ wireField, minItems = null, maxItems = null, rowDef
         items: [],
 
         init() {
-            this.items = this.$wire.get(wireField) ?? [];
+            this.items = architectClone(this.$wire.get(wireField) ?? []);
             // Deferred (live = false): the rows travel with the next action. A request per keystroke lets a
-            // slow response overwrite what was typed into another row in the meantime.
-            this.$watch('items', (value) => this.$wire.set(wireField, value, false));
+            // slow response overwrite what was typed into another row in the meantime. The server gets a
+            // copy, never the live array: Livewire keeps what it sent and compares the response with it,
+            // so a shared array would make edits made while a request is in flight look like server changes.
+            this.$watch('items', (value) => this.$wire.set(wireField, architectClone(value), false));
+            // Values the server changed (a computed field inside a row) flow back into the rows.
+            this.$wire.$watch(wireField, (value) => {
+                if (JSON.stringify(value ?? []) !== JSON.stringify(this.items)) architectSyncInto(this.items, value ?? []);
+            });
             this.seed();
         },
 

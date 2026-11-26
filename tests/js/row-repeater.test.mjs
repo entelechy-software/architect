@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const source = await readFile(new URL('../../resources/js/components/architectForms.js', import.meta.url), 'utf8');
-const start = source.indexOf('function architectRepeaterMove(');
+const start = source.indexOf('function architectClone(');
 const end = source.indexOf('\n/**\n * Backs TagsInput');
 const factory = new Function(`${source.slice(start, end)}; return architectRowRepeater;`)();
 

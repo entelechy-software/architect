@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const source = await readFile(new URL('../../resources/js/components/architectForms.js', import.meta.url), 'utf8');
-const start = source.indexOf('function architectRepeaterMove(');
+const start = source.indexOf('function architectClone(');
 const end = source.indexOf('\n/**\n * Backs TagsInput');
 const factory = new Function(`${source.slice(start, end)}; return architectRepeater;`)();
 
@@ -124,4 +124,34 @@ test('Alt+Arrow moves the row that has focus, but only for keys pressed in that 
     assert.ok(prevented);
 
     press('x', { closest: () => row });
+});
+
+const sync = new Function(`${source.slice(source.indexOf('function architectClone('), source.indexOf('\n/**\n * Returns a copy of `rows` with the row at `from`'))}; return architectSyncInto;`)();
+
+test('syncing copies only what differs and keeps untouched rows as the same objects', () => {
+    const first = { name: 'a', qty: 1 };
+    const target = [first, { name: 'b', qty: 2 }];
+
+    sync(target, [{ name: 'a', qty: 1 }, { name: 'b', qty: 9 }]);
+
+    assert.equal(target[0], first, 'an unchanged row keeps its identity');
+    assert.deepEqual(target, [{ name: 'a', qty: 1 }, { name: 'b', qty: 9 }]);
+});
+
+test('syncing adds, removes and replaces rows and nested lists', () => {
+    const target = [{ name: 'a', parts: [{ sku: 'x' }] }];
+
+    sync(target, [{ name: 'a', parts: [{ sku: 'x' }, { sku: 'y' }] }, { name: 'c', parts: [] }]);
+    assert.deepEqual(target, [{ name: 'a', parts: [{ sku: 'x' }, { sku: 'y' }] }, { name: 'c', parts: [] }]);
+
+    sync(target, [{ name: 'a', parts: [] }]);
+    assert.deepEqual(target, [{ name: 'a', parts: [] }]);
+});
+
+test('syncing drops keys the source no longer has and handles a list turning into a map', () => {
+    const target = [{ a: 1, b: 2, c: [1] }];
+
+    sync(target, [{ a: 1, c: { k: 'v' } }]);
+
+    assert.deepEqual(target, [{ a: 1, c: { k: 'v' } }]);
 });

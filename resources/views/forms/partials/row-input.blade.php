@@ -48,7 +48,11 @@
     $isNested  = $subField instanceof Fields\Repeater;
     $clip      = (method_exists($subField, 'isCopyBlocked') && $subField->isCopyBlocked($get ?? null) ? ' data-block-copy' : '')
         . (method_exists($subField, 'isPasteBlocked') && $subField->isPasteBlocked($get ?? null) ? ' data-block-paste' : '');
-    $isSilent  = $subField instanceof Fields\Hidden || $subField instanceof Fields\DisplayField;
+    $isComputed = method_exists($subField, 'isComputed') && $subField->isComputed();
+    // A computed DisplayField shows its calculated value; every other computed control is locked for editing.
+    $isComputedDisplay = $isComputed && $subField instanceof Fields\DisplayField;
+    $isSilent  = $subField instanceof Fields\Hidden || ($subField instanceof Fields\DisplayField && ! $isComputed);
+    $lockComputed = $isComputed && ! $isComputedDisplay && ! $isSilent;
 
     if ($subField instanceof Fields\DateField) {
         $hint ??= 'dd/mm/yyyy';
@@ -74,8 +78,16 @@
         ];
     }
 @endphp
+@if ($lockComputed)
+    <fieldset disabled class="arch-repeater__sub-field" style="border:0;margin:0;padding:0;min-width:0" data-computed>
+@endif
 @if ($isSilent)
     {{-- Hidden and display-only fields have no control inside a row; their value is carried by the row data. --}}
+@elseif ($isComputedDisplay)
+    <div class="arch-repeater__sub-field" data-computed>
+        <span class="arch-field__label">{{ $label }}</span>
+        <div class="arch-field__control arch-field__static" x-text="{{ $model }} ?? ''"></div>
+    </div>
 @elseif ($isNested)
     @php
         $inner = 'row' . ($depth + 1);
@@ -168,4 +180,7 @@
                    @if ($required) aria-required="true" @endif>
         @endif
     </label>
+@endif
+@if ($lockComputed)
+    </fieldset>
 @endif
