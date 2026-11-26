@@ -1882,3 +1882,24 @@ body.modal-open { overflow: hidden; }
 .arch-text[data-truncate="true"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .arch-text[data-mono="true"] { font-family: var(--arch-font-family-mono); }
 .arch-text[data-italic="true"] { font-style: italic; }
+
+/* Typed text: <x-architect::typed-text>. The first string is server-rendered; Alpine types over it. With "reserve" a hidden
+   copy of the longest string holds the space, so the page does not jump as the text grows and shrinks. */
+.arch-typed-text[data-reserve] { display: inline-grid; }
+.arch-typed-text[data-reserve] > .arch-typed-text__sizer,
+.arch-typed-text[data-reserve] > .arch-typed-text__text { grid-area: 1 / 1; }
+.arch-typed-text__sizer { visibility: hidden; pointer-events: none; user-select: none; }
+.arch-typed-text__text { white-space: pre-wrap; }
+.arch-typed-text__cursor { display: inline-block; width: 0.08em; min-width: 2px; height: 1em; margin-left: 0.08em; vertical-align: text-bottom; background: currentColor; animation: arch-typed-blink 1s steps(1) infinite; }
+.arch-typed-text[data-no-cursor] .arch-typed-text__cursor { display: none; }
+@keyframes arch-typed-blink { 50% { opacity: 0; } }
+/* Until the script has taken over (data-ready) the static first string would flash before the typing clears it; hide it, but only
+   where scripting is on, and show it anyway after a few seconds in case the script never runs. */
+@media (scripting: enabled) {
+    .arch-typed-text[data-armed]:not([data-ready]) .arch-typed-text__text { visibility: hidden; animation: arch-typed-reveal 0s 3s forwards; }
+}
+@keyframes arch-typed-reveal { to { visibility: visible; } }
+@media (prefers-reduced-motion: reduce) {
+    .arch-typed-text__cursor { display: none; }
+    .arch-typed-text[data-armed]:not([data-ready]) .arch-typed-text__text { visibility: visible; animation: none; }
+}
