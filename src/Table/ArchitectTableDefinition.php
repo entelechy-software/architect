@@ -21,6 +21,7 @@ use Entelechy\Architect\Table\Contracts\ArchitectFilter;
 use Entelechy\Architect\Table\Contracts\ArchitectRowAction;
 use Entelechy\Architect\Table\Grouping\TableGrouping;
 use Entelechy\Architect\Table\Import\ImportDefinition;
+use Entelechy\Architect\Webhooks\TableWebhook;
 
 /**
  * Immutable result of the TableBuilder fluent builder.
@@ -212,6 +213,8 @@ final class ArchitectTableDefinition
         public readonly ?TableBulkQueue $bulkQueue = null,
         /** Imports of many rows are committed by a queued job. */
         public readonly ?TableImportQueue $importQueue = null,
+        /** @var list<TableWebhook> Webhooks sent when records change. */
+        public readonly array $webhooks = [],
     ) {
         if (! in_array($formMode, ['slide-over', 'wizard', 'modal'], true)) {
             throw new \InvalidArgumentException("formMode must be 'slide-over', 'wizard', or 'modal', got '{$formMode}'");

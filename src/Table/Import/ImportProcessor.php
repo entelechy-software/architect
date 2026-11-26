@@ -9,6 +9,7 @@ use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Column;
 use Entelechy\Architect\Table\Import\Models\ImportBatch;
 use Entelechy\Architect\Table\Import\Models\ImportBatchItem;
+use Entelechy\Architect\Webhooks\RecordWebhooks;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -536,7 +537,17 @@ final class ImportProcessor
             'status' => $failed === 0 ? 'complete' : 'partial',
         ]);
 
-        return $batch->fresh() ?? $batch;
+        $batch = $batch->fresh() ?? $batch;
+
+        if ($definitionClass !== '') {
+            app(RecordWebhooks::class)->record($definition, $definitionClass, $dataModel, 'imported', null, (string) $userId, extra: [
+                'batch' => $batch->id,
+                'imported' => $batch->imported_rows,
+                'failed' => $batch->failed_rows,
+            ]);
+        }
+
+        return $batch;
     }
 
     /**

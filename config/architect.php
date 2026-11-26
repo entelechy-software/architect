@@ -129,7 +129,8 @@ return [
     |   expire_after_days    how long a file can be downloaded (then
     |                        `architect:exports:prune` removes it)
     |   max_rows             the most rows one queued export holds
-    |   prune_schedule       run the prune daily from the scheduler
+    |   prune_schedule       run the daily prune of expired export files and
+    |                        old webhook deliveries from the scheduler
     | queues.imports: `disk` and `directory` for a queued import's rows.
     |
     */
@@ -152,6 +153,48 @@ return [
             'disk' => null,
             'directory' => 'architect/imports',
         ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Webhooks
+    |--------------------------------------------------------------------------
+    |
+    | Signed event payloads sent to other systems, from the queue. A table can
+    | declare its own (->webhook(url, events: [...])); endpoints declared here, or
+    | with Architect::webhooks()->define(), receive any event they name by
+    | `resource.event` pattern (`orders.created`, `orders.*`, `*.deleted`).
+    |
+    |   'endpoints' => [
+    |       'billing' => [
+    |           'url'     => env('BILLING_WEBHOOK_URL'),
+    |           'events'  => ['invoices.created', 'invoices.updated'],
+    |           'secret'  => env('BILLING_WEBHOOK_SECRET'),   // or a list, to rotate
+    |           'headers' => ['X-Tenant' => 'acme'],
+    |           'only'    => ['id', 'total'],                  // payload columns (optional)
+    |           'enabled' => true,
+    |       ],
+    |   ],
+    |
+    | timeout        seconds to wait for the receiver
+    | backoff        seconds before each retry; its length + 1 is the attempts
+    | allow_http     allow plain http URLs (also allowed in `http_environments`: local, testing)
+    | allow_private_hosts  allow hosts that resolve to private or loopback addresses
+    | keep_days      how long `architect:webhooks:prune` keeps deliveries
+    | tolerance      seconds a signature's timestamp may differ, when verifying
+    | permission     the permission node for the delivery log's Redeliver button
+    |
+    */
+    'webhooks' => [
+        'endpoints' => [],
+        'timeout' => 10,
+        'backoff' => [10, 60, 300, 900, 3600],
+        'allow_http' => false,
+        'http_environments' => ['local', 'testing'],
+        'allow_private_hosts' => false,
+        'keep_days' => 30,
+        'tolerance' => 300,
+        'permission' => 'architect.webhooks.manage',
     ],
 
     'consent' => [

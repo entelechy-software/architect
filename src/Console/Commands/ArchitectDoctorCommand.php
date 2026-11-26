@@ -11,6 +11,7 @@ use Entelechy\Architect\Support\Doctor\DefinitionInterfaceAuditor;
 use Entelechy\Architect\Support\Doctor\DocMaturityAuditor;
 use Entelechy\Architect\Support\Doctor\FocusRingAuditor;
 use Entelechy\Architect\Support\Doctor\GovernanceAuditor;
+use Entelechy\Architect\Support\Doctor\IntegrationsAuditor;
 use Entelechy\Architect\Support\Doctor\RoleAuditor;
 use Entelechy\Architect\Support\Doctor\StubbedFeatureAuditor;
 use Entelechy\Architect\Support\Doctor\TenantScopeAuditor;
@@ -91,8 +92,13 @@ class ArchitectDoctorCommand extends Command
             (new GovernanceAuditor)->findings(),
         );
 
+        $integrationsClean = $this->report(
+            'Queues and webhooks (architect.queues and architect.webhooks must be valid, with their tables present)',
+            (new IntegrationsAuditor)->findings(),
+        );
+
         $clean = $controlsClean && $actionsClean && $definitionInterfacesClean && $tenantScopeClean
-            && $stubbedFeaturesClean && $docMaturityClean && $focusRingClean && $themesClean && $rolesClean && $governanceClean;
+            && $stubbedFeaturesClean && $docMaturityClean && $focusRingClean && $themesClean && $rolesClean && $governanceClean && $integrationsClean;
 
         $this->newLine();
 

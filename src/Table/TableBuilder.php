@@ -32,6 +32,8 @@ use Entelechy\Architect\Table\Contracts\ArchitectFilter;
 use Entelechy\Architect\Table\Contracts\ArchitectRowAction;
 use Entelechy\Architect\Table\Grouping\TableGrouping;
 use Entelechy\Architect\Table\Import\ImportDefinition;
+use Entelechy\Architect\Webhooks\TableWebhook;
+use Entelechy\Architect\Webhooks\WebhookEndpoint;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
@@ -89,6 +91,12 @@ final class TableBuilder
     private ?TableBulkQueue $bulkQueue = null;
 
     private ?TableImportQueue $importQueue = null;
+
+    /** @var list<TableWebhook> */
+    private array $webhooks = [];
+
+    /** @var list<string> */
+    private array $webhookSecrets = [];
 
     /** Whether the New button / create flow is enabled. Defaults to on. */
     private bool $creatable = true;
@@ -491,6 +499,46 @@ final class TableBuilder
 
         $clone = clone $this;
         $clone->importQueue = new TableImportQueue($rows, $connection, $queue);
+
+        return $clone;
+    }
+
+    /**
+     * Sends a signed webhook to `$url` when records of this table change. Call it more than once for more receivers.
+     *
+     * The request is a JSON POST sent from the queue (so a slow or failing receiver never holds up the save), signed with the
+     * secret (see webhookSecret()), and retried with backoff on 5xx, 408, 429 and connection errors. Every delivery is logged.
+     *
+     * @param  list<string>  $events  created, updated, deleted, archived, restored, imported, approval_requested, approval_approved, approval_rejected, approval_cancelled, or * for all
+     * @param  string|list<string>|null  $secret  signs the payload; several secrets sign with each while one is rotated out. Default: webhookSecret()
+     * @param  array<string, string>  $headers  extra headers (an API key, a tenant): kept in code, never stored
+     * @param  list<string>|null  $only  columns to include in the payload's record (default: every column the table declares that is not redacted or permission-restricted)
+     * @param  list<string>|null  $except  columns to leave out
+     */
+    public function webhook(string $url, array $events = ['created', 'updated', 'deleted', 'archived', 'restored'], string|array|null $secret = null, array $headers = [], ?array $only = null, ?array $except = null, ?string $name = null): self
+    {
+        if (trim($url) === '') {
+            throw new \InvalidArgumentException('TableBuilder::webhook(): url is required.');
+        }
+
+        if ($events === [] || array_filter($events, fn ($event): bool => preg_match('/^[A-Za-z0-9_*-]{1,60}$/D', $event) !== 1) !== []) {
+            throw new \InvalidArgumentException('TableBuilder::webhook(): events must be a list of event names such as created, updated, deleted.');
+        }
+
+        $problems = [];
+        $headers = WebhookEndpoint::headers($headers, $name ?? 'webhook', $problems);
+
+        $clone = clone $this;
+        $clone->webhooks[] = new TableWebhook(trim($url), $events, $secret === null ? [] : (array) $secret, $headers, $only, $except, $name);
+
+        return $clone;
+    }
+
+    /** The secret table webhooks are signed with when they are not given their own. Read it from the environment, never write it in code. */
+    public function webhookSecret(string ...$secrets): self
+    {
+        $clone = clone $this;
+        $clone->webhookSecrets = array_values(array_filter($secrets, fn (string $secret): bool => $secret !== ''));
 
         return $clone;
     }
@@ -1665,6 +1713,7 @@ final class TableBuilder
             exportQueue: $this->exportQueue,
             bulkQueue: $this->bulkQueue,
             importQueue: $this->importQueue,
+            webhooks: array_map(fn (TableWebhook $hook): TableWebhook => $hook->secrets !== [] ? $hook : new TableWebhook($hook->url, $hook->events, $this->webhookSecrets, $hook->headers, $hook->only, $hook->except, $hook->name), $this->webhooks),
         );
     }
 

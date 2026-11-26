@@ -36,6 +36,7 @@ use Entelechy\Architect\Table\Permissions\PermissionGate;
 use Entelechy\Architect\Table\Permissions\RedactionFilter;
 use Entelechy\Architect\Table\Permissions\RowPolicy;
 use Entelechy\Architect\Table\QueryContext;
+use Entelechy\Architect\Webhooks\RecordWebhooks;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
@@ -564,7 +565,9 @@ class Engine extends Component
             return;
         }
 
+        $snapshot = $this->webhookSnapshot('archived', $id);
         $this->dataModel()->archive($id, $reason !== '' ? $reason : null);
+        $this->announce('archived', $id, snapshot: $snapshot);
 
         $this->pendingArchiveId = null;
         $this->archiveReason = '';
@@ -598,6 +601,7 @@ class Engine extends Component
         }
 
         $this->dataModel()->restore($id);
+        $this->announce('restored', $id);
     }
 
     /**
@@ -774,7 +778,9 @@ class Engine extends Component
             return;
         }
 
+        $snapshot = $this->webhookSnapshot('deleted', $id);
         $this->dataModel()->delete($id, $reason !== '' ? $reason : null);
+        $this->announce('deleted', $id, snapshot: $snapshot);
 
         $this->pendingDeleteId = null;
         $this->deleteReason = '';
@@ -857,6 +863,7 @@ class Engine extends Component
             [$column->getEditKey() => $value],
         );
 
+        $this->announce('updated', $rowId, [$column->getEditKey() => $value]);
         $this->dispatch('edit-saved');
         $this->dispatch('architect:row-saved', id: $rowId);
     }
@@ -932,6 +939,7 @@ class Engine extends Component
 
         // Persist all fields in a single call.
         $this->dataModel()->modify($rowId, $coerced);
+        $this->announce('updated', $rowId, $coerced);
 
         $this->dispatch('edit-saved');
         $this->dispatch('architect:row-saved', id: $rowId);
@@ -1427,7 +1435,8 @@ class Engine extends Component
 
             $dataModel = $this->dataModel();
             if ($dataModel instanceof AbstractEloquentDataModel) {
-                $dataModel->duplicate($id, $def->clonableExcept);
+                $copyId = $dataModel->duplicate($id, $def->clonableExcept);
+                $this->announce('created', $copyId);
                 $this->rowActionMessage = 'Record cloned successfully.';
                 $this->rowActionError = null;
 
@@ -1777,6 +1786,21 @@ class Engine extends Component
     }
 
     /**
+     * @param  array<string, mixed>  $changes
+     * @param  array<string, mixed>|null  $snapshot
+     */
+    private function announce(string $type, int $id, array $changes = [], ?array $snapshot = null): void
+    {
+        app(RecordWebhooks::class)->record($this->definition(), $this->definitionClass, $this->dataModel(), $type, $id, $this->currentUser(), $changes, $snapshot);
+    }
+
+    /** @return array<string, mixed>|null */
+    private function webhookSnapshot(string $type, int $id): ?array
+    {
+        return app(RecordWebhooks::class)->snapshot($this->definition(), $this->definitionClass, $this->dataModel(), $type, $id);
+    }
+
+    /**
      * Runs a bulk action now, or hands it to the queue when the table asks for that and enough records are chosen.
      *
      * @param  list<int>  $ids
@@ -1787,7 +1811,24 @@ class Engine extends Component
         $def = $this->definition();
 
         if ($def->bulkQueue === null || ! $def->bulkQueue->covers($key, count($ids))) {
-            return $action->handle($ids, $this->dataModel(), $reason);
+            $type = RecordWebhooks::eventForBulk($key);
+            $snapshots = [];
+
+            if ($type !== null && $type !== 'restored') {
+                foreach ($ids as $id) {
+                    $snapshots[$id] = $this->webhookSnapshot($type, $id);
+                }
+            }
+
+            $result = $action->handle($ids, $this->dataModel(), $reason);
+
+            if ($type !== null && $result['success']) {
+                foreach ($ids as $id) {
+                    $this->announce($type, $id, snapshot: $snapshots[$id] ?? null);
+                }
+            }
+
+            return $result;
         }
 
         $user = $this->currentUser();

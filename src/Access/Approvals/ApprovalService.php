@@ -16,6 +16,7 @@ use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
 use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 use Entelechy\Architect\Table\Permissions\PermissionGate;
 use Entelechy\Architect\Table\Permissions\RowPolicy;
+use Entelechy\Architect\Webhooks\RecordWebhooks;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -284,7 +285,7 @@ final class ApprovalService
             $this->applying = true;
 
             try {
-                $this->apply($request, $dataModel);
+                $this->apply($request, $dataModel, $user);
             } finally {
                 $this->applying = false;
             }
@@ -372,10 +373,20 @@ final class ApprovalService
         }
     }
 
-    private function apply(ApprovalRequest $request, ArchitectDataModel $dataModel): void
+    private function apply(ApprovalRequest $request, ArchitectDataModel $dataModel, ?Authenticatable $approver): void
     {
         $payload = $request->payload ?? [];
         $id = (int) $request->record_id;
+        $definition = $this->definitionFor($request);
+        $webhooks = app(RecordWebhooks::class);
+        $type = match ($request->action) {
+            'create' => 'created',
+            'update' => 'updated',
+            'delete' => 'deleted',
+            'archive' => 'archived',
+            default => 'restored',
+        };
+        $snapshot = $definition !== null && in_array($type, ['deleted', 'archived'], true) ? $webhooks->snapshot($definition, $request->definition_class, $dataModel, $type, $id) : null;
 
         match ($request->action) {
             'create' => $request->forceFill(['record_id' => $dataModel->create($payload)])->save(),
@@ -385,6 +396,10 @@ final class ApprovalService
             'restore' => $dataModel->restore($id),
             default => throw new ApprovalException("Cannot apply a '{$request->action}' request."),
         };
+
+        if ($definition !== null) {
+            $webhooks->record($definition, $request->definition_class, $dataModel, $type, $request->record_id, $approver, $payload, $snapshot, ['approved_request' => $request->id]);
+        }
     }
 
     // ---- looking ----------------------------------------------------------------------------------------------

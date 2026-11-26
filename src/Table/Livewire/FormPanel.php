@@ -20,6 +20,7 @@ use Entelechy\Architect\Table\Contracts\HasViewAll;
 use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 use Entelechy\Architect\Table\Permissions\FieldVisibilityFilter;
 use Entelechy\Architect\Table\Permissions\PermissionGate;
+use Entelechy\Architect\Webhooks\RecordWebhooks;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
@@ -432,9 +433,11 @@ class FormPanel extends Component
                 $this->toast('Sent for approval: it will take effect once someone approves it.', 'info');
             } elseif ($isCreate) {
                 $newId = $dataModel->create($validated);
+                app(RecordWebhooks::class)->record($def, $this->definitionClass, $dataModel, 'created', $newId, $user, $validated);
                 $this->dispatch('architect:created', id: $newId);
             } else {
                 $dataModel->modify((int) $this->recordId, $validated);
+                app(RecordWebhooks::class)->record($def, $this->definitionClass, $dataModel, 'updated', (int) $this->recordId, $user, $validated);
                 $this->dispatch('architect:updated', id: (int) $this->recordId);
             }
         } catch (ApprovalException $e) {

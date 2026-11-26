@@ -34,6 +34,7 @@ use Entelechy\Architect\Support\ArchitectUser;
 use Entelechy\Architect\Support\Theme\Themes;
 use Entelechy\Architect\Table\TableBuilder;
 use Entelechy\Architect\Toolbar\ToolbarBuilder;
+use Entelechy\Architect\Webhooks\WebhookManager;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -490,6 +491,18 @@ final class Architect
     public static function queues(): QueueManager
     {
         return app(QueueManager::class);
+    }
+
+    /**
+     * Outbound webhooks: define endpoints, send events of your own, redeliver, and verify a signature you receive.
+     *
+     * Usage:
+     *   Architect::webhooks()->define('billing', ['url' => '...', 'events' => ['invoices.*'], 'secret' => env('BILLING_SECRET')]);
+     *   Architect::webhooks()->dispatch('invoice.paid', ['invoice' => 42]);
+     */
+    public static function webhooks(): WebhookManager
+    {
+        return app(WebhookManager::class);
     }
 
     /**

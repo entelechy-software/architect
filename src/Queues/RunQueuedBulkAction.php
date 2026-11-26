@@ -6,6 +6,7 @@ namespace Entelechy\Architect\Queues;
 
 use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 use Entelechy\Architect\Table\Permissions\PermissionGate;
+use Entelechy\Architect\Webhooks\RecordWebhooks;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -117,11 +118,28 @@ final class RunQueuedBulkAction implements ShouldQueue
         $done = 0;
         QueueProgress::report($this->progressKey, $user, fn ($p) => $p->label($label)->update(0, max($total, 1)));
 
+        $webhooks = app(RecordWebhooks::class);
+        $type = RecordWebhooks::eventForBulk($this->key);
+
         foreach (array_chunk($ids, max(1, $this->chunk)) as $part) {
+            $snapshots = [];
+
+            if ($type !== null && $type !== 'restored') {
+                foreach ($part as $id) {
+                    $snapshots[$id] = $webhooks->snapshot($definition, $this->definitionClass, $dataModel, $type, $id);
+                }
+            }
+
             $result = $action->handle($part, $dataModel, $this->reason);
 
             if (! $result['success']) {
                 throw new QueuedWorkException($result['message']);
+            }
+
+            if ($type !== null) {
+                foreach ($part as $id) {
+                    $webhooks->record($definition, $this->definitionClass, $dataModel, $type, $id, $user, [], $snapshots[$id] ?? null);
+                }
             }
 
             $done += count($part);
