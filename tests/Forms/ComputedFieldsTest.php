@@ -266,6 +266,30 @@ class ComputedFieldsTest extends TestCase
         $this->assertStringContainsString('arch-field__static', $html);
     }
 
+    public function test_autosave_saves_the_server_calculation_not_the_posted_value(): void
+    {
+        ComputedFormDefinition::$autosave = true;
+
+        try {
+            $this->engine(...$this->orderFields())
+                ->set('formData.qty', 3)
+                ->set('formData.total', 999)
+                ->call('autosave');
+        } finally {
+            ComputedFormDefinition::$autosave = false;
+        }
+
+        $this->assertSame(7.5, ComputedFormDefinition::$saved['total']);
+    }
+
+    public function test_a_hidden_dependency_still_counts_while_the_form_is_being_edited(): void
+    {
+        $this->engine(
+            TextField::make('secret')->hidden(fn (callable $get) => true)->default('abc'),
+            TextField::make('echo')->computedFrom(['secret'], fn (array $v) => strtoupper((string) $v['secret'])),
+        )->assertSet('formData.echo', 'ABC');
+    }
+
     public function test_a_wizard_computes_across_steps(): void
     {
         Livewire::test(WizardEngine::class, ['definitionClass' => ComputedWizardDefinition::class])
@@ -288,14 +312,17 @@ final class ComputedFormDefinition implements ProvidesFormDefinition
     /** @var array<string, mixed>|null */
     public static ?array $saved = null;
 
+    public static bool $autosave = false;
+
     public static function definition(): ArchitectFormDefinition
     {
-        return FormBuilder::make('computed')
+        $builder = FormBuilder::make('computed')
             ->structure(self::$fields)
             ->saveUsing(function (array $data): void {
                 self::$saved = $data;
-            })
-            ->build();
+            });
+
+        return (self::$autosave ? $builder->autosave(5) : $builder)->build();
     }
 }
 
