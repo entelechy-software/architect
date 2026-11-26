@@ -123,6 +123,23 @@ class PopoverTest extends TestCase
         $this->assertStringContainsString('x-on:architect:popover:toggle:tour.window', $html);
     }
 
+    public function test_it_is_protected_from_livewire_morphing(): void
+    {
+        $this->assertStringContainsString('wire:ignore', Popover::make('a')->render());
+    }
+
+    public function test_icon_and_text_triggers_stay_operable_inside_a_disabled_fieldset(): void
+    {
+        foreach (['icon', 'text'] as $type) {
+            $html = Popover::make('a')->trigger($type, 'Label')->render();
+
+            $this->assertStringContainsString('role="button" tabindex="0" aria-disabled="false" data-keep-focusable', $html);
+            $this->assertStringNotContainsString('<button type="button" class="arch-popover__trigger"', $html);
+        }
+
+        $this->assertStringContainsString('<button type="button" class="arch-button arch-popover__trigger"', Popover::make('a')->trigger('button', 'Go')->render());
+    }
+
     public function test_the_other_trigger_types(): void
     {
         $button = Popover::make('a')->trigger('button', 'Open')->render();

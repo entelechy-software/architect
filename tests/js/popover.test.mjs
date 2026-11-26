@@ -239,3 +239,30 @@ test('a trigger with no box (hidden or detached) closes the popover instead of p
 
     assert.equal(component.open, false);
 });
+
+test('a span-style trigger (role="button") opens on Enter and Space; a native button is left to its click', () => {
+    const span = setup();
+    span.trigger.matches = (selector) => selector !== 'button, a[href], input, select, textarea';
+    span.component.destroy();
+    const again = setup();
+    again.trigger.matches = (selector) => selector !== 'button, a[href], input, select, textarea';
+    again.component.listeners.splice(0).forEach((remove) => remove());
+    again.component.init();
+
+    const press = (key) => {
+        let prevented = false;
+        again.trigger.dispatchEvent(Object.assign(new Event('keydown'), { key, preventDefault: () => { prevented = true; } }));
+
+        return prevented;
+    };
+
+    assert.equal(press('Enter'), true);
+    assert.equal(again.component.open, true);
+    assert.equal(press(' '), true);
+    assert.equal(again.component.open, false);
+    assert.equal(press('a'), false);
+
+    const native = setup();
+    native.trigger.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Enter', preventDefault: () => assert.fail('native buttons activate themselves') }));
+    assert.equal(native.component.open, false, 'keydown alone does nothing on a native button; the browser sends a click');
+});

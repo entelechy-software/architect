@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Fields;
 
 use Closure;
+use Entelechy\Architect\Elemental\Popover;
 use Entelechy\Architect\Forms\Contracts\ArchitectField;
 use Entelechy\Architect\Forms\Validation\ClientValidationMapper;
 use Entelechy\Architect\Forms\Validation\Preset;
 use Entelechy\Architect\Forms\Validation\Rule;
 use Entelechy\Architect\Support\Redaction\Redactable;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\Validation\ValidationRule as LaravelValidationRule;
 
 /**
@@ -52,6 +54,10 @@ abstract class Field implements ArchitectField
     protected bool|Closure $disabled = false;
 
     protected ?string $permission = null;
+
+    protected string|Htmlable|Closure|Popover|null $popoverContent = null;
+
+    protected ?string $popoverTitle = null;
 
     /** @var array<int, string> */
     protected array $computedFrom = [];
@@ -153,6 +159,40 @@ abstract class Field implements ArchitectField
         $clone->tooltip = $text;
 
         return $clone;
+    }
+
+    /**
+     * Help beside the label that opens on click, for text too long for hint() and richer than tooltip().
+     * Pass the body (a string is escaped; use an HtmlString for markup) and an optional title, or a
+     * configured Popover for full control. Shown for every field that has a label row (all but Hidden and
+     * Fieldset).
+     */
+    public function popover(string|Htmlable|Closure|Popover $content, ?string $title = null): static
+    {
+        $clone = clone $this;
+        $clone->popoverContent = $content;
+        $clone->popoverTitle = $title;
+
+        return $clone;
+    }
+
+    /** The help popover, named after the field so it is announced as "Help: Label". */
+    public function getPopover(): ?Popover
+    {
+        if ($this->popoverContent === null) {
+            return null;
+        }
+
+        if ($this->popoverContent instanceof Popover) {
+            return $this->popoverTitle !== null ? $this->popoverContent->title($this->popoverTitle) : $this->popoverContent;
+        }
+
+        $popover = Popover::make('field-'.preg_replace('/[^A-Za-z0-9_-]/', '-', $this->name).'-help')
+            ->trigger('icon', label: __('Help: :label', ['label' => $this->getLabel()]))
+            ->placement('top')
+            ->content($this->popoverContent);
+
+        return $this->popoverTitle !== null ? $popover->title($this->popoverTitle) : $popover;
     }
 
     public function default(mixed $value): static

@@ -12,6 +12,7 @@
     $body = isset($bodySlot) && trim((string) $bodySlot) !== '' ? $bodySlot : $popover->getContentHtml();
 @endphp
 <span class="arch-popover"
+      wire:ignore
       x-data="architectPopover({
           id: @js($id),
           name: @js($name),
@@ -28,11 +29,12 @@
     @if ($custom)
         <span class="arch-popover__trigger-slot" x-ref="trigger">{{ $triggerSlot }}</span>
     @elseif ($popover->getTriggerType() === 'icon')
-        <button type="button" class="arch-popover__trigger" data-trigger="icon" x-ref="trigger" aria-label="{{ $popover->getTriggerLabel() }}">
+        {{-- Icon and text triggers are role="button" spans, not <button>s, and say aria-disabled="false" explicitly, so a surrounding disabled <fieldset> (a disabled or computed form field) neither blocks them nor marks them disabled for assistive technology. --}}
+        <span class="arch-popover__trigger" data-trigger="icon" role="button" tabindex="0" aria-disabled="false" data-keep-focusable x-ref="trigger" aria-label="{{ $popover->getTriggerLabel() }}">
             <i class="{{ $popover->getTriggerIcon() }}" aria-hidden="true"></i>
-        </button>
+        </span>
     @elseif ($popover->getTriggerType() === 'text')
-        <button type="button" class="arch-popover__trigger" data-trigger="text" x-ref="trigger">{{ $popover->getTriggerLabel() }}</button>
+        <span class="arch-popover__trigger" data-trigger="text" role="button" tabindex="0" aria-disabled="false" data-keep-focusable x-ref="trigger">{{ $popover->getTriggerLabel() }}</span>
     @else
         <button type="button" class="arch-button arch-popover__trigger" data-trigger="button" data-variant="outline" data-color="primary" data-size="sm" x-ref="trigger">{{ $popover->getTriggerLabel() }}</button>
     @endif

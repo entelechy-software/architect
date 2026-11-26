@@ -111,7 +111,7 @@ export function architectPopover({ id, name, placement = 'bottom', openOn = 'cli
 
             this.listen(this.anchor, 'click', () => this.toggle());
             this.listen(this.anchor, 'keydown', (event) => {
-                if (this.anchor === slot || this.anchor.matches('button, a[href], input, select, textarea')) return;
+                if (this.anchor.matches('button, a[href], input, select, textarea')) return;
                 if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
                     this.toggle();

@@ -29,7 +29,7 @@
         <fieldset disabled aria-disabled="true" data-disabled="true" {!! $__clipboard !!}
                   style="border:0;margin:0;padding:0;min-width:0;pointer-events:none"
                   x-data
-                  x-init="$el.querySelectorAll('[tabindex]').forEach(e => { e.tabIndex = -1; e.setAttribute('aria-disabled', 'true') })">
+                  x-init="$el.querySelectorAll('[tabindex]:not([data-keep-focusable])').forEach(e => { e.tabIndex = -1; e.setAttribute('aria-disabled', 'true') })">
             @include($item->getViewName(), array_merge(['field' => $item, 'get' => $get], $__viewData))
         </fieldset>
     @else

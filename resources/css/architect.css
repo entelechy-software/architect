@@ -437,6 +437,7 @@
 
 /* Field wrapper (shared by every Forms\Fields\* view) */
 .arch-field { @apply flex flex-col; gap: var(--arch-gap-xs); }
+.arch-field__label-row { display: flex; align-items: center; gap: 0.25rem; }
 .arch-field__label { font-size: var(--arch-font-size-sm); font-weight: var(--arch-font-weight-medium); color: var(--arch-color-text); }
 .arch-field__required { color: var(--arch-color-danger); margin-left: 0.125rem; }
 .arch-field__control { display: flex; flex-direction: column; }
@@ -614,7 +615,7 @@
 .arch-repeater__remove { color: var(--arch-color-danger); }
 
 /* Popover — a native top-layer panel anchored to a trigger (see Elemental\Popover) */
-.arch-popover { display: inline-flex; align-items: center; vertical-align: middle; }
+.arch-popover { display: inline-flex; align-items: center; vertical-align: middle; pointer-events: auto; }
 .arch-popover__trigger-slot { display: inline-flex; }
 .arch-popover__trigger[data-trigger="icon"] { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 9999px; font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); cursor: pointer; }
 .arch-popover__trigger[data-trigger="icon"]:hover,

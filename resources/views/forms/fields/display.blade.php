@@ -13,6 +13,8 @@
     }
 @endphp
 <div class="arch-field" data-type="display">
+    @php $popover = $field->getPopover(); @endphp
+    @if ($popover)<div class="arch-field__label-row">@endif
     <span class="arch-field__label">
         {{ $field->getLabel() }}
         @if ($field->getTooltip() !== null)
@@ -22,6 +24,7 @@
             ></i>
         @endif
     </span>
+    @if ($popover){{ $popover }}</div>@endif
     <div class="arch-field__control arch-field__static">{{ $displayValue }}</div>
 
     @if ($field->getHint() !== null)
