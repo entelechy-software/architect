@@ -167,6 +167,11 @@ class ApprovalQueue extends Component
         $rows = [];
 
         foreach ($request->payload ?? [] as $field => $value) {
+            // An edit form submits every field; only the ones that differ are a change.
+            if ($request->action !== 'create' && array_key_exists($field, $request->original ?? []) && $this->show($request->original[$field]) === $this->show($value)) {
+                continue;
+            }
+
             $rows[] = [
                 'field' => $labels[$field] ?? (string) $field,
                 'from' => $request->action === 'create' ? '' : $this->show($request->original[$field] ?? null),

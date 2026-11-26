@@ -632,6 +632,16 @@ final class ApprovalsTest extends AccessTestCase
             ->assertSeeHtml('data-approval-action="approve"');
     }
 
+    public function test_the_queue_lists_only_the_fields_that_differ(): void
+    {
+        $this->request(changes: ['name' => 'Small', 'amount' => 900]);
+
+        $html = $this->queue($this->manager)->html();
+
+        $this->assertStringContainsString('Amount', $html);
+        $this->assertStringNotContainsString('<th scope="row">Name</th>', $html, 'the name did not change');
+    }
+
     public function test_someone_else_sees_only_their_own_requests_and_can_cancel_them(): void
     {
         $this->request();
