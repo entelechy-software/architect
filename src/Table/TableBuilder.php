@@ -13,6 +13,8 @@ use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
 use Entelechy\Architect\Navigator\ArchitectNavigatorDefinition;
 use Entelechy\Architect\Queues\Exports\TableExportQueue;
+use Entelechy\Architect\Queues\TableBulkQueue;
+use Entelechy\Architect\Queues\TableImportQueue;
 use Entelechy\Architect\Support\LiveRefresh;
 use Entelechy\Architect\Table\Actions\BulkArchiveAction;
 use Entelechy\Architect\Table\Actions\BulkCopyAction;
@@ -83,6 +85,10 @@ final class TableBuilder
     private ?TableApproval $approval = null;
 
     private ?TableExportQueue $exportQueue = null;
+
+    private ?TableBulkQueue $bulkQueue = null;
+
+    private ?TableImportQueue $importQueue = null;
 
     /** Whether the New button / create flow is enabled. Defaults to on. */
     private bool $creatable = true;
@@ -443,6 +449,48 @@ final class TableBuilder
 
         $clone = clone $this;
         $clone->exportQueue = new TableExportQueue($rows, $connection, $queue, $notify);
+
+        return $clone;
+    }
+
+    /**
+     * Runs bulk actions on the queue, instead of in the request, when more than `$records` records are selected. The person
+     * is told how it is going in the app (a progress notification) and when it is done.
+     *
+     * The job acts as the person who asked, and decides again what they may do to each record when it runs (records they may
+     * no longer act on are skipped, and the message says how many). Records held for approval are put forward as requests when
+     * the action is chosen, not by the job. Export is not queued here; see queueWhenOverRows().
+     *
+     * @param  int  $records  actions on more records than this are queued
+     * @param  list<string>|null  $only  the bulk action keys to queue (default: all but export)
+     * @param  int  $chunk  records handled, and progress reported, at a time
+     */
+    public function queueBulkActions(int $records = 25, ?array $only = null, ?string $connection = null, ?string $queue = null, int $chunk = 100): self
+    {
+        if ($records < 1 || $chunk < 1) {
+            throw new \InvalidArgumentException('TableBuilder::queueBulkActions(): records and chunk must be at least 1.');
+        }
+
+        $clone = clone $this;
+        $clone->bulkQueue = new TableBulkQueue($records, $only, $connection, $queue, $chunk);
+
+        return $clone;
+    }
+
+    /**
+     * Commits an import on the queue, instead of in the request, when it has more than `$rows` rows. The person is told how it
+     * is going in the app (a progress notification); the batch appears in the import history as it starts.
+     *
+     * @param  int  $rows  imports of more rows than this are queued
+     */
+    public function queueImportsOver(int $rows = 500, ?string $connection = null, ?string $queue = null): self
+    {
+        if ($rows < 1) {
+            throw new \InvalidArgumentException('TableBuilder::queueImportsOver(): rows must be at least 1.');
+        }
+
+        $clone = clone $this;
+        $clone->importQueue = new TableImportQueue($rows, $connection, $queue);
 
         return $clone;
     }
@@ -1615,6 +1663,8 @@ final class TableBuilder
             resource: $this->resource,
             approval: $this->approval,
             exportQueue: $this->exportQueue,
+            bulkQueue: $this->bulkQueue,
+            importQueue: $this->importQueue,
         );
     }
 

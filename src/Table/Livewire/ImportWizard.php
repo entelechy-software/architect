@@ -8,6 +8,10 @@ use Entelechy\Architect\Access\Governance\GovernanceException;
 use Entelechy\Architect\Architect;
 use Entelechy\Architect\Contracts\PermissionResolver;
 use Entelechy\Architect\Contracts\TenantResolver;
+use Entelechy\Architect\Queues\QueueManager;
+use Entelechy\Architect\Queues\QueueProgress;
+use Entelechy\Architect\Queues\RunQueuedImport;
+use Entelechy\Architect\Queues\TableImportQueue;
 use Entelechy\Architect\Support\ArchitectUser;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Column;
@@ -22,6 +26,8 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -642,6 +648,12 @@ class ImportWizard extends Component
             ? $this->file->getClientOriginalName()
             : 'upload.csv';
 
+        if ($def->importQueue !== null && count($rowsToCommit) > $def->importQueue->overRows) {
+            $this->queueImport($def->importQueue, $rowsToCommit, $filename, $user);
+
+            return;
+        }
+
         // Live progress for <livewire:architect-progress-notifications />, so a big import is not a silent spinner.
         $progressKey = 'import-'.md5($this->definitionClass);
         $progressLabel = __('Importing :file', ['file' => $filename]);
@@ -683,6 +695,32 @@ class ImportWizard extends Component
         $this->lastImported = $batch->imported_rows;
         $this->lastFailed = $batch->failed_rows;
         $this->successMessage = sprintf('Imported %d row(s).', $batch->imported_rows);
+        $this->step = 4;
+    }
+
+    /**
+     * Hands a checked import to the queue: the rows are kept in a file, a job commits them as the person who uploaded them, and
+     * they are told how it is going in the app.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     */
+    private function queueImport(TableImportQueue $queue, array $rows, string $filename, Authenticatable $user): void
+    {
+        $manager = app(QueueManager::class);
+        $disk = (string) config('architect.queues.imports.disk', config('architect.queues.exports.disk', 'local'));
+        $path = trim((string) config('architect.queues.imports.directory', 'architect/imports'), '/').'/'.Str::ulid().'.json';
+        Storage::disk($disk)->put($path, (string) json_encode($rows, JSON_THROW_ON_ERROR));
+
+        $progressKey = 'import-'.md5($this->definitionClass).'-'.Str::ulid();
+        $job = new RunQueuedImport($this->definitionClass, $disk, $path, $filename, $this->skipDuplicates, $manager->capture($user)->toArray(), $progressKey);
+        $manager->route($job, $queue->connection, $queue->queue);
+        dispatch($job);
+        QueueProgress::report($progressKey, $user, fn ($p) => $p->label(__('Importing :file', ['file' => $filename]))->indeterminate());
+
+        $this->lastBatchId = null;
+        $this->lastImported = 0;
+        $this->lastFailed = 0;
+        $this->successMessage = sprintf('%d row(s) are being imported in the background. You will see how it is going in your notifications, and the batch appears in the history when it starts.', count($rows));
         $this->step = 4;
     }
 

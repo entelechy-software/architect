@@ -130,6 +130,7 @@ return [
     |                        `architect:exports:prune` removes it)
     |   max_rows             the most rows one queued export holds
     |   prune_schedule       run the prune daily from the scheduler
+    | queues.imports: `disk` and `directory` for a queued import's rows.
     |
     */
     'integrations' => [
@@ -145,6 +146,11 @@ return [
             'expire_after_days' => 7,
             'max_rows' => 100000,
             'prune_schedule' => true,
+        ],
+        // Where a queued import keeps its checked rows until the job reads them (default: the exports disk).
+        'imports' => [
+            'disk' => null,
+            'directory' => 'architect/imports',
         ],
     ],
 

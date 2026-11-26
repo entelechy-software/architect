@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Queues\Exports;
 
-use Entelechy\Architect\Architect;
 use Entelechy\Architect\Notifications\ProgressBuilder;
 use Entelechy\Architect\Queues\Events\QueuedExportCompleted;
 use Entelechy\Architect\Queues\Events\QueuedExportFailed;
 use Entelechy\Architect\Queues\QueuedContext;
 use Entelechy\Architect\Queues\QueueManager;
+use Entelechy\Architect\Queues\QueueProgress;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 use Entelechy\Architect\Table\Export\ExcelExporter;
@@ -227,25 +227,10 @@ final class ExportQueue
         return app($definition->dataModelClass)->forList($count)->total();
     }
 
-    /**
-     * Tells the person how the export is going, in the app (a progress notification). A convenience: it needs a numeric user id
-     * and the progress table, and an export is not undone by either being missing.
-     *
-     * @param  \Closure(ProgressBuilder): ProgressBuilder  $configure
-     */
+    /** @param  \Closure(ProgressBuilder): ProgressBuilder  $configure */
     private function reportProgress(QueuedExport $export, ?Authenticatable $user, \Closure $configure): void
     {
-        $id = $user?->getAuthIdentifier();
-
-        if (! is_numeric($id)) {
-            return;
-        }
-
-        try {
-            $configure(Architect::progress('export-'.$export->id)->for((int) $id))->send();
-        } catch (\Throwable $e) {
-            logger()->warning('Export progress could not be reported: '.$e->getMessage());
-        }
+        QueueProgress::report('export-'.$export->id, $user, $configure);
     }
 
     private function label(ArchitectTableDefinition $definition): string

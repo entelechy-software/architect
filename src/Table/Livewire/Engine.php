@@ -12,12 +12,16 @@ use Entelechy\Architect\Contracts\StateStore;
 use Entelechy\Architect\Contracts\TenantResolver;
 use Entelechy\Architect\Queues\Exports\ExportQueue;
 use Entelechy\Architect\Queues\Exports\QueuedExportException;
+use Entelechy\Architect\Queues\QueueManager;
+use Entelechy\Architect\Queues\QueueProgress;
+use Entelechy\Architect\Queues\RunQueuedBulkAction;
 use Entelechy\Architect\Supersearch\Contracts\HasSupersearchHook;
 use Entelechy\Architect\Support\ArchitectUser;
 use Entelechy\Architect\Table\AbstractEloquentDataModel;
 use Entelechy\Architect\Table\Actions\BulkStatusAction;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Column;
+use Entelechy\Architect\Table\Contracts\ArchitectBulkAction;
 use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
 use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 use Entelechy\Architect\Table\Contracts\SupportsAutoRefreshFingerprint;
@@ -39,6 +43,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
@@ -686,7 +691,7 @@ class Engine extends Component
         }
 
         [$ids, $held] = $this->splitHeldForApproval($key, array_values(array_map('intval', $this->selected)), $reason);
-        $result = $ids === [] ? ['success' => true, 'message' => ''] : $action->handle($ids, $this->dataModel(), $reason);
+        $result = $ids === [] ? ['success' => true, 'message' => ''] : $this->runBulk($action, $key, $ids, $reason);
 
         $this->bulkMessage = $result['success'] ? trim($this->approvalSummary($held).' '.$result['message']) : null;
         $this->bulkError = $result['success'] ? null : $result['message'];
@@ -1126,7 +1131,7 @@ class Engine extends Component
             return;
         }
 
-        $result = $action->handle($ids, $this->dataModel());
+        $result = $this->runBulk($action, $key, $ids);
 
         $this->bulkMessage = $result['success'] ? trim($this->approvalSummary($held).' '.$result['message']) : null;
         $this->bulkError = $result['success'] ? null : $result['message'];
@@ -1142,14 +1147,7 @@ class Engine extends Component
      */
     private function defaultBulkPermissionNode(string $key): string
     {
-        $perms = $this->definition()->permissions;
-
-        return match ($key) {
-            'archive', 'delete' => $perms->remove,
-            'restore' => $perms->modify,
-            'export', 'copy' => $perms->read,
-            default => $perms->modify,
-        };
+        return app(PermissionGate::class)->bulkNode($this->definition(), $key);
     }
 
     /**
@@ -1776,6 +1774,36 @@ class Engine extends Component
         $def = $class::definition();
 
         return $this->cachedDefinition = $def;
+    }
+
+    /**
+     * Runs a bulk action now, or hands it to the queue when the table asks for that and enough records are chosen.
+     *
+     * @param  list<int>  $ids
+     * @return array{success: bool, message: string, count?: int}
+     */
+    private function runBulk(ArchitectBulkAction $action, string $key, array $ids, ?string $reason = null): array
+    {
+        $def = $this->definition();
+
+        if ($def->bulkQueue === null || ! $def->bulkQueue->covers($key, count($ids))) {
+            return $action->handle($ids, $this->dataModel(), $reason);
+        }
+
+        $user = $this->currentUser();
+
+        if ($user === null) {
+            return ['success' => false, 'message' => 'Sign in to run this on this many records: it is done in the background.'];
+        }
+
+        $manager = app(QueueManager::class);
+        $progressKey = 'bulk-'.Str::uuid();
+        $job = new RunQueuedBulkAction($this->definitionClass, $key, $ids, $reason !== null && $reason !== '' ? $reason : null, $manager->capture($user)->toArray(), $progressKey, $def->bulkQueue->chunk);
+        $manager->route($job, $def->bulkQueue->connection, $def->bulkQueue->queue);
+        dispatch($job);
+        QueueProgress::report($progressKey, $user, fn ($p) => $p->label($action->getLabel().': '.($def->title ?? 'records'))->indeterminate());
+
+        return ['success' => true, 'message' => count($ids).' records are being processed in the background. You will see how it is going in your notifications.'];
     }
 
     /**

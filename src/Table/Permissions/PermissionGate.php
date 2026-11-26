@@ -122,6 +122,17 @@ final readonly class PermissionGate
         }
     }
 
+    /** The permission node a bulk action needs when it declares none: archive and delete remove, restore modifies, export and copy read. */
+    public function bulkNode(ArchitectTableDefinition $def, string $key): string
+    {
+        return match ($key) {
+            'archive', 'delete' => $def->permissions->remove,
+            'restore' => $def->permissions->modify,
+            'export', 'copy' => $def->permissions->read,
+            default => $def->permissions->modify,
+        };
+    }
+
     public function userCan(?Authenticatable $user, string $node): bool
     {
         // A table gated by a policy alone has no nodes; an empty node is satisfied.
