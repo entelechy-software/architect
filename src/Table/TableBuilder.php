@@ -206,6 +206,9 @@ final class TableBuilder
     /** Optional column/key used for auto-refresh fingerprint checks. */
     private ?string $autoRefreshFingerprintOn = null;
 
+    /** Right-click / long-press on a row opens its row actions as a menu. */
+    private bool $rowContextMenu = false;
+
     /** When true, the create form stays open and clears its fields after a successful save. */
     private bool $persistOnCreate = false;
 
@@ -1075,6 +1078,21 @@ final class TableBuilder
     }
 
     /**
+     * Opens a row's own actions as a menu when it is right-clicked, long-pressed, or has Shift+F10 pressed inside it.
+     *
+     * The menu is built from the action buttons the row already shows (so permissions, visibility and confirmations
+     * behave exactly as with the buttons) and choosing an item presses that button. It adds a way in, it does not
+     * replace the buttons; Shift + right-click still opens the browser's own menu.
+     */
+    public function rowContextMenu(bool $enabled = true): self
+    {
+        $clone = clone $this;
+        $clone->rowContextMenu = $enabled;
+
+        return $clone;
+    }
+
+    /**
      * Keep the create form panel open after a successful save and clear
      * its fields so the operator can immediately enter the next record.
      *
@@ -1396,6 +1414,7 @@ final class TableBuilder
             scrollMode: $this->scrollMode ?? 'static',
             visibleRows: $this->visibleRows,
             isPaginated: $this->isPaginated,
+            rowContextMenu: $this->rowContextMenu,
         );
     }
 

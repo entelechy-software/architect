@@ -1296,6 +1296,24 @@
 .arch-calendar__col[data-today="true"] { background-color: var(--arch-color-primary-muted); }
 .arch-calendar__event--timed { position: absolute; flex-direction: column; align-items: flex-start; gap: 0; box-sizing: border-box; min-height: 1.25rem; box-shadow: 0 0 0 1px var(--arch-color-surface); }
 
+/* Context menu */
+.arch-context-host { -webkit-touch-callout: none; }
+.arch-context-menu { margin: 0; padding: 0.25rem; min-width: 11rem; max-width: 20rem; border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); background: var(--arch-color-surface); color: var(--arch-color-text); box-shadow: var(--arch-shadow-md, 0 8px 24px rgba(0, 0, 0, 0.18)); inset: auto; position: fixed; }
+.arch-context-menu--fallback { z-index: 10000; }
+.arch-context-menu__item { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.375rem 0.625rem; border: 0; border-radius: var(--arch-radius-sm); background: transparent; color: inherit; font: inherit; font-size: var(--arch-font-size-sm); text-align: left; cursor: pointer; }
+.arch-context-menu__item:hover, .arch-context-menu__item:focus-visible { background: var(--arch-color-surface-alt); }
+.arch-context-menu__item { outline-offset: -2px; }
+.arch-context-menu__item[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.arch-context-menu__item[aria-disabled="true"]:hover { background: transparent; }
+.arch-context-menu__item[data-color="danger"] { color: var(--arch-color-danger, #dc2626); }
+.arch-context-menu__item[data-color="primary"] { color: var(--arch-color-primary); }
+.arch-context-menu__item[data-color="success"] { color: #16a34a; }
+.arch-context-menu__item[data-color="warning"] { color: #d97706; }
+.arch-context-menu__icon { width: 1rem; text-align: center; flex: none; }
+.arch-context-menu__label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arch-context-menu__shortcut { margin-left: 1rem; font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
+.arch-context-menu__separator { height: 1px; margin: 0.25rem 0; background: var(--arch-color-border); }
+
 /* Picture */
 .arch-picture__img { max-width: 100%; height: auto; }
 .arch-picture__img[data-picture-state="error"] { opacity: 0.6; }

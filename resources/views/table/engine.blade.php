@@ -584,6 +584,7 @@
             <tbody
                 class="arch-table-body"
                 @if (config('architect.animations', true) && $definition->animateRows) data-arch-anim-rows @endif
+                @if ($definition->rowContextMenu) x-data="architectContextMenu({ name: @js(__('Row actions')), selector: 'tr[data-row-id]', mirror: '.arch-row-actions' })" @endif
             >
                 {{-- Table-level inline-edit vars ($rowDependentEditKeys, $cascadeChildren,
                      $cascadeChildrenJson, $inlineUnsupportedTypes) are computed at the very
@@ -615,6 +616,7 @@
                     @endphp
                     <tr
                         wire:key="row-{{ $row['id'] ?? $loop->index }}"
+                        @if ($definition->rowContextMenu) data-row-id="{{ $rowId }}" @endif
                         @if (config('architect.animations', true) && $definition->animateRows)
                         x-data="{ _flash: false }"
                         @architect:row-saved.window="if ($event.detail.id == {{ $rowId }}) { _flash = true; setTimeout(() => _flash = false, 1400); }"

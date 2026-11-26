@@ -187,6 +187,8 @@ final class ArchitectTableDefinition
          * @var list<ArchitectRowAction>
          */
         public readonly array $customRowActions = [],
+        /** Right-click / long-press on a row opens its row actions as a menu. */
+        public readonly bool $rowContextMenu = false,
     ) {
         if (! in_array($formMode, ['slide-over', 'wizard', 'modal'], true)) {
             throw new \InvalidArgumentException("formMode must be 'slide-over', 'wizard', or 'modal', got '{$formMode}'");

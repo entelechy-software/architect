@@ -6,6 +6,7 @@ namespace Entelechy\Architect;
 
 use Entelechy\Architect\Actions\ActionBuilder;
 use Entelechy\Architect\Content\ContentBuilder;
+use Entelechy\Architect\Elemental\ContextMenu;
 use Entelechy\Architect\Elemental\Picture;
 use Entelechy\Architect\Elemental\Popover;
 use Entelechy\Architect\Forms\ControlRegistry;
@@ -377,6 +378,17 @@ final class Architect
     public static function calendar(string $model): CalendarBuilder
     {
         return CalendarBuilder::make($model);
+    }
+
+    /**
+     * The items of a right-click / long-press menu; attach it with <x-architect::context-menu :menu="$menu">.
+     *
+     * Usage:
+     *   $menu = Architect::contextMenu('file')->item('Rename', event: 'file:rename')->separator()->item('Delete', event: 'file:delete', color: 'danger');
+     */
+    public static function contextMenu(string $name): ContextMenu
+    {
+        return ContextMenu::make($name);
     }
 
     /**
