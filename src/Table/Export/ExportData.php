@@ -29,6 +29,9 @@ final class ExportData
     /** Rows yielded so far, and so, once `lines()` is exhausted, the number of rows in the export. */
     public int $written = 0;
 
+    /** Called with the number of rows written so far, after each row: for a job that reports progress. */
+    public ?\Closure $onProgress = null;
+
     /** @var array<string, int> */
     private readonly array $allowed;
 
@@ -91,6 +94,10 @@ final class ExportData
 
             yield $line;
             $this->written++;
+
+            if ($this->onProgress !== null) {
+                ($this->onProgress)($this->written);
+            }
 
             if ($this->written >= $this->maxRows) {
                 return;

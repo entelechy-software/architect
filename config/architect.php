@@ -114,6 +114,40 @@ return [
         'policies' => [],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Queues and webhooks
+    |--------------------------------------------------------------------------
+    |
+    | `integrations.connection` is the database connection for the tables the
+    | queued exports and the webhooks keep (architect_queued_exports,
+    | architect_webhook_deliveries); null is the default connection.
+    |
+    | queues: where Architect's own jobs run (`connection`, `queue`; null is the
+    | application's default) and how queued exports are kept:
+    |   disk / directory     where the generated files go
+    |   expire_after_days    how long a file can be downloaded (then
+    |                        `architect:exports:prune` removes it)
+    |   max_rows             the most rows one queued export holds
+    |   prune_schedule       run the prune daily from the scheduler
+    |
+    */
+    'integrations' => [
+        'connection' => null,
+    ],
+
+    'queues' => [
+        'connection' => null,
+        'queue' => null,
+        'exports' => [
+            'disk' => 'local',
+            'directory' => 'architect/exports',
+            'expire_after_days' => 7,
+            'max_rows' => 100000,
+            'prune_schedule' => true,
+        ],
+    ],
+
     'consent' => [
         'policies' => [],
         // Keep the visitor's IP address and user agent with each consent. Off by default: both are personal data.

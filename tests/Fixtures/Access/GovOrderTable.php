@@ -18,7 +18,7 @@ class GovOrderTable implements ProvidesTableDefinition
             ->title('Orders')
             ->model(GovOrderModel::class)
             ->permissions(read: 'orders.read', create: 'orders.create', modify: 'orders.modify', remove: 'orders.remove')
-            ->column(Column::make('name')->label('Name')->type('text')->rules('required|string|max:50'))
+            ->column(Column::make('name')->label('Name')->type('text')->rules('required|string|max:50')->searchable())
             ->column(Column::make('amount')->label('Amount')->type('number')->rules('required|integer'))
             ->formMode(create: 'slide-over', modify: 'slide-over')
             ->archivable(allowDelete: true)

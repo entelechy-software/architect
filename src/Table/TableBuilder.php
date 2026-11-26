@@ -12,6 +12,7 @@ use Entelechy\Architect\Breadcrumbs\BreadcrumbTrail;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
 use Entelechy\Architect\Navigator\ArchitectNavigatorDefinition;
+use Entelechy\Architect\Queues\Exports\TableExportQueue;
 use Entelechy\Architect\Support\LiveRefresh;
 use Entelechy\Architect\Table\Actions\BulkArchiveAction;
 use Entelechy\Architect\Table\Actions\BulkCopyAction;
@@ -80,6 +81,8 @@ final class TableBuilder
     private ?string $resource = null;
 
     private ?TableApproval $approval = null;
+
+    private ?TableExportQueue $exportQueue = null;
 
     /** Whether the New button / create flow is enabled. Defaults to on. */
     private bool $creatable = true;
@@ -415,6 +418,31 @@ final class TableBuilder
 
         $clone = clone $this;
         $clone->approval = new TableApproval($when, $approverPermission, array_values(array_unique($actions)), $allowSelfApproval, $rejectionNeedsReason);
+
+        return $clone;
+    }
+
+    /**
+     * Generates an export on the queue, instead of streaming it, when it has more than `$rows` rows. The person is told in the
+     * app (a progress notification with a download link) and, optionally, by Laravel notification (mail) when the file is
+     * ready. Smaller exports still stream straight to the browser.
+     *
+     * Needs the architect_queued_exports table (run the package migrations) and a queue worker. Queued exports are
+     * for signed-in users: the job acts as them, so what they may export is decided again when it runs.
+     *
+     * @param  int  $rows  exports of more rows than this are queued (default: the streamed export's own cap)
+     * @param  string|null  $connection  queue connection (default: architect.queues.connection, then the application's)
+     * @param  string|null  $queue  queue name
+     * @param  list<string>  $notify  notification channels for "your export is ready" (the user model must be Notifiable); empty for in-app only
+     */
+    public function queueWhenOverRows(int $rows = 5000, ?string $connection = null, ?string $queue = null, array $notify = ['mail']): self
+    {
+        if ($rows < 1) {
+            throw new \InvalidArgumentException('TableBuilder::queueWhenOverRows(): rows must be at least 1.');
+        }
+
+        $clone = clone $this;
+        $clone->exportQueue = new TableExportQueue($rows, $connection, $queue, $notify);
 
         return $clone;
     }
@@ -1586,6 +1614,7 @@ final class TableBuilder
             policy: $this->policy,
             resource: $this->resource,
             approval: $this->approval,
+            exportQueue: $this->exportQueue,
         );
     }
 

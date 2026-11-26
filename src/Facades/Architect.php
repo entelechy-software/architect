@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Entelechy\Architect\Access\Governance\GovernanceRegistry governance()
  * @method static \Entelechy\Architect\Access\Consent\ConsentManager consent()
  * @method static \Entelechy\Architect\Access\Approvals\ApprovalService approvals()
+ * @method static \Entelechy\Architect\Queues\QueueManager queues()
  * @method static void resolveRolesUsing(\Closure $resolver)
  * @method static void defineRolesUsing(\Closure $definitions)
  * @method static bool can(string $node)

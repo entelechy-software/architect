@@ -10,6 +10,8 @@ use Entelechy\Architect\Access\Governance\GovernanceRegistry;
 use Entelechy\Architect\Breadcrumbs\AutomaticBreadcrumbsResolver;
 use Entelechy\Architect\Contracts\StateStore;
 use Entelechy\Architect\Contracts\TenantResolver;
+use Entelechy\Architect\Queues\Exports\ExportQueue;
+use Entelechy\Architect\Queues\Exports\QueuedExportException;
 use Entelechy\Architect\Supersearch\Contracts\HasSupersearchHook;
 use Entelechy\Architect\Support\ArchitectUser;
 use Entelechy\Architect\Table\AbstractEloquentDataModel;
@@ -1159,7 +1161,7 @@ class Engine extends Component
      * @param  string  $format  One of: 'csv', 'excel', 'pdf', 'html'
      * @param  array<int, int>|null  $ids
      */
-    public function export(string $format = 'csv', ?array $ids = null): StreamedResponse|Response|View
+    public function export(string $format = 'csv', ?array $ids = null): StreamedResponse|Response|View|null
     {
         $def = $this->definition();
 
@@ -1174,6 +1176,27 @@ class Engine extends Component
         $user = $this->currentUser();
         app(PermissionGate::class)->assertCanRead($user, $def);
         app(PermissionGate::class)->assertGoverned($user, $def, 'export');
+
+        if ($def->exportQueue !== null && $format !== 'print') {
+            $rows = $ids !== null && $ids !== [] ? count($ids) : $this->dataModel()->forList($this->buildQueryContext(page: 1, perPage: 1))->total();
+            $queue = app(ExportQueue::class);
+
+            if ($queue->shouldQueue($def, $format, $rows)) {
+                try {
+                    $queue->queue($this->definitionClass, $def, $format, $this->buildQueryContext(page: 1, perPage: CsvStreamExporter::PAGE_SIZE), $ids, $user);
+                } catch (QueuedExportException $e) {
+                    $this->bulkMessage = null;
+                    $this->bulkError = $e->getMessage();
+
+                    return null;
+                }
+
+                $this->bulkError = null;
+                $this->bulkMessage = "Your export of {$rows} rows is being prepared. You will be told when it is ready to download.";
+
+                return null;
+            }
+        }
 
         $context = $this->buildQueryContext(page: 1, perPage: CsvStreamExporter::PAGE_SIZE);
 

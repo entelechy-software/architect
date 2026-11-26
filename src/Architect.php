@@ -27,6 +27,7 @@ use Entelechy\Architect\Notifications\NotificationBuilder;
 use Entelechy\Architect\Notifications\ProgressBuilder;
 use Entelechy\Architect\Panels\DashboardBuilder;
 use Entelechy\Architect\Persistence\Models\ArchitectUploads;
+use Entelechy\Architect\Queues\QueueManager;
 use Entelechy\Architect\Stats\StatBuilder;
 use Entelechy\Architect\Supersearch\SupersearchBuilder;
 use Entelechy\Architect\Support\ArchitectUser;
@@ -476,6 +477,19 @@ final class Architect
     public static function approvals(): ApprovalService
     {
         return app(ApprovalService::class);
+    }
+
+    /**
+     * What Architect's queued work (exports, bulk actions, imports) needs from the request that started it: who it acts
+     * for, and any context of your own (a tenant, a locale) to carry into the worker.
+     *
+     * Usage (AppServiceProvider::boot):
+     *   Architect::queues()->captureUsing(fn () => ['tenant' => tenant('id')]);
+     *   Architect::queues()->restoreUsing(fn (array $context) => tenancy()->initialize($context['tenant']));
+     */
+    public static function queues(): QueueManager
+    {
+        return app(QueueManager::class);
     }
 
     /**
