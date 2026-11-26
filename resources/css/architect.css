@@ -678,6 +678,29 @@
 @keyframes arch-popover-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .arch-popover__panel:popover-open { animation: none; } }
 
+/* Progress notifications — live status of long-running jobs (see Architect::progress()) */
+.arch-progress-notifications[data-layout="tray"] { position: fixed; z-index: var(--arch-z-toast); display: flex; flex-direction: column; gap: 0.5rem; width: min(22rem, calc(100vw - 2rem)); }
+.arch-progress-notifications[data-layout="tray"]:empty { display: none; }
+.arch-progress-notifications[data-position="bottom-left"] { bottom: 1rem; left: 1rem; }
+.arch-progress-notifications[data-position="bottom-right"] { bottom: 1rem; right: 1rem; flex-direction: column-reverse; }
+.arch-progress-notifications[data-position="top-left"] { top: 1rem; left: 1rem; }
+.arch-progress-notifications[data-position="top-right"] { top: 1rem; right: 1rem; }
+.arch-progress-notifications[data-layout="inline"] { display: flex; flex-direction: column; gap: 0.5rem; }
+.arch-progress-item { position: relative; display: flex; flex-direction: column; gap: 0.375rem; padding: 0.75rem; background: var(--arch-color-surface); color: var(--arch-color-text); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); font-size: var(--arch-font-size-sm); }
+.arch-progress-notifications[data-layout="tray"] .arch-progress-item { box-shadow: var(--arch-shadow-md); }
+.arch-progress-item[data-state="failed"] { border-color: var(--arch-color-danger); }
+.arch-progress-item__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+.arch-progress-item__title { font-weight: var(--arch-font-weight-medium); min-width: 0; overflow-wrap: anywhere; }
+.arch-progress-item__dismiss { flex: none; font-size: 1.125rem; line-height: 1; color: var(--arch-color-text-muted); cursor: pointer; }
+.arch-progress-item__dismiss:hover { color: var(--arch-color-text); }
+.arch-progress-item__meta { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; color: var(--arch-color-text-muted); font-size: var(--arch-font-size-xs); }
+.arch-progress-item[data-state="failed"] .arch-progress-item__detail { color: var(--arch-color-danger); }
+.arch-progress-item__action { flex: none; color: var(--arch-color-primary); font-weight: var(--arch-font-weight-medium); text-decoration: underline; }
+.arch-progress-item__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.arch-progress__fill--indeterminate { animation: arch-progress-slide 1.4s ease-in-out infinite; transition: none; }
+@keyframes arch-progress-slide { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .arch-progress__fill--indeterminate { animation: none; margin-left: 0; width: 100% !important; opacity: 0.5; } }
+
 /* BlockEditor — Repeater/Builder's row model plus draggable sections */
 .arch-block-editor { @apply flex flex-col; gap: var(--arch-gap-sm); }
 .arch-block-editor__section { border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); @apply p-4 flex flex-col; gap: var(--arch-gap-sm); cursor: grab; }

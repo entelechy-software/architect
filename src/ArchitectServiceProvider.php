@@ -104,6 +104,7 @@ use Entelechy\Architect\Navigator\Livewire\SpaTabsEngine;
 use Entelechy\Architect\Notifications\Livewire\AlertBannerManager;
 use Entelechy\Architect\Notifications\Livewire\AnnouncementBanner;
 use Entelechy\Architect\Notifications\Livewire\NotificationCentre;
+use Entelechy\Architect\Notifications\Livewire\ProgressNotifications;
 use Entelechy\Architect\Notifications\Livewire\ToastManager;
 use Entelechy\Architect\Notifications\NotificationRuleEngine;
 use Entelechy\Architect\Notifications\TriggerRegistry;
@@ -504,6 +505,11 @@ class ArchitectServiceProvider extends ServiceProvider
         Livewire::component(
             'architect-notification-centre',
             NotificationCentre::class,
+        );
+
+        Livewire::component(
+            'architect-progress-notifications',
+            ProgressNotifications::class,
         );
 
         Livewire::component(
