@@ -20,6 +20,7 @@ import { registerStepperGuard }         from './components/stepperGuard.js';
 import { registerToastStore }           from './components/toastStore.js';
 import { registerArchitectForms }       from './components/architectForms.js';
 import { registerDashboardEdit }        from './components/dashboardEdit.js';
+import { registerArchitectPopover }     from './components/architectPopover.js';
 
 export function registerArchitectComponents(Alpine) {
     registerArchitectToolbar(Alpine);
@@ -31,6 +32,7 @@ export function registerArchitectComponents(Alpine) {
     registerToastStore(Alpine);
     registerArchitectForms(Alpine);
     registerDashboardEdit(Alpine);
+    registerArchitectPopover(Alpine);
 }
 
 // Expose flatpickr globally so blade views can call flatpickr(...) directly.

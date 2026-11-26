@@ -6,6 +6,7 @@ namespace Entelechy\Architect;
 
 use Entelechy\Architect\Actions\ActionBuilder;
 use Entelechy\Architect\Content\ContentBuilder;
+use Entelechy\Architect\Elemental\Popover;
 use Entelechy\Architect\Forms\ControlRegistry;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\WizardBuilder;
@@ -301,6 +302,17 @@ final class Architect
     public static function controls(): ControlRegistry
     {
         return app(ControlRegistry::class);
+    }
+
+    /**
+     * A popover: a small floating panel anchored to a trigger. Echo it in a Blade view.
+     *
+     * Usage:
+     *   {{ Architect::popover('field-help')->trigger('icon')->placement('top')->content('Explains this field.') }}
+     */
+    public static function popover(string $name): Popover
+    {
+        return Popover::make($name);
     }
 
     /**
