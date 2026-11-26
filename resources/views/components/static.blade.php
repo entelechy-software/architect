@@ -60,6 +60,10 @@
             default  => 'arch-navigator-wrapper--top border-b border-gray-200 dark:border-gray-700 pb-2 mb-3',
         };
     @endphp
+    @if ($definition->scrollspy !== null)
+    <div class="arch-scrollspy arch-scrollspy--contents"
+         x-data="architectScrollspy({ target: @js($definition->scrollspy['target']), offset: @js($definition->scrollspy['offset']) })">
+    @endif
     @if ($wrapInCard)
     <div class="arch-navigator-wrapper {{ $positionClass }}">
     @endif
@@ -96,6 +100,9 @@
             {{-- Unknown type — render nothing so unknown types degrade gracefully. --}}
     @endswitch
     @if ($wrapInCard)
+    </div>
+    @endif
+    @if ($definition->scrollspy !== null)
     </div>
     @endif
 @endif

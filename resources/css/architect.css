@@ -701,6 +701,13 @@
 @keyframes arch-progress-slide { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
 @media (prefers-reduced-motion: reduce) { .arch-progress__fill--indeterminate { animation: none; margin-left: 0; width: 100% !important; opacity: 0.5; } }
 
+/* The navigator wrapper adds no box of its own, so the navigator keeps its position in the page layout. */
+.arch-scrollspy--contents { display: contents; }
+/* Scrollspy — the link of the section being read (see NavigatorBuilder::scrollspy(), <x-architect::scrollspy>) */
+.arch-scrollspy [data-scrollspy-active="true"] { color: var(--arch-color-primary); font-weight: var(--arch-font-weight-medium); background: var(--arch-color-primary-muted); border-color: var(--arch-color-primary); }
+.arch-scrollspy .arch-btn[data-scrollspy-active="true"],
+.arch-scrollspy .arch-button[data-scrollspy-active="true"] { background: var(--arch-color-primary-muted); color: var(--arch-color-primary); border-color: var(--arch-color-primary); }
+
 /* BlockEditor — Repeater/Builder's row model plus draggable sections */
 .arch-block-editor { @apply flex flex-col; gap: var(--arch-gap-sm); }
 .arch-block-editor__section { border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); @apply p-4 flex flex-col; gap: var(--arch-gap-sm); cursor: grab; }

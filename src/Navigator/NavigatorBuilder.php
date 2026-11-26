@@ -70,6 +70,9 @@ final class NavigatorBuilder
 
     private ?string $permission = null;
 
+    /** @var array{target: string, offset: int}|null */
+    private ?array $scrollspy = null;
+
     // ── Workspace-tabs state (only used when type = 'workspace-tabs') ─────
     private string $workspaceKey = '';
 
@@ -152,6 +155,34 @@ final class NavigatorBuilder
     {
         $clone = clone $this;
         $clone->workspaceKey = $key;
+
+        return $clone;
+    }
+
+    // ── Scrollspy ─────────────────────────────────────────────────────────
+
+    /**
+     * Highlight the item whose #fragment section is being read as the page scrolls, and scroll to it from its link
+     * with $offset pixels left clear above it (a sticky header).
+     *
+     * Works for tabs, pills, buttons and sidebar navigators in link mode: add items with ->href('#section-id').
+     * $target is a CSS selector for the element holding the sections; when that element scrolls itself it is the
+     * scrolling area, otherwise the page is. Items whose href is not a fragment naming an element inside $target are
+     * left alone. Not available for SPA navigators (their panels are not anchors), steppers, toolbars, dropdowns or
+     * workspace tabs.
+     */
+    public function scrollspy(string $target, int $offset = 0): self
+    {
+        if (trim($target) === '') {
+            throw new \InvalidArgumentException('NavigatorBuilder::scrollspy() needs a CSS selector for the element that holds the sections.');
+        }
+
+        if ($offset < 0) {
+            throw new \InvalidArgumentException('NavigatorBuilder::scrollspy() offset must be zero or more pixels.');
+        }
+
+        $clone = clone $this;
+        $clone->scrollspy = ['target' => trim($target), 'offset' => $offset];
 
         return $clone;
     }
@@ -607,6 +638,12 @@ final class NavigatorBuilder
             throw new \LogicException('NavigatorBuilder: at least one item is required before calling build().');
         }
 
+        if ($this->scrollspy !== null && (! in_array($this->type, ['tabs', 'pills', 'buttons', 'sidebar'], true) || $this->spa)) {
+            throw new \LogicException(
+                "NavigatorBuilder: scrollspy() works with link-mode tabs, pills, buttons and sidebar navigators, not '{$this->type}'".($this->spa ? ' in SPA mode' : '').'.'
+            );
+        }
+
         if ($this->spa) {
             $slugs = [];
             foreach ($this->items as $item) {
@@ -644,6 +681,7 @@ final class NavigatorBuilder
             breadcrumbs: $this->breadcrumbs,
             inheritBreadcrumbs: $this->inheritBreadcrumbs,
             permission: $this->permission,
+            scrollspy: $this->scrollspy,
         );
     }
 }

@@ -34,6 +34,7 @@ final class ArchitectNavigatorDefinition
      * @param  array<int, array{title: string, url?: string}>  $breadcrumbs  Explicit breadcrumb trail for the topbar.
      * @param  bool  $inheritBreadcrumbs  When true, breadcrumbs are resolved from each SPA tab's embedded TableDefinition.
      * @param  string|null  $permission  node gating the whole navigator; null = no top-level gate.
+     * @param  array{target: string, offset: int}|null  $scrollspy  Highlight items as their #fragment sections are scrolled past (see NavigatorBuilder::scrollspy()).
      */
     public function __construct(
         public readonly string $type,
@@ -51,6 +52,7 @@ final class ArchitectNavigatorDefinition
         public readonly array $breadcrumbs = [],
         public readonly bool $inheritBreadcrumbs = false,
         public readonly ?string $permission = null,
+        public readonly ?array $scrollspy = null,
     ) {}
 
     /**
