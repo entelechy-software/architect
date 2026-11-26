@@ -422,6 +422,10 @@ final class ImportProcessor
             throw new RuntimeException('Cannot commit import: definition has no importDefinition.');
         }
 
+        if ($definition->approval?->covers('create') === true) {
+            throw new RuntimeException('Cannot commit import: the table holds new records for approval.');
+        }
+
         // Filter rows we actually want to insert.
         $eligible = array_filter($rows, function (array $row) use ($skipDuplicates, $importDef): bool {
             if ($row['errors'] !== []) {

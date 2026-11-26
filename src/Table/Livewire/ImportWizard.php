@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Table\Livewire;
 
+use Entelechy\Architect\Access\Governance\GovernanceException;
 use Entelechy\Architect\Architect;
 use Entelechy\Architect\Contracts\PermissionResolver;
 use Entelechy\Architect\Contracts\TenantResolver;
@@ -16,6 +17,7 @@ use Entelechy\Architect\Table\Import\ImportProcessor;
 use Entelechy\Architect\Table\Import\ImportRateLimiter;
 use Entelechy\Architect\Table\Import\ImportResolver;
 use Entelechy\Architect\Table\Import\Models\ImportBatch;
+use Entelechy\Architect\Table\Permissions\PermissionGate;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
@@ -581,6 +583,22 @@ class ImportWizard extends Component
         $user = $this->currentUser();
         if ($user === null) {
             $this->errorMessage = 'You must be signed in to import.';
+
+            return;
+        }
+
+        // An import writes records straight through the data model, so it would sidestep a table that holds new records
+        // for approval.
+        if ($def->approval?->covers('create') === true) {
+            $this->errorMessage = 'This table holds new records for approval, so they cannot be imported.';
+
+            return;
+        }
+
+        try {
+            app(PermissionGate::class)->assertGoverned($user, $def, 'import');
+        } catch (GovernanceException $e) {
+            $this->errorMessage = $e->getMessage();
 
             return;
         }

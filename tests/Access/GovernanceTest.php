@@ -16,8 +16,10 @@ use Entelechy\Architect\Access\Roles\RolePermissionResolver;
 use Entelechy\Architect\Architect;
 use Entelechy\Architect\Contracts\PermissionResolver;
 use Entelechy\Architect\Support\Doctor\GovernanceAuditor;
+use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Livewire\Engine;
 use Entelechy\Architect\Table\Livewire\FormPanel;
+use Entelechy\Architect\Table\Livewire\ImportWizard;
 use Entelechy\Architect\Table\Permissions\PermissionGate;
 use Entelechy\Architect\Tests\Fixtures\Access\AccUser;
 use Entelechy\Architect\Tests\Fixtures\Access\GovOrder;
@@ -462,6 +464,7 @@ final class GovernanceTest extends AccessTestCase
 
         $html = Livewire::test(Engine::class, ['definitionClass' => GovOrderTable::class])->html();
         $this->assertStringContainsString('data-governance-verb="export"', $html);
+        $this->assertStringNotContainsString("wire:click=\"export('csv')\"", $html, 'the Export menu is withdrawn while export is blocked');
     }
 
     public function test_a_blocked_create_shows_its_message_in_the_form_panel(): void
@@ -518,6 +521,16 @@ final class GovernanceTest extends AccessTestCase
         $this->assertStringContainsString('architect_consents table does not exist', implode("\n", (new GovernanceAuditor)->findings()));
     }
 
+    public function test_an_import_is_governed_as_import(): void
+    {
+        $this->blockEverything('*.import');
+        $this->actingAs($this->user(['name' => 'importer']));
+
+        Livewire::test(GovImportWizard::class)->call('commitImport')->assertSet('errorMessage', 'The books are closed.');
+
+        $this->assertSame(2, GovOrder::count());
+    }
+
     public function test_the_facade_reaches_the_registry(): void
     {
         $this->assertSame(app(GovernanceRegistry::class), Architect::governance());
@@ -530,5 +543,24 @@ final class GovRuleNoFridays
     public function __invoke(GovernanceContext $context): bool
     {
         return $context->now()->dayOfWeekIso !== 5;
+    }
+}
+
+final class GovImportTable extends GovOrderTable
+{
+    public static function definition(): ArchitectTableDefinition
+    {
+        return self::builder()->importable(columns: ['name'], permission: 'orders.create')->build();
+    }
+}
+
+final class GovImportWizard extends ImportWizard
+{
+    public function mount(): void
+    {
+        $this->definitionClass = GovImportTable::class;
+        $this->parsedRows = [['values' => ['name' => 'Imported'], 'errors' => [], 'duplicate' => false]];
+        $this->validCount = 1;
+        $this->step = 3;
     }
 }

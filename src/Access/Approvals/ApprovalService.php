@@ -40,6 +40,8 @@ final class ApprovalService
 {
     private ?Closure $identify = null;
 
+    private ?Closure $label = null;
+
     private bool $applying = false;
 
     /**
@@ -51,6 +53,16 @@ final class ApprovalService
     public function identifyUsing(Closure $identify): void
     {
         $this->identify = $identify;
+    }
+
+    /**
+     * Says what name is shown for a person in the queue. The default is their `name`, else their `email`.
+     *
+     * @param  Closure(Authenticatable): ?string  $label
+     */
+    public function labelUsing(Closure $label): void
+    {
+        $this->label = $label;
     }
 
     public function identity(?Authenticatable $user): string
@@ -73,7 +85,7 @@ final class ApprovalService
             return null;
         }
 
-        $label = data_get($user, 'name') ?? data_get($user, 'email');
+        $label = $this->label !== null ? ($this->label)($user) : (data_get($user, 'name') ?? data_get($user, 'email'));
 
         return is_scalar($label) && (string) $label !== '' ? mb_substr((string) $label, 0, 255) : null;
     }

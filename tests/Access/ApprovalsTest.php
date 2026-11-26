@@ -22,6 +22,8 @@ use Entelechy\Architect\Architect;
 use Entelechy\Architect\Contracts\PermissionResolver;
 use Entelechy\Architect\Notifications\TriggerRegistry;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
+use Entelechy\Architect\Table\Column;
+use Entelechy\Architect\Table\Import\ImportProcessor;
 use Entelechy\Architect\Table\Livewire\Engine;
 use Entelechy\Architect\Table\Livewire\FormPanel;
 use Entelechy\Architect\Table\Permissions\RowPolicy;
@@ -208,6 +210,15 @@ final class ApprovalsTest extends AccessTestCase
         $this->assertSame('person-Clara Clerk', $this->request()->requested_by);
         $this->service()->identifyUsing(fn ($user) => $user::class.':'.$user->getAuthIdentifier());
         $this->assertSame('guest', $this->service()->identity(null));
+    }
+
+    public function test_the_name_shown_for_a_person_can_be_changed(): void
+    {
+        $this->service()->labelUsing(fn ($user) => strtoupper($user->name));
+
+        $this->assertSame('CLARA CLERK', $this->request()->requested_by_label);
+        $this->service()->labelUsing(fn ($user) => null);
+        $this->assertNull($this->service()->labelFor($this->clerk));
     }
 
     // ---- deciding -------------------------------------------------------------------------------------------------
@@ -580,6 +591,16 @@ final class ApprovalsTest extends AccessTestCase
 
         $this->table(ApproveCloneTable::class)->call('handleRowAction', 'clone', 1)->assertSet('rowActionError', 'This table holds new records for approval, so a record cannot be cloned. Create it from the form instead.');
         $this->assertSame(2, GovOrder::count());
+    }
+
+    public function test_an_import_cannot_sidestep_a_table_that_holds_new_records(): void
+    {
+        $definition = ApproveAllTable::builder()->importable(columns: ['name'], permission: 'orders.create')->requiresApproval(true, 'orders.approve')->build();
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('holds new records for approval');
+
+        app(ImportProcessor::class)->commit($definition, [['values' => ['name' => 'Imported'], 'errors' => [], 'duplicate' => false]], ['name' => Column::make('name')], 'o.csv', 1, false);
     }
 
     public function test_the_table_shows_its_queue_only_when_it_asks_for_approval(): void

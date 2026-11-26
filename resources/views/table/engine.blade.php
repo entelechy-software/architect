@@ -351,7 +351,7 @@
                 @endif
 
                 {{-- 6. Export dropdown (Alpine-driven) --}}
-                @if (count($definition->exportFormats) > 0)
+                @if (count($definition->exportFormats) > 0 && ! isset($governanceNotices['export']))
                     <div class="arch-dropdown" x-data="{ exportOpen: false }" @click.outside="exportOpen = false">
                         <x-architect::button
                             size="sm"
