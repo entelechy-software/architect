@@ -154,6 +154,14 @@
         </div>
     @endif
 
+    @if (! empty($governanceNotices))
+        <div class="arch-card-body border-b border-gray-200 dark:border-white/10" data-governance-notices>
+            @foreach ($governanceNotices as $verb => $reason)
+                <div class="arch-alert arch-alert-warning mb-1" role="status" data-governance-verb="{{ $verb }}"><strong>{{ \Illuminate\Support\Str::headline($verb) }} is unavailable.</strong> {{ $reason }}</div>
+            @endforeach
+        </div>
+    @endif
+
     <div class="arch-card-body border-b border-gray-200 dark:border-white/10 module-table-toolbar">
         <div class="flex flex-wrap gap-2 items-center justify-between">
 
@@ -1579,8 +1587,8 @@
                             @endif
 
                             {{-- Archive / Unarchive Buttons --}}
-                            @if ($definition->archivable && $nodeCan['remove'] && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
-                                @if ($rowIsArchived && $definition->allowUnarchive)
+                            @if ($definition->archivable && ($policyAbilities[(int) ($row['id'] ?? 0)]['delete'] ?? true))
+                                @if ($rowIsArchived && $definition->allowUnarchive && $nodeCan['restore'])
                                     <x-architect::button
                                         size="sm"
                                         outlined
@@ -1590,7 +1598,7 @@
                                         wire:confirm="Unarchive this record?"
                                         tooltip="Unarchive"
                                     />
-                                @elseif (! $rowIsArchived)
+                                @elseif (! $rowIsArchived && $nodeCan['archive'])
                                     <x-architect::button
                                         size="sm"
                                         outlined

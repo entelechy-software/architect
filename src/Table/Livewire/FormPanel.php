@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Table\Livewire;
 
 use Carbon\CarbonImmutable;
+use Entelechy\Architect\Access\Governance\GovernanceException;
 use Entelechy\Architect\Contracts\ArchitectDefinitionProvider;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
@@ -390,7 +391,8 @@ class FormPanel extends Component
             }
         } catch (AuthorizationException $e) {
             $this->hasError = true;
-            $this->errorMessage = 'You do not have permission to perform this action.';
+            // A governance refusal explains itself ("only in business hours"); a permission one does not say why.
+            $this->errorMessage = $e instanceof GovernanceException ? $e->getMessage() : 'You do not have permission to perform this action.';
             $this->dispatch('architect:unauthorized');
 
             return;

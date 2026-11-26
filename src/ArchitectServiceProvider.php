@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Entelechy\Architect;
 
 use Composer\InstalledVersions;
+use Entelechy\Architect\Access\Consent\ConsentManager;
+use Entelechy\Architect\Access\Governance\GovernanceRegistry;
 use Entelechy\Architect\Access\Roles\RoleGate;
 use Entelechy\Architect\Access\Roles\RoleRegistry;
 use Entelechy\Architect\Actions\Livewire\ActionEngine;
@@ -150,6 +152,10 @@ class ArchitectServiceProvider extends ServiceProvider
 
         // The roles (config/architect.php `roles`) and who holds them.
         $this->app->singleton(RoleRegistry::class);
+
+        // Governance policies and the consent ledger.
+        $this->app->singleton(GovernanceRegistry::class);
+        $this->app->singleton(ConsentManager::class);
 
         // The named themes (config/architect.php `themes`); the one in force is decided per request from the request itself.
         $this->app->singleton(Themes::class);

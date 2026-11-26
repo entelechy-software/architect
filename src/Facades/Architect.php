@@ -30,6 +30,8 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Entelechy\Architect\Interactive\Calendar\CalendarBuilder calendar(string $model)
  * @method static \Entelechy\Architect\Insight\Explorer\ExplorerBuilder explorer(string $model)
  * @method static \Entelechy\Architect\Access\Roles\RoleRegistry roles()
+ * @method static \Entelechy\Architect\Access\Governance\GovernanceRegistry governance()
+ * @method static \Entelechy\Architect\Access\Consent\ConsentManager consent()
  * @method static void resolveRolesUsing(\Closure $resolver)
  * @method static void defineRolesUsing(\Closure $definitions)
  * @method static bool can(string $node)

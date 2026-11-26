@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Table\Livewire;
 
+use Entelechy\Architect\Access\Governance\GovernanceRegistry;
 use Entelechy\Architect\Breadcrumbs\AutomaticBreadcrumbsResolver;
 use Entelechy\Architect\Contracts\StateStore;
 use Entelechy\Architect\Contracts\TenantResolver;
@@ -543,6 +544,7 @@ class Engine extends Component
             $this->dataModel(),
             'remove',
             $id,
+            verb: 'archive',
         );
 
         $this->dataModel()->archive($id, $reason !== '' ? $reason : null);
@@ -570,6 +572,8 @@ class Engine extends Component
             $this->dataModel(),
             'modify',
             $id,
+            policyAbility: 'restore',
+            verb: 'restore',
         );
 
         $this->dataModel()->restore($id);
@@ -662,7 +666,7 @@ class Engine extends Component
         $gate->userCan($user, $def->permissions->remove);
 
         foreach ($this->selected as $id) {
-            $gate->assertCanActOnRecord($user, $def, $this->dataModel(), 'remove', $id);
+            $gate->assertCanActOnRecord($user, $def, $this->dataModel(), 'remove', $id, $key === 'restore' ? 'restore' : null, in_array($key, ['archive', 'delete', 'restore'], true) ? $key : 'delete');
         }
 
         $count = count($this->selected);
@@ -1033,8 +1037,10 @@ class Engine extends Component
         // For destructive actions, enforce per-record scope before proceeding.
         if (in_array($key, ['archive', 'delete', 'restore'], true)) {
             foreach ($this->selected as $id) {
-                $gate->assertCanActOnRecord($user, $def, $this->dataModel(), 'remove', $id, $key === 'restore' ? 'restore' : null);
+                $gate->assertCanActOnRecord($user, $def, $this->dataModel(), 'remove', $id, $key === 'restore' ? 'restore' : null, $key);
             }
+        } else {
+            $gate->assertGoverned($user, $def, $key);
         }
 
         if ($key === 'export') {
@@ -1123,6 +1129,7 @@ class Engine extends Component
 
         $user = $this->currentUser();
         app(PermissionGate::class)->assertCanRead($user, $def);
+        app(PermissionGate::class)->assertGoverned($user, $def, 'export');
 
         $context = $this->buildQueryContext(page: 1, perPage: CsvStreamExporter::PAGE_SIZE);
 
@@ -1297,6 +1304,8 @@ class Engine extends Component
             app(PermissionGate::class)->assertAbilityOnRecord($user, $def, $this->dataModel(), $action->getAbility(), $id);
         }
 
+        app(PermissionGate::class)->assertGoverned($user, $def, $action->getKey(), $this->dataModel(), $id);
+
         // Visibility check: fetch the actual row to confirm it exists.
         $row = $this->dataModel()->forList(new QueryContext(
             search: '',
@@ -1381,6 +1390,8 @@ class Engine extends Component
         if (! app(PermissionGate::class)->userCan($user, $node)) {
             abort(403, 'Insufficient permissions for this action');
         }
+
+        app(PermissionGate::class)->assertGoverned($user, $this->definition(), $action->getKey(), $this->dataModel(), $id);
 
         // Visibility check: fetch the actual row to confirm it exists.
         $row = $this->dataModel()->forList(new QueryContext(
@@ -1614,11 +1625,8 @@ class Engine extends Component
             'groupHeaders' => $groupHeaders,
             'policyAbilities' => $policyAbilities,
             'policyCanCreate' => $def->policy === null || app(PermissionGate::class)->policyAllows($user, $def, 'create'),
-            'nodeCan' => [
-                'create' => app(PermissionGate::class)->userCan($user, $def->permissions->create),
-                'modify' => app(PermissionGate::class)->userCan($user, $def->permissions->modify),
-                'remove' => app(PermissionGate::class)->userCan($user, $def->permissions->remove),
-            ],
+            'nodeCan' => $this->buttonAccess($user, $def),
+            'governanceNotices' => $this->governanceNotices($user, $def),
             'paginator' => $paginator,
             // Stable per-instance identifier used for offcanvas IDs,
             // localStorage keys, the Alpine state-mirror store, and
@@ -1693,6 +1701,60 @@ class Engine extends Component
         $def = $class::definition();
 
         return $this->cachedDefinition = $def;
+    }
+
+    /**
+     * Which of the table's buttons the user gets: the permission node for the kind of action, and no governance policy
+     * refusing that verb.
+     *
+     * @return array<string, bool>
+     */
+    private function buttonAccess(?Authenticatable $user, ArchitectTableDefinition $def): array
+    {
+        $gate = app(PermissionGate::class);
+        $node = fn (string $node, string $verb): bool => $gate->userCan($user, $node) && $gate->governanceAllows($user, $def, $verb);
+
+        return [
+            'create' => $node($def->permissions->create, 'create'),
+            'modify' => $node($def->permissions->modify, 'update'),
+            'remove' => $node($def->permissions->remove, 'delete'),
+            'archive' => $node($def->permissions->remove, 'archive'),
+            'restore' => $node($def->permissions->remove, 'restore'),
+        ];
+    }
+
+    /**
+     * Why a kind of action is unavailable because of a governance policy, for the notice above the table. Only verbs
+     * the table actually offers are listed.
+     *
+     * @return array<string, string> verb => reason
+     */
+    private function governanceNotices(?Authenticatable $user, ArchitectTableDefinition $def): array
+    {
+        $registry = app(GovernanceRegistry::class);
+
+        if ($registry->isEmpty()) {
+            return [];
+        }
+
+        $offered = array_filter([
+            'create' => $def->creatable,
+            'update' => $def->modifiable,
+            'delete' => $def->deletable || $def->allowDelete,
+            'archive' => $def->archivable,
+            'export' => $def->exportFormats !== [],
+        ]);
+        $notices = [];
+
+        foreach (array_keys($offered) as $verb) {
+            $decision = $registry->decideFor($user, $def, $verb, probe: true);
+
+            if (! $decision->allowed) {
+                $notices[$verb] = (string) $decision->message;
+            }
+        }
+
+        return $notices;
     }
 
     private function dataModel(): ArchitectDataModel

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect;
 
+use Entelechy\Architect\Access\Consent\ConsentManager;
+use Entelechy\Architect\Access\Governance\GovernanceRegistry;
 use Entelechy\Architect\Access\Roles\RoleRegistry;
 use Entelechy\Architect\Actions\ActionBuilder;
 use Entelechy\Architect\Content\ContentBuilder;
@@ -440,6 +442,31 @@ final class Architect
     public static function roles(): RoleRegistry
     {
         return app(RoleRegistry::class);
+    }
+
+    /**
+     * The governance policies: organisation-wide rules over table actions, by `resource.verb` pattern.
+     *
+     * Usage (AppServiceProvider::boot):
+     *   Architect::governance()->define(
+     *       GovernancePolicy::make('business-hours')->appliesTo('*.delete')->hours('09:00', '18:00')->exemptRoles('admin'),
+     *   );
+     */
+    public static function governance(): GovernanceRegistry
+    {
+        return app(GovernanceRegistry::class);
+    }
+
+    /**
+     * The consent ledger: define consent policies, record and withdraw consent, and ask who has agreed to what.
+     *
+     * Usage:
+     *   Architect::consent()->has($member, 'marketing-emails');
+     *   Architect::consent()->grant($member, 'marketing-emails');
+     */
+    public static function consent(): ConsentManager
+    {
+        return app(ConsentManager::class);
     }
 
     /**

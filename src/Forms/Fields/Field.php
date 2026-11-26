@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Fields;
 
 use Closure;
+use Entelechy\Architect\Access\Consent\ConsentPolicy;
+use Entelechy\Architect\Access\Consent\ConsentRequirement;
 use Entelechy\Architect\Elemental\Popover;
 use Entelechy\Architect\Forms\Contracts\ArchitectField;
 use Entelechy\Architect\Forms\Validation\ClientValidationMapper;
@@ -54,6 +56,8 @@ abstract class Field implements ArchitectField
     protected bool|Closure $disabled = false;
 
     protected ?string $permission = null;
+
+    protected ?ConsentRequirement $consent = null;
 
     protected string|Htmlable|Closure|Popover|null $popoverContent = null;
 
@@ -347,6 +351,41 @@ abstract class Field implements ArchitectField
         $clone->permission = $node;
 
         return $clone;
+    }
+
+    /**
+     * Makes this checkbox (or toggle) the record of someone's consent to a policy. Ticking it on submit records that they
+     * agreed to `$version` (default: the policy's current version); unticking it records a withdrawal. The box starts ticked
+     * only when they have agreed to the current version, so a new version asks again. Consent is recorded when the form is
+     * submitted, never by autosave.
+     *
+     * @param  string|Closure(array<string, mixed>): mixed  $subject  'user' for the signed-in user, or a closure that returns the model to record it against (called with the form data, after the save)
+     * @param  bool  $required  Must be ticked to submit
+     */
+    public function requiresConsent(string $policy, ?string $version = null, string|Closure $subject = 'user', bool $required = false): static
+    {
+        if (! $this instanceof CheckboxField && ! $this instanceof Toggle) {
+            throw new \InvalidArgumentException('requiresConsent() belongs on a checkbox or a toggle; '.static::class." cannot record consent (field '{$this->name}').");
+        }
+
+        if (! ConsentPolicy::validKey($policy)) {
+            throw new \InvalidArgumentException("requiresConsent(): '{$policy}' is not a valid consent policy key.");
+        }
+
+        if (is_string($subject) && $subject !== 'user') {
+            throw new \InvalidArgumentException("requiresConsent(): subject must be 'user' or a closure, '{$subject}' given.");
+        }
+
+        $clone = clone $this;
+        $clone->consent = new ConsentRequirement($policy, $version, $subject, $required);
+        $clone->required = $required || $clone->required;
+
+        return $clone;
+    }
+
+    public function getConsent(): ?ConsentRequirement
+    {
+        return $this->consent;
     }
 
     public function getPermission(): ?string

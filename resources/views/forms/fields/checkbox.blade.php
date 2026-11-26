@@ -11,6 +11,8 @@
     </label>
     @if ($popover){{ $popover }}</div>@endif
 
+    @include('architect::forms.partials.consent-note', ['field' => $field])
+
     @if ($field->getHint() !== null)
         <div class="arch-field__hint">{{ $field->getHint() }}</div>
     @endif

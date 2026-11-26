@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Entelechy\Architect\Access\Consent\Events;
+
+use Entelechy\Architect\Access\Consent\ConsentRecord;
+
+/** Dispatched after a consent has been recorded as granted. */
+final class ConsentGranted
+{
+    public function __construct(public readonly ConsentRecord $record) {}
+}

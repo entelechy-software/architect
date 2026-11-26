@@ -27,6 +27,7 @@ use Entelechy\Architect\Table\Contracts\ArchitectFilter;
 use Entelechy\Architect\Table\Contracts\ArchitectRowAction;
 use Entelechy\Architect\Table\Grouping\TableGrouping;
 use Entelechy\Architect\Table\Import\ImportDefinition;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 /**
@@ -73,6 +74,8 @@ final class TableBuilder
     private ?PermissionMap $permissions = null;
 
     private ?TablePolicy $policy = null;
+
+    private ?string $resource = null;
 
     /** Whether the New button / create flow is enabled. Defaults to on. */
     private bool $creatable = true;
@@ -359,6 +362,22 @@ final class TableBuilder
 
         $clone = clone $this;
         $clone->policy = new TablePolicy($policy);
+
+        return $clone;
+    }
+
+    /**
+     * The name this table's actions go by in governance policies: `invoices` makes them `invoices.view`, `invoices.delete`
+     * and so on. Without it the model's table name is used.
+     */
+    public function resource(string $resource): self
+    {
+        if (preg_match('/^[A-Za-z0-9_:-]{1,80}$/D', $resource) !== 1) {
+            throw new \InvalidArgumentException("TableBuilder::resource(): '{$resource}' is not a valid name (letters, digits and _ : -; no dots).");
+        }
+
+        $clone = clone $this;
+        $clone->resource = $resource;
 
         return $clone;
     }
@@ -1528,6 +1547,7 @@ final class TableBuilder
             liveRefresh: $this->liveRefresh,
             grouping: $this->grouping,
             policy: $this->policy,
+            resource: $this->resource,
         );
     }
 

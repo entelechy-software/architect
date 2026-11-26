@@ -7,6 +7,7 @@ namespace Entelechy\Architect\Forms\Livewire;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\Concerns\ComputesFieldValues;
 use Entelechy\Architect\Forms\Concerns\FlattensStructure;
+use Entelechy\Architect\Forms\Concerns\RecordsConsent;
 use Entelechy\Architect\Forms\Concerns\SanitizesFormData;
 use Entelechy\Architect\Forms\Concerns\StoresUploadedFiles;
 use Entelechy\Architect\Forms\Concerns\ValidatesFormData;
@@ -38,6 +39,7 @@ class FormEngine extends Component
 {
     use ComputesFieldValues;
     use FlattensStructure;
+    use RecordsConsent;
     use SanitizesFormData;
     use StoresUploadedFiles;
     use ValidatesFormData;
@@ -94,6 +96,11 @@ class FormEngine extends Component
             $this->applyFillData($definition->fillData);
         }
 
+        // A consent box starts ticked only for someone who has agreed to the version this form presents.
+        foreach ($this->consentDefaults($definition->structure, $this->formData) as $name => $agreed) {
+            $this->formData[$name] = $agreed;
+        }
+
         // Values of fields the user may not access must never reach the browser.
         foreach ($this->permissionDeniedFieldNames($definition->structure) as $deniedName) {
             unset($this->formData[$deniedName]);
@@ -112,6 +119,7 @@ class FormEngine extends Component
         $this->recomputeFields($definition->structure);
         $rules = $this->rulesForStructure($definition->structure);
         $this->validate($rules, [], $this->validationLabels($definition->structure));
+        $this->assertConsentCanBeRecorded($definition->structure, $this->formData);
 
         $this->submitting = true;
 
@@ -134,6 +142,8 @@ class FormEngine extends Component
 
             throw $e;
         }
+
+        $this->recordConsents($definition->structure, $data);
 
         if ($definition->afterSave !== null) {
             ($definition->afterSave)($data);
@@ -247,6 +257,7 @@ class FormEngine extends Component
             'definition' => $definition,
             'get' => $get,
             'computedDependencies' => $this->computedDependencyNames($definition->structure),
+            'consentInfo' => $this->consentInfo($definition->structure, $this->formData),
         ]);
     }
 }

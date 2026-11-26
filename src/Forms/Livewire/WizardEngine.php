@@ -7,6 +7,7 @@ namespace Entelechy\Architect\Forms\Livewire;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
 use Entelechy\Architect\Forms\Concerns\ComputesFieldValues;
 use Entelechy\Architect\Forms\Concerns\FlattensStructure;
+use Entelechy\Architect\Forms\Concerns\RecordsConsent;
 use Entelechy\Architect\Forms\Concerns\SanitizesFormData;
 use Entelechy\Architect\Forms\Concerns\StoresUploadedFiles;
 use Entelechy\Architect\Forms\Concerns\ValidatesFormData;
@@ -41,6 +42,7 @@ class WizardEngine extends Component
 {
     use ComputesFieldValues;
     use FlattensStructure;
+    use RecordsConsent;
     use SanitizesFormData;
     use StoresUploadedFiles;
     use ValidatesFormData;
@@ -105,6 +107,10 @@ class WizardEngine extends Component
                     $this->formData[$companion] = null;
                 }
             }
+        }
+
+        foreach ($this->consentDefaults($this->allStructure($definition), $this->formData) as $name => $agreed) {
+            $this->formData[$name] = $agreed;
         }
 
         // Honor a step id already hydrated from the URL (deep link) if it
@@ -226,6 +232,7 @@ class WizardEngine extends Component
         $definition = $this->resolveDefinition();
 
         $this->validateEveryStepOnPath($definition);
+        $this->assertConsentCanBeRecorded($this->allStructure($definition), $this->formData);
 
         $data = $this->withStoredUploads($this->allStructure($definition), $this->formData);
 
@@ -240,6 +247,8 @@ class WizardEngine extends Component
 
             throw $e;
         }
+
+        $this->recordConsents($this->allStructure($definition), $data);
 
         if ($definition->draftsEnabled) {
             $this->forgetDraft($definition);
@@ -417,6 +426,7 @@ class WizardEngine extends Component
             'definition' => $definition,
             'currentStepId' => $this->currentStepId,
             'computedDependencies' => $this->computedDependencyNames($this->allStructure($definition)),
+            'consentInfo' => $this->consentInfo($this->allStructure($definition), $this->formData),
         ]);
     }
 }

@@ -14,4 +14,5 @@
             <span class="arch-toggle__label" x-text="on ? @js($field->getOnLabel()) : @js($field->getOffLabel())"></span>
         </div>
     </div>
+    @include('architect::forms.partials.consent-note', ['field' => $field])
 </x-architect::field-wrapper>

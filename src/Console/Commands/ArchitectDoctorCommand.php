@@ -10,6 +10,7 @@ use Entelechy\Architect\Support\Doctor\ControlMaturityAuditor;
 use Entelechy\Architect\Support\Doctor\DefinitionInterfaceAuditor;
 use Entelechy\Architect\Support\Doctor\DocMaturityAuditor;
 use Entelechy\Architect\Support\Doctor\FocusRingAuditor;
+use Entelechy\Architect\Support\Doctor\GovernanceAuditor;
 use Entelechy\Architect\Support\Doctor\RoleAuditor;
 use Entelechy\Architect\Support\Doctor\StubbedFeatureAuditor;
 use Entelechy\Architect\Support\Doctor\TenantScopeAuditor;
@@ -85,8 +86,13 @@ class ArchitectDoctorCommand extends Command
             (new RoleAuditor)->findings(),
         );
 
+        $governanceClean = $this->report(
+            'Governance and consent (architect.governance and architect.consent must be valid, with their tables present)',
+            (new GovernanceAuditor)->findings(),
+        );
+
         $clean = $controlsClean && $actionsClean && $definitionInterfacesClean && $tenantScopeClean
-            && $stubbedFeaturesClean && $docMaturityClean && $focusRingClean && $themesClean && $rolesClean;
+            && $stubbedFeaturesClean && $docMaturityClean && $focusRingClean && $themesClean && $rolesClean && $governanceClean;
 
         $this->newLine();
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Table\Permissions;
 
+use Entelechy\Architect\Access\Governance\GovernanceRegistry;
 use Entelechy\Architect\Access\Policies\PolicyAuthorizer;
 use Entelechy\Architect\Contracts\PermissionResolver;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
@@ -30,12 +31,41 @@ final readonly class PermissionGate
     {
         $this->require($user, $def->permissions->read);
         $this->requirePolicy($user, $def, 'viewAny');
+        app(GovernanceRegistry::class)->authorize($user, $def, 'view');
     }
 
     public function assertCanCreate(?Authenticatable $user, ArchitectTableDefinition $def): void
     {
         $this->require($user, $def->permissions->create);
         $this->requirePolicy($user, $def, 'create');
+        app(GovernanceRegistry::class)->authorize($user, $def, 'create');
+    }
+
+    /**
+     * Whether governance policies allow a kind of action on the table, asked without a record and without side effects:
+     * for deciding which buttons to draw. The action itself is still checked when it happens.
+     */
+    public function governanceAllows(?Authenticatable $user, ArchitectTableDefinition $def, string $verb): bool
+    {
+        return app(GovernanceRegistry::class)->allows($user, $def, $verb);
+    }
+
+    /**
+     * Refuses unless governance policies allow a verb (export, a bulk or row action's key, ...) on the table, optionally for
+     * one record.
+     *
+     * @throws AuthorizationException
+     */
+    public function assertGoverned(?Authenticatable $user, ArchitectTableDefinition $def, string $verb, ?ArchitectDataModel $dataModel = null, ?int $recordId = null): void
+    {
+        $registry = app(GovernanceRegistry::class);
+
+        if ($registry->isEmpty()) {
+            return;
+        }
+
+        $record = $dataModel !== null && $recordId !== null ? RowPolicy::find($dataModel->modelClass(), $recordId) : null;
+        $registry->authorize($user, $def, $verb, $record);
     }
 
     /** Whether the table's policy (if it has one) allows an ability that needs no record: viewAny or create. */
@@ -67,6 +97,7 @@ final readonly class PermissionGate
         string $action,
         int $recordId,
         ?string $policyAbility = null,
+        ?string $verb = null,
     ): void {
         $node = $this->nodeForAction($def->permissions, $action);
         $this->require($user, $node);
@@ -75,6 +106,12 @@ final readonly class PermissionGate
         $policyAbility === null
             ? $this->requirePolicyOnRecord($user, $def, $dataModel, $action, $recordId)
             : $this->assertAbilityOnRecord($user, $def, $dataModel, $policyAbility, $recordId);
+
+        $this->assertGoverned($user, $def, $verb ?? match ($action) {
+            'read' => 'view',
+            'modify' => 'update',
+            default => 'delete',
+        }, $dataModel, $recordId);
 
         // Per-record (Layer 3) check only applies when there is an authenticated
         // Eloquent user to scope against. When $user is null or not an Eloquent

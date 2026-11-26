@@ -198,6 +198,8 @@ final class ArchitectTableDefinition
         public readonly ?TableGrouping $grouping = null,
         /** A Laravel policy the table defers to, alongside or instead of the permission nodes. */
         public readonly ?TablePolicy $policy = null,
+        /** The name this table's actions go by in governance policies (`resource.verb`); the model's table name when null. */
+        public readonly ?string $resource = null,
     ) {
         if (! in_array($formMode, ['slide-over', 'wizard', 'modal'], true)) {
             throw new \InvalidArgumentException("formMode must be 'slide-over', 'wizard', or 'modal', got '{$formMode}'");

@@ -74,6 +74,49 @@ return [
         'gate' => false,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Governance and consent
+    |--------------------------------------------------------------------------
+    |
+    | `connection` is the database connection for the architect_consents table
+    | (null: the default connection). Run the package migrations to create it.
+    |
+    | governance.policies: organisation-wide rules over table actions, by
+    | pattern. Each entry:
+    |
+    |   'business-hours' => [
+    |       'applies_to' => ['*.delete', '*.archive'],   // `resource.verb` patterns
+    |       'except'     => [],
+    |       'hours'      => ['09:00', '18:00'],          // allowed window
+    |       'days'       => ['mon', 'tue', 'wed', 'thu', 'fri'],
+    |       'timezone'   => 'Europe/London',
+    |       'exempt_roles' => ['admin'],
+    |       'unless_can'   => 'governance.bypass',
+    |       'requires_consent' => ['data-processing'],
+    |       'rule'       => App\Rules\MyRule::class,    // invokable class (a closure cannot be config-cached)
+    |       'message'    => 'Destructive actions are only allowed in business hours.',
+    |       'mode'       => 'enforce',                   // or 'report': log and allow
+    |       'needs_record' => false,                     // only ask about a real record
+    |   ],
+    |
+    | consent.policies: the consent policies people can agree to.
+    |
+    |   'marketing-emails' => ['label' => 'Marketing emails', 'version' => '2024-01',
+    |                          'text' => 'I agree to receive...', 'url' => '/privacy'],
+    |
+    */
+    'governance' => [
+        'connection' => null,
+        'policies' => [],
+    ],
+
+    'consent' => [
+        'policies' => [],
+        // Keep the visitor's IP address and user agent with each consent. Off by default: both are personal data.
+        'record_request_details' => false,
+    ],
+
     'lookup_route' => 'architect.lookup',
 
     'table' => [
