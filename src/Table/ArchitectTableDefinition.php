@@ -14,6 +14,7 @@ use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
 use Entelechy\Architect\Table\Contracts\ArchitectField;
 use Entelechy\Architect\Table\Contracts\ArchitectFilter;
 use Entelechy\Architect\Table\Contracts\ArchitectRowAction;
+use Entelechy\Architect\Table\Grouping\TableGrouping;
 use Entelechy\Architect\Table\Import\ImportDefinition;
 
 /**
@@ -192,6 +193,8 @@ final class ArchitectTableDefinition
         public readonly bool $rowContextMenu = false,
         /** Keep the table fresh: refresh on an interval while the page is visible (see Support\LiveRefresh). */
         public readonly ?LiveRefresh $liveRefresh = null,
+        /** Group rows under collapsible headers. */
+        public readonly ?TableGrouping $grouping = null,
     ) {
         if (! in_array($formMode, ['slide-over', 'wizard', 'modal'], true)) {
             throw new \InvalidArgumentException("formMode must be 'slide-over', 'wizard', or 'modal', got '{$formMode}'");

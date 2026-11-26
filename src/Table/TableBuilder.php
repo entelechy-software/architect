@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Table;
 
+use Closure;
 use Entelechy\Architect\Breadcrumbs\BreadcrumbTrail;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
@@ -23,7 +24,9 @@ use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
 use Entelechy\Architect\Table\Contracts\ArchitectField;
 use Entelechy\Architect\Table\Contracts\ArchitectFilter;
 use Entelechy\Architect\Table\Contracts\ArchitectRowAction;
+use Entelechy\Architect\Table\Grouping\TableGrouping;
 use Entelechy\Architect\Table\Import\ImportDefinition;
+use Illuminate\Support\Collection;
 
 /**
  * Fluent builder for ArchitectTableDefinition.
@@ -211,6 +214,8 @@ final class TableBuilder
     private bool $rowContextMenu = false;
 
     private ?LiveRefresh $liveRefresh = null;
+
+    private ?TableGrouping $grouping = null;
 
     /** When true, the create form stays open and clears its fields after a successful save. */
     private bool $persistOnCreate = false;
@@ -1081,6 +1086,55 @@ final class TableBuilder
     }
 
     /**
+     * Groups the rows under collapsible headers, each with its row count.
+     *
+     * $by is a column key ('status'): rows are ordered by it in the database, so a group is whole across pages (a group can
+     * continue on the next page, and its header repeats). It can also be a dot path into the row ('customer.name') or a closure
+     * that receives the row array and returns the group key (a month, a bucket, a computed value); those group the rows of the
+     * page being shown, since the database cannot order by them.
+     *
+     * @param  string|Closure(array<string, mixed>): mixed  $by
+     * @param  (Closure(string, Collection<int, array<string, mixed>>): mixed)|null  $label  Text for a group header, given its key and rows. Default: the key, or the option label of a select column.
+     */
+    public function groupBy(string|Closure $by, ?Closure $label = null): self
+    {
+        if (is_string($by) && trim($by) === '') {
+            throw new \InvalidArgumentException('groupBy() needs a column key, a dot path or a closure.');
+        }
+
+        $clone = clone $this;
+        $clone->grouping = new TableGrouping($by, $label, $this->grouping?->summary, $this->grouping->collapsedByDefault ?? false);
+
+        return $clone;
+    }
+
+    /**
+     * Something to show on each group header (a total, an average...). Receives the group's rows as a collection of arrays,
+     * and the group key. It sees only the rows on the page being shown. May return a string, number or Htmlable.
+     *
+     * @param  Closure(Collection<int, array<string, mixed>>, string): mixed  $summary
+     */
+    public function groupSummary(Closure $summary): self
+    {
+        $clone = clone $this;
+        $clone->grouping = ($this->grouping ?? throw new \LogicException('TableBuilder: call groupBy() before groupSummary().'))->with(null, $summary, $this->grouping->collapsedByDefault);
+
+        return $clone;
+    }
+
+    /**
+     * Whether groups start collapsed. A user's own choices (open or closed, per group) are remembered in their browser, the way
+     * column visibility is.
+     */
+    public function collapsedByDefault(bool $collapsed = true): self
+    {
+        $clone = clone $this;
+        $clone->grouping = ($this->grouping ?? throw new \LogicException('TableBuilder: call groupBy() before collapsedByDefault().'))->with(null, null, $collapsed);
+
+        return $clone;
+    }
+
+    /**
      * Keeps the table fresh: re-reads it every $seconds, but only while the browser tab is visible and online (when it comes
      * back it catches up at once), waits longer after failed refreshes, holds off while a row is being edited or the pointer is
      * down, and shows "Updated 12 s ago" with a pause button next to the refresh control.
@@ -1276,6 +1330,14 @@ final class TableBuilder
             throw new \LogicException('TableBuilder: permissions() is required');
         }
 
+        if ($this->grouping !== null && is_string($this->grouping->by) && ! str_contains($this->grouping->by, '.')) {
+            $known = array_map(fn (Column $column): string => $column->getKey(), $this->columns);
+
+            if (! in_array($this->grouping->by, $known, true)) {
+                throw new \LogicException("TableBuilder: groupBy('{$this->grouping->by}') is not one of the table's columns; add the column, or group by a closure or a dot path.");
+            }
+        }
+
         if ($this->liveRefresh !== null && $this->autoRefreshSeconds !== null) {
             throw new \LogicException('TableBuilder: liveRefresh() replaces autoRefresh(); use one or the other.');
         }
@@ -1443,6 +1505,7 @@ final class TableBuilder
             isPaginated: $this->isPaginated,
             rowContextMenu: $this->rowContextMenu,
             liveRefresh: $this->liveRefresh,
+            grouping: $this->grouping,
         );
     }
 

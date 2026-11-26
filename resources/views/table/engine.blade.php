@@ -64,6 +64,8 @@
         definitionMd5:           '{{ md5($definitionClass) }}',
         autoRefreshSeconds:      {{ (int) $definition->autoRefreshSeconds }},
         autoRefreshFingerprintOn: @js($definition->autoRefreshFingerprintOn),
+        groupingEnabled:         {{ $definition->grouping ? 'true' : 'false' }},
+        groupsCollapsedByDefault: {{ $definition->grouping?->collapsedByDefault ? 'true' : 'false' }},
         customFormReturnQueryKeys: @js($customFormReturnQueryKeys),
         customFormPostMessageEnabled: {{ $customFormPostMessageEnabled ? 'true' : 'false' }},
         supersearchHookId:       @php
@@ -309,6 +311,13 @@
                         <i class="fas fa-rotate-right h-4 w-4"></i>
                     </span>
                 </x-architect::button>
+
+                @if ($definition->grouping && $groupHeaders !== [])
+                    <span class="inline-flex items-center gap-1" role="group" aria-label="{{ __('Row groups') }}">
+                        <x-architect::button size="sm" color="gray" outlined @click="setAllGroups(true)" :tooltip="__('Collapse all groups')" :aria-label="__('Collapse all groups')"><i class="fas fa-angles-up" aria-hidden="true"></i></x-architect::button>
+                        <x-architect::button size="sm" color="gray" outlined @click="setAllGroups(false)" :tooltip="__('Expand all groups')" :aria-label="__('Expand all groups')"><i class="fas fa-angles-down" aria-hidden="true"></i></x-architect::button>
+                    </span>
+                @endif
 
                 @if ($definition->liveRefresh)
                     <x-architect::live-refresh-status
@@ -622,8 +631,30 @@
                         }
                         $rowEditValuesJson = json_encode($rowEditValues, JSON_HEX_APOS | JSON_HEX_QUOT);
                     @endphp
+                    @if (isset($groupHeaders[$loop->index]))
+                        @php $currentGroup = $groupHeaders[$loop->index]; @endphp
+                        <tr class="arch-group-row" data-arch-group-header="{{ $currentGroup['key'] }}" wire:key="group-{{ $loop->index }}-{{ md5($currentGroup['key']) }}">
+                            <td colspan="{{ count($columns) + 1 + ($definition->selectableRows ? 1 : 0) }}">
+                                <button type="button"
+                                        class="arch-group-toggle"
+                                        @click="toggleGroup(@js($currentGroup['key']))"
+                                        :aria-expanded="isGroupCollapsed(@js($currentGroup['key'])) ? 'false' : 'true'">
+                                    <i class="fas fa-chevron-down arch-group-chevron" aria-hidden="true"></i>
+                                    <span class="arch-group-label">{{ $currentGroup['label'] }}</span>
+                                    <span class="arch-group-count">{{ $currentGroup['total'] !== null && $currentGroup['total'] !== $currentGroup['count'] ? __(':count of :total', ['count' => $currentGroup['count'], 'total' => $currentGroup['total']]) : $currentGroup['count'] }}</span>
+                                    @if ($currentGroup['summary'] !== null)
+                                        <span class="arch-group-summary">{!! $currentGroup['summary'] !!}</span>
+                                    @endif
+                                </button>
+                            </td>
+                        </tr>
+                    @endif
                     <tr
                         wire:key="row-{{ $row['id'] ?? $loop->index }}"
+                        @if ($definition->grouping)
+                        data-arch-group="{{ $currentGroup['key'] ?? '' }}"
+                        :hidden="isGroupCollapsed(@js($currentGroup['key'] ?? ''))"
+                        @endif
                         @if ($definition->rowContextMenu) data-row-id="{{ $rowId }}" @endif
                         @if (config('architect.animations', true) && $definition->animateRows)
                         x-data="{ _flash: false }"

@@ -186,6 +186,54 @@ export function registerModuleTable(Alpine) {
                 localStorage.getItem('moduleTable_' + options.definitionMd5 + '_hiddenColumns') || '[]'
             ),
 
+        /* ── Row grouping ────────────────────────────────────────────── */
+        /** Whether groups start collapsed (TableBuilder::collapsedByDefault()). */
+        _groupsCollapsedByDefault: Boolean(options.groupsCollapsedByDefault),
+        /**
+         * Keys of the groups the user has flipped away from the default. Kept this way (rather than as a list of open
+         * groups) so a group that appears later follows the default.
+         *
+         * @type {string[]}
+         */
+        groupToggles: options.groupingEnabled && options.persistenceDriver !== 'database'
+            ? (() => {
+                try {
+                    const stored = JSON.parse(localStorage.getItem('moduleTable_' + options.definitionMd5 + '_groupToggles') || '[]');
+                    return Array.isArray(stored) ? stored.map(String) : [];
+                } catch {
+                    return [];
+                }
+            })()
+            : [],
+
+        /** Whether a group's rows are hidden. */
+        isGroupCollapsed(key) {
+            return this._groupsCollapsedByDefault !== this.groupToggles.includes(String(key));
+        },
+
+        /** Opens or closes a group and remembers the choice (localStorage, or the server-side StateStore). */
+        toggleGroup(key) {
+            const k = String(key);
+            const at = this.groupToggles.indexOf(k);
+            if (at === -1) this.groupToggles.push(k);
+            else this.groupToggles.splice(at, 1);
+
+            if (this._persistenceDriver === 'database') {
+                this._saveState('group_toggles', this.groupToggles);
+            } else {
+                localStorage.setItem('moduleTable_' + options.definitionMd5 + '_groupToggles', JSON.stringify(this.groupToggles));
+            }
+        },
+
+        /** Opens or closes every group on the page at once. */
+        setAllGroups(collapsed) {
+            const keys = Array.from(this.$root.querySelectorAll('[data-arch-group-header]')).map((el) => el.dataset.archGroupHeader);
+            keys.forEach((key) => {
+                const isCollapsed = this.isGroupCollapsed(key);
+                if (isCollapsed !== collapsed) this.toggleGroup(key);
+            });
+        },
+
         /* ── Cell-mode inline edit ───────────────────────────────────── */
         /**
          * Tracks the single cell currently open for inline editing.
@@ -1098,6 +1146,12 @@ export function registerModuleTable(Alpine) {
                     if (Array.isArray(val)) {
                         this.hiddenCols = val;
                     }
+                });
+            }
+
+            if (options.groupingEnabled && this._persistenceDriver === 'database') {
+                this._loadState('group_toggles').then((val) => {
+                    if (Array.isArray(val)) this.groupToggles = val.map(String);
                 });
             }
 

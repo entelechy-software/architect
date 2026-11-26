@@ -31,6 +31,8 @@ final readonly class QueryContext
      * @param  list<string>  $searchableColumns  DB column keys marked ->searchable() on the
      *                                           definition, for use by AbstractEloquentDataModel's
      *                                           default free-text search implementation
+     * @param  string|null  $groupColumn  database column the table is grouped by; rows are ordered by it
+     *                                    before the user's sort so each group stays together across pages
      */
     public function __construct(
         public string $search = '',
@@ -43,6 +45,7 @@ final readonly class QueryContext
         public array $scope = [],
         public array $filterDefinitions = [],
         public array $searchableColumns = [],
+        public ?string $groupColumn = null,
     ) {
         // Defensive normalisation — these are public readonly so callers
         // could otherwise hand us nonsense values.
@@ -72,6 +75,7 @@ final readonly class QueryContext
             $this->scope,
             $this->filterDefinitions,
             $this->searchableColumns,
+            $this->groupColumn,
         );
     }
 
@@ -98,6 +102,7 @@ final readonly class QueryContext
             $this->scope,
             $definitions,
             $this->searchableColumns,
+            $this->groupColumn,
         );
     }
 }

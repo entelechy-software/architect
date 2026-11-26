@@ -16,10 +16,12 @@ use Entelechy\Architect\Table\Column;
 use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
 use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 use Entelechy\Architect\Table\Contracts\SupportsAutoRefreshFingerprint;
+use Entelechy\Architect\Table\Contracts\SupportsGroupTotals;
 use Entelechy\Architect\Table\Export\CsvStreamExporter;
 use Entelechy\Architect\Table\Export\ExcelExporter;
 use Entelechy\Architect\Table\Export\ExportRowIterator;
 use Entelechy\Architect\Table\Export\HtmlExporter;
+use Entelechy\Architect\Table\Grouping\RowGrouper;
 use Entelechy\Architect\Table\Permissions\FieldVisibilityFilter;
 use Entelechy\Architect\Table\Permissions\PermissionGate;
 use Entelechy\Architect\Table\Permissions\RedactionFilter;
@@ -1587,10 +1589,13 @@ class Engine extends Component
             view()->share('definition', $def);
         }
 
+        [$rows, $groupHeaders] = $this->groupRows($def, $columns, array_values($rows));
+
         return view('architect::table.engine', [
             'definition' => $def,
             'columns' => $columns,
             'rows' => $rows,
+            'groupHeaders' => $groupHeaders,
             'paginator' => $paginator,
             // Stable per-instance identifier used for offcanvas IDs,
             // localStorage keys, the Alpine state-mirror store, and
@@ -1601,6 +1606,50 @@ class Engine extends Component
             'total' => $paginator->total(),
             'embedded' => $this->embedded,
         ]);
+    }
+
+    /**
+     * Puts each group's rows together and works out the group headers (keyed by the index of a group's first row).
+     *
+     * @param  list<Column>  $columns
+     * @param  list<array<string, mixed>>  $rows
+     * @return array{0: list<array<string, mixed>>, 1: array<int, array{key: string, label: string, count: int, total: int|null, summary: string|null}>}
+     */
+    private function groupRows(ArchitectTableDefinition $def, array $columns, array $rows): array
+    {
+        $grouping = $def->grouping;
+
+        if ($grouping === null || $rows === [] || $this->hasError) {
+            return [$rows, []];
+        }
+
+        $optionLabels = [];
+        $totals = null;
+
+        if (is_string($grouping->by)) {
+            foreach ($columns as $column) {
+                if ($column->getKey() === $grouping->by) {
+                    foreach ($column->getOptions() ?? [] as $value => $label) {
+                        $optionLabels[(string) $value] = is_array($label) ? (string) ($label['label'] ?? $value) : (string) $label;
+                    }
+                }
+            }
+
+            $orderColumn = $grouping->orderColumn();
+            $dataModel = $this->dataModel();
+
+            if ($orderColumn !== null && $dataModel instanceof SupportsGroupTotals) {
+                try {
+                    $totals = $dataModel->groupTotals($this->buildQueryContext(), $orderColumn);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
+        }
+
+        $grouped = RowGrouper::group($rows, $grouping, $optionLabels, $totals === [] ? null : $totals);
+
+        return [$grouped['rows'], $grouped['headers']];
     }
 
     public function definition(): ArchitectTableDefinition
@@ -1791,7 +1840,28 @@ class Engine extends Component
             scope: $this->scope,
             filterDefinitions: $def->filtersByName(),
             searchableColumns: $this->searchableColumnKeys($def),
+            groupColumn: $this->groupOrderColumn($def),
         );
+    }
+
+    /** The column to order by for grouping, but only if the user is allowed to see it (ordering would leak its values' order). */
+    private function groupOrderColumn(ArchitectTableDefinition $def): ?string
+    {
+        $column = $def->grouping?->orderColumn();
+
+        if ($column === null) {
+            return null;
+        }
+
+        $visible = app(FieldVisibilityFilter::class)->visibleColumns($this->currentUser(), $def);
+
+        foreach ($visible as $candidate) {
+            if ($candidate->getKey() === $column) {
+                return $column;
+            }
+        }
+
+        return null;
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Entelechy\Architect\Table;
 use Entelechy\Architect\Contracts\TenantResolver;
 use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
 use Entelechy\Architect\Table\Contracts\SupportsAutoRefreshFingerprint;
+use Entelechy\Architect\Table\Contracts\SupportsGroupTotals;
 use Entelechy\Architect\Tenancy\Contracts\HasTenantScope;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * default that can still be overridden where a module needs custom
  * behaviour (e.g. a non-standard archive column).
  */
-abstract class AbstractEloquentDataModel implements ArchitectDataModel, SupportsAutoRefreshFingerprint
+abstract class AbstractEloquentDataModel implements ArchitectDataModel, SupportsAutoRefreshFingerprint, SupportsGroupTotals
 {
     /**
      * Return the Eloquent model class this data model operates on.
@@ -120,6 +121,11 @@ abstract class AbstractEloquentDataModel implements ArchitectDataModel, Supports
     {
         $query = $this->applyFilters($this->baseQuery(), $context);
 
+        // Grouped tables order by the group first so a group is not split across pages.
+        if ($context->groupColumn !== null && $this->isDatabaseColumn($query, $context->groupColumn)) {
+            $query->orderBy($context->groupColumn);
+        }
+
         if ($context->sortColumn !== null) {
             $direction = $context->sortDirection === 'desc' ? 'desc' : 'asc';
             $query->orderBy($context->sortColumn, $direction);
@@ -129,6 +135,50 @@ abstract class AbstractEloquentDataModel implements ArchitectDataModel, Supports
 
         /** @var LengthAwarePaginator<int, array<string, mixed>> */
         return $paginator->through(fn (Model $model): array => $model->toArray());
+    }
+
+    /**
+     * Row count per value of $column under the current search and filters, for group headers.
+     *
+     * @return array<string, int>
+     */
+    public function groupTotals(QueryContext $context, string $column): array
+    {
+        $query = $this->applyFilters($this->baseQuery(), $context);
+
+        if (! $this->isDatabaseColumn($query, $column)) {
+            return [];
+        }
+
+        $totals = [];
+
+        // The column name was checked against the table's real columns and is wrapped by the grammar.
+        // @phpstan-ignore argument.type
+        foreach ($query->reorder()->selectRaw($query->getQuery()->getGrammar()->wrap($column).' as arch_group, count(*) as arch_total')->groupBy($column)->toBase()->get() as $row) {
+            $totals[(string) ($row->arch_group ?? '')] = (int) $row->arch_total;
+        }
+
+        return $totals;
+    }
+
+    /**
+     * Whether $column really is a column of the table (a computed or relationship key cannot be ordered or grouped in SQL).
+     *
+     * @param  Builder<Model>  $query
+     */
+    private function isDatabaseColumn(Builder $query, string $column): bool
+    {
+        if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $column) !== 1) {
+            return false;
+        }
+
+        $model = $query->getModel();
+        $key = $model->getConnectionName().'|'.$model->getTable();
+
+        static $columns = [];
+        $columns[$key] ??= $model->getConnection()->getSchemaBuilder()->getColumnListing($model->getTable());
+
+        return in_array($column, $columns[$key], true);
     }
 
     public function forForm(int $id): ?array
