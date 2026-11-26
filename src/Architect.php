@@ -11,6 +11,7 @@ use Entelechy\Architect\Elemental\Popover;
 use Entelechy\Architect\Forms\ControlRegistry;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\WizardBuilder;
+use Entelechy\Architect\Interactive\Kanban\KanbanBuilder;
 use Entelechy\Architect\Interactive\Sortable\SortableBuilder;
 use Entelechy\Architect\Navigator\NavigatorBuilder;
 use Entelechy\Architect\Notifications\NotificationBuilder;
@@ -332,6 +333,20 @@ final class Architect
     public static function sortable(string $model): SortableBuilder
     {
         return SortableBuilder::make($model);
+    }
+
+    /**
+     * A board of records in columns; dragging a card to another column changes its group attribute.
+     *
+     * Usage:
+     *   {{ Architect::kanban(Deal::class)->groupBy('stage')->column('lead', 'Lead')->column('won', 'Won')
+     *       ->cardTitle('name')->onMove(fn ($deal, $stage) => $deal->update(['stage' => $stage])) }}
+     *
+     * @param  class-string<Model>  $model
+     */
+    public static function kanban(string $model): KanbanBuilder
+    {
+        return KanbanBuilder::make($model);
     }
 
     /**

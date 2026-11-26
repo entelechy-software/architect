@@ -1,10 +1,6 @@
-import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-
-const source = await readFile(new URL('../../resources/js/components/architectForms.js', import.meta.url), 'utf8');
-const start = source.indexOf('function architectKanbanMove(');
-const move = new Function(`${source.slice(start, source.indexOf('\n/**', start))}; return architectKanbanMove;`)();
+import { architectKanbanMove as move } from '../../resources/js/components/architectKanbanMove.js';
 
 // Three columns holding 2, 0 and 3 cards once the moving card is out of the way.
 const sizes = [2, 0, 3];

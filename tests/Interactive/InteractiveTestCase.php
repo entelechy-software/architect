@@ -20,6 +20,7 @@ abstract class InteractiveTestCase extends TestCase
             $table->unsignedBigInteger('parent_id')->nullable();
             $table->string('stage')->nullable();
             $table->integer('sort_order')->nullable();
+            $table->string('note')->nullable();
             $table->timestamps();
         });
     }

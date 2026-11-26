@@ -1221,6 +1221,22 @@
 .arch-sortable__item--ghost { opacity: 0.45; background: var(--arch-color-primary-muted); }
 .arch-sortable__item--drag { box-shadow: var(--arch-shadow-md, 0 6px 16px rgba(0, 0, 0, 0.18)); }
 
+/* Kanban */
+.arch-kanban { display: flex; gap: 1rem; align-items: flex-start; overflow-x: auto; padding-bottom: 0.5rem; }
+.arch-kanban__column { flex: 1 1 0; min-width: 14rem; background: var(--arch-color-surface-alt); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); @apply p-3; }
+.arch-kanban__header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; @apply mb-2; }
+.arch-kanban__title { margin: 0; font-size: var(--arch-font-size-sm); font-weight: var(--arch-font-weight-semibold); }
+.arch-kanban__count { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-full); min-width: 1.5rem; text-align: center; padding: 0 0.4rem; }
+.arch-kanban__cards { display: flex; flex-direction: column; gap: 0.5rem; min-height: 2.5rem; }
+.arch-kanban__card { display: flex; flex-direction: column; gap: 0.125rem; background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); @apply px-3 py-2; cursor: grab; }
+.arch-kanban[data-readonly="true"] .arch-kanban__card { cursor: default; }
+.arch-kanban__card-title { font-size: var(--arch-font-size-sm); font-weight: var(--arch-font-weight-medium); }
+.arch-kanban__card-subtitle { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
+.arch-kanban__empty { margin: 0; font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); text-align: center; @apply py-2; }
+.arch-kanban__column:has(.arch-kanban__card) .arch-kanban__empty { display: none; }
+.arch-kanban__card--ghost { opacity: 0.45; background: var(--arch-color-primary-muted); }
+.arch-kanban__card--drag { box-shadow: var(--arch-shadow-md, 0 6px 16px rgba(0, 0, 0, 0.18)); }
+
 /* Picture */
 .arch-picture__img { max-width: 100%; height: auto; }
 .arch-picture__img[data-picture-state="error"] { opacity: 0.6; }

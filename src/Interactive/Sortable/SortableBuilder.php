@@ -7,13 +7,13 @@ namespace Entelechy\Architect\Interactive\Sortable;
 use Closure;
 use Entelechy\Architect\Interactive\Support\AuthorizesInteraction;
 use Entelechy\Architect\Interactive\Support\ClosurePayload;
+use Entelechy\Architect\Interactive\Support\OrderColumn;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
@@ -32,8 +32,6 @@ use InvalidArgumentException;
 final class SortableBuilder implements Htmlable
 {
     use AuthorizesInteraction;
-
-    private const CHUNK = 500;
 
     private string $orderColumn = 'sort_order';
 
@@ -236,23 +234,7 @@ final class SortableBuilder implements Htmlable
             return false;
         }
 
-        $changes = [];
-
-        foreach ($ids as $index => $id) {
-            $position = $this->startAt + $index;
-
-            if ($positions[$id] === null || (int) $positions[$id] !== $position) {
-                $changes[$id] = $position;
-            }
-        }
-
-        if ($changes !== []) {
-            DB::connection($model->getConnectionName())->transaction(function () use ($model, $key, $changes, $keys): void {
-                foreach (array_chunk($changes, self::CHUNK, preserve_keys: true) as $chunk) {
-                    $this->writePositions($model, $key, $chunk, $keys);
-                }
-            });
-        }
+        OrderColumn::write($model, $this->orderColumn, OrderColumn::changes($ids, $positions, $this->startAt), $keys);
 
         if ($this->onReordered !== null) {
             ($this->onReordered)(array_map(fn (string $id): int|string => $keys[$id], $ids));
@@ -384,36 +366,6 @@ final class SortableBuilder implements Htmlable
         // The column name is validated and wrapped by the grammar, so the interpolation is safe.
         // @phpstan-ignore argument.type
         return $query->reorder()->orderByRaw("{$column} IS NULL")->orderBy($this->orderColumn)->orderBy($query->getModel()->getKeyName());
-    }
-
-    /**
-     * @param  array<string, int>  $changes  id => new position
-     * @param  array<string, int|string>  $keys  id => the key as the database holds it
-     */
-    private function writePositions(Model $model, string $key, array $changes, array $keys): void
-    {
-        $connection = $model->getConnection();
-        $grammar = $connection->getQueryGrammar();
-        $table = $grammar->wrapTable($model->getTable());
-        $column = $grammar->wrap($this->orderColumn);
-        $keyColumn = $grammar->wrap($key);
-
-        $whens = '';
-        $bindings = [];
-
-        foreach ($changes as $id => $position) {
-            $whens .= ' WHEN ? THEN '.(int) $position;
-            $bindings[] = $keys[(string) $id];
-        }
-
-        foreach (array_keys($changes) as $id) {
-            $bindings[] = $keys[(string) $id];
-        }
-
-        $in = implode(', ', array_fill(0, count($changes), '?'));
-
-        // Positions are inlined as integers: some databases refuse to assign an untyped bound value to an integer column.
-        $connection->update("UPDATE {$table} SET {$column} = CASE {$keyColumn}{$whens} ELSE {$column} END WHERE {$keyColumn} IN ({$in})", $bindings);
     }
 
     private function resolveText(string|Closure $source, Model $record): ?string
