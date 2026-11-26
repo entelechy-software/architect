@@ -1254,6 +1254,48 @@
 .arch-treeview__empty { margin: 0; font-size: var(--arch-font-size-sm); color: var(--arch-color-text-muted); }
 @media (prefers-reduced-motion: reduce) { .arch-treeview__toggle i { transition: none; } }
 
+/* Calendar */
+.arch-calendar { --arch-cal-color: var(--arch-color-primary); }
+.arch-calendar__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; @apply mb-3; }
+.arch-calendar__nav, .arch-calendar__views { display: inline-flex; gap: 0.25rem; }
+.arch-calendar__title { margin: 0; flex: 1 1 auto; font-size: var(--arch-font-size-lg, 1.125rem); font-weight: var(--arch-font-weight-semibold); }
+.arch-calendar__notice { margin: 0 0 0.5rem; font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
+.arch-calendar__month { border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); overflow: hidden; background: var(--arch-color-surface); }
+.arch-calendar__weekdays, .arch-calendar__week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.arch-calendar__weekdays { background: var(--arch-color-surface-alt); border-bottom: 1px solid var(--arch-color-border); }
+.arch-calendar__weekday { padding: 0.375rem 0.5rem; font-size: var(--arch-font-size-xs); font-weight: var(--arch-font-weight-semibold); color: var(--arch-color-text-muted); text-transform: uppercase; }
+.arch-calendar__week + .arch-calendar__week { border-top: 1px solid var(--arch-color-border); }
+.arch-calendar__day { min-height: 6.5rem; min-width: 0; padding: 0.25rem; border-left: 1px solid var(--arch-color-border); cursor: pointer; outline-offset: -2px; }
+.arch-calendar__day:first-child { border-left: 0; }
+.arch-calendar__day:hover { background: var(--arch-color-surface-alt); }
+.arch-calendar__day[data-outside="true"] { background: var(--arch-color-surface-alt); color: var(--arch-color-text-muted); }
+.arch-calendar__daynum { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; padding: 0 0.25rem; border-radius: var(--arch-radius-full); font-size: var(--arch-font-size-sm); }
+.arch-calendar__day[data-today="true"] .arch-calendar__daynum, .arch-calendar__colhead[data-today="true"] .arch-calendar__colday { background: var(--arch-color-primary); color: #fff; }
+.arch-calendar__events { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+.arch-calendar__event { display: flex; align-items: baseline; gap: 0.25rem; width: 100%; min-width: 0; text-align: left; border: 0; border-left: 3px solid var(--arch-cal-color); background: color-mix(in srgb, var(--arch-cal-color) 14%, var(--arch-color-surface)); color: var(--arch-color-text); border-radius: var(--arch-radius-sm); padding: 1px 0.375rem; font-size: var(--arch-font-size-xs); cursor: pointer; overflow: hidden; }
+.arch-calendar__event:hover { background: color-mix(in srgb, var(--arch-cal-color) 26%, var(--arch-color-surface)); }
+.arch-calendar__event[data-color="success"] { --arch-cal-color: #16a34a; }
+.arch-calendar__event[data-color="warning"] { --arch-cal-color: #d97706; }
+.arch-calendar__event[data-color="danger"] { --arch-cal-color: #dc2626; }
+.arch-calendar__event[data-color="info"] { --arch-cal-color: #0891b2; }
+.arch-calendar__event[data-color="gray"] { --arch-cal-color: #6b7280; }
+.arch-calendar__event-time { flex: none; color: var(--arch-color-text-muted); }
+.arch-calendar__event-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arch-calendar__more { border: 0; background: transparent; text-align: left; font-size: var(--arch-font-size-xs); color: var(--arch-color-primary); cursor: pointer; padding: 0 0.375rem; }
+.arch-calendar__grid { border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); overflow: hidden; background: var(--arch-color-surface); --arch-cal-gutter: 4.75rem; --arch-cal-hour-height: 3rem; }
+.arch-calendar__head { display: grid; grid-template-columns: var(--arch-cal-gutter) repeat(var(--arch-cal-cols), minmax(0, 1fr)); border-bottom: 1px solid var(--arch-color-border); background: var(--arch-color-surface-alt); }
+.arch-calendar__colhead { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0.375rem 0.25rem; border-left: 1px solid var(--arch-color-border); min-width: 0; }
+.arch-calendar__colname { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); text-transform: uppercase; }
+.arch-calendar__colday { display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; height: 1.75rem; border-radius: var(--arch-radius-full); font-weight: var(--arch-font-weight-semibold); }
+.arch-calendar__event--allday { width: 100%; }
+.arch-calendar__outside { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
+.arch-calendar__body { display: grid; grid-template-columns: var(--arch-cal-gutter) repeat(var(--arch-cal-cols), minmax(0, 1fr)); max-height: 36rem; overflow-y: auto; }
+.arch-calendar__gutter { display: flex; flex-direction: column; }
+.arch-calendar__hour { height: var(--arch-cal-hour-height); box-sizing: border-box; padding: 0 0.5rem; white-space: nowrap; font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); text-align: right; transform: translateY(-0.5em); }
+.arch-calendar__col { position: relative; height: calc(var(--arch-cal-hours) * var(--arch-cal-hour-height)); border-left: 1px solid var(--arch-color-border); cursor: pointer; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--arch-cal-hour-height) - 1px), var(--arch-color-border) calc(var(--arch-cal-hour-height) - 1px), var(--arch-color-border) var(--arch-cal-hour-height)); }
+.arch-calendar__col[data-today="true"] { background-color: var(--arch-color-primary-muted); }
+.arch-calendar__event--timed { position: absolute; flex-direction: column; align-items: flex-start; gap: 0; box-sizing: border-box; min-height: 1.25rem; box-shadow: 0 0 0 1px var(--arch-color-surface); }
+
 /* Picture */
 .arch-picture__img { max-width: 100%; height: auto; }
 .arch-picture__img[data-picture-state="error"] { opacity: 0.6; }

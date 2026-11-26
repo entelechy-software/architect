@@ -11,6 +11,7 @@ use Entelechy\Architect\Elemental\Popover;
 use Entelechy\Architect\Forms\ControlRegistry;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\WizardBuilder;
+use Entelechy\Architect\Interactive\Calendar\CalendarBuilder;
 use Entelechy\Architect\Interactive\Kanban\KanbanBuilder;
 use Entelechy\Architect\Interactive\Sortable\SortableBuilder;
 use Entelechy\Architect\Interactive\Treeview\TreeviewBuilder;
@@ -362,6 +363,20 @@ final class Architect
     public static function treeview(string $model): TreeviewBuilder
     {
         return TreeviewBuilder::make($model);
+    }
+
+    /**
+     * A month, week or day calendar that plots records on the days they fall on.
+     *
+     * Usage:
+     *   {{ Architect::calendar(Appointment::class)->dateColumn('scheduled_at')->view('week')
+     *       ->eventTitle(fn ($appointment) => $appointment->member->name) }}
+     *
+     * @param  class-string<Model>  $model
+     */
+    public static function calendar(string $model): CalendarBuilder
+    {
+        return CalendarBuilder::make($model);
     }
 
     /**

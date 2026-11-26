@@ -27,6 +27,7 @@ import { registerArchitectPicture }     from './components/architectPicture.js';
 import { registerArchitectSortable }    from './components/architectSortable.js';
 import { registerArchitectKanban }      from './components/architectKanban.js';
 import { registerArchitectTreeview }    from './components/architectTreeview.js';
+import { registerArchitectCalendar }    from './components/architectCalendar.js';
 
 export function registerArchitectComponents(Alpine) {
     registerArchitectToolbar(Alpine);
@@ -45,6 +46,7 @@ export function registerArchitectComponents(Alpine) {
     registerArchitectSortable(Alpine);
     registerArchitectKanban(Alpine);
     registerArchitectTreeview(Alpine);
+    registerArchitectCalendar(Alpine);
 }
 
 // Expose flatpickr globally so blade views can call flatpickr(...) directly.
