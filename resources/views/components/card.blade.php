@@ -1,10 +1,9 @@
 @props([
     'padding' => true,
-    'shadow' => true,
 ])
 
-<div @if (! $shadow) data-shadow="false" @endif
-     {{ $attributes->merge(['class' => 'arch-card']) }}>
+{{-- `shadow` is a style helper prop (see StyleProps): shadow="lg", or :shadow="false" for none. --}}
+<div {{ $attributes->merge(['class' => 'arch-card']) }}>
     @isset($header)
         <div class="arch-card-header">{{ $header }}</div>
     @endisset

@@ -25,9 +25,10 @@ final class StyleProps
     /**
      * Helper prop => its data attribute and the values it accepts.
      *
-     * `flag` is the value a bare prop (`<x-architect::card border>`) stands for.
+     * `flag` is the value a bare prop (`<x-architect::card border>`) stands for. `bool` maps true/false (and the strings
+     * 'true'/'false') to a value; an empty one means "leave the component's own default".
      *
-     * @var array<string, array{attr: string, tokens: list<string>, flag?: string}>
+     * @var array<string, array{attr: string, tokens: list<string>, flag?: string, bool?: array{true: string, false: string}}>
      */
     private const PROPS = [
         'background' => [
@@ -38,6 +39,7 @@ final class StyleProps
         'border-color' => ['attr' => 'data-arch-border-color', 'tokens' => ['default', 'primary', 'success', 'warning', 'danger', 'info', 'muted', 'text']],
         'border-width' => ['attr' => 'data-arch-border-width', 'tokens' => ['0', '1', '2', '4']],
         'radius' => ['attr' => 'data-arch-radius', 'tokens' => ['none', 'sm', 'md', 'lg', 'full']],
+        'shadow' => ['attr' => 'data-arch-shadow', 'tokens' => ['none', 'sm', 'md', 'lg'], 'bool' => ['true' => '', 'false' => 'none']],
     ];
 
     /** @var array<string, list<string>> */
@@ -82,7 +84,9 @@ final class StyleProps
                 continue;
             }
 
-            $attributes[self::PROPS[$prop]['attr']] = $token;
+            if ($token !== '') {
+                $attributes[self::PROPS[$prop]['attr']] = $token;
+            }
         }
 
         return $found ? new ComponentAttributeBag($attributes) : $bag;
@@ -97,6 +101,14 @@ final class StyleProps
 
         if (isset(self::PROPS[$prop]['flag']) && ($value === true || $value === '')) {
             return self::PROPS[$prop]['flag'];
+        }
+
+        if (isset(self::PROPS[$prop]['bool'])) {
+            $bool = is_bool($value) ? $value : (['true' => true, 'false' => false][is_string($value) ? strtolower(trim($value)) : ''] ?? null);
+
+            if ($bool !== null) {
+                return self::PROPS[$prop]['bool'][$bool ? 'true' : 'false'];
+            }
         }
 
         if (is_int($value)) {

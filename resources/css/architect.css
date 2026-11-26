@@ -1184,7 +1184,6 @@
 
 /* Card */
 .arch-card { background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-lg); box-shadow: var(--arch-shadow-sm); }
-.arch-card[data-shadow="false"] { box-shadow: none; }
 .arch-card-header { border-bottom: 1px solid var(--arch-color-border); @apply flex items-center justify-between px-4 py-3; }
 .arch-card-title  { font-weight: var(--arch-font-weight-semibold); color: var(--arch-color-text); }
 .arch-card-body   { @apply p-4; }
@@ -1637,3 +1636,13 @@ body.modal-open { overflow: hidden; }
 [data-arch-radius="md"][data-arch-radius][data-arch-radius] { border-radius: var(--arch-radius-md); }
 [data-arch-radius="lg"][data-arch-radius][data-arch-radius] { border-radius: var(--arch-radius-lg); }
 [data-arch-radius="full"][data-arch-radius][data-arch-radius] { border-radius: var(--arch-radius-full); }
+
+/* Shadows. A focused element keeps the halo of the focus ring (a box-shadow) next to its elevation. */
+[data-arch-shadow="none"][data-arch-shadow][data-arch-shadow] { box-shadow: none; }
+[data-arch-shadow="sm"][data-arch-shadow][data-arch-shadow] { box-shadow: var(--arch-shadow-sm); }
+[data-arch-shadow="md"][data-arch-shadow][data-arch-shadow] { box-shadow: var(--arch-shadow-md); }
+[data-arch-shadow="lg"][data-arch-shadow][data-arch-shadow] { box-shadow: var(--arch-shadow-lg); }
+[data-arch-shadow="sm"][data-arch-shadow][data-arch-shadow][data-arch-shadow]:focus-visible { box-shadow: 0 0 0 max(var(--arch-focus-ring-offset), 0px) var(--arch-focus-ring-contrast), var(--arch-shadow-sm); }
+[data-arch-shadow="md"][data-arch-shadow][data-arch-shadow][data-arch-shadow]:focus-visible { box-shadow: 0 0 0 max(var(--arch-focus-ring-offset), 0px) var(--arch-focus-ring-contrast), var(--arch-shadow-md); }
+[data-arch-shadow="lg"][data-arch-shadow][data-arch-shadow][data-arch-shadow]:focus-visible { box-shadow: 0 0 0 max(var(--arch-focus-ring-offset), 0px) var(--arch-focus-ring-contrast), var(--arch-shadow-lg); }
+[data-arch-shadow="none"][data-arch-shadow][data-arch-shadow][data-arch-shadow]:focus-visible { box-shadow: 0 0 0 max(var(--arch-focus-ring-offset), 0px) var(--arch-focus-ring-contrast); }
