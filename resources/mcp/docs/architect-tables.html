@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRUD Tables — Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_assets/docs.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<script>(function(){var t=localStorage.getItem('arch-docs-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');})()</script>
+</head>
+<body>
+<nav id="sidebar">
+  <div class="nav-brand"><h1>Architect</h1><p>entelechy/architect</p></div>
+  <div class="nav-section">Getting Started</div>
+  <a href="index.html">Home</a><a href="quick-start.html">Quick Start</a><a href="concepts.html">Core Concepts</a><a href="architect-rendering.html">How Rendering Works</a><a href="architect-status.html">Feature Maturity</a>
+  <div class="nav-section">Core Subsystems</div>
+  <a href="architect-tables.html">CRUD Tables</a>
+        <a href="architect-navigation.html">Navigation</a><a href="architect-stats.html">Stats Dashboard</a><a href="architect-toolbar.html">Toolbar</a><a href="architect-supersearch.html">Supersearch ⌘K</a><a href="architect-forms.html">Forms</a><a href="architect-notifications.html">Notifications</a><div class="nav-section">Helpers</div><a href="architect-storage-contracts.html">Storage Contracts</a><a href="architect-multi-tenancy.html">Multi-tenancy</a>
+  <div class="nav-section">Components</div>
+        <a href="architect-form-controls.html">Form Controls</a><a href="architect-content.html">Content / Entries</a><a href="architect-actions.html">Actions</a><a href="architect-panels.html">Panels</a>
+  <div class="nav-section">Tooling</div>
+  <a href="architect-styling.html">Styling Guide</a><a href="architect-mcp.html">MCP Tools</a><a href="architect-feature-matrix.html">Feature Matrix (Phase 2)</a>
+  <button id="theme-toggle"></button>
+</nav>
+<main>
+<div class="page-badge">Core Subsystem</div>
+<h1>CRUD Tables</h1>
+<p class="lead">Sortable, searchable, filterable data tables backed by any Eloquent query, with full create / edit / view / delete modal flows.</p>
+
+<section id="overview">
+<h2>Overview</h2>
+<p>The CRUD Table subsystem is built around three classes:</p>
+<ul>
+  <li><code>TableBuilder</code> — fluent configuration API</li>
+  <li><code>ArchitectTableDefinition</code> — value object produced by the builder</li>
+  <li><code>TableEngine</code> — Livewire component that renders the table</li>
+</ul>
+<p>Table definition classes expose a static <code>definition()</code> method that returns a built <code>ArchitectTableDefinition</code> — there is nothing to extend or instantiate:</p>
+<pre><code>use Entelechy\Architect\Architect;
+use Entelechy\Architect\Table\ArchitectTableDefinition;
+use Entelechy\Architect\Table\Column;
+
+final class MembersTableDefinition
+{
+    public static function definition(): ArchitectTableDefinition
+    {
+        return Architect::make('table')
+            ->title('Members')
+            ->model(MemberDataModel::class)
+            ->permissions(
+                read: 'members.read',
+                create: 'members.create',
+                modify: 'members.modify',
+                remove: 'members.remove',
+            )
+            ->formMode(create: 'slide-over', modify: 'slide-over')
+            ->column(
+                Column::make('name')
+                    ->label('Name')
+                    ->type('text')          // required for a column to render as a form input
+                    ->rules('required|string|max:255')
+                    ->sortable()
+                    ->searchable()
+            )
+            ->build();
+    }
+}</code></pre>
+<div class="callout callout-info">
+  <strong>Column, not <code>field()</code>, drives the create/edit form.</strong>
+  A single <code>Column::make(...)->type(...)</code> definition supplies the index cell <em>and</em> the create/edit form input for that key. You do not need a separate field declaration for the common case — see <a href="#tablebuilder"><code>field(ArchitectField)</code></a> below for what the (rarely-needed) legacy field API actually does.
+</div>
+</section>
+
+
+<section id="tablebuilder">
+<h2>TableBuilder API</h2>
+<p>All methods return <code>self</code> for chaining. Every method has its own dedicated section below (grouped by topic) with its full signature, defaults, accepted values, a runnable example, and — where relevant — dependencies and data flow. Use the sidebar or the floating "On this page" menu to jump to a specific method.</p>
+
+<h3 id="identity">Identity &amp; breadcrumbs</h3>
+
+<h4 id="m-title"><code>title(?string $title = null)</code></h4>
+<p>Sets the table's heading, shown in the card header above the table. Also used as the default breadcrumb label (manual mode) and the default browser page title when <code>pageTitle()</code> isn't called.</p>
+<ul>
+<li><strong>Default:</strong> <code>null</code> (no heading rendered)</li>
+<li><strong>Accepted values:</strong> any string, or <code>null</code> to remove a previously-set title</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->title('Members');</code></pre>
+<p><strong>Data flow:</strong> read directly by <code>engine.blade.php</code> for the card header, and by the layout's <code>&lt;title&gt;</code> slot (via <code>@architectStyles</code>/the page layout) unless overridden by <code>pageTitle()</code>.</p>
+
+<h4 id="m-pageTitle"><code>pageTitle(?string $pageTitle = null)</code></h4>
+<p>Overrides the browser <code>&lt;title&gt;</code>/page heading independently of the table's own heading — useful when you want a longer or differently-worded page title than the compact card heading.</p>
+<ul>
+<li><strong>Default:</strong> <code>null</code> (falls back to whatever <code>title()</code> is set to)</li>
+<li><strong>Accepted values:</strong> any string, or <code>null</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()
+    ->title('Members')
+    ->pageTitle('Members — Admin');</code></pre>
+
+<h4 id="m-breadcrumbs"><code>breadcrumbs(array $items)</code></h4>
+<p>Explicit, hand-listed breadcrumb trail. Sets breadcrumb mode to <code>'manual'</code>.</p>
+<ul>
+<li><strong>Default:</strong> <code>[]</code>, mode <code>'manual'</code></li>
+<li><strong>Accepted values:</strong> list of <code>['title' =&gt; string, 'url'? =&gt; string|false]</code> — omit <code>'url'</code> (or set it <code>false</code>) for the current/non-link crumb</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->breadcrumbs([
+    ['title' => 'Admin', 'url' => '/admin'],
+    ['title' => 'Members'], // current page, no link
+]);</code></pre>
+<p><strong>Dependency:</strong> mutually exclusive with <code>breadcrumbsAutomatic()</code> — whichever is called last on the builder wins, since both just set the same internal breadcrumb-mode property.</p>
+
+<h4 id="m-breadcrumbsAutomatic"><code>breadcrumbsAutomatic(bool $includeHome = true, string $homeTitle = 'Home', string $homeUrl = '/', bool $includeCurrent = true)</code></h4>
+<p>Derives the breadcrumb trail from the current request path instead of hand-listing it — convenient when a table's URL structure already mirrors its place in the site.</p>
+<ul>
+<li><strong>Default:</strong> not called → breadcrumb mode stays <code>'manual'</code> (empty unless <code>breadcrumbs()</code> supplies items)</li>
+<li><strong>Accepted values:</strong> <code>$includeHome</code>/<code>$includeCurrent</code>: bool; <code>$homeTitle</code>: any string; <code>$homeUrl</code>: any URL</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->breadcrumbsAutomatic(
+    includeHome: true,
+    homeTitle: 'Home',
+    homeUrl: '/',
+    includeCurrent: true, // append the table's own title as the final, non-link crumb
+);</code></pre>
+<p><strong>Data flow:</strong> <code>breadcrumbs()</code> builds a <code>BreadcrumbTrail</code> at definition time; <code>breadcrumbsAutomatic()</code> instead defers trail construction to <code>AutomaticBreadcrumbsResolver</code> at render time, using the current request path — see <a href="architect-navigation.html">Navigation</a>.</p>
+
+<h3 id="datasource-permissions">Data source &amp; permissions</h3>
+
+<h4 id="m-model"><code>model(string $dataModelClass)</code></h4>
+<p>Binds the table to its data source. This is the single most important call on the builder — every column, filter, action, and export ultimately reads through this class.</p>
+<ul>
+<li><strong>Default:</strong> <em>required</em> — no default</li>
+<li><strong>Accepted values:</strong> FQCN of a class implementing <code>ArchitectDataModel</code> (in practice, almost always a class <code>extends AbstractEloquentDataModel</code>) — <strong>not</strong> a plain Eloquent model class</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->model(MemberDataModel::class);</code></pre>
+<p><strong>Dependency:</strong> see <a href="#datamodel">DataModel</a> for why a plain Eloquent model can't implement <code>ArchitectDataModel</code> directly (signature clash on <code>delete()</code>) and how to write the thin wrapper class. <code>build()</code> throws <code>LogicException</code> if this is never called.</p>
+
+<h4 id="m-permissions"><code>permissions(string $read, string $create, string $modify, string $remove)</code></h4>
+<p>The four permission nodes that gate the table itself (read = can view the list at all; create/modify/remove gate their respective buttons/flows) and act as the fallback permission for every auto-added or custom action that doesn't declare its own node.</p>
+<ul>
+<li><strong>Default:</strong> <em>required</em> — no default</li>
+<li><strong>Accepted values:</strong> 4 permission-node strings, checked via the host app's authorization gate/policy layer</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->permissions(
+    read: 'members.read',
+    create: 'members.create',
+    modify: 'members.modify',
+    remove: 'members.remove',
+);</code></pre>
+<p><strong>Data flow:</strong> see <a href="#permission-defaults">Permission defaults for actions</a> for exactly which node each auto-added/custom action inherits. <code>build()</code> throws <code>LogicException</code> if this is never called.</p>
+
+<h3 id="columns-fields">Columns &amp; fields</h3>
+
+<h4 id="m-column"><code>column(Column $column)</code></h4>
+<p>Adds one column definition. This single call drives the index cell rendering, sort/search/filter eligibility, and — once <code>-&gt;type()</code> is set on the <code>Column</code> — the create/edit form input for that key too.</p>
+<ul>
+<li><strong>Default:</strong> <code>[]</code> (an <code>id</code> column is auto-prepended unless <code>hideId()</code> is called — see <a href="#m-hideId"><code>hideId()</code></a>)</li>
+<li><strong>Accepted values:</strong> a <code>Column</code> instance built via <code>Column::make($key)</code></li>
+</ul>
+<pre><code class="language-php">use Entelechy\Architect\Table\Column;
+
+TableBuilder::make()->column(
+    Column::make('email')
+        ->label('Email Address')
+        ->type('text')          // required for this column to also become a form input
+        ->rules('required|email')
+        ->sortable()
+        ->searchable()
+);</code></pre>
+<p><strong>Dependencies &amp; data flow:</strong> see the full <a href="#columns">Column API</a> section for every column-level method (badges, redaction, mode-specific permissions, remote lookups, etc.).</p>
+
+<h4 id="m-field"><code>field(ArchitectField $field)</code></h4>
+<div class="callout callout-warning">
+  <strong>Does not add a form input.</strong> The default TableBuilder create/edit panel (<code>form-panel.blade.php</code>) loops <em>only</em> over <code>Column</code> definitions that have <code>-&gt;type()</code> set — it never reads the array populated by <code>field()</code>.
+</div>
+<p>Legacy/rarely-needed API. In the current engine, <code>ArchitectField</code> instances passed to <code>field()</code> are used for exactly two things: contributing to <code>FieldVisibilityFilter</code>'s permission allow-list (redundant now that column-based visibility covers the same ground) and appearing in MCP introspection tooling (<code>architect_list_fields</code>).</p>
+<ul>
+<li><strong>Default:</strong> <code>[]</code></li>
+<li><strong>Accepted values:</strong> an <code>ArchitectField</code> subclass instance from <code>Entelechy\Architect\Table\Fields\*</code> (e.g. <code>TextField::make(...)</code>) — <strong>not</strong> the similarly-named <code>Entelechy\Architect\Forms\Fields\*</code> classes, which implement a different interface and will throw a <code>TypeError</code></li>
+</ul>
+<pre><code class="language-php">// Legacy usage — prefer Column::make($key)->type(...) for anything new:
+use Entelechy\Architect\Table\Fields\TextField;
+
+TableBuilder::make()->field(TextField::make('email')->label('Email'));</code></pre>
+<p><strong>Dependency:</strong> if you need a real, working editable field, use <code>Column::make($key)-&gt;type(...)</code> instead — see <a href="#m-column"><code>column()</code></a> and the <a href="#columns">Column API</a> section.</p>
+
+<h3 id="filtering">Filtering</h3>
+
+<h4 id="m-filterPanel"><code>filterPanel(bool $persistence = false, bool $bookmarkFilters = false)</code></h4>
+<p>Shows a collapsible filter panel above the table when at least one <code>filter()</code>/<code>customFilter()</code> is registered.</p>
+<ul>
+<li><strong>Default:</strong> both <code>false</code></li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code> for each</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->filterPanel(persistence: true, bookmarkFilters: true);</code></pre>
+<p><strong>Data flow:</strong> <code>$persistence</code> remembers the user's last-used filter set in browser localStorage between visits; <code>$bookmarkFilters</code> allows saving up to 10 named filter presets, stored per-user server-side.</p>
+
+<h4 id="m-filter"><code>filter(ArchitectFilter $filter)</code></h4>
+<p>Adds a standalone filter-panel control bound to a column or query condition.</p>
+<ul>
+<li><strong>Default:</strong> <code>[]</code></li>
+<li><strong>Accepted values:</strong> an <code>ArchitectFilter</code> instance — <code>SelectFilter</code>, <code>MultiSelectFilter</code>, <code>MultiTagFilter</code>, <code>TextFilter</code>, <code>RadioFilter</code>, <code>DateRangeFilter</code>, or <code>LookupFilter</code></li>
+</ul>
+<pre><code class="language-php">use Entelechy\Architect\Table\Filters\SelectFilter;
+
+TableBuilder::make()->filter(
+    SelectFilter::make('status')->options(['active' => 'Active', 'inactive' => 'Inactive'])
+);</code></pre>
+<p><strong>Dependency:</strong> see the full <a href="#filters">Filter Types</a> section for every built-in filter class.</p>
+
+<h4 id="m-customFilter"><code>customFilter(ArchitectFilter $filter)</code></h4>
+<p>Semantic alias of <code>filter()</code> for bespoke-UI filters with a custom Blade partial/value payload — behaves identically to <code>filter()</code>, just makes intent explicit in the definition.</p>
+<ul>
+<li><strong>Default:</strong> <code>[]</code></li>
+<li><strong>Accepted values:</strong> same as <code>filter()</code></li>
+</ul>
+<p><strong>Dependency:</strong> see <a href="#filters">customFilter() with real-world payload examples</a> in the Filter Types section.</p>
+
+<h4 id="m-defaultFilters"><code>defaultFilters(array $values)</code></h4>
+<p>Pre-applies filter values on first page load, before the user has touched the filter panel.</p>
+<ul>
+<li><strong>Default:</strong> <code>[]</code></li>
+<li><strong>Accepted values:</strong> map of <code>filterName =&gt; value</code>, matching the value shape each named filter expects</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->defaultFilters(['status' => 'active']);</code></pre>
+
+<h3 id="flow-control">Create / modify flow control</h3>
+
+<h4 id="m-readOnly"><code>readOnly(bool $readOnly = true)</code></h4>
+<p>Shortcut for turning off both the create and modify flows in one call.</p>
+<ul>
+<li><strong>Default:</strong> <code>false</code> (table is editable)</li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code></li>
+</ul>
+<pre><code class="language-php">// Fully read-only table (view + list only) — archiving/hard-delete are unaffected,
+// control those independently via archivable()/deletable().
+TableBuilder::make()->readOnly();</code></pre>
+<p><strong>Dependency:</strong> exactly equivalent to <code>creatable(false)-&gt;modifiable(false)</code>; calling <code>readOnly()</code> after either of those overrides them.</p>
+
+<h4 id="m-creatable"><code>creatable(bool $creatable = true)</code></h4>
+<p>Toggles the New button and create flow, independently of <code>modifiable()</code>.</p>
+<ul>
+<li><strong>Default:</strong> <code>true</code></li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->creatable(false); // hide the New button, keep editing enabled</code></pre>
+
+<h4 id="m-modifiable"><code>modifiable(bool $modifiable = true)</code></h4>
+<p>Toggles the Edit button and modify flow, independently of <code>creatable()</code>.</p>
+<ul>
+<li><strong>Default:</strong> <code>true</code></li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->modifiable(false); // hide the Edit button, keep creation enabled</code></pre>
+
+<h4 id="m-formMode"><code>formMode(string $create = 'slide-over', string $modify = 'slide-over')</code></h4>
+<p>Chooses the panel chrome used for the create and modify flows.</p>
+<ul>
+<li><strong>Default:</strong> <code>create: 'slide-over'</code>, <code>modify: 'slide-over'</code></li>
+<li><strong>Accepted values:</strong> create: <code>'slide-over'</code> | <code>'modal'</code> | <code>'wizard'</code>. modify: same, plus <code>'inline'</code> (smart inline row-editing engine)</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->formMode(create: 'slide-over', modify: 'inline');</code></pre>
+<div class="callout callout-info">
+  <strong>Dependency:</strong> <code>formMode('wizard')</code> requires a matching <code>customForm(for: 'create'|'modify', ...)</code> call for every enabled flow — <code>build()</code> throws <code>LogicException</code> otherwise. See <a href="#m-customForm"><code>customForm()</code></a>.
+</div>
+
+<h4 id="m-create"><code>create(string $mode, ?array $columns = null, bool $openInTab = false, ?string $tabType = null, ?string $url = null)</code></h4>
+<p>Fine-grained configuration for the create flow specifically: which columns appear on the form, and optionally routes creation to a dedicated browser tab instead of the built-in panel. Calling this always enables creation (equivalent to <code>creatable(true)</code>).</p>
+<ul>
+<li><strong>Default:</strong> not called → mode is derived from <code>formMode()</code>'s <code>$create</code> value; <code>columns: null</code> means all typed columns are shown</li>
+<li><strong>Accepted values:</strong> <code>$mode</code>: <code>'inline'</code> | <code>'slide-out'</code> | <code>'modal'</code>; <code>$columns</code>: list of column keys, or <code>null</code>; <code>$openInTab</code>: bool; <code>$tabType</code>: any string tab-type key; <code>$url</code>: any URL</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->create(
+    mode: 'slide-out',
+    columns: ['name', 'email'], // only these two columns get a create input, even if more are typed
+);</code></pre>
+<div class="callout callout-warning">
+  <strong>Naming inconsistency:</strong> <code>create()</code>/<code>modify()</code> use the mode string <code>'slide-out'</code>, while <code>formMode()</code> uses <code>'slide-over'</code> for the same visual panel — they are not interchangeable strings, match the one your calling method expects.
+</div>
+
+<h4 id="m-modify"><code>modify(string $mode, ?array $columns = null, bool $openInTab = false, ?string $tabType = null, ?string $url = null)</code></h4>
+<p>Fine-grained configuration for the modify flow: which columns are editable, and optionally opening edit in a dedicated tab/URL instead of the built-in panel. Calling this always enables modification (equivalent to <code>modifiable(true)</code>).</p>
+<ul>
+<li><strong>Default:</strong> not called → mode is derived from <code>formMode()</code>'s <code>$modify</code> value; <code>columns: null</code> means all typed columns are shown</li>
+<li><strong>Accepted values:</strong> same shape as <code>create()</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->modify(
+    mode: 'slide-out',
+    columns: ['name', 'email', 'status'],
+    openInTab: true,
+    tabType: 'member-edit',
+    url: '/members/{id}/edit', // fallback when no ModuleTabsManager is present in the layout
+);</code></pre>
+<p><strong>Data flow:</strong> when <code>openInTab</code> is <code>true</code>, clicking Edit dispatches <code>architect:open-record</code> (consumed by <code>ModuleTabsManager</code> — see <a href="architect-navigation.html">Navigation</a>) instead of opening the built-in <code>FormPanel</code>; <code>$url</code> is only used as a plain link fallback when no tabs manager is mounted on the page.</p>
+
+<h3 id="archive-delete">Archiving &amp; deletion</h3>
+<p><code>archivable()</code> (soft-delete) and <code>deletable()</code> (hard-delete) are independent — a table can offer neither, either, or both.</p>
+
+<h4 id="m-archivable"><code>archivable(bool $archivable = true, bool $reasonRequired = false, bool $allowUnarchive = true, bool $allowDelete = false, bool $phraseRequired = false, ?string $confirmationPhrase = null)</code></h4>
+<p>Adds soft-delete (archive/restore) support with Archive/Restore row actions.</p>
+<ul>
+<li><strong>Default:</strong> all <code>false</code> except <code>archivable: true</code> and <code>allowUnarchive: true</code> when called with no arguments</li>
+<li><strong>Accepted values:</strong> 5 bools + <code>?string</code> phrase. Stack <code>reasonRequired</code> and <code>phraseRequired</code> to require both a typed reason and a typed confirmation phrase.</li>
+</ul>
+<pre><code class="language-php">// Soft-delete requiring both a typed reason and a typed confirmation phrase,
+// plus allow permanently deleting already-archived rows.
+TableBuilder::make()->archivable(
+    reasonRequired: true,
+    allowDelete: true,        // shows a permanent-delete button on archived rows
+    phraseRequired: true,
+    confirmationPhrase: null, // null = must type the record's own name/title
+);</code></pre>
+<p><strong>Data flow:</strong> read by <code>Engine</code>'s archive/restore handlers (<code>package/src/Table/Livewire/Engine.php</code>), which call the bound data model's <code>archive()</code>/<code>restore()</code> methods (see <a href="#datamodel">DataModel</a>) after the reason/phrase gate passes.</p>
+
+<h4 id="m-deletable"><code>deletable(bool $deletable = true, bool $reasonRequired = false, bool $phraseRequired = false, ?string $confirmationPhrase = null)</code></h4>
+<p>Adds hard-delete support, independent of <code>archivable()</code>. Opens a confirmation modal on every click.</p>
+<ul>
+<li><strong>Default:</strong> all <code>false</code> except <code>deletable: true</code> when called with no arguments</li>
+<li><strong>Accepted values:</strong> 3 bools + <code>?string</code> phrase — stack reason-only, phrase-only, or both</li>
+</ul>
+<pre><code class="language-php">// Hard delete requiring a fixed confirmation phrase (e.g. destructive admin tooling).
+TableBuilder::make()->deletable(
+    phraseRequired: true,
+    confirmationPhrase: 'DELETE PERMANENTLY',
+);</code></pre>
+<p><strong>Data flow:</strong> read by <code>Engine</code>'s delete handler, which calls the bound data model's <code>delete()</code> method (see <a href="#datamodel">DataModel</a>) after the reason/phrase gate passes. This is irreversible — there is no soft-delete safety net unless <code>archivable()</code> is also enabled.</p>
+
+<h4 id="m-requiresDeletionReason"><code>requiresDeletionReason(bool $required = true)</code></h4>
+<div class="callout callout-warning"><strong>Deprecated.</strong> Use <code>archivable(reasonRequired: true)</code> instead.</div>
+<ul>
+<li><strong>Default:</strong> <code>true</code></li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code></li>
+</ul>
+
+<h3 id="bulk-actions">Bulk selection &amp; actions</h3>
+
+<h4 id="m-selectableRows"><code>selectableRows(bool $selectable = true)</code></h4>
+<div class="callout callout-warning"><strong>Deprecated.</strong> Use <code>bulkActions()</code>/<code>customBulkAction()</code>, which imply this automatically.</div>
+<p>Shows row-selection checkboxes.</p>
+<ul>
+<li><strong>Default:</strong> <code>true</code> when called; otherwise <code>false</code></li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code></li>
+</ul>
+
+<h4 id="m-bulkActions"><code>bulkActions(?array $config = null, bool|array|null $delete = null, bool|array|null $archive = null, bool|array|null $restore = null, bool|array|null $export = null, bool|array|null $copy = null, bool|array|null $email = null, bool|array|null $status = null)</code></h4>
+<p>Registers any combination of built-in bulk actions in one call. This is the preferred entry point for bulk actions.</p>
+<ul>
+<li><strong>Default:</strong> all <code>null</code>/omitted → no bulk actions registered</li>
+<li><strong>Accepted values:</strong> each parameter is <code>bool</code> (on/off with defaults), an <code>array&lt;string,mixed&gt;</code> of options (see the matrix below), or <code>null</code>/omitted to skip that action. Unknown option keys throw.</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->bulkActions(
+    delete: true,
+    archive: ['reasonRequired' => true],
+    restore: true,
+    export: ['options' => ['csv' => true, 'excel' => true]],
+    copy: ['options' => ['clipboard' => true, 'markdown' => true]],
+    email: true,
+    status: ['options' => ['open', 'closed', 'pending']],
+);
+
+// Legacy array-config style is still accepted (equivalent to the above minus restore/email/status):
+TableBuilder::make()->bulkActions([
+    'delete' => true,
+    'archive' => ['reasonRequired' => true],
+    'export' => ['options' => ['csv' => true, 'excel' => true]],
+]);</code></pre>
+<p><strong>Dependency:</strong> implies <code>selectableRows(true)</code> automatically — no need to call it separately.</p>
+<table>
+<thead><tr><th>Key</th><th>Action class</th><th>Options shape</th><th>Default permission</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>delete</code></td><td><code>BulkDeleteAction</code></td><td><code>['reasonRequired' =&gt; bool]</code></td><td>inherits <code>remove</code></td><td>Calls <code>DataModel::delete()</code> per row. Irreversible.</td></tr>
+<tr><td><code>archive</code></td><td><code>BulkArchiveAction</code></td><td><code>['reasonRequired' =&gt; bool]</code></td><td>inherits <code>remove</code></td><td>Calls <code>DataModel::archive()</code> per row.</td></tr>
+<tr><td><code>restore</code></td><td><code>BulkRestoreAction</code></td><td>none</td><td>inherits <code>modify</code></td><td>Calls <code>DataModel::restore()</code> per row.</td></tr>
+<tr><td><code>export</code></td><td><code>BulkExportAction</code></td><td><code>['options' =&gt; ['csv' =&gt; bool, 'excel' =&gt; bool, ...]]</code></td><td>inherits <code>read</code></td><td>Client-side: the engine redirects to the streaming export controller with the selected ids.</td></tr>
+<tr><td><code>copy</code></td><td><code>BulkCopyAction</code></td><td><code>['options' =&gt; ['clipboard' =&gt; true, 'markdown' =&gt; false, 'csv' =&gt; false]]</code> (those are the built-in defaults)</td><td>inherits <code>read</code></td><td>Client-side clipboard write via <code>architect:copy</code>; <code>handle()</code> is never invoked server-side.</td></tr>
+<tr><td><code>email</code></td><td><code>BulkEmailAction</code></td><td>none</td><td>inherits <code>modify</code></td><td>Dispatches <code>architect:bulk-email</code> for the host app to open its own compose UI — ships plumbing only.</td></tr>
+<tr><td><code>status</code></td><td><code>BulkStatusAction</code></td><td><code>['options' =&gt; list&lt;string&gt;]</code> — the selectable target statuses</td><td>inherits <code>modify</code></td><td>Dispatches <code>architect:bulk-status</code> for the host app to open a state-picker — ships plumbing only.</td></tr>
+</tbody>
+</table>
+<div class="callout callout-warning">
+  <strong><code>copy</code>, <code>email</code>, and <code>status</code> are intentionally client-dispatch stubs</strong> — <code>copy</code> writes to the clipboard entirely in the browser, while <code>email</code>/<code>status</code> only fire a browser event (<code>architect:bulk-email</code> / <code>architect:bulk-status</code>) for your own module to listen for and act on. There is no built-in compose modal or status-transition UI shipped for those two.
+</div>
+
+<h4 id="m-bulkDelete"><code>bulkDelete(bool $reasonRequired = false, bool $phraseRequired = false, ?string $confirmationPhrase = null)</code></h4>
+<p>Shortcut equivalent to <code>bulkActions(delete: [...])</code>; replaces any existing delete bulk action rather than duplicating it.</p>
+<ul>
+<li><strong>Default:</strong> all <code>false</code>/<code>null</code></li>
+<li><strong>Accepted values:</strong> 2 bools + <code>?string</code> phrase</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->bulkDelete(reasonRequired: true);</code></pre>
+
+<h4 id="m-customBulkAction"><code>customBulkAction(ArchitectBulkAction $action)</code></h4>
+<p>Registers a one-off bulk action with real <code>handle()</code> logic against the selected ids.</p>
+<ul>
+<li><strong>Default:</strong> <code>[]</code></li>
+<li><strong>Accepted values:</strong> an <code>ArchitectBulkAction</code> implementation</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->customBulkAction(
+    new class implements \Entelechy\Architect\Table\Contracts\ArchitectBulkAction {
+        public function getKey(): string { return 'send-welcome-email'; }
+        public function getLabel(): string { return 'Send Welcome Email'; }
+        public function icon(): ?string { return 'mail'; }
+        public function color(): string { return 'primary'; }
+        public function confirm(): ?string { return 'Email the selected members?'; }
+        public function requiresReason(): bool { return false; }
+        public function requiresPhrase(): bool { return false; }
+        public function getPhrase(): ?string { return null; }
+        public function permissionNode(): ?string { return null; } // inherits table's modify node
+        public function handle(array $selectedIds, $dataModel, ?string $reason = null): array {
+            // ... send emails ...
+            return ['success' => true, 'message' => 'Sent.', 'count' => count($selectedIds)];
+        }
+    }
+);</code></pre>
+<p><strong>Dependency:</strong> implies <code>selectableRows(true)</code>. Permission defaults to the table's <code>modify</code> node when <code>permissionNode()</code> returns <code>null</code> — see <a href="#permission-defaults">Permission defaults for actions</a>.</p>
+
+<h3 id="export">Export</h3>
+
+<h4 id="m-exportable"><code>exportable(array|bool $formats = ['csv'])</code></h4>
+<p>Adds an Export button/menu offering one or more streamed download formats.</p>
+<ul>
+<li><strong>Default:</strong> <code>['csv']</code> when called with no arguments</li>
+<li><strong>Accepted values:</strong> <code>true</code> (→ <code>['csv']</code>), <code>false</code> (→ <code>[]</code>, button hidden), or an array of format keys, e.g. <code>['csv', 'excel']</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->exportable();               // -> ['csv']
+TableBuilder::make()->exportable(false);           // -> [] (button hidden)
+TableBuilder::make()->exportable(['csv', 'excel']); // both formats offered in the menu</code></pre>
+<p><strong>Data flow:</strong> the selected format streams through <code>ExportRowIterator</code> (respecting the table's active filters/search/sort and any <code>Column::redact()</code> rules — see <a href="#columns">Redacting sensitive values</a>), never loading the full result set into memory.</p>
+
+<h3 id="row-header-actions">Row &amp; header actions</h3>
+<p><code>rowAction()</code> is presentation-only (link, custom panel, or a raw <code>row-action:{key}</code> browser event); <code>customRowAction()</code> runs real server-side <code>handle()</code> logic. <code>clonable()</code>/<code>auditable()</code>/<code>viewable()</code> are convenience wrappers that auto-add a specific, pre-built <code>RowAction</code>.</p>
+
+<h4 id="m-rowAction"><code>rowAction(RowAction $action)</code></h4>
+<p>Adds one presentation-only per-row action: a link, a custom Livewire method call, or a raw browser event.</p>
+<ul>
+<li><strong>Default:</strong> <code>[]</code></li>
+<li><strong>Accepted values:</strong> a <code>RowAction</code> built via <code>RowAction::make($key)</code>, configured with <code>-&gt;url()</code>, <code>-&gt;wireClick()</code>, or left to dispatch <code>row-action:{key}</code> if neither is set</li>
+</ul>
+<pre><code class="language-php">use Entelechy\Architect\Table\Actions\RowAction;
+
+TableBuilder::make()->rowAction(
+    RowAction::make('invoice')
+        ->label('View Invoice')
+        ->icon('fas fa-file-invoice')
+        ->url('/invoices/{id}')     // renders as a plain <a>, no server round-trip
+        ->newWindow()
+);</code></pre>
+<p><strong>Data flow:</strong> when neither <code>-&gt;url()</code> nor <code>-&gt;wireClick()</code> is set, clicking the button dispatches a browser event <code>row-action:{key}</code> with the row id in its payload, for your own Alpine/JS or a parent Livewire component to listen for.</p>
+
+<h4 id="m-headerAction"><code>headerAction(HeaderAction $action)</code></h4>
+<p>Adds one action button in the table's toolbar (not tied to any specific row).</p>
+<ul>
+<li><strong>Default:</strong> <code>[]</code></li>
+<li><strong>Accepted values:</strong> a <code>HeaderAction</code> built via <code>HeaderAction::make($key)</code></li>
+</ul>
+<pre><code class="language-php">use Entelechy\Architect\Table\Actions\HeaderAction;
+
+TableBuilder::make()->headerAction(
+    HeaderAction::make('import-legacy')
+        ->label('Import Legacy Data')
+        ->icon('fas fa-upload')
+        ->wireClick('$refresh')     // or ->url('/members/import-legacy')
+        ->permission('members.create')
+);</code></pre>
+
+<h4 id="m-customRowAction"><code>customRowAction(ArchitectRowAction $action)</code></h4>
+<p>Adds a per-row action with real server-side <code>handle()</code> logic, run against a single row rather than a bulk selection.</p>
+<ul>
+<li><strong>Default:</strong> <code>[]</code></li>
+<li><strong>Accepted values:</strong> an <code>ArchitectRowAction</code> implementation</li>
+</ul>
+<p><strong>Dependency:</strong> permission defaults to the table's <code>modify</code> node when <code>permissionNode()</code> returns <code>null</code> — see <a href="#permission-defaults">Permission defaults for actions</a>.</p>
+
+<h4 id="m-clonable"><code>clonable(array $except = [])</code></h4>
+<p>Auto-adds a "Clone Record" button.</p>
+<ul>
+<li><strong>Default:</strong> <code>$except: []</code>; permission defaults to the table's <code>create</code> node</li>
+<li><strong>Accepted values:</strong> list of column/attribute keys to blank out on the duplicate, in addition to whatever <code>Model::replicate()</code> already excludes (primary key, timestamps, unique ids)</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->clonable(['email', 'membership_number']); // both blanked/null on the duplicated row</code></pre>
+<p><strong>Data flow:</strong> clicking it calls <code>AbstractEloquentDataModel::duplicate($id, $except)</code>, which uses Eloquent's <code>Model::replicate($except)</code> — see <a href="#datamodel">DataModel</a>.</p>
+
+<h4 id="m-viewable"><code>viewable(?string $url = null)</code></h4>
+<p>Auto-adds a "View Details" button.</p>
+<ul>
+<li><strong>Default:</strong> <code>$url: null</code> (opens the built-in view panel); permission defaults to the table's <code>read</code> node</li>
+<li><strong>Accepted values:</strong> any URL string containing an optional <code>{id}</code> placeholder, or <code>null</code></li>
+</ul>
+<p>With <code>$url</code> set, it renders as a plain link to that URL — no panel, no server round-trip. Without <code>$url</code>, clicking it opens the shared view panel (<code>FormPanel::openView()</code>). If the bound Eloquent model implements <a href="#datamodel"><code>HasViewAll</code></a>, the panel shows exactly the label/value pairs returned by your <code>viewAll(): array</code> method. If it doesn't, the panel falls back to a generic label/value list built straight from this table's <code>Column</code> definitions (label + current value, skipping any column marked <code>-&gt;hideOnIndex()</code>) — so <code>-&gt;viewable()</code> works out of the box with zero extra code.</p>
+<pre><code class="language-php">use Entelechy\Architect\Table\Contracts\HasViewAll;
+
+class Member extends Model implements HasViewAll
+{
+    public function viewAll(): array
+    {
+        return [
+            ['label' => 'Full Name', 'value' => $this->name],
+            ['label' => 'Joined', 'value' => $this->created_at->format('d M Y')],
+        ];
+    }
+}</code></pre>
+
+<h4 id="m-auditable"><code>auditable(bool $auditable = true)</code></h4>
+<div class="callout callout-warning">
+  <strong>No audit-log storage ships with the package.</strong> <code>auditable()</code> adds a "View Audit Trail" button (permission defaults to the table's <code>modify</code> node), but clicking it currently only shows an <em>"Audit trail viewer is not yet available for this record"</em> toast — there is no migration, model, or change-capture hook behind it. Do not build a table workflow around <code>auditable()</code> expecting real audit history yet; treat it as a reserved/future feature.
+</div>
+<ul>
+<li><strong>Default:</strong> <code>false</code></li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code></li>
+</ul>
+
+<h3 id="import">CSV import</h3>
+
+<h4 id="m-importable"><code>importable(array $columns, string $permission, int $maxRecordsPerBatch = 500, int $maxFileSizeKb = 2048, bool $allowPartialImport = false, array $duplicateCheckColumns = [], ?array $rateLimitUser = null, ?array $rateLimitUnion = null, int $reversalWindowMinutes = 60)</code></h4>
+<p>Adds a CSV import flow: upload → column-mapped preview with validation → commit → time-limited reversal.</p>
+<ul>
+<li><strong>Default:</strong> <code>maxRecordsPerBatch: 500</code>, <code>maxFileSizeKb: 2048</code>, <code>allowPartialImport: false</code>, <code>duplicateCheckColumns: []</code>, rate limits <code>null</code> (unlimited), <code>reversalWindowMinutes: 60</code></li>
+<li><strong>Accepted values:</strong> <code>$columns</code>: list of column keys that must already be declared via <code>column()</code>; <code>$permission</code>: a permission-node string; <code>$rateLimitUser</code>/<code>$rateLimitUnion</code>: <code>['attempts' =&gt; int, 'period' =&gt; string]</code> or <code>null</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->importable(
+    columns: ['name', 'email', 'joined_at'],  // must already exist as ->column() keys
+    permission: 'members.create',
+    maxRecordsPerBatch: 500,
+    maxFileSizeKb: 2048,
+    allowPartialImport: false,                // Commit stays disabled until every row is valid
+    duplicateCheckColumns: ['email'],          // flags existing matches in the preview
+    rateLimitUser: ['attempts' => 3, 'period' => '24 hours'],
+    rateLimitUnion: ['attempts' => 10, 'period' => '24 hours'],
+    reversalWindowMinutes: 120,                // window during which the uploader can reverse the batch
+);</code></pre>
+<p><strong>Dependency:</strong> every key in <code>columns</code> must already be declared via <code>-&gt;column()</code> on the same table — <code>build()</code> throws <code>LogicException</code> at boot time otherwise (not on first click), via <code>ImportDefinition::getImportColumns()</code>. See <a href="#m-column"><code>column()</code></a>.</p>
+
+<h3 id="alerts-ui">Alerts &amp; UI toggles</h3>
+
+<h4 id="m-alert"><code>alert(string $type, string $message)</code></h4>
+<p>Adds a static banner above the table. Can be called multiple times to stack several banners.</p>
+<ul>
+<li><strong>Default:</strong> <code>[]</code> (no banners)</li>
+<li><strong>Accepted values:</strong> <code>$type</code>: <code>'info'</code> | <code>'warning'</code> | <code>'danger'</code> | <code>'success'</code>; <code>$message</code>: any string</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()
+    ->alert('warning', 'This table is synced from an external system every 15 minutes.')
+    ->alert('info', 'Archived records are purged after 90 days.');</code></pre>
+
+<h4 id="m-hideSearchBar"><code>hideSearchBar(bool $hide = true)</code></h4>
+<p>Removes the toolbar search input — useful when Supersearch (⌘K) is the intended entry point instead.</p>
+<ul>
+<li><strong>Default:</strong> <code>false</code> (search bar shown)</li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->hideSearchBar();</code></pre>
+
+<h4 id="m-suppressAutoAlerts"><code>suppressAutoAlerts(bool $suppress = true)</code></h4>
+<p>Opts out of the engine's own auto-emitted banners (e.g. the built-in read-only notice).</p>
+<ul>
+<li><strong>Default:</strong> <code>false</code></li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->suppressAutoAlerts();</code></pre>
+
+<h4 id="m-persistOnCreate"><code>persistOnCreate(bool $persist = true)</code></h4>
+<p>Keeps the New panel open and cleared after each save, for rapid repeated data entry.</p>
+<ul>
+<li><strong>Default:</strong> <code>false</code> (panel closes after save)</li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->persistOnCreate();</code></pre>
+
+<h3 id="animations">Animations</h3>
+<p>All four default to <code>true</code> and are independently switchable; each also respects the global <code>config('architect.animations')</code> master switch (a <code>false</code> global setting disables all of them regardless of these per-table flags).</p>
+
+<h4 id="m-animateRows"><code>animateRows(bool $enabled = true)</code></h4>
+<p>Row enter, save-flash, and pending-state highlight animations.</p>
+<ul>
+<li><strong>Default:</strong> <code>true</code></li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->animateRows(false);</code></pre>
+
+<h4 id="m-animatePanels"><code>animatePanels(bool $enabled = true)</code></h4>
+<p>Slide-over/modal open-close transitions.</p>
+<ul>
+<li><strong>Default:</strong> <code>true</code></li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->animatePanels(true);</code></pre>
+
+<h4 id="m-animateErrors"><code>animateErrors(bool $enabled = true)</code></h4>
+<p>Validation error banner shake on (re-)appear.</p>
+<ul>
+<li><strong>Default:</strong> <code>true</code></li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->animateErrors(true);</code></pre>
+
+<h4 id="m-animateButtons"><code>animateButtons(bool $enabled = true)</code></h4>
+<p>Button press <code>scale(0.95)</code> micro-interaction.</p>
+<ul>
+<li><strong>Default:</strong> <code>true</code></li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->animateButtons(false);</code></pre>
+
+<h3 id="auto-refresh">Auto-refresh</h3>
+
+<h4 id="m-autoRefresh"><code>autoRefresh(int $seconds = 30, bool $countdown = false, ?string $fingerprintOn = null)</code></h4>
+<p>Polls the table on an interval. Use <code>fingerprintOn</code> to avoid unnecessary full component refreshes — Architect computes a server-side fingerprint from the filtered dataset and refreshes only when that fingerprint changes.</p>
+<ul>
+<li><strong>Default:</strong> not called → polling disabled</li>
+<li><strong>Accepted values:</strong> <code>$seconds</code> ≥ 5 (minimum interval); <code>$countdown</code>: bool; <code>$fingerprintOn</code>: any column/key name, or <code>null</code> (falls back to classic interval refresh with no fingerprint check)</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()
+    ->autoRefresh(
+        seconds: 30,
+        countdown: true,
+        fingerprintOn: 'updated_at',
+    );</code></pre>
+
+<h3 id="custom-form-orchestration">Custom form orchestration</h3>
+
+<h4 id="m-customForm"><code>customForm(string $for, string $definitionClass, string $mode, ?string $url = null, ?string $tabType = null, ?string $callbackQueryKey = null, bool $postMessageRefresh = false)</code></h4>
+<p>Routes create/modify to a standalone Forms Core definition (its own multi-step wizard, typically) instead of the table's built-in column-driven form.</p>
+<ul>
+<li><strong>Default:</strong> not called for either flow</li>
+<li><strong>Accepted values:</strong> <code>$for</code>: <code>'create'</code> | <code>'modify'</code>; <code>$definitionClass</code>: FQCN of a Forms Core definition; <code>$mode</code>: <code>'new-window'</code> | <code>'tabs-manager'</code>; <code>$callbackQueryKey</code>: any query-string key, defaults to <code>'architect_refresh'</code> when <code>null</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()
+    ->formMode(create: 'wizard', modify: 'wizard')
+    ->customForm(
+        for: 'create',
+        definitionClass: \App\Forms\ProjectCreateWizard::class,
+        mode: 'new-window',
+        url: '/admin/projects/create',
+        callbackQueryKey: 'architect_refresh',
+        postMessageRefresh: true,
+    )
+    ->customForm(
+        for: 'modify',
+        definitionClass: \App\Forms\ProjectEditWizard::class,
+        mode: 'tabs-manager',
+        url: '/admin/projects/{id}/edit',
+        tabType: 'project-edit',
+    );</code></pre>
+<p><strong>Dependency &amp; data flow:</strong> required for every enabled flow when <code>formMode('wizard')</code> is used — see <a href="#m-formMode"><code>formMode()</code></a>; <code>build()</code> throws <code>LogicException</code> otherwise. Architect supports both <code>postMessage</code> and callback-query refresh: for query callbacks, redirect back with <code>?architect_refresh=1</code> (or the configured key); for postMessage, send <code>{ type: 'architect:table-custom-form-saved', instanceKey?: '...' }</code> to <code>window.opener</code> on the same origin.</p>
+
+<h3 id="misc-ui">Miscellaneous UI</h3>
+
+<h4 id="m-documentation"><code>documentation(string $url)</code></h4>
+<p>Adds a help icon in the table header linking to external documentation.</p>
+<ul>
+<li><strong>Default:</strong> <code>null</code> (no icon)</li>
+<li><strong>Accepted values:</strong> any URL</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->documentation('https://docs.example.com/members');</code></pre>
+
+<h4 id="m-navigator"><code>navigator(?ArchitectNavigatorDefinition $navigator)</code></h4>
+<p>Attaches a tab navigator bar above the table.</p>
+<ul>
+<li><strong>Default:</strong> <code>null</code></li>
+<li><strong>Accepted values:</strong> an <code>ArchitectNavigatorDefinition</code> instance, or <code>null</code> to remove one</li>
+</ul>
+<p><strong>Dependency:</strong> see <a href="architect-navigation.html">Navigation</a> for how navigator tabs are defined and rendered.</p>
+
+<h4 id="m-hideId"><code>hideId(bool $hide = true)</code></h4>
+<p>Suppresses the automatic hidden-but-present <code>id</code> column that every table otherwise gets prepended.</p>
+<ul>
+<li><strong>Default:</strong> <code>false</code> (id column shown)</li>
+<li><strong>Accepted values:</strong> <code>true</code> | <code>false</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->hideId();</code></pre>
+
+<h3 id="pagination-methods">Pagination &amp; scroll</h3>
+
+<h4 id="m-perPage"><code>perPage(int $default = 25, array $options = [25, 50, 100])</code></h4>
+<div class="callout callout-warning"><strong>Deprecated.</strong> Use <code>paginate()</code> instead.</div>
+<ul>
+<li><strong>Default:</strong> <code>default: 25</code>, <code>options: [25, 50, 100]</code></li>
+<li><strong>Accepted values:</strong> <code>$default</code> must be a member of <code>$options</code> (or <code>$options</code> empty)</li>
+</ul>
+
+<h4 id="m-paginate"><code>paginate(int $perPage, ?int $visibleRows = null, array $perPageOptions = [])</code></h4>
+<p>Enables the pagination footer.</p>
+<ul>
+<li><strong>Default:</strong> not called → all records loaded, no footer, <code>scroll('static')</code></li>
+<li><strong>Accepted values:</strong> <code>$perPage</code> must be a member of <code>$perPageOptions</code> when that list is non-empty</li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->paginate(perPage: 25, perPageOptions: [25, 50, 100]);</code></pre>
+<p><strong>Dependency:</strong> see the full <a href="#scroll-pagination">Scroll &amp; Pagination</a> section for the interaction between <code>paginate()</code> and <code>scroll()</code>.</p>
+
+<h4 id="m-scroll"><code>scroll(string $mode)</code></h4>
+<p>Overrides the derived scroll behaviour.</p>
+<ul>
+<li><strong>Default:</strong> derived — <code>'container'</code> if <code>paginate()</code> called, else <code>'static'</code></li>
+<li><strong>Accepted values:</strong> <code>'container'</code> | <code>'page'</code> | <code>'static'</code></li>
+</ul>
+<pre><code class="language-php">TableBuilder::make()->paginate(25)->scroll('page');</code></pre>
+<p><strong>Dependency:</strong> see the <a href="#scroll-pagination">Scroll modes</a> table for what each mode means in the rendered layout.</p>
+
+<h3 id="permission-defaults">Permission defaults for actions</h3>
+<p>In addition to gating the table itself, the four <code>permissions()</code> nodes are used as defaults for actions unless the action declares its own permission node.</p>
+<ul>
+<li><strong>Custom row actions</strong> default to the table's <code>modify</code> node.</li>
+<li><strong>Custom bulk actions</strong> default to the table's <code>modify</code> node when <code>permissionNode()</code> returns <code>null</code>.</li>
+<li><strong>Auto-added clone action</strong> from <code>clonable()</code> defaults to <code>create</code>.</li>
+<li><strong>Auto-added audit action</strong> from <code>auditable()</code> defaults to <code>modify</code>.</li>
+<li><strong>Auto-added view action</strong> from <code>viewable()</code> defaults to <code>read</code>.</li>
+</ul>
+
+
+<h4>Override example (row action)</h4>
+<pre><code class="language-php">TableBuilder::make()
+    ->permissions('users.view', 'users.create', 'users.edit', 'users.delete')
+    ->rowAction(
+        RowAction::make('notify')
+            ->label('Send Notification')
+            ->permission('users.notify') // explicit node; does not inherit modify
+    );</code></pre>
+
+<h4>Override example (custom action interface)</h4>
+<pre><code class="language-php">// ArchitectRowAction or ArchitectBulkAction implementation
+public function permissionNode(): ?string
+{
+    return null; // inherit table modify node
+    // return 'users.verify'; // explicit custom node override
+}</code></pre>
+
+<h3 id="finalizing">Finalizing</h3>
+
+<h4 id="m-build"><code>build()</code></h4>
+<p>Freezes the builder into an immutable <code>ArchitectTableDefinition</code>. Always the last call in the chain.</p>
+<ul>
+<li><strong>Default:</strong> —</li>
+<li><strong>Accepted values:</strong> no parameters</li>
+</ul>
+<pre><code class="language-php">$definition = TableBuilder::make()
+    ->model(MemberDataModel::class)
+    ->permissions('members.read', 'members.create', 'members.modify', 'members.remove')
+    ->column(Column::make('name')->type('text')->sortable())
+    ->build();</code></pre>
+<p><strong>Dependency:</strong> throws <code>LogicException</code> if <code>model()</code> or <code>permissions()</code> are missing, if <code>formMode('wizard')</code> is used without a matching <code>customForm()</code> for that flow (see <a href="#m-formMode"><code>formMode()</code></a> / <a href="#m-customForm"><code>customForm()</code></a>), or if <code>importable()</code> references a column not declared via <code>column()</code> (see <a href="#m-importable"><code>importable()</code></a>).</p>
+</section>
+
+<section id="scroll-pagination">
+<h2>Scroll &amp; Pagination</h2>
+<p>Every table has a <em>scroll mode</em> and an optional pagination configuration. The two concepts are independent but have sensible defaults that work together.</p>
+
+<h3>Scroll modes</h3>
+<table>
+<thead><tr><th>Mode</th><th>Behaviour</th><th>Default for</th></tr></thead>
+<tbody>
+<tr><td><code>'container'</code></td><td>Table body scrolls inside a fixed-height box; header row stays sticky.</td><td><code>paginate()</code> called</td></tr>
+<tr><td><code>'page'</code></td><td>Table grows to full height; rows scroll with the page.</td><td>—</td></tr>
+<tr><td><code>'static'</code></td><td>No overflow constraint at all. All rows rendered inline.</td><td><code>paginate()</code> <em>not</em> called</td></tr>
+</tbody>
+</table>
+
+<h3>paginate()</h3>
+<p>Calling <code>paginate()</code> enables the pagination footer and tells the engine how many records to fetch per page. When <code>paginate()</code> is <strong>not called</strong>, the engine loads <em>all</em> records in a single query — only suitable for small, bounded datasets.</p>
+<pre><code class="language-php">// 25 records per page, 10 rows visible inside a scrolling container
+->paginate(25, 10)
+
+// 25 per page, all 25 rows visible (no height cap), scroll with the page
+->paginate(25)->scroll('page')
+
+// 25 per page, show a per-page selector: 25 / 50 / 100
+->paginate(25, 10, [25, 50, 100])
+
+// No paginate() call: all records loaded, no footer, static layout
+// Warning: do not use on large datasets — no LIMIT is applied to the query.
+TableBuilder::make()->...->build()</code></pre>
+
+<h3>Scroll override</h3>
+<p>Call <code>scroll()</code> explicitly to override the default mode derived from whether <code>paginate()</code> was called.</p>
+<pre><code class="language-php">->paginate(50)            // container scroll, no height cap
+->paginate(50, 15)        // container scroll, 15 rows visible
+->paginate(50)->scroll('page')   // page scroll instead
+->paginate(50)->scroll('static') // disable scroll entirely</code></pre>
+</section>
+
+<section id="columns">
+<h2>Column API</h2>
+<pre><code>use Entelechy\Architect\Table\Column;
+
+Column::make('email')
+    ->label('Email Address')
+    ->searchable()
+    ->sortable()
+    ->badge()
+    ->colors(['active' => 'green', 'inactive' => 'gray']);</code></pre>
+
+<table>
+<thead><tr><th>Method</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>Column::make(string $key)</code></td><td>Static factory. Key maps to the model attribute or query alias.</td></tr>
+<tr><td><code>label(string)</code></td><td>Display label in the table header.</td></tr>
+<tr><td><code>searchable(bool)</code></td><td>Include this column in the search query.</td></tr>
+<tr><td><code>searchColumns(array)</code></td><td>Override which DB columns are searched (for aliased or joined columns).</td></tr>
+<tr><td><code>sortable(string|bool $dir, ?int $priority)</code></td><td>Allow sorting. Optionally set default direction (<code>'asc'</code>/<code>'desc'</code>) and sort priority.</td></tr>
+<tr><td><code>badge(bool|array)</code></td><td>Render the value as a badge. Pass a profile map for per-value color/icon/position.</td></tr>
+<tr><td><code>colors(array)</code></td><td>Map values to colour names: <code>['active' => 'green']</code>.</td></tr>
+<tr><td><code>visibleTo(string $node)</code></td><td>Hide column from users without the given permission node.</td></tr>
+<tr><td><code>createVisibleTo(string $node)</code></td><td>Override visibility gate for create mode only. Falls back to <code>visibleTo()</code>.</td></tr>
+<tr><td><code>modifyVisibleTo(string $node)</code></td><td>Override visibility gate for modify mode only. Falls back to <code>visibleTo()</code>.</td></tr>
+<tr><td><code>createEditableTo(string $node)</code></td><td>Require a permission node to edit this column in create mode.</td></tr>
+<tr><td><code>modifyEditableTo(string $node)</code></td><td>Require a permission node to edit this column in modify mode (panel + inline).</td></tr>
+<tr><td><code>filter(ArchitectFilter)</code></td><td>Attach an inline filter to this column.</td></tr>
+<tr><td><code>type(string)</code></td><td>Column render type: <code>'text'</code>, <code>'date'</code>, <code>'datetime'</code>, <code>'money'</code>, <code>'boolean'</code>, <code>'image'</code>, <code>'link'</code>, <code>'list'</code>.</td></tr>
+<tr><td><code>editAs(string $key)</code></td><td>Alias: when editing, use this field key instead of the column key.</td></tr>
+<tr><td><code>options(array)</code></td><td>Map of stored values to display labels.</td></tr>
+<tr><td><code>source(string $url)</code></td><td>Remote JSON source URL for lookup / autocomplete columns.</td></tr>
+<tr><td><code>visibleWhen(string $field, string $op, mixed $value)</code></td><td>Alpine-powered conditional column visibility.</td></tr>
+<tr><td><code>toggleable(bool)</code></td><td>Allow user to show/hide this column via the column picker.</td></tr>
+<tr><td><code>model(string)</code></td><td>Eloquent model class for inline relationship lookups.</td></tr>
+<tr><td><code>cascadeFrom(string $parentKey)</code></td><td>Cascade-filter this lookup from a parent column's value.</td></tr>
+<tr><td><code>labelUsing(callable)</code></td><td>Custom callback to format the display label from the raw value.</td></tr>
+<tr><td><code>redact(string|RedactionStrategy $strategy = 'partial')</code></td><td>Mask the rendered value everywhere (index, view modal, every export format). Presets: <code>'partial'</code> (e.g. <code>••••6789</code>) and <code>'full'</code>, or pass a <code>RedactionStrategy</code> instance for custom show/side/mask/closure control.</td></tr>
+<tr><td><code>redactUnless(string $node)</code></td><td>Permission node that bypasses redaction entirely — holders see the real value as normal.</td></tr>
+<tr><td><code>revealable(?string $node = null)</code></td><td>Offer a click-to-reveal button in the index table, gated by <code>$node</code> (defaults to the <code>redactUnless()</code> node). Never available in exports.</td></tr>
+<tr><td><code>tooltip(string $text)</code></td><td>Hover-only help text shown next to the column header (native <code>title</code> attribute, no JS tooltip library). Use when header space can't spare a second line.</td></tr>
+</tbody>
+</table>
+
+<h3>Mode-specific column permissions</h3>
+<p>Use <code>visibleTo()</code> for a single gate across table, forms, and exports, then override form modes only when needed:</p>
+<pre><code class="language-php">Column::make('salary')
+    ->visibleTo('users.salary.view')                 // default for all modes
+    ->createVisibleTo('users.salary.create.view')    // create-mode override
+    ->modifyVisibleTo('users.salary.modify.view')    // modify-mode override
+    ->createEditableTo('users.salary.create.edit')   // editable in create panel
+    ->modifyEditableTo('users.salary.modify.edit');  // editable in modify + inline</code></pre>
+<p>When a user can see but cannot edit a column in a form, Architect renders it as read-only and excludes it from persisted writes server-side.</p>
+
+<h3>Badge profiles (color + icon + icon position)</h3>
+<pre><code class="language-php">Column::make('status')
+    ->label('Status')
+    ->badge([
+        'active' => [
+            'color' => 'success',
+            'icon' => 'check',
+            'position' => 'left',
+        ],
+        'pending' => [
+            'color' => 'warning',
+            'icon' => 'clock',
+            'position' => 'right',
+        ],
+    ]);
+
+// Legacy style still works
+Column::make('status')->badge()->colors([
+    'active' => 'success',
+    'pending' => 'warning',
+]);</code></pre>
+
+<h3>Redacting sensitive values</h3>
+<p><code>redact()</code> masks a column's value everywhere it is rendered — index rows, the single-row view modal, and every export format (CSV, Excel, HTML/print) — with masking applied server-side before the value ever reaches Blade or the Livewire response payload. There is no client-side hide-then-reveal of data already sent to the browser: <code>revealable()</code> triggers a fresh, authorised fetch of just that one cell.</p>
+<pre><code class="language-php">Column::make('ssn')
+    ->redact()                              // partial mask by default: ••••6789
+    ->redactUnless('users.ssn.view')        // full value shown to holders of this permission
+    ->revealable('users.ssn.reveal-once');  // click-to-reveal button, gated separately
+
+// Full mask, or a fully custom strategy:
+Column::make('api_token')->redact('full');
+
+Column::make('card_number')->redact(
+    \Entelechy\Architect\Support\Redaction\RedactionStrategy::partial(show: 4, side: 'start')
+);</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>RedactionStrategy::partial(int $show = 4, string $side = 'end', string $mask = '•')</code></td><td>Keep <code>$show</code> characters visible (<code>'end'</code> or <code>'start'</code>), mask the rest with a fixed-length run — never proportional to the real length, so the mask never leaks how long the secret actually is.</td></tr>
+<tr><td><code>RedactionStrategy::full(string $mask = '•', int $length = 8)</code></td><td>Replace the entire value with a fixed-length mask.</td></tr>
+<tr><td><code>RedactionStrategy::custom(Closure $callback)</code></td><td>Fully custom masking: <code>fn (mixed $value): string</code>.</td></tr>
+</tbody>
+</table>
+<div class="callout callout-info">
+  <strong>Exports are always masked</strong>
+  CSV, Excel, and HTML/print exports enforce <code>redact()</code>/<code>redactUnless()</code> identically to the index table, but never offer <code>revealable()</code> — there is no interactive reveal in a downloaded file.
+</div>
+
+<h3>Computed columns</h3>
+<p>No dedicated <code>customColumns()</code> API is required. Keep computed/faux values in your model/query layer (attribute, accessor, select alias, or data model), then map them with a normal <code>Column::make('computed_key')</code>.</p>
+</section>
+
+<section id="filters">
+<h2>Filter Types</h2>
+<pre><code>use Entelechy\Architect\Table\Filters\SelectFilter;
+use Entelechy\Architect\Table\Filters\DateRangeFilter;
+use Entelechy\Architect\Table\Filters\MultiSelectFilter;
+
+SelectFilter::make('status')->options(['active' => 'Active', 'inactive' => 'Inactive']),
+DateRangeFilter::make('created_at')->label('Date Joined'),
+MultiSelectFilter::make('tags')->source('/api/tags'),</code></pre>
+
+<table>
+<thead><tr><th>Class</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>SelectFilter</code></td><td>Single-value dropdown filter.</td></tr>
+<tr><td><code>MultiSelectFilter</code></td><td>Multi-value filter with checkboxes or tag pills.</td></tr>
+<tr><td><code>MultiTagFilter</code></td><td>Like MultiSelectFilter but displays as a tag list.</td></tr>
+<tr><td><code>TextFilter</code></td><td>Free-text filter against a specific column.</td></tr>
+<tr><td><code>RadioFilter</code></td><td>Inline radio group filter.</td></tr>
+<tr><td><code>DateRangeFilter</code></td><td>From / To date range picker.</td></tr>
+<tr><td><code>LookupFilter</code></td><td>Async lookup filter with remote source.</td></tr>
+</tbody>
+</table>
+
+<h3>customFilter()</h3>
+<p>Use <code>customFilter()</code> when built-in controls are too rigid for the UX/value shape you need. It is a semantic alias of <code>filter()</code>, but makes intent explicit in table definitions.</p>
+<pre><code class="language-php">use App\Architect\Filters\SupportPresetFilter;
+use App\Architect\Filters\SlaWindowFilter;
+use App\Architect\Filters\RegionTierFilter;
+use App\Architect\Filters\FinanceTriageFilter;
+use App\Architect\Renderables\FinanceTriageFilterRenderable;
+
+TableBuilder::make()
+    ->customFilter(
+        SupportPresetFilter::make('support_preset')
+            ->label('Queue Preset')
+            ->render('architect-custom.filters.support-preset')
+    )
+    ->customFilter(
+        SlaWindowFilter::make('sla_window')
+            ->label('SLA Window')
+            ->render('architect-custom.filters.sla-window')
+    )
+    ->customFilter(
+        RegionTierFilter::make('segment')
+            ->label('Region + Tier')
+            ->render('architect-custom.filters.region-tier')
+    )
+    ->customFilter(
+        FinanceTriageFilter::make('finance_triage')
+            ->label('Finance Triage')
+            ->render(new FinanceTriageFilterRenderable('finance_triage'))
+    );</code></pre>
+
+<p>Real-world payload examples:</p>
+<ul>
+<li>Support presets: <code>{ preset: 'needs_review'|'verified_recent'|'recent_signups' }</code></li>
+<li>SLA windows: <code>{ minsFrom: 0, minsTo: 120, severity: ['critical','warning'] }</code></li>
+<li>Region+tier segmentation: <code>{ regions: ['emea'], tiers: ['enterprise'] }</code></li>
+<li>Reconciliation triage: <code>{ matched: 'no', hasException: true, awaitingApproval: false }</code></li>
+</ul>
+</section>
+
+<section id="datamodel">
+<h2>DataModel</h2>
+<p><code>model()</code> requires a class implementing <code>ArchitectDataModel</code> — it is not a plain Eloquent model FQCN. This must always be a separate class from your Eloquent model: <code>ArchitectDataModel::delete(int $id, ?string $reason): void</code> is incompatible with Eloquent's own <code>Model::delete(): bool</code>, so a model cannot implement the contract directly. Extend <code>AbstractEloquentDataModel</code> and override <code>modelClass()</code> (and, for advanced query customisation such as eager loads, <code>baseQuery()</code>):</p>
+<pre><code>use Entelechy\Architect\Table\AbstractEloquentDataModel;
+use Entelechy\Architect\Table\QueryContext;
+use Illuminate\Database\Eloquent\Builder;
+
+class MemberDataModel extends AbstractEloquentDataModel
+{
+    public function modelClass(): string
+    {
+        return Member::class;
+    }
+
+    protected function baseQuery(): Builder
+    {
+        return parent::baseQuery()->with('union');
+    }
+
+    protected function applyFilters(Builder $query, QueryContext $context): Builder
+    {
+        return $context->search !== ''
+            ? $query->where('name', 'like', "%{$context->search}%")
+            : $query;
+    }
+}</code></pre>
+<pre><code>// Register in definition:
+->model(MemberDataModel::class)</code></pre>
+<div class="callout callout-warning">
+  Always call <code>parent::baseQuery()</code> first when overriding it. It applies the current <code>TenantContext</code> — row-level tenant scoping (for models implementing <code>HasTenantScope</code>) and/or connection switching for database-per-tenant apps. An override that builds its own query from scratch silently bypasses both. To scope a model to the current tenant, implement <code>Entelechy\Architect\Tenancy\Contracts\HasTenantScope</code> (the <code>Tenancy\Concerns\ScopedToTenant</code> trait covers the default <code>tenant_id</code> column) instead of filtering manually in <code>baseQuery()</code>.
+</div>
+</section>
+
+
+<section id="rendering">
+<h2>Rendering</h2>
+<div class="callout callout-warning">
+  <code>&lt;livewire:architect-engine&gt;</code> must be rendered inside a layout that includes <code>@architectStyles</code> in <code>&lt;head&gt;</code> and <code>@architectScripts</code> before <code>&lt;/body&gt;</code> — Livewire needs a real <code>&lt;head&gt;</code>/<code>&lt;body&gt;</code> to inject its runtime into. See <a href="quick-start.html#first-table">Quick Start</a> for a minimal layout example.
+</div>
+<pre><code>// Controller:
+public function index(): View
+{
+    return view('members.index', [
+        'definitionClass' => MembersTableDefinition::class,
+    ]);
+}
+
+// Blade:
+&lt;livewire:architect-engine :definition-class="$definitionClass" /&gt;
+
+// Or hardcode the class name directly in the view:
+&lt;livewire:architect-engine definition-class="App\Modules\Members\Components\Tables\MembersTableDefinition" /&gt;</code></pre>
+</section>
+
+<section id="integration">
+<h2>Integration with the rest of Architect</h2>
+<p>Tables are often the orchestration hub for the rest of the package, rather than a leaf component:</p>
+<ul>
+<li><strong>Forms</strong> — table create/modify flows can stay inline, open the built-in panel form, or delegate to a full Forms Core definition via <code>customForm()</code>, including wizard-mode flows. See <a href="architect-forms.html">Forms</a>.</li>
+<li><strong>Form Controls</strong> — every create/modify form field ultimately uses the same control library documented in <a href="architect-form-controls.html">Form Controls</a>.</li>
+<li><strong>Navigation</strong> — <code>navigator()</code> attaches Architect tabs directly above a table, and table pages also participate in automatic breadcrumb generation. See <a href="architect-navigation.html">Navigation</a>.</li>
+<li><strong>Toolbar</strong> — custom toolbars can bind to a table instance via <code>ToolbarBuilder::bind()</code> to drive local table actions and filters. See <a href="architect-toolbar.html">Toolbar</a>.</li>
+<li><strong>Panels</strong> — tables can also be embedded into dashboards through <code>EmbeddedTablePanel</code> when a full page is too heavy. See <a href="architect-panels.html">Panels</a>.</li>
+</ul>
+</section>
+</main>
+<aside id="toc"></aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="../_assets/docs.js"></script>
+</body>
+</html>

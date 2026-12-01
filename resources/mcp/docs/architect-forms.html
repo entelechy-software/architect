@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forms — Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_assets/docs.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<script>(function(){var t=localStorage.getItem('arch-docs-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');})()</script>
+</head>
+<body>
+<nav id="sidebar">
+  <div class="nav-brand"><h1>Architect</h1><p>entelechy/architect</p></div>
+  <div class="nav-section">Getting Started</div>
+  <a href="index.html">Home</a><a href="quick-start.html">Quick Start</a><a href="concepts.html">Core Concepts</a><a href="architect-rendering.html">How Rendering Works</a><a href="architect-status.html">Feature Maturity</a>
+  <div class="nav-section">Core Subsystems</div>
+  <a href="architect-tables.html">CRUD Tables</a><a href="architect-navigation.html">Navigation</a><a href="architect-stats.html">Stats Dashboard</a><a href="architect-toolbar.html">Toolbar</a><a href="architect-supersearch.html">Supersearch ⌘K</a><a href="architect-forms.html">Forms</a><a href="architect-notifications.html">Notifications</a><div class="nav-section">Helpers</div><a href="architect-storage-contracts.html">Storage Contracts</a><a href="architect-multi-tenancy.html">Multi-tenancy</a>
+  <div class="nav-section">Components</div>
+  <a href="architect-form-controls.html">Form Controls</a><a href="architect-content.html">Content / Entries</a><a href="architect-actions.html">Actions</a><a href="architect-panels.html">Panels</a>
+  <div class="nav-section">Tooling</div>
+  <a href="architect-styling.html">Styling Guide</a><a href="architect-mcp.html">MCP Tools</a><a href="architect-feature-matrix.html">Feature Matrix (Phase 2)</a>
+  <button id="theme-toggle"></button>
+</nav>
+<main>
+<div class="page-badge">Core Subsystem</div>
+<h1>Forms</h1>
+<p class="lead">The Architect form engine: FormBuilder, WizardBuilder, validation, versioned lifecycle events, draft resume, deep links, and subsystem-wide integration.</p>
+
+<div class="callout callout-info">
+  <strong>Package docs</strong>
+  This page covers the Architect form system (<code>Entelechy\Architect\Forms</code>). For the full field-by-field control catalog with examples, see <a href="architect-form-controls.html">Form Controls</a>. See also <a href="architect-actions.html">Actions</a> (forms/wizards hosted inside slide-over panels), <a href="architect-panels.html">Panels</a> (<code>QuickFormPanel</code> on a dashboard), and <a href="architect-supersearch.html">Supersearch</a> (<code>FormSearchSet</code>).
+</div>
+
+<section id="formbuilder">
+<h2>FormBuilder</h2>
+<pre><code>use Entelechy\Architect\Forms\FormBuilder;
+use Entelechy\Architect\Forms\Fields\TextField;
+use Entelechy\Architect\Forms\Fields\SelectField;
+
+$form = FormBuilder::make('member-form')
+    ->structure([
+        TextField::make('name')->label('Full Name')->required(),
+        TextField::make('email')->label('Email')->required()->validate(),
+        SelectField::make('status')->label('Status')->options([
+            'active'   => 'Active',
+            'inactive' => 'Inactive',
+        ]),
+    ])
+    ->saveUsing(fn (array $data) => Member::create($data))
+    ->autosave()
+    ->onSavedDispatch('members:refresh')
+    ->notifyOnSave(
+        success: fn () => Architect::toast('Member saved.'),
+        failure: fn (\Throwable $e) => Architect::alert('Something went wrong.'),
+    )
+    ->build();</code></pre>
+
+<h3>FormBuilder API</h3>
+<table>
+<thead><tr><th>Method</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>FormBuilder::make(string $key = 'default')</code></td><td>Static factory. Key scopes form-level events and the <code>FormKeyRegistry</code> uniqueness check.</td></tr>
+<tr><td><code>structure(array $items)</code></td><td>Full structure: a flat or nested mix of fields, <code>Section</code>, and <code>Grid</code>.</td></tr>
+<tr><td><code>field(StructureItem $field)</code></td><td>Fluent shorthand — appends a single item to the structure.</td></tr>
+<tr><td><code>saveUsing(Closure $callback)</code></td><td><code>fn (array $data) => ...</code>, called on submit.</td></tr>
+<tr><td><code>fill(mixed $data)</code></td><td>Pre-populate <code>formData</code> from a model or array (edit mode).</td></tr>
+<tr><td><code>beforeSave(Closure $callback)</code></td><td>Runs immediately before <code>saveUsing()</code>.</td></tr>
+<tr><td><code>afterSave(Closure $callback)</code></td><td>Runs immediately after <code>saveUsing()</code> succeeds.</td></tr>
+<tr><td><code>redirectAfterSave(string $url)</code></td><td>Redirect target after a successful save.</td></tr>
+<tr><td><code>autosave(int $intervalSeconds = 30)</code></td><td>Enables debounced background saving; failures never interrupt the user.</td></tr>
+<tr><td><code>onSavedDispatch(string $event, array $payload = [])</code></td><td>Dispatch a custom browser event after a successful save.</td></tr>
+<tr><td><code>notifyOnSave(?Closure $success = null, ?Closure $failure = null)</code></td><td>Thin hooks for calling <code>Architect::toast()</code>/<code>Architect::alert()</code> (or anything else) on save success/failure.</td></tr>
+<tr><td><code>exposeToSupersearch(string $label)</code></td><td>Marks this form as a Supersearch target; wire it up with <a href="architect-supersearch.html"><code>FormSearchSet::for()</code></a>.</td></tr>
+<tr><td><code>build()</code></td><td>Returns the frozen <code>ArchitectFormDefinition</code>.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="wizard-builder">
+<h2>WizardBuilder</h2>
+<p>Multi-step, <strong>id-based</strong> wizards — every step has a stable id so it can be branched to, deep-linked (<code>?step=...</code>), and resumed from a draft independent of its position in the sequence.</p>
+<pre><code>WizardBuilder::make('onboarding')
+    ->step('Personal Details', [
+        TextField::make('first_name')->required(),
+        TextField::make('last_name')->required(),
+    ], id: 'personal')
+    ->step('Account Type', [
+        Radio::make('plan')->options(['solo' => 'Solo', 'team' => 'Team'])->required(),
+    ], id: 'plan')
+    ->branch('plan', ['solo' => 'solo-details', 'team' => 'team-details'])
+    ->step('Solo Details', [TextField::make('nickname')], id: 'solo-details')
+    ->step('Team Details', [TextField::make('team_name')->required()], id: 'team-details')
+    ->then('summary')
+    ->step('Summary', [], id: 'summary')
+    ->drafts()
+    ->resumeUsingKey('application_id')
+    ->resumeToStepFromDraft()
+    ->guardDirtyNavigation()
+    ->saveUsing(fn (array $data) => Application::create($data))
+    ->onStepValidated(fn (string $stepId, array $data) => logger()->info("step {$stepId} validated"))
+    ->completedRoute('onboarding.thanks')
+    ->onSavedDispatch('onboarding:completed')
+    ->notifyOnSave(success: fn () => Architect::toast('Application submitted.'))
+    ->exposeToSupersearch('Start Onboarding')
+    ->build();</code></pre>
+
+<h3>WizardBuilder API</h3>
+<table>
+<thead><tr><th>Method</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>WizardBuilder::make(string $key)</code></td><td>Static factory.</td></tr>
+<tr><td><code>step(string $label, array $structure, ?string $id = null)</code></td><td>Appends a step. <code>$id</code> defaults to a slug of <code>$label</code> when omitted.</td></tr>
+<tr><td><code>branch(string $from, array $map, ?string $field = null)</code></td><td>Makes the step after <code>$from</code> conditional: <code>$map</code> is field-value → destination-step-id.</td></tr>
+<tr><td><code>then(string $stepId)</code></td><td>Converges every destination of the most recent <code>branch()</code> onto a single next step.</td></tr>
+<tr><td><code>drafts(bool $enabled = true)</code></td><td>Persists in-progress <code>formData</code> after every successful step advance.</td></tr>
+<tr><td><code>resumeUsingKey(string $key)</code></td><td>Lets a draft be resumed by identifier rather than only by browser session.</td></tr>
+<tr><td><code>resumeToStepFromDraft(bool $enabled = true)</code></td><td>When resuming a draft, also restore step position and history.</td></tr>
+<tr><td><code>guardDirtyNavigation(bool $enabled = true)</code></td><td>Requires confirmation before navigating away with unsaved changes.</td></tr>
+<tr><td><code>onStepValidated(Closure $callback)</code></td><td><code>fn (string $stepId, array $data)</code>, called after each successful step validation.</td></tr>
+<tr><td><code>saveUsing(Closure $callback)</code></td><td>Called on final-step submission.</td></tr>
+<tr><td><code>cancelRoute(string $route)</code> / <code>completedRoute(string $route)</code></td><td>Named routes to redirect to on cancel / after successful completion.</td></tr>
+<tr><td><code>onSavedDispatch(string $event, array $payload = [])</code></td><td>Same contract as <code>FormBuilder::onSavedDispatch()</code>, dispatched on <code>WIZARD_COMPLETED</code>.</td></tr>
+<tr><td><code>notifyOnSave(?Closure $success = null, ?Closure $failure = null)</code></td><td>Same contract as <code>FormBuilder::notifyOnSave()</code>.</td></tr>
+<tr><td><code>exposeToSupersearch(string $label)</code></td><td>Marks this wizard as a Supersearch target.</td></tr>
+<tr><td><code>build()</code></td><td>Validates the step graph and returns the frozen <code>ArchitectWizardDefinition</code>.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="controls-library">
+<h2>Form controls library</h2>
+<p>The control library is now documented on its own page so the core Forms docs can stay focused on builders, validation, events, drafts, and subsystem integration. See <a href="architect-form-controls.html">Form Controls</a> for the full 99-control catalog, category examples, shared field API notes, and placeholders for real work examples.</p>
+<pre><code>use Entelechy\Architect\Facades\Architect;
+
+$allControls = Architect::controls()->all();
+$textControls = Architect::controls()->byCategory('Text & Structured Text');</code></pre>
+</section>
+
+<section id="common-field-api">
+<h2>Common field API</h2>
+<p>All field classes share these base methods from <code>Field</code>:</p>
+<pre><code>TextField::make('name')
+    ->label('Full Name')
+    ->hint('Max 100 characters')
+    ->tooltip('Shown as a hover-only icon next to the label')
+    ->placeholder('John Smith')
+    ->required(true)
+    ->disabled(false)
+    ->hidden(fn (Closure $get) => $get('type') === 'guest')
+    ->default('pending')
+    ->rules('required|max:100')
+    ->validate(Preset::workEmail())
+    ->ruleset([Rule::requiredIf('type', 'staff')])
+    ->permission('members.edit_name');</code></pre>
+
+<div class="callout callout-info">
+  <strong>Anti-tamper by default</strong>
+  <code>hidden()</code>/<code>disabled()</code>/<code>permission()</code> are not just visual — <code>FormEngine</code> and <code>WizardEngine</code> both sanitize submitted data server-side before validation, reverting any value for a hidden, disabled, or permission-gated field back to its original snapshot.
+</div>
+
+<p><code>tooltip(string $text)</code> vs <code>hint(string $text)</code>: <code>hint()</code> renders always-visible text below the field; <code>tooltip()</code> renders a small hover-only info icon next to the label (native <code>title</code> attribute, no JS). Rendered wherever <code>&lt;x-architect::field-wrapper&gt;</code> is used (30+ field types) plus <code>DisplayField</code>; a handful of fields with fully custom layouts (<code>CheckboxField</code>, <code>ToggleField</code>, <code>ButtonGroup</code>, <code>Rating</code>, <code>SegmentedControl</code>, <code>YesNoUnknown</code>, <code>Fieldset</code>) don't render it yet since they don't use the shared wrapper.</p>
+<p><code>popover(string|Htmlable|Closure|Popover $content, ?string $title = null)</code> adds a click-to-open help popover beside the label &mdash; room for longer text, links and formatting. It also works on disabled and computed fields. See the Popovers page (<code>Elemental\Popover</code>, <code>&lt;x-architect::popover&gt;</code>).</p>
+
+<h3>Redacting sensitive values (DisplayField)</h3>
+<p><code>redact()</code>/<code>redactUnless()</code> are shared with <code>Table\Column</code> (see <a href="architect-tables.html#columns">Column API</a>) but are wired up for <code>DisplayField</code> only — a read-only field's masked value is safe to compute server-side, whereas masking an editable input has no security benefit since the client needs the real value to edit it.</p>
+<pre><code class="language-php">DisplayField::make('ssn')
+    ->label('SSN')
+    ->default($user->ssn)
+    ->redact()                          // partial mask by default: ••••6789
+    ->redactUnless('users.ssn.view');   // full value shown to holders of this permission</code></pre>
+<p>There is no click-to-reveal in forms — a form render is a single point-in-time snapshot, not the row-by-row interactive surface a table is. Use <code>redactUnless()</code> alone (mask or full value, no in-between) for form displays.</p>
+</section>
+
+<section id="validation">
+<h2>Validation</h2>
+<p>Three composable layers, all converging on the same <code>getRules()</code> that has always driven Livewire's <code>$this->validate()</code> — there is no parallel validation engine.</p>
+
+<h3>1. Native rules (unchanged)</h3>
+<pre><code>TextField::make('email')->rules('required|email|max:255');</code></pre>
+
+<h3>2. Presets — zero-config, pre-made rule bundles</h3>
+<pre><code>TextField::make('email')->validate(Preset::workEmail());
+DateField::make('end_date')->validate(Preset::afterField('start_date'));
+CurrencyField::make('amount')->validate(Preset::currency());</code></pre>
+
+<h3>3. The Rule DSL — fluent, additive, compiles 1:1 to native rules</h3>
+<pre><code>DateField::make('end_date')
+    ->ruleset([
+        Rule::required(),
+        Rule::after('start_date'),
+        Rule::requiredIf('is_scheduled', true),
+    ]);</code></pre>
+<p><code>Rule</code> covers required/nullable primitives, comparison rules, date rules, array/string/number rules, mime rules, and <code>raw()</code>/<code>custom()</code> escape hatches. <code>RuleRegistry::register()</code> lets host apps define named reusable custom rules.</p>
+
+<h3>Client-side attributes</h3>
+<p><code>Field::getClientValidationAttributes()</code> derives a progressive-enhancement subset of a field's rules (<code>required</code>, <code>min</code>, <code>max</code>, <code>pattern</code>, <code>type="email"</code>/<code>"url"</code>, ...) as plain HTML5 attributes. This is purely additive browser feedback — <code>getRules()</code> stays authoritative server-side regardless of whether a Blade view renders these attributes.</p>
+</section>
+
+<section id="events">
+<h2>Lifecycle events</h2>
+<p>Every event constant lives on <code>Entelechy\Architect\Forms\Events\FormEvents</code>; every payload is built by <code>EventPayload::make(string $formKey, array $extra = [])</code>, which always includes <code>version</code>, <code>form_key</code>, and <code>timestamp</code>, plus any event-specific keys.</p>
+<table>
+<thead><tr><th>Constant</th><th>Event name</th><th>Dispatched from</th><th>Extra payload keys</th></tr></thead>
+<tbody>
+<tr><td><code>FormEvents::SAVED</code></td><td><code>architect:form:saved</code></td><td><code>FormEngine::submit()</code></td><td>&mdash;</td></tr>
+<tr><td><code>FormEvents::AUTOSAVED</code></td><td><code>architect:form:autosaved</code></td><td><code>FormEngine::autosave()</code></td><td>&mdash;</td></tr>
+<tr><td><code>FormEvents::WIZARD_STEP_ENTERED</code></td><td><code>architect:wizard:step-entered</code></td><td><code>WizardEngine</code> on mount and after each successful advance</td><td><code>step_id</code></td></tr>
+<tr><td><code>FormEvents::WIZARD_STEP_LEAVING</code></td><td><code>architect:wizard:step-leaving</code></td><td><code>WizardEngine::nextStep()</code></td><td><code>step_id</code></td></tr>
+<tr><td><code>FormEvents::WIZARD_STEP_VALIDATED</code></td><td><code>architect:wizard:step-validated</code></td><td><code>WizardEngine::nextStep()</code></td><td><code>step_id</code></td></tr>
+<tr><td><code>FormEvents::WIZARD_COMPLETED</code></td><td><code>architect:wizard:completed</code></td><td><code>WizardEngine::submit()</code></td><td>&mdash;</td></tr>
+<tr><td><code>FormEvents::WIZARD_DRAFT_SAVED</code></td><td><code>architect:wizard:draft-saved</code></td><td><code>WizardEngine</code> after a draft is persisted</td><td><code>step_id</code></td></tr>
+<tr><td><code>FormEvents::WIZARD_NAVIGATION_BLOCKED</code></td><td><code>architect:wizard:navigation-blocked</code></td><td><code>WizardEngine</code> when dirty-navigation guard blocks a leave</td><td>&mdash;</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="drafts-and-branching">
+<h2>Wizard drafts, branching, and deep links</h2>
+<ul>
+<li><strong>Branching</strong> — <code>branch($stepId, ['value' => 'next-step-id'])</code> plus <code>then($joinStepId)</code> converges multiple branches back onto one step. <code>WizardBuilder::build()</code> validates the entire graph up front.</li>
+<li><strong>Deep links</strong> — <code>WizardEngine::$currentStepId</code> is bound to the URL via <code>#[Url(as: 'step', except: '')]</code>, so a link like <code>?step=team-details</code> resumes on that exact step.</li>
+<li><strong>Drafts</strong> — <code>->drafts()</code> persists <code>formData</code> after every successful step advance, keyed by the current session and optionally by a stable identifier from <code>->resumeUsingKey()</code>.</li>
+<li><strong>Dirty-navigation guard</strong> — <code>->guardDirtyNavigation()</code> requires confirmation before navigating away with unsaved changes.</li>
+</ul>
+</section>
+
+<section id="integration">
+<h2>Integration with the rest of Architect</h2>
+<p>Forms and wizards are never a standalone island — the same building blocks used above compose directly with the rest of the package:</p>
+<ul>
+<li><strong>Form Controls</strong> — the full field library, category examples, and reusable control reference live on <a href="architect-form-controls.html">Form Controls</a>.</li>
+<li><strong>Actions</strong> — <code>CreateAction</code>/<code>EditAction</code>'s <code>->formClass()</code> hosts either a plain form or a wizard inside a slide-over panel; <code>ActionEngine</code> detects which and renders the matching engine component automatically. See <a href="architect-actions.html">Actions</a>.</li>
+<li><strong>Panels</strong> — <code>QuickFormPanel</code> embeds a save-form directly on a dashboard, and exposes the same <code>onSavedDispatch()</code>/<code>notifyOnSave()</code> hooks as <code>FormBuilder</code>/<code>WizardBuilder</code>. See <a href="architect-panels.html">Panels</a>.</li>
+<li><strong>Supersearch</strong> — <code>FormSearchSet::for(SomeForm::class, url: '/members/create')</code> turns a form/wizard that called <code>->exposeToSupersearch()</code> into a Supersearch entry. See <a href="architect-supersearch.html">Supersearch</a>.</li>
+<li><strong>Notifications</strong> — Forms never notify on their own; <code>notifyOnSave()</code> hooks are the intended place to call <code>Architect::toast()</code>/<code>Architect::alert()</code>. See <a href="architect-notifications.html">Notifications</a>.</li>
+</ul>
+</section>
+</main>
+<aside id="toc"></aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="../_assets/docs.js"></script>
+</body>
+</html>

@@ -22,10 +22,12 @@
         "maatwebsite/excel": "^3.1"
     },
     "suggest": {
-        "laravel/mcp": "Required to use the Architect MCP tools (Entelechy\\Architect\\Mcp\\Tools\\*)."
+        "laravel/mcp": "Required to run the optional Architect MCP server (^0.8.2).",
+        "ext-dom": "Required for the Architect MCP documentation search and index."
     },
     "require-dev": {
         "orchestra/testbench": "^11.0",
+        "laravel/mcp": "^0.8.2",
         "phpunit/phpunit": "^12.0",
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.0"

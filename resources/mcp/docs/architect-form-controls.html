@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Controls — Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_assets/docs.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<script>(function(){var t=localStorage.getItem('arch-docs-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');})()</script>
+</head>
+<body>
+<nav id="sidebar">
+  <div class="nav-brand"><h1>Architect</h1><p>entelechy/architect</p></div>
+  <div class="nav-section">Getting Started</div>
+  <a href="index.html">Home</a><a href="quick-start.html">Quick Start</a><a href="concepts.html">Core Concepts</a><a href="architect-rendering.html">How Rendering Works</a><a href="architect-status.html">Feature Maturity</a>
+  <div class="nav-section">Core Subsystems</div>
+  <a href="architect-tables.html">CRUD Tables</a><a href="architect-navigation.html">Navigation</a><a href="architect-stats.html">Stats Dashboard</a><a href="architect-toolbar.html">Toolbar</a><a href="architect-supersearch.html">Supersearch ⌘K</a><a href="architect-forms.html">Forms</a><a href="architect-notifications.html">Notifications</a><div class="nav-section">Helpers</div><a href="architect-storage-contracts.html">Storage Contracts</a><a href="architect-multi-tenancy.html">Multi-tenancy</a>
+  <div class="nav-section">Components</div>
+  <a href="architect-form-controls.html">Form Controls</a><a href="architect-content.html">Content / Entries</a><a href="architect-actions.html">Actions</a><a href="architect-panels.html">Panels</a>
+  <div class="nav-section">Tooling</div>
+  <a href="architect-styling.html">Styling Guide</a><a href="architect-mcp.html">MCP Tools</a><a href="architect-feature-matrix.html">Feature Matrix (Phase 2)</a>
+  <button id="theme-toggle"></button>
+</nav>
+<main>
+<div class="page-badge">Components</div>
+<h1>Form Controls</h1>
+<p class="lead">The full Architect field library: all 99 registered controls, category examples, shared field API notes, and placeholders for real work examples to add over time.</p>
+
+<div class="callout callout-info">
+  <strong>Reference page</strong>
+  This page is the control catalog. For the higher-level form system itself — builders, validation, events, wizard drafts, and subsystem integration — see <a href="architect-forms.html">Forms</a>.
+</div>
+
+<section id="roadmap">
+<h2>Roadmap: Beta, Experimental &amp; Planned controls</h2>
+<p>77 of the 102 registered controls are <strong>Stable</strong> and need no special caution. The 25 below are not — each is called out with a maturity badge (also shown inline in the category tables further down this page) and the specific caveat to know before relying on it. See <a href="architect-status.html">Feature Maturity</a> for the site-wide legend and enforcement mechanism (<code>php artisan architect:doctor</code> fails if any badge here drifts from the registry).</p>
+
+<h3 id="roadmap-beta">Beta</h3>
+<table>
+<thead><tr><th>Control</th><th>Maturity</th><th>Caveat</th></tr></thead>
+<tbody>
+<tr><td><code>date-range</code> (<code>DateRangeField</code>)</td><td><span class="maturity-badge maturity-beta" data-maturity-key="date-range">Beta</span></td><td>Plain text inputs; no flatpickr enhancement unlike <code>date</code>/<code>datetime</code>.</td></tr>
+<tr><td><code>datetime-range</code> (<code>DateTimeRangeField</code>)</td><td><span class="maturity-badge maturity-beta" data-maturity-key="datetime-range">Beta</span></td><td>Same as above — plain text inputs, no flatpickr enhancement.</td></tr>
+<tr><td><code>timezone</code> (<code>TimezoneField</code>)</td><td><span class="maturity-badge maturity-beta" data-maturity-key="timezone">Beta</span></td><td>Renders a plain <code>&lt;select&gt;</code>, not actually searchable yet.</td></tr>
+<tr><td><code>avatar-upload</code> (<code>AvatarUploadField</code>)</td><td><span class="maturity-badge maturity-beta" data-maturity-key="avatar-upload">Beta</span></td><td>No server-side image resizing; the stored file is exactly what the browser sent. Exercised in desktop Chrome only.</td></tr>
+<tr><td><code>image-crop</code> (<code>ImageCropField</code>)</td><td><span class="maturity-badge maturity-beta" data-maturity-key="image-crop">Beta</span></td><td>The crop is rendered by the browser into a canvas, so it needs a modern browser; EXIF orientation is handled by the browser.</td></tr>
+<tr><td><code>camera-capture</code> (<code>CameraCaptureField</code>)</td><td><span class="maturity-badge maturity-beta" data-maturity-key="camera-capture">Beta</span></td><td>Needs a secure (https or localhost) page and camera permission. Exercised with a fake camera in desktop Chrome; not yet tested on real mobile hardware.</td></tr>
+</tbody>
+</table>
+
+<h3 id="roadmap-experimental">Experimental</h3>
+<table>
+<thead><tr><th>Control</th><th>Maturity</th><th>Caveat</th></tr></thead>
+<tbody>
+<tr><td><code>search-with-filters</code> (<code>SearchWithFiltersField</code>)</td><td><span class="maturity-badge maturity-experimental" data-maturity-key="search-with-filters">Experimental</span></td><td>Newer control; interaction/edge cases still being hardened.</td></tr>
+<tr><td><code>annotation</code> (<code>AnnotationField</code>)</td><td><span class="maturity-badge maturity-experimental" data-maturity-key="annotation">Experimental</span></td><td>Newer control; interaction/edge cases still being hardened.</td></tr>
+<tr><td><code>timeline-editor</code> (<code>TimelineEditorField</code>)</td><td><span class="maturity-badge maturity-experimental" data-maturity-key="timeline-editor">Experimental</span></td><td>Newer control; interaction/edge cases still being hardened.</td></tr>
+<tr><td><code>block-editor</code> (<code>BlockEditor</code>)</td><td><span class="maturity-badge maturity-experimental" data-maturity-key="block-editor">Experimental</span></td><td>Full page/layout builder; newer and the largest surface area of any control.</td></tr>
+</tbody>
+</table>
+
+<h3 id="roadmap-planned">Planned</h3>
+<table>
+<thead><tr><th>Control</th><th>Maturity</th><th>Caveat</th></tr></thead>
+<tbody>
+<tr><td><code>signature-pad</code> (<code>SignaturePadField</code>)</td><td><span class="maturity-badge maturity-planned" data-maturity-key="signature-pad">Planned</span></td><td>Wave 3 hardware/media field, deferred.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="control-library-overview">
+<h2>Control library overview</h2>
+<p>Every field listed here is registered in <code>Entelechy\Architect\Forms\ControlRegistry</code> and available at runtime through <code>Architect::controls()</code>. Every control shares the same base <code>Field</code> surface — <code>label()</code>, <code>required()</code>, <code>hint()</code>, <code>default()</code>, <code>rules()</code>, <code>validate()</code>, <code>ruleset()</code>, <code>permission()</code>, <code>hidden()</code>, <code>visible()</code>, and <code>disabled()</code> — while each concrete class adds category-specific methods.</p>
+
+<h3 id="shared-field-api">Shared Field API (all controls)</h3>
+<p>The methods below are available on every Forms field class in <code>Entelechy\Architect\Forms\Fields\*</code>. You can chain them in any order, then add control-specific methods (for example <code>->maxLength()</code> on <code>TextField</code>).</p>
+
+<h4><code>label(string $label)</code></h4>
+<p>Overrides the auto-generated label (otherwise the field name is humanised).</p>
+<pre><code>TextField::make('member_email')
+    ->label('Member email address');</code></pre>
+
+<h4><code>required(bool $condition = true)</code></h4>
+<p>Makes the field mandatory when <code>true</code>. Pass <code>false</code> to force optional.</p>
+<pre><code>TextField::make('title')
+    ->required();
+
+TextField::make('notes')
+    ->required(false);</code></pre>
+
+<h4><code>hint(string $hint)</code></h4>
+<p>Adds always-visible help text under the control.</p>
+<pre><code>PasswordStrengthField::make('password')
+    ->hint('Use at least 12 characters with a mix of letters, numbers, and symbols.');</code></pre>
+
+<h4><code>default(mixed $value)</code></h4>
+<p>Sets the starting value shown when the form first loads.</p>
+<pre><code>SelectField::make('status')
+    ->options(['draft' => 'Draft', 'published' => 'Published'])
+    ->default('draft');</code></pre>
+
+<h4><code>rules(string|array $rules)</code></h4>
+<p>Sets Laravel validation rules directly (string pipe format or string array).</p>
+<pre><code>TextField::make('email')
+    ->rules('email|max:255');
+
+IntegerField::make('age')
+    ->rules(['integer', 'min:16', 'max:120']);</code></pre>
+
+<h4><code>validate(?Preset $preset = null)</code></h4>
+<p>Applies Architect's validation preset system. With no argument, it keeps the field's default compiled rules; with a preset, it additively merges preset rules.</p>
+<pre><code>use Entelechy\Architect\Forms\Validation\Preset;
+
+TextField::make('email')
+    ->validate(Preset::workEmail());</code></pre>
+
+<h4><code>ruleset(array $rules)</code></h4>
+<p>Additively appends Architect DSL rules (or raw rules) without replacing existing/default rules.</p>
+<pre><code>use Entelechy\Architect\Forms\Validation\Rule;
+
+DateField::make('end_date')
+    ->rules('date')
+    ->ruleset([
+        Rule::requiredIf('is_scheduled', 1),
+        Rule::after('start_date'),
+    ]);</code></pre>
+
+<h4><code>permission(string $node)</code></h4>
+<p>Gates field visibility and writability behind a permission node. This is server-enforced, not just cosmetic UI hiding.</p>
+<pre><code>CurrencyField::make('approved_budget')
+    ->permission('finance.budget.approve');</code></pre>
+
+<h4><code>hidden(bool|Closure $condition = true)</code></h4>
+<p>Hides the field when the condition resolves to <code>true</code>. Closure receives <code>$get</code> to inspect other field values.</p>
+<pre><code>TextField::make('company_name')
+    ->hidden(fn ($get) => $get('account_type') !== 'business');</code></pre>
+
+<h4><code>visible(bool|Closure $condition = true)</code></h4>
+<p>Inverse helper of <code>hidden()</code>: show only when condition resolves to <code>true</code>.</p>
+<pre><code>TextField::make('vat_number')
+    ->visible(fn ($get) => $get('is_vat_registered') === true);</code></pre>
+
+<h4><code>disabled(bool|Closure $condition = true)</code></h4>
+<p>Disables the control (read-only UI state) when condition resolves to <code>true</code>.</p>
+<pre><code>DateField::make('approved_at')
+    ->disabled(fn ($get) => $get('status') !== 'approved');</code></pre>
+
+<div class="callout callout-info">
+  <strong>Typical chaining pattern:</strong>
+  <code>TextField::make(...)-&gt;label(...)-&gt;required()-&gt;hint(...)-&gt;rules(...)-&gt;permission(...)</code>, then any control-specific methods.
+</div>
+
+<pre><code>use Entelechy\Architect\Facades\Architect;
+
+$controls = Architect::controls()->all();
+
+// e.g. inspect the registered metadata for 'date-range'
+$dateRange = Architect::controls()->get('date-range');</code></pre>
+</section>
+
+<section id="controls-by-category">
+<h2>Controls by category</h2>
+<p>Each category below shows a quick example first, followed immediately by the full reference table of every registered control in that category and its additional fluent methods beyond the shared base <code>Field</code> API.</p>
+
+<h3>Text &amp; Structured Text</h3>
+<pre><code>TextField::make('title')
+    ->label('Title')
+    ->maxLength(120)
+    ->showCharCount();
+
+RichEditor::make('body')
+    ->toolbar(['bold', 'italic', 'bullet_list']);</code></pre>
+<p><strong>Work examples placeholder:</strong> editorial content workflows, legal-document drafting, support-note templates.</p>
+<table>
+<thead><tr><th>Class</th><th>Extra methods</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>TextField</code></td><td><code>maxLength()</code>, <code>showCharCount()</code></td><td>Single-line text input.</td></tr>
+<tr><td><code>TextareaField</code></td><td><code>rows()</code>, <code>maxLength()</code>, <code>showCharCount()</code></td><td>Multi-line text input.</td></tr>
+<tr><td><code>CodeEditor</code></td><td><code>language()</code>, <code>height()</code>, <code>theme()</code></td><td>Syntax-highlighted code input.</td></tr>
+<tr><td><code>MarkdownEditor</code></td><td><code>toolbar()</code>, <code>previewUsing()</code></td><td>Markdown input with live preview.</td></tr>
+<tr><td><code>RichEditor</code></td><td><code>toolbar()</code></td><td>WYSIWYG rich text editor (TipTap-based).</td></tr>
+<tr><td><code>MentionEditorField</code></td><td><code>mentionableUrl()</code></td><td>Single-line text input with @mention suggestions.</td></tr>
+<tr><td><code>TemplateEditorField</code></td><td><code>availableVariables()</code></td><td>Text editor with <code>{{ variable }}</code> placeholders.</td></tr>
+</tbody>
+</table>
+
+<h3>Choice &amp; Selection</h3>
+<pre><code>SelectField::make('status')
+    ->options(['draft' => 'Draft', 'published' => 'Published']);
+
+MultiSelectField::make('tags')
+    ->options(['a' => 'Alpha', 'b' => 'Beta'])
+    ->min(1)
+    ->max(5);</code></pre>
+<p><strong>Work examples placeholder:</strong> workflow-state selection, categorisation, feature-flag targeting.</p>
+<table>
+<thead><tr><th>Class</th><th>Extra methods</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>SelectField</code></td><td><code>options()</code></td><td>Static or dynamic options select.</td></tr>
+<tr><td><code>CheckboxField</code></td><td>&mdash;</td><td>Single checkbox toggle. <code>required()</code> compiles to <code>accepted</code>, not <code>required</code>.</td></tr>
+<tr><td><code>CheckboxList</code></td><td><code>options()</code>, <code>searchable()</code>, <code>columns()</code></td><td>Multiple checkboxes.</td></tr>
+<tr><td><code>Radio</code></td><td><code>options()</code>, <code>inline()</code></td><td>Radio button group.</td></tr>
+<tr><td><code>ToggleButtons</code></td><td><code>options()</code>, <code>multiple()</code></td><td>Segmented button-group selection.</td></tr>
+<tr><td><code>Toggle</code></td><td><code>onLabel()</code>, <code>offLabel()</code></td><td>On/off toggle switch.</td></tr>
+<tr><td><code>TagsInput</code></td><td><code>suggestions()</code>, <code>allowCreate()</code></td><td>Free-text tag input with autocomplete.</td></tr>
+<tr><td><code>ComboboxField</code></td><td><code>options()</code>, <code>allowCustomValue()</code></td><td>Text input + dropdown, allows custom values.</td></tr>
+<tr><td><code>MultiSelectField</code></td><td><code>options()</code>, <code>min()</code>, <code>max()</code></td><td>Multi-value select with chip display.</td></tr>
+<tr><td><code>TreeSelectField</code></td><td><code>tree()</code>, <code>selectableBranches()</code></td><td>Dropdown with hierarchical options.</td></tr>
+<tr><td><code>CascadingSelectField</code></td><td><code>cascadeFrom()</code>, <code>optionsFor()</code></td><td>Select whose options depend on another field's value.</td></tr>
+<tr><td><code>DualListboxField</code></td><td><code>options()</code>, <code>availableLabel()</code>, <code>selectedLabel()</code></td><td>Transfer-list selection.</td></tr>
+<tr><td><code>HierarchicalCheckboxTreeField</code></td><td><code>tree()</code></td><td>Tree of checkboxes with partial selection.</td></tr>
+<tr><td><code>SegmentedControlField</code></td><td><code>options()</code></td><td>Small exclusive choice set as a segmented control.</td></tr>
+<tr><td><code>ButtonGroupField</code></td><td><code>options()</code></td><td>Single-select button group.</td></tr>
+<tr><td><code>YesNoUnknownField</code></td><td><code>labels()</code></td><td>Tri-state yes/no/unknown control.</td></tr>
+</tbody>
+</table>
+
+<h3>Date &amp; Time</h3>
+<pre><code>DateRangeField::make('availability_window')
+    ->minDate('2026-01-01')
+    ->maxDate('2026-12-31');
+
+CronScheduleBuilderField::make('schedule');</code></pre>
+<p><strong>Work examples placeholder:</strong> rota scheduling, grant windows, cron/scheduler configuration.</p>
+<table>
+<thead><tr><th>Class</th><th>Extra methods</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>DateField</code></td><td><code>mustBeAfter()</code></td><td>Date picker.</td></tr>
+<tr><td><code>DateTimeField</code></td><td><code>mustBeAfter()</code></td><td>Date + time picker.</td></tr>
+<tr><td><code>DateTimePicker</code></td><td><code>withTime()</code>, <code>minDate()</code>, <code>maxDate()</code>, <code>format()</code></td><td>Flatpickr-powered calendar picker.</td></tr>
+<tr><td><code>DateRangeField</code></td><td><code>minDate()</code>, <code>maxDate()</code></td><td>Start/end date range input. <span class="maturity-badge maturity-beta" data-maturity-key="date-range">Beta</span></td></tr>
+<tr><td><code>DateTimeRangeField</code></td><td>&mdash;</td><td>Start/end date+time range input. <span class="maturity-badge maturity-beta" data-maturity-key="datetime-range">Beta</span></td></tr>
+<tr><td><code>DurationField</code></td><td><code>maxMinutes()</code></td><td>Duration input in minutes.</td></tr>
+<tr><td><code>TimezoneField</code></td><td>&mdash;</td><td>Searchable IANA timezone picker. <span class="maturity-badge maturity-beta" data-maturity-key="timezone">Beta</span></td></tr>
+<tr><td><code>RecurrenceBuilderField</code></td><td><code>frequencies()</code></td><td>Structured recurrence rule builder.</td></tr>
+<tr><td><code>NaturalLanguageDateField</code></td><td>&mdash;</td><td>Free-text date input for natural-language parsing.</td></tr>
+<tr><td><code>CronScheduleBuilderField</code></td><td>&mdash;</td><td>Builds a cron expression from a friendly schedule.</td></tr>
+</tbody>
+</table>
+
+<h3>Numeric</h3>
+<pre><code>CurrencyField::make('budget')
+    ->currency('GBP')
+    ->decimals(2)
+    ->min(0);
+
+PercentageField::make('completion')
+    ->min(0)
+    ->max(100);</code></pre>
+<p><strong>Work examples placeholder:</strong> finance forms, KPI entry, pricing rules.</p>
+<table>
+<thead><tr><th>Class</th><th>Extra methods</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>IntegerField</code></td><td><code>min()</code>, <code>max()</code></td><td>Integer number input.</td></tr>
+<tr><td><code>DecimalField</code></td><td><code>decimals()</code></td><td>Decimal/float input.</td></tr>
+<tr><td><code>Slider</code></td><td><code>min()</code>, <code>max()</code>, <code>step()</code>, <code>displayFormat()</code></td><td>Range slider.</td></tr>
+<tr><td><code>CurrencyField</code></td><td><code>currency()</code>, <code>decimals()</code>, <code>min()</code>, <code>max()</code></td><td>Currency amount input.</td></tr>
+<tr><td><code>PercentageField</code></td><td><code>min()</code>, <code>max()</code>, <code>decimals()</code></td><td>Percentage input.</td></tr>
+<tr><td><code>NumericStepperField</code></td><td><code>min()</code>, <code>max()</code>, <code>step()</code></td><td>Numeric input with +/- stepper controls.</td></tr>
+</tbody>
+</table>
+
+<h3>Formatted &amp; Validated Text</h3>
+<pre><code>PhoneField::make('mobile')
+    ->defaultCountry('GB')
+    ->validate(Preset::ukPhone());
+
+MaskedInputField::make('sort_code')
+    ->mask('99-99-99');</code></pre>
+<p><strong>Work examples placeholder:</strong> onboarding/contact flows, payments, compliance identifiers.</p>
+<table>
+<thead><tr><th>Class</th><th>Extra methods</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>PhoneField</code></td><td><code>defaultCountry()</code></td><td>International telephone input.</td></tr>
+<tr><td><code>OtpField</code></td><td><code>length()</code></td><td>Fixed-length numeric OTP/PIN input.</td></tr>
+<tr><td><code>MaskedInputField</code></td><td><code>mask()</code></td><td>Text input enforcing a fixed format mask.</td></tr>
+<tr><td><code>PasswordStrengthField</code></td><td><code>minLength()</code>, <code>requireConfirmation()</code></td><td>Password input with live strength feedback.</td></tr>
+<tr><td><code>CardInputField</code></td><td><code>providerScriptUrl()</code>, <code>publishableKey()</code></td><td>Card entry via a payment provider's hosted fields.</td></tr>
+<tr><td><code>SearchWithFiltersField</code></td><td><code>availableFilters()</code></td><td>Search input with structured filter chips. <span class="maturity-badge maturity-experimental" data-maturity-key="search-with-filters">Experimental</span></td></tr>
+<tr><td><code>QueryLanguageTextField</code></td><td>&mdash;</td><td>Structured query-language text input.</td></tr>
+<tr><td><code>RegexBuilderTesterField</code></td><td><code>sampleText()</code></td><td>Regex pattern builder/tester.</td></tr>
+</tbody>
+</table>
+
+<h3>Relationships &amp; Lookup</h3>
+<pre><code>LookupField::make('member_id')
+    ->source('/architect/lookups/members')
+    ->cascadeFrom('union_id');
+
+RelationshipPickerField::make('linked_records')
+    ->allowedTypes(['case', 'event', 'member']);</code></pre>
+<p><strong>Work examples placeholder:</strong> CRM linkage, event/member associations, external import mapping.</p>
+<table>
+<thead><tr><th>Class</th><th>Extra methods</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>LookupField</code></td><td><code>source()</code>, <code>cascadeFrom()</code>, <code>multi()</code></td><td>AJAX-driven lookup with cascading support.</td></tr>
+<tr><td><code>KeyValue</code></td><td><code>keyLabel()</code>, <code>valueLabel()</code>, <code>addButtonLabel()</code></td><td>Editable key-value pairs.</td></tr>
+<tr><td><code>EntityPickerField</code></td><td><code>searchUrl()</code>, <code>model()</code>, <code>multiple()</code></td><td>Richer templated entity search picker.</td></tr>
+<tr><td><code>RelationshipPickerField</code></td><td><code>allowedTypes()</code></td><td>Links this record to another record/event/entity.</td></tr>
+<tr><td><code>DataMappingField</code></td><td><code>sourceFields()</code>, <code>destinationFields()</code></td><td>Maps incoming fields to application fields.</td></tr>
+</tbody>
+</table>
+
+<h3>File &amp; Media</h3>
+<pre><code>FileUpload::make('attachments')
+    ->multiple()
+    ->accept(['application/pdf'])
+    ->maxSize(10240)
+    ->maxFiles(5)
+    ->storeTo('contracts');          // stored on disk() at submit; saveUsing() receives the paths
+
+AvatarUploadField::make('avatar')->size(120)->storeTo('avatars');
+ImageCropField::make('banner')->aspectRatio('16:9')->outputWidth(1280)->format('webp')->storeTo('banners');
+CameraCaptureField::make('photo')->facingMode('environment')->maxWidth(1280)->storeTo('photos');</code></pre>
+<p>The dropzone accepts drag and drop and click-to-browse, shows real upload progress, lists each chosen file with its size (and a thumbnail for images), reports per-file errors, and lets the user remove a file before submitting. Without <code>storeTo()</code> the field still hands <code>saveUsing()</code> the temporary Livewire upload, exactly as before; with it the file is stored on <code>disk()</code> at submit and the saved value is the stored path (or a list of paths for <code>multiple()</code>).</p>
+<p><strong>Work examples placeholder:</strong> evidence upload, asset management, profile media capture.</p>
+<table>
+<thead><tr><th>Class</th><th>Extra methods</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>FileUpload</code></td><td><code>multiple()</code>, <code>accept()</code>, <code>maxSize()</code>, <code>disk()</code>, <code>storeTo()</code>, <code>maxFiles()</code>, <code>minFiles()</code></td><td>Drag-drop file upload with progress, file list and storage.</td></tr>
+<tr><td><code>AvatarUploadField</code> <span class="maturity-badge maturity-beta">Beta</span></td><td><code>size()</code> plus all <code>FileUpload</code> options</td><td>Single image with a round avatar preview; images only.</td></tr>
+<tr><td><code>ImageCropField</code> <span class="maturity-badge maturity-beta">Beta</span></td><td><code>aspectRatio()</code>, <code>outputWidth()</code>, <code>circular()</code>, <code>format()</code>, <code>quality()</code></td><td>Choose an image, pan and zoom it in a fixed-ratio frame (mouse, touch or keyboard) and upload the cropped result.</td></tr>
+<tr><td><code>CameraCaptureField</code> <span class="maturity-badge maturity-beta">Beta</span></td><td><code>facingMode()</code>, <code>maxWidth()</code>, <code>format()</code>, <code>quality()</code></td><td>Take a photo with the device camera and upload it.</td></tr>
+</tbody>
+</table>
+
+<h3>Visual &amp; Spatial</h3>
+<pre><code>SignaturePadField::make('signature')
+    ->penColor('#111827');</code></pre>
+<p><strong>Work examples placeholder:</strong> inspections, sign-off workflows, geospatial data capture.</p>
+<table>
+<thead><tr><th>Class</th><th>Extra methods</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>ColorPicker</code></td><td><code>withAlpha()</code>, <code>format()</code></td><td>Colour picker.</td></tr>
+<tr><td><code>RatingField</code></td><td><code>max()</code></td><td>Star/numeric rating input.</td></tr>
+<tr><td><code>GradientEditorField</code></td><td>&mdash;</td><td>Multi-stop colour gradient editor.</td></tr>
+<tr><td><code>SignaturePadField</code></td><td><code>penColor()</code>, <code>backgroundColor()</code></td><td>Canvas-based signature capture. <span class="maturity-badge maturity-planned" data-maturity-key="signature-pad">Planned</span></td></tr>
+<tr><td><code>AnnotationField</code></td><td><code>imageUrl()</code></td><td>Draws bounding boxes/polygons/labels over an image. <span class="maturity-badge maturity-experimental" data-maturity-key="annotation">Experimental</span></td></tr>
+<tr><td><code>DialKnobField</code></td><td><code>min()</code>, <code>max()</code></td><td>Rotational dial/knob control.</td></tr>
+<tr><td><code>MatrixInputField</code></td><td><code>rows()</code>, <code>columns()</code></td><td>Survey-style response grid.</td></tr>
+<tr><td><code>TimelineEditorField</code></td><td><code>totalDuration()</code></td><td>Timeline editor for labelled segments. <span class="maturity-badge maturity-experimental" data-maturity-key="timeline-editor">Experimental</span></td></tr>
+<tr><td><code>ImageComparisonSliderField</code></td><td><code>beforeImageUrl()</code>, <code>afterImageUrl()</code></td><td>Draggable divider comparing two images.</td></tr>
+</tbody>
+</table>
+
+<h3>Structural</h3>
+<pre><code>Repeater::make('contacts')
+    ->structure([
+        TextField::make('name'),
+        TextField::make('email')->validate(),
+    ])
+    ->minItems(1);
+
+QueryBuilderField::make('filters')
+    ->availableFields(['status', 'priority', 'owner']);</code></pre>
+<p><strong>Work examples placeholder:</strong> policy builders, approval rules, reusable content blocks.</p>
+<table>
+<thead><tr><th>Class</th><th>Extra methods</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>Repeater</code></td><td><code>structure()</code>, <code>minItems()</code>, <code>maxItems()</code>, <code>addButtonLabel()</code>, <code>itemLabel()</code>, <code>reorderable()</code>, <code>duplicable()</code></td><td>Repeatable group of fields; rows can be added, removed, duplicated and moved up or down.</td></tr>
+<tr><td><code>Builder</code></td><td><code>blocks()</code></td><td>Block-based page-builder-style field.</td></tr>
+<tr><td><code>Hidden</code></td><td>&mdash;</td><td>Hidden form field; value set server-side.</td></tr>
+<tr><td><code>DisplayField</code></td><td><code>formatUsing()</code>, <code>computedFrom()</code></td><td>Read-only display value; never posts data (<code>getRules()</code> is always empty). Add <code>computedFrom()</code> for a live calculated value.</td></tr>
+<tr><td><code>Custom</code></td><td><code>view()</code>, <code>viewData()</code></td><td>Escape hatch: renders an arbitrary Blade view or Livewire component as a field.</td></tr>
+<tr><td><code>SortableListField</code></td><td><code>options()</code></td><td>Drag-to-reorder list.</td></tr>
+<tr><td><code>KanbanBoardField</code></td><td><code>columns()</code></td><td>Drag-between-columns board input.</td></tr>
+<tr><td><code>RankingField</code></td><td><code>options()</code></td><td>Drag-to-rank input.</td></tr>
+<tr><td><code>BlockEditor</code></td><td>&mdash;</td><td>Full page/layout builder (extends <code>Builder</code>). <span class="maturity-badge maturity-experimental" data-maturity-key="block-editor">Experimental</span></td></tr>
+<tr><td><code>DiffMergeField</code></td><td><code>current()</code>, <code>incoming()</code></td><td>Presents two versions for per-field merge selection.</td></tr>
+<tr><td><code>QueryBuilderField</code></td><td><code>availableFields()</code></td><td>Visual nested AND/OR query builder.</td></tr>
+<tr><td><code>RulesWorkflowBuilderField</code></td><td><code>availableNodeTypes()</code></td><td>Visual workflow builder (nodes + edges).</td></tr>
+<tr><td><code>SchemaDrivenObjectEditorField</code></td><td><code>schema()</code></td><td>Renders a form from a JSON Schema.</td></tr>
+<tr><td><code>NodeGraphEditorField</code></td><td><code>availableNodeTypes()</code></td><td>Node graph editor connecting ports between blocks.</td></tr>
+<tr><td><code>PermissionMatrixField</code></td><td><code>resources()</code>, <code>actions()</code></td><td>Grid of resources × actions.</td></tr>
+<tr><td><code>RoleBuilderField</code></td><td><code>availablePermissions()</code>, <code>availableRolesToInheritFrom()</code></td><td>Combines permissions, scope, and inheritance into a role.</td></tr>
+<tr><td><code>DependencyBuilderField</code></td><td><code>availableFields()</code>, <code>availableOperators()</code></td><td>Builds a conditional-visibility rule.</td></tr>
+<tr><td><code>ApiRequestBuilderField</code></td><td><code>methods()</code></td><td>Structured HTTP request builder.</td></tr>
+<tr><td><code>KeyboardShortcutRecorderField</code></td><td>&mdash;</td><td>Records a keyboard shortcut combination.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="layout-helpers">
+<h2>Layout helpers and shared field API</h2>
+<p><code>Section</code> and <code>Grid</code> group other structure items rather than rendering their own input. <code>Fieldset</code> and <code>Block</code> are structural value objects — neither extends <code>Field</code> — so they are not registered controls, but they remain part of the public form structure API.</p>
+<table>
+<thead><tr><th>Class</th><th>Methods</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>Section</code></td><td><code>title()</code>, <code>description()</code>, <code>structure()</code></td><td>Labelled group of structure items.</td></tr>
+<tr><td><code>Grid</code></td><td><code>cols()</code>, <code>gap()</code>, <code>structure()</code></td><td>Column-based layout of structure items.</td></tr>
+<tr><td><code>Fieldset</code></td><td><code>structure()</code>, <code>columns()</code></td><td>Group fields inside a labelled fieldset border.</td></tr>
+<tr><td><code>Block</code></td><td><code>label()</code>, <code>structure()</code></td><td>Named block type used inside <code>Builder</code>/<code>BlockEditor</code>.</td></tr>
+</tbody>
+</table>
+
+<pre><code>TextField::make('name')
+    ->label('Full Name')
+    ->hint('Max 100 characters')
+    ->placeholder('John Smith')
+    ->required(true)
+    ->disabled(false)
+    ->hidden(fn (Closure $get) => $get('type') === 'guest')
+    ->default('pending')
+    ->rules('required|max:100')
+    ->validate(Preset::workEmail())
+    ->ruleset([Rule::requiredIf('type', 'staff')])
+    ->permission('members.edit_name');</code></pre>
+</section>
+
+<section id="integration">
+<h2>Integration with the rest of Architect</h2>
+<ul>
+<li><strong>Forms</strong> — this catalog is the field-library companion to the higher-level <a href="architect-forms.html">Forms</a> page, which documents builders, validation, events, and wizards.</li>
+<li><strong>Tables</strong> — Architect table create/modify flows and <code>customForm()</code> definitions ultimately compose these same field classes. See <a href="architect-tables.html">CRUD Tables</a>.</li>
+<li><strong>Panels</strong> — <code>QuickFormPanel</code> uses the same controls and structure items documented here. See <a href="architect-panels.html">Panels</a>.</li>
+<li><strong>Actions</strong> — <code>CreateAction</code> and <code>EditAction</code> forms/wizards render these controls when their <code>formClass()</code> resolves to a Forms definition. See <a href="architect-actions.html">Actions</a>.</li>
+</ul>
+</section>
+</main>
+<aside id="toc"></aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="../_assets/docs.js"></script>
+</body>
+</html>

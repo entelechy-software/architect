@@ -43,7 +43,8 @@ return new class extends Migration
             $blueprint->timestamps();
 
             $blueprint->index(['definition_class', 'created_at']);
-            $blueprint->index(['user_id', 'definition_class', 'created_at']);
+            // Explicit name: the auto-generated one exceeds MySQL/MariaDB's 64-character identifier limit.
+            $blueprint->index(['user_id', 'definition_class', 'created_at'], 'architect_import_batches_user_def_created_index');
         });
 
         Schema::connection($connection)->create($itemsTable, static function (Blueprint $blueprint): void {

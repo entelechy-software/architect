@@ -320,6 +320,12 @@ class ArchitectServiceProvider extends ServiceProvider
         $this->registerExportPruneScheduler();
 
         $this->registerControlLibrary();
+
+        if ($this->app->runningInConsole() && config('architect.mcp.enabled', false)
+            && class_exists(\Laravel\Mcp\Server\Registrar::class)
+            && $this->app->bound(\Laravel\Mcp\Server\Registrar::class)) {
+            $this->app->make(\Laravel\Mcp\Server\Registrar::class)->local('architect', \Entelechy\Architect\Mcp\ArchitectServer::class);
+        }
     }
 
     /**

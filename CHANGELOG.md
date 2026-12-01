@@ -7,8 +7,13 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+
+- **MCP:** opt-in local stdio server with feature and API discovery, registered controls and components, packaged documentation search, definition inspection, diagnostics, scaffolding, an overview resource and an implementation prompt. Install `laravel/mcp` separately in host applications.
+
 ### Changed
 
+- **MCP:** replace the stale hard-coded control list and broken scaffolds; generators now validate their supported inputs, return source without writing files, and require application-specific review. Definition factory evaluation is opt-in and executes host code.
 - **Queues:** a queued export, bulk action or import now tells the person it has started *before* the job is dispatched. On the `sync` queue, or with a fast worker, the job had already finished, and the late "in progress" update replaced "ready" (and the Download link).
 - **Webhooks:** the delivery log (`<livewire:architect-webhook-deliveries />`) takes a `poll` option (seconds) so it refreshes itself while deliveries are retried.
 - **Webhooks (Integrations).** Signed event payloads to other systems, from the queue. `TableBuilder::webhook($url, $events, $secret, $headers, $only, $except)` (and `webhookSecret()`) sends a JSON POST when records are created, updated, deleted, archived or restored (also imported, and approval requested/approved/rejected/cancelled); endpoints can instead be named in `architect.webhooks.endpoints` or `Architect::webhooks()->define()` and match `resource.event` patterns, and `Architect::webhooks()->dispatch()` sends events of your own. Payloads carry only the columns a table declares that are not redacted or permission-restricted. Each delivery is signed (`X-Architect-Signature: t=…,v1=…`, HMAC-SHA256 over the timestamp and body, secret rotation supported, `WebhookSigner::verify()` for receivers), retried with backoff on 5xx, 408, 425, 429 and connection errors, never follows redirects, refuses non-https URLs outside development and addresses on your own network, and is recorded in `architect_webhook_deliveries` (never the secret or URL). `<livewire:architect-webhook-deliveries>` is the delivery log with Send again, behind `architect.webhooks.permission`; `architect:webhooks:list|retry|prune` and an `architect:doctor` Queues and webhooks check come with it.

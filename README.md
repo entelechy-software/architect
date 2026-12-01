@@ -134,17 +134,33 @@ public function definition(): array
 `DateRangeField` and `DateTimeRangeField` use calendar pickers and store arrays with `start` and `end` keys, formatted as `d/m/Y` or `d/m/Y H:i`, respectively. Both endpoints must be valid and ordered. `DateRangeField::minDate()` and `maxDate()` take inclusive `Y-m-d` bounds. `TimezoneField` offers a searchable IANA timezone list and validates selections on the server.
 
 - **Tables** — sortable, filterable, searchable, exportable, bulk actions, permissions, row actions
-- **Forms** — 28 field types, conditional logic, autosave, wizard builder, repeaters
+- **Forms** — registered controls, conditional logic, autosave, wizard builder, repeaters
 - **Navigation** — tab-based SPA navigation with dynamic tabs
 - **Dashboards** — stat cards, charts, embedded tables, quick-form panels
 - **Supersearch** — global cross-resource search with keyboard shortcut
 - **Notifications** — toast, alert, inbox, and announcement delivery via rule engine
-- **MCP tools** — AI-assistant integration via the Laravel MCP server
+- **MCP server** — optional local AI-assistant integration via Laravel MCP
 - **Actions** — slide-over create/edit/view panels driven by a fluent API
 
 ## Documentation
 
 Full documentation is available at the [Architect website](https://github.com/entelechy-software/architect).
+
+## Local MCP server
+
+Install `laravel/mcp:^0.8.2` in the host Laravel application (for example
+`composer require --dev "laravel/mcp:^0.8.2"`). Enable the local stdio server
+with `ARCHITECT_MCP_ENABLED=true php artisan mcp:start architect`; clear any
+cached Laravel configuration first. PHP's DOM extension is needed for searching
+the packaged documentation snapshot.
+
+The server exposes feature and API discovery, registered controls, components,
+application definition inspection, documentation search, diagnostics and
+non-writing form/table scaffolds, plus an overview resource and implementation
+prompt. See [the MCP guide](resources/mcp/docs/architect-mcp.html) for setup,
+client configuration, tool details and limitations. Only connect trusted clients:
+application discovery autoloads host classes and explicitly evaluating a
+definition executes its factory. The server does not register a web endpoint.
 
 ## License
 

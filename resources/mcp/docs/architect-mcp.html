@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP Server — Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_assets/docs.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<script>(function(){var t=localStorage.getItem('arch-docs-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');})()</script>
+</head>
+<body>
+<nav id="sidebar">
+  <div class="nav-brand"><h1>Architect</h1><p>entelechy/architect</p></div>
+  <div class="nav-section">Getting Started</div>
+  <a href="index.html">Home</a><a href="quick-start.html">Quick Start</a><a href="concepts.html">Core Concepts</a><a href="architect-rendering.html">How Rendering Works</a><a href="architect-status.html">Feature Maturity</a>
+  <div class="nav-section">Core Subsystems</div>
+  <a href="architect-tables.html">CRUD Tables</a><a href="architect-navigation.html">Navigation</a><a href="architect-stats.html">Stats Dashboard</a><a href="architect-toolbar.html">Toolbar</a><a href="architect-supersearch.html">Supersearch ⌘K</a><a href="architect-forms.html">Forms</a><a href="architect-notifications.html">Notifications</a><div class="nav-section">Helpers</div><a href="architect-storage-contracts.html">Storage Contracts</a><a href="architect-multi-tenancy.html">Multi-tenancy</a>
+  <div class="nav-section">Components</div>
+  <a href="architect-form-controls.html">Form Controls</a><a href="architect-content.html">Content / Entries</a><a href="architect-actions.html">Actions</a><a href="architect-panels.html">Panels</a>
+  <div class="nav-section">Tooling</div>
+  <a href="architect-styling.html">Styling Guide</a><a href="architect-mcp.html">MCP Tools</a><a href="architect-feature-matrix.html">Feature Matrix (Phase 2)</a>
+  <button id="theme-toggle"></button>
+</nav>
+<main>
+<div class="page-badge">Tooling</div>
+<h1>MCP Server</h1>
+<p class="lead">An optional local MCP server helps agents discover the installed Architect API, documentation, controls and application definitions.</p>
+<section id="setup">
+<h2>Setup</h2>
+<p>Install <code>laravel/mcp</code> 0.8.2 in the host Laravel application. PHP's DOM extension is needed for documentation search.</p>
+<pre><code>composer require --dev "laravel/mcp:^0.8.2"
+php artisan config:clear
+ARCHITECT_MCP_ENABLED=true php artisan mcp:start architect</code></pre>
+<p>The package registers the <code>architect</code> stdio server only when enabled. It does not expose a web endpoint. Do not cache configuration with MCP disabled if enabling it via the process environment.</p>
+<p>Example VS Code workspace <code>.vscode/mcp.json</code> (use the Laravel application's directory as <code>cwd</code>):</p>
+<pre><code>{
+  "servers": {
+    "architect": {
+      "type": "stdio",
+      "command": "php",
+      "args": ["artisan", "mcp:start", "architect"],
+      "cwd": "${workspaceFolder}",
+      "env": { "ARCHITECT_MCP_ENABLED": "true" }
+    }
+  }
+}</code></pre>
+</section>
+<section id="tools">
+<h2>Tools and resources</h2>
+<ul>
+<li><code>architect_features</code>: feature areas, entry points, builders, contracts and a source-derived class index.</li>
+<li><code>architect_describe_class</code>: actual public method signatures for any shipped Architect class.</li>
+<li><code>architect_docs</code>: index, search and read sections of the packaged static documentation.</li>
+<li><code>architect_list_components</code>: Livewire aliases, mount signatures and Blade components.</li>
+<li><code>architect_list_fields</code>: registered form controls with maturity and metadata.</li>
+<li><code>architect_list_modules</code>: discover host classes implementing the provider contracts.</li>
+<li><code>architect_inspect_definition</code>: inspect a provider's type and factory; <code>evaluate: true</code> calls it and shows public configuration.</li>
+<li><code>architect_generate_form</code> and <code>architect_scaffold_table</code>: return PHP source, without writing files.</li>
+<li><code>architect_doctor</code>: run the same checks as <code>php artisan architect:doctor</code>.</li>
+</ul>
+<p>The <code>architect://overview</code> resource lists areas and documentation pages. The <code>architect_implement</code> prompt guides an implementation workflow. Packaged static documentation can lag the current API; verify signatures with <code>architect_describe_class</code>.</p>
+</section>
+<section id="discovery">
+<h2>Discovery and scaffolds</h2>
+<p>Definitions are discovered under <code>app/</code> by default. Configure <code>architect.mcp.definition_paths</code> to search other directories; when empty, the doctor discovery paths are used if configured. Discovery relies on autoloadable classes implementing the relevant <code>Provides*Definition</code> contract.</p>
+<p>Generators accept one to 40 uniquely named snake_case fields of type <code>text</code>, <code>textarea</code>, <code>integer</code>, <code>decimal</code>, <code>date</code>, <code>datetime</code>, <code>checkbox</code>, or <code>select</code>. Select fields require an <code>options</code> object mapping values to labels. The form scaffold deliberately throws on save until persistence is implemented. Review all generated code, validation, authorisation, tenancy, migrations and routing before use. The default permission resolver is allow-all.</p>
+</section>
+<section id="security">
+<h2>Trust and safety</h2>
+<p>Only use the local server with trusted projects and clients: discovery autoloads application classes, the doctor may inspect the database, and explicitly evaluating a definition executes its factory. Evaluation may expose application configuration to the client; simple secret-named keys are redacted but this is not a guarantee. Never expose this server to untrusted clients or a network without appropriate authentication and authorisation. It is not a replacement for application permission checks.</p>
+</section>
+</main>
+<aside id="toc"></aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="../_assets/docs.js"></script>
+</body>
+</html>

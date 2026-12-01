@@ -1,0 +1,246 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Entelechy\Architect\Tests\Mcp;
+
+use App\Components\Forms\McpFixtureForm;
+use App\Modules\McpFixture\Components\Tables\SampleTableDefinition;
+use App\Modules\McpFixture\Models\SampleDataModel;
+use Entelechy\Architect\ArchitectServiceProvider;
+use Entelechy\Architect\Forms\ControlRegistry;
+use Entelechy\Architect\Mcp\ArchitectServer;
+use Entelechy\Architect\Mcp\Prompts\ArchitectImplementationPrompt;
+use Entelechy\Architect\Mcp\Resources\ArchitectOverviewResource;
+use Entelechy\Architect\Mcp\Support\ComponentCatalogue;
+use Entelechy\Architect\Mcp\Support\DefinitionFinder;
+use Entelechy\Architect\Mcp\Support\DocsLibrary;
+use Entelechy\Architect\Mcp\Support\FeatureCatalogue;
+use Entelechy\Architect\Mcp\Support\Introspector;
+use Entelechy\Architect\Mcp\Tools\ArchitectComponentsTool;
+use Entelechy\Architect\Mcp\Tools\ArchitectDescribeClassTool;
+use Entelechy\Architect\Mcp\Tools\ArchitectDocsTool;
+use Entelechy\Architect\Mcp\Tools\ArchitectDoctorTool;
+use Entelechy\Architect\Mcp\Tools\ArchitectFeaturesTool;
+use Entelechy\Architect\Mcp\Tools\ArchitectGenerateFormTool;
+use Entelechy\Architect\Mcp\Tools\ArchitectInspectDefinitionTool;
+use Entelechy\Architect\Mcp\Tools\ArchitectListFieldsTool;
+use Entelechy\Architect\Mcp\Tools\ArchitectListModulesTool;
+use Entelechy\Architect\Mcp\Tools\ArchitectScaffoldTableTool;
+use Entelechy\Architect\Table\Livewire\FormPanel;
+use Entelechy\Architect\Table\TableBuilder;
+use Entelechy\Architect\Tests\TestCase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Blade;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Server\McpServiceProvider;
+use Laravel\Mcp\Server\Registrar;
+use Livewire\Livewire;
+
+class ArchitectMcpTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function getPackageProviders($app): array
+    {
+        return [...parent::getPackageProviders($app), McpServiceProvider::class];
+    }
+
+    public function test_local_server_is_opt_in(): void
+    {
+        $this->assertNull(app(Registrar::class)->getLocalServer('architect'));
+        config()->set('architect.mcp.enabled', true);
+        $this->app->getProvider(ArchitectServiceProvider::class)->boot();
+        $this->assertNotNull(app(Registrar::class)->getLocalServer('architect'));
+    }
+
+    public function test_feature_catalogue_points_to_real_classes_methods_docs_and_config(): void
+    {
+        $docs = new DocsLibrary;
+        $api = new Introspector;
+        $factories = array_column($api->entryPoints(), 'method');
+        foreach (FeatureCatalogue::areas() as $key => $area) {
+            foreach ([...$area['builders'], ...$area['key_classes']] as $class) {
+                $this->assertTrue(class_exists($class), "{$key}: {$class}");
+            }
+            if ($area['definition_contract'] !== null) {
+                $this->assertTrue(interface_exists($area['definition_contract']), $key);
+            }
+            foreach ($area['entry_points'] as $entry) {
+                $this->assertContains($entry, $factories, $key);
+            }
+            foreach ($area['docs'] as $slug) {
+                $this->assertNotNull($docs->page($slug), $key);
+            }
+            foreach ($area['config'] as $configKey) {
+                $this->assertArrayHasKey($configKey, config('architect'), $key);
+            }
+            $response = (new ArchitectFeaturesTool)->handle(new Request(['area' => $key, 'include_classes' => true]), $api);
+            $data = json_decode((string) $response->content(), true, flags: JSON_THROW_ON_ERROR);
+            $this->assertNotEmpty($data['classes'], $key);
+            foreach ($area['builders'] as $builder) {
+                ArchitectServer::tool(ArchitectDescribeClassTool::class, ['class' => $builder])->assertOk()->assertSee('methods');
+            }
+        }
+    }
+
+    public function test_protocol_tools_resources_and_prompt(): void
+    {
+        ArchitectServer::tool(ArchitectFeaturesTool::class)->assertOk()->assertSee(['interactive', 'tenancy', 'integrations']);
+        ArchitectServer::tool(ArchitectFeaturesTool::class, ['area' => 'tables', 'include_classes' => true])->assertOk()->assertSee(['TableBuilder', 'Column']);
+        ArchitectServer::tool(ArchitectFeaturesTool::class, ['area' => 'nope'])->assertHasErrors();
+        ArchitectServer::tool(ArchitectDescribeClassTool::class, ['class' => TableBuilder::class])->assertOk()->assertSee(['column(', 'permissions(']);
+        ArchitectServer::tool(ArchitectDescribeClassTool::class, ['class' => \DateTime::class])->assertHasErrors();
+        ArchitectServer::tool(ArchitectListFieldsTool::class, ['filter' => 'currency'])->assertOk()->assertSee('currency');
+        ArchitectServer::tool(ArchitectListFieldsTool::class, ['maturity' => 'unknown'])->assertHasErrors();
+        ArchitectServer::tool(ArchitectDocsTool::class, ['query' => 'TableBuilder'])->assertOk()->assertSee('architect-tables');
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => '../.env'])->assertHasErrors();
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-actions', 'section' => 'table-actions'])->assertOk()->assertSee('RowAction');
+        ArchitectServer::tool(ArchitectComponentsTool::class, ['filter' => 'architect-engine'])->assertOk()->assertSee('definitionClass');
+        ArchitectServer::resource(ArchitectOverviewResource::class)->assertOk()->assertSee('tenancy');
+        ArchitectServer::prompt(ArchitectImplementationPrompt::class, ['goal' => 'Build a form'])->assertOk()->assertSee('Build a form');
+        ArchitectServer::tool(ArchitectDoctorTool::class)->assertOk()->assertSee('checks');
+    }
+
+    public function test_control_catalogue_matches_registered_controls(): void
+    {
+        $response = (new ArchitectListFieldsTool)->handle(new Request, app(ControlRegistry::class));
+        $result = json_decode((string) $response->content(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(count(app(ControlRegistry::class)->all()), $result['total']);
+        $this->assertGreaterThan(50, $result['total']);
+        foreach (app(ControlRegistry::class)->all() as $key => $control) {
+            $item = collect($result['fields'])->firstWhere('key', $key);
+            $this->assertSame($control->fieldClass(), $item['class']);
+            $this->assertSame($control->maturity()->value, $item['maturity']);
+        }
+    }
+
+    public function test_components_match_provider_registration_and_mount_signatures(): void
+    {
+        $catalogue = new ComponentCatalogue;
+        $components = $catalogue->livewire();
+        $this->assertGreaterThan(20, count($components));
+        foreach ($components as $component) {
+            $this->assertTrue(class_exists($component['class']), $component['alias']);
+            $this->assertStringStartsWith('mount(', $component['mount']);
+        }
+        $this->assertContains('<x-architect::badge>', array_column($catalogue->blade(), 'tag'));
+        $this->assertStringContainsString('example', Blade::render('<x-architect::badge>example</x-architect::badge>'));
+    }
+
+    public function test_inspection_requires_contract_and_evaluation_is_explicit(): void
+    {
+        InspectionFixture::$calls = 0;
+        ArchitectServer::tool(ArchitectInspectDefinitionTool::class, ['fqcn' => InspectionFixture::class])->assertOk()->assertSee('evaluated');
+        $this->assertSame(0, InspectionFixture::$calls);
+        ArchitectServer::tool(ArchitectInspectDefinitionTool::class, ['fqcn' => InspectionFixture::class, 'evaluate' => true])
+            ->assertOk()->assertSee(['fixture-key', 'display_name', '[redacted]'])->assertDontSee('sensitive-fixture-value');
+        $this->assertSame(1, InspectionFixture::$calls);
+        ArchitectServer::tool(ArchitectInspectDefinitionTool::class, ['fqcn' => \DateTime::class, 'evaluate' => true])->assertHasErrors();
+    }
+
+    public function test_discovery_uses_configured_paths_and_contracts(): void
+    {
+        config()->set('architect.mcp.definition_paths', [__DIR__]);
+        ArchitectServer::tool(ArchitectListModulesTool::class, ['type' => 'form'])
+            ->assertOk()->assertSee('InspectionFixture');
+        $response = (new ArchitectListModulesTool)->handle(new Request(['type' => 'form']), app(DefinitionFinder::class));
+        $data = json_decode((string) $response->content(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(InspectionFixture::class, $data['definitions'][0]['class']);
+        ArchitectServer::tool(ArchitectListModulesTool::class, ['type' => 'unknown'])->assertHasErrors();
+        config()->set('architect.mcp.definition_paths', ['/path-that-does-not-exist']);
+        ArchitectServer::tool(ArchitectListModulesTool::class)->assertHasErrors(['existing directories']);
+    }
+
+    public function test_generators_are_callable_over_mcp(): void
+    {
+        $fields = [['name' => 'name', 'type' => 'text']];
+        ArchitectServer::tool(ArchitectGenerateFormTool::class, ['form_key' => 'sample', 'class_name' => 'SampleForm', 'fields' => $fields])
+            ->assertOk()->assertSee(['ProvidesFormDefinition', 'Configure form persistence']);
+        ArchitectServer::tool(ArchitectScaffoldTableTool::class, ['module' => 'People', 'entity' => 'Person', 'fields' => $fields])
+            ->assertOk()->assertSee(['PersonTableDefinition', 'PersonDataModel', 'migration']);
+    }
+
+    public function test_generated_scaffolds_execute_and_use_matching_columns(): void
+    {
+        $fields = [
+            ['name' => 'name', 'type' => 'text', 'label' => "Member's name", 'required' => true, 'sortable' => true],
+            ['name' => 'status', 'type' => 'select', 'label' => 'Status', 'options' => ['new' => 'New', 'done' => 'Done']],
+            ['name' => 'amount', 'type' => 'decimal', 'required' => false],
+            ['name' => 'notes', 'type' => 'textarea', 'required' => false],
+            ['name' => 'visits', 'type' => 'integer', 'required' => false],
+            ['name' => 'starts_on', 'type' => 'date', 'required' => false],
+            ['name' => 'last_seen', 'type' => 'datetime', 'required' => false],
+            ['name' => 'is_active', 'type' => 'checkbox', 'required' => false],
+        ];
+        $table = (new ArchitectScaffoldTableTool)->handle(new Request(['module' => 'McpFixture', 'entity' => 'Sample', 'table_name' => 'mcp_samples', 'fields' => $fields]));
+        $this->assertFalse($table->isError());
+        $sources = json_decode((string) $table->content(), true, flags: JSON_THROW_ON_ERROR);
+        foreach (['model', 'data_model', 'table_definition'] as $key) {
+            $this->loadSource($sources[$key]);
+        }
+        $migration = $this->loadSource($sources['migration']);
+        $migration->up();
+        $definition = SampleTableDefinition::definition();
+        $this->assertSame("Member's name", $definition->column('name')->getLabel());
+        $this->assertSame('number', $definition->column('amount')->getType());
+        $adapter = new SampleDataModel;
+        $id = $adapter->create(['name' => 'Example', 'status' => 'new', 'amount' => 3.5]);
+        $this->assertSame('Example', $adapter->forForm($id)['name']);
+        config()->set('app.key', 'base64:'.base64_encode(random_bytes(32)));
+        Livewire::test(FormPanel::class, ['definitionClass' => SampleTableDefinition::class])
+            ->call('openCreate', SampleTableDefinition::class)
+            ->set('form.name', 'Created in Livewire')
+            ->set('form.status', 'new')
+            ->call('submit')
+            ->assertDispatched('architect:created');
+        $this->assertDatabaseHas('mcp_samples', ['name' => 'Created in Livewire', 'status' => 'new']);
+        $migration->down();
+
+        $form = (new ArchitectGenerateFormTool)->handle(new Request(['form_key' => 'mcp-form', 'class_name' => 'McpFixtureForm', 'fields' => $fields]));
+        $this->assertFalse($form->isError(), (string) $form->content());
+        $formSource = json_decode((string) $form->content(), true, flags: JSON_THROW_ON_ERROR);
+        $this->loadSource($formSource['class']);
+        $built = McpFixtureForm::definition();
+        $this->assertCount(8, $built->structure);
+        $this->expectException(\LogicException::class);
+        ($built->saveUsing)([]);
+    }
+
+    public function test_generators_reject_invalid_fields_and_injection(): void
+    {
+        $tool = new ArchitectScaffoldTableTool;
+        $base = ['module' => 'People', 'entity' => 'Person'];
+        foreach ([
+            [['name' => 'id', 'type' => 'text']],
+            [['name' => "foo'); evil(); //", 'type' => 'text']],
+            [['name' => 'name', 'type' => 'unknown']],
+            [['name' => 'status', 'type' => 'select']],
+            [['name' => 'name', 'type' => 'text'], ['name' => 'name', 'type' => 'text']],
+        ] as $fields) {
+            $this->assertTrue($tool->handle(new Request($base + ['fields' => $fields]))->isError());
+        }
+        ArchitectServer::tool(ArchitectGenerateFormTool::class, [
+            'form_key' => 'example', 'class_name' => 'Example', 'namespace' => 'App\\Bad;evil',
+            'fields' => [['name' => 'name', 'type' => 'text']],
+        ])->assertHasErrors();
+        foreach (['Class', 'TextField', 'Architect'] as $name) {
+            ArchitectServer::tool(ArchitectGenerateFormTool::class, [
+                'form_key' => 'example', 'class_name' => $name, 'fields' => [['name' => 'name', 'type' => 'text']],
+            ])->assertHasErrors();
+        }
+        $this->assertTrue($tool->handle(new Request(['module' => 'People', 'entity' => 'Model', 'fields' => [['name' => 'name', 'type' => 'text']]]))->isError());
+    }
+
+    private function loadSource(string $source): mixed
+    {
+        $file = tempnam(sys_get_temp_dir(), 'architect-mcp-');
+        $this->assertNotFalse($file);
+        file_put_contents($file, $source);
+        try {
+            return require $file;
+        } finally {
+            unlink($file);
+        }
+    }
+}

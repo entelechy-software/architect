@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feature Maturity — Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_assets/docs.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<script>(function(){var t=localStorage.getItem('arch-docs-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');})()</script>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="nav-brand">
+    <h1>Architect</h1>
+    <p>entelechy/architect</p>
+  </div>
+  <div class="nav-section">Getting Started</div>
+  <a href="index.html">Home</a>
+  <a href="quick-start.html">Quick Start</a>
+  <a href="concepts.html">Core Concepts</a>
+  <a href="architect-rendering.html">How Rendering Works</a>
+  <a href="architect-status.html">Feature Maturity</a>
+  <div class="nav-section">Core Subsystems</div>
+  <a href="architect-tables.html">CRUD Tables</a>
+  <a href="architect-navigation.html">Navigation</a>
+  <a href="architect-stats.html">Stats Dashboard</a>
+  <a href="architect-toolbar.html">Toolbar</a>
+  <a href="architect-supersearch.html">Supersearch ⌘K</a>
+  <a href="architect-forms.html">Forms</a><a href="architect-notifications.html">Notifications</a><div class="nav-section">Helpers</div><a href="architect-storage-contracts.html">Storage Contracts</a><a href="architect-multi-tenancy.html">Multi-tenancy</a>
+  <div class="nav-section">Components</div>
+  <a href="architect-form-controls.html">Form Controls</a>
+  <a href="architect-content.html">Content / Entries</a>
+  <a href="architect-actions.html">Actions</a>
+  <a href="architect-panels.html">Panels</a>
+  <div class="nav-section">Tooling</div>
+  <a href="architect-styling.html">Styling Guide</a>
+  <a href="architect-mcp.html">MCP Tools</a>
+  <a href="architect-feature-matrix.html">Feature Matrix (Phase 2)</a>
+  <button id="theme-toggle"></button>
+</nav>
+
+<main>
+<div class="page-badge">Getting Started</div>
+<h1>Feature Maturity</h1>
+<p class="lead">One page answering "is X production-ready?" in a single lookup, without hunting through category tables or source comments. If a feature isn't listed below, it's Stable.</p>
+
+<section id="legend">
+<h2>The four maturity levels</h2>
+<p>Every Forms control is registered with an <code>Entelechy\Architect\Support\Maturity</code> value. Only <code>Stable</code> is considered production-ready (<code>Maturity::isProductionReady()</code>); the other three are disclosed honestly rather than presented as finished.</p>
+<table>
+<thead><tr><th>Level</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="maturity-badge maturity-stable">Stable</span></td><td>Production-ready. Fully wired, tested, and safe to build on. This is the default for anything not called out elsewhere on this page.</td></tr>
+<tr><td><span class="maturity-badge maturity-beta">Beta</span></td><td>Functionally complete but with a known, documented rough edge (e.g. missing an enhancement other similar controls have). Usable, but read the caveat first.</td></tr>
+<tr><td><span class="maturity-badge maturity-experimental">Experimental</span></td><td>Works, but is newer and less battle-tested — interaction details or edge cases may still change. Expect it to evolve.</td></tr>
+<tr><td><span class="maturity-badge maturity-planned">Planned</span></td><td>Registered (so it appears in the catalog and reserves its key) but not yet implemented, usually pending a decision outside this package's control (e.g. which address-lookup provider to integrate).</td></tr>
+</tbody>
+</table>
+<div class="callout callout-info">
+  <strong>Enforced, not just documented:</strong> <code>php artisan architect:doctor</code> runs <code>Support\Doctor\DocMaturityAuditor</code>, which fails the check if any non-Stable control is missing a doc badge, or if a badge's level drifts out of sync with the registry in <code>ArchitectServiceProvider</code>. A stale badge is a CI failure, not a documentation nit.
+</div>
+</section>
+
+<section id="non-stable-controls">
+<h2>Forms controls: the 25 non-Stable entries</h2>
+<p>The remaining 77 registered Forms controls are <code>Maturity::Stable</code>. Full descriptions, extra methods, and usage examples for every control (including these 25) live on the <a href="architect-form-controls.html">Form Controls</a> reference page — this table is the maturity-focused summary, not a replacement for it.</p>
+<table>
+<thead><tr><th>Key</th><th>Maturity</th><th>Caveat</th></tr></thead>
+<tbody>
+<tr><td><code>date-range</code></td><td><span class="maturity-badge maturity-beta" data-maturity-key="date-range">Beta</span></td><td>Plain text inputs; no flatpickr enhancement unlike <code>date</code>/<code>datetime</code>.</td></tr>
+<tr><td><code>datetime-range</code></td><td><span class="maturity-badge maturity-beta" data-maturity-key="datetime-range">Beta</span></td><td>Same as above — plain text inputs, no flatpickr enhancement.</td></tr>
+<tr><td><code>timezone</code></td><td><span class="maturity-badge maturity-beta" data-maturity-key="timezone">Beta</span></td><td>Renders a plain <code>&lt;select&gt;</code>, not actually searchable yet.</td></tr>
+<tr><td><code>avatar-upload</code></td><td><span class="maturity-badge maturity-beta" data-maturity-key="avatar-upload">Beta</span></td><td>No server-side image resizing; the stored file is exactly what the browser sent. Exercised in desktop Chrome only.</td></tr>
+<tr><td><code>image-crop</code></td><td><span class="maturity-badge maturity-beta" data-maturity-key="image-crop">Beta</span></td><td>The crop is rendered by the browser into a canvas, so it needs a modern browser; EXIF orientation is handled by the browser.</td></tr>
+<tr><td><code>camera-capture</code></td><td><span class="maturity-badge maturity-beta" data-maturity-key="camera-capture">Beta</span></td><td>Needs a secure (https or localhost) page and camera permission. Exercised with a fake camera in desktop Chrome; not yet tested on real mobile hardware.</td></tr>
+<tr><td><code>search-with-filters</code></td><td><span class="maturity-badge maturity-experimental" data-maturity-key="search-with-filters">Experimental</span></td><td>Newer control; interaction/edge cases still being hardened.</td></tr>
+<tr><td><code>annotation</code></td><td><span class="maturity-badge maturity-experimental" data-maturity-key="annotation">Experimental</span></td><td>Newer control; interaction/edge cases still being hardened.</td></tr>
+<tr><td><code>timeline-editor</code></td><td><span class="maturity-badge maturity-experimental" data-maturity-key="timeline-editor">Experimental</span></td><td>Newer control; interaction/edge cases still being hardened.</td></tr>
+<tr><td><code>block-editor</code></td><td><span class="maturity-badge maturity-experimental" data-maturity-key="block-editor">Experimental</span></td><td>Full page/layout builder; newer and the largest surface area of any control.</td></tr>
+<tr><td><code>signature-pad</code></td><td><span class="maturity-badge maturity-planned" data-maturity-key="signature-pad">Planned</span></td><td>Wave 3 hardware/media field, deferred.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="other-known-gaps">
+<h2>Other tracked, non-badge disclosures</h2>
+<p>Maturity badges are specific to Forms controls (they're the only subsystem with a formal <code>Maturity</code> enum). Two other kinds of "this isn't fully finished" disclosure exist elsewhere in the package, each with its own mechanical enforcement instead of a badge:</p>
+<ul>
+<li><strong>Stubbed builder methods</strong> — real, validated methods with no consumer yet (e.g. <code>ToolbarBuilder::bind()</code>), each carrying a <code>KNOWN GAP (tracked, not yet wired)</code> docblock and checked by <code>Support\Doctor\StubbedFeatureAuditor</code>.</li>
+<li><strong>Phase 2 feature-wiring matrix</strong> — a full per-method audit across six builders (Table, Content, Stats, Panels, Toolbar, Navigator). See <a href="architect-feature-matrix.html">Feature Matrix</a>.</li>
+</ul>
+</section>
+
+</main>
+
+<aside id="toc"></aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="../_assets/docs.js"></script>
+</body>
+</html>

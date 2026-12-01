@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Rendering Works — Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_assets/docs.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<script>(function(){var t=localStorage.getItem('arch-docs-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');})()</script>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="nav-brand">
+    <h1>Architect</h1>
+    <p>entelechy/architect</p>
+  </div>
+  <div class="nav-section">Getting Started</div>
+  <a href="index.html">Home</a>
+  <a href="quick-start.html">Quick Start</a>
+  <a href="concepts.html">Core Concepts</a>
+  <a href="architect-rendering.html">How Rendering Works</a>
+  <a href="architect-status.html">Feature Maturity</a>
+  <div class="nav-section">Core Subsystems</div>
+  <a href="architect-tables.html">CRUD Tables</a>
+  <a href="architect-navigation.html">Navigation</a>
+  <a href="architect-stats.html">Stats Dashboard</a>
+  <a href="architect-toolbar.html">Toolbar</a>
+  <a href="architect-supersearch.html">Supersearch ⌘K</a>
+  <a href="architect-forms.html">Forms</a><a href="architect-notifications.html">Notifications</a><div class="nav-section">Helpers</div><a href="architect-storage-contracts.html">Storage Contracts</a><a href="architect-multi-tenancy.html">Multi-tenancy</a>
+  <div class="nav-section">Components</div>
+  <a href="architect-form-controls.html">Form Controls</a>
+  <a href="architect-content.html">Content / Entries</a>
+  <a href="architect-actions.html">Actions</a>
+  <a href="architect-panels.html">Panels</a>
+  <div class="nav-section">Tooling</div>
+  <a href="architect-styling.html">Styling Guide</a>
+  <a href="architect-mcp.html">MCP Tools</a>
+  <a href="architect-feature-matrix.html">Feature Matrix (Phase 2)</a>
+  <button id="theme-toggle"></button>
+</nav>
+
+<main>
+<div class="page-badge">Getting Started</div>
+<h1>How Rendering Works</h1>
+<p class="lead">One reference table answering the question every new contributor eventually has to reverse-engineer: for a given subsystem, what static method does my definition class need, what interface must it implement, and what tag actually renders it?</p>
+
+<section id="two-mechanisms">
+<h2>Two rendering mechanisms — both legitimate</h2>
+<p>Architect renders a definition one of two ways:</p>
+<ul>
+<li><strong>Live (Livewire)</strong> — a <code>&lt;livewire:architect-*&gt;</code> tag. Used by every subsystem that needs server round-trips: state, pagination, form submission, polling, etc.</li>
+<li><strong>Static (Blade component)</strong> — the <code>&lt;x-architect::static&gt;</code> component. Used <em>only</em> by Navigator's non-workspace types (<code>tabs</code>/<code>pills</code>/<code>buttons</code>/<code>stepper</code>/<code>sidebar</code>/<code>dropdown</code>). A tab bar or sidebar link list genuinely doesn't need a server round-trip just to render, so it stays a plain Blade component — this is a deliberate design choice, not an inconsistency to "fix."</li>
+</ul>
+<p>Navigator's <strong>workspace-tabs</strong> type is the one exception inside an exception: it's requested through the same <code>&lt;x-architect::static&gt;</code> tag, but that component internally forwards to a real Livewire component (<code>ModuleTabsManager</code>) because workspace tabs need to persist open-tab state across navigations. See the table below.</p>
+</section>
+
+<section id="master-table">
+<h2>The master table</h2>
+<p>Every definition class must implement the interface listed here (all extend <code>Entelechy\Architect\Contracts\ArchitectDefinitionProvider</code>) and expose a static <code>definition()</code> method returning the matching builder's <code>-&gt;build()</code> result. <code>php artisan architect:doctor</code> mechanically enforces this via <code>Support\Doctor\DefinitionInterfaceAuditor</code> — a definition class missing the right interface is flagged, not left to fail silently at runtime.</p>
+<table>
+<thead><tr><th>Subsystem</th><th>Marker interface</th><th>Rendering</th><th>Tag</th><th>Mount signature</th></tr></thead>
+<tbody>
+<tr><td>Table</td><td><code>Table\Contracts\ProvidesTableDefinition</code></td><td>Live</td><td><code>&lt;livewire:architect-engine definition-class="..."&gt;</code></td><td><code>mount(string $definitionClass, array $scope = [], bool $embedded = false)</code></td></tr>
+<tr><td>Content</td><td><code>Content\Contracts\ProvidesContentDefinition</code></td><td>Live</td><td><code>&lt;livewire:architect-content-engine definition-class="..."&gt;</code></td><td><code>mount(string $definitionClass)</code></td></tr>
+<tr><td>Stats / Dashboard</td><td><code>Stats\Contracts\ProvidesStatDefinition</code></td><td>Live</td><td><code>&lt;livewire:architect-dashboard definition-class="..."&gt;</code></td><td><code>mount(string $definitionClass)</code></td></tr>
+<tr><td>Panels</td><td><code>Panels\Contracts\ProvidesDashboardDefinition</code></td><td>Live</td><td><code>&lt;livewire:architect-panel-engine definition-class="..."&gt;</code></td><td><code>mount(string $definitionClass)</code></td></tr>
+<tr><td>Forms</td><td><code>Forms\Contracts\ProvidesFormDefinition</code></td><td>Live</td><td><code>&lt;livewire:architect-form-engine definition-class="..."&gt;</code></td><td><code>mount(string $definitionClass)</code></td></tr>
+<tr><td>Wizard</td><td><code>Forms\Contracts\ProvidesWizardDefinition</code></td><td>Live</td><td><code>&lt;livewire:architect-wizard-engine definition-class="..."&gt;</code></td><td><code>mount(string $definitionClass)</code></td></tr>
+<tr><td>Toolbar</td><td><code>Toolbar\Contracts\ProvidesToolbarDefinition</code></td><td>Live</td><td><code>&lt;livewire:architect-toolbar definition-class="..."&gt;</code></td><td><code>mount(string $definitionClass = '')</code></td></tr>
+<tr><td>Supersearch</td><td><code>Supersearch\Contracts\ProvidesSupersearchDefinition</code></td><td>Live</td><td><code>&lt;livewire:architect-supersearch definition-class="..."&gt;</code></td><td><code>mount(string $definitionClass)</code></td></tr>
+<tr><td>Navigator (tabs/pills/buttons/stepper/sidebar/dropdown)</td><td><code>Navigator\Contracts\ProvidesNavigatorDefinition</code></td><td>Static</td><td><code>&lt;x-architect::static definition-class="..."&gt;</code> (or <code>:definition="$obj"</code>)</td><td>n/a — plain Blade component, no Livewire mount</td></tr>
+<tr><td>Navigator (workspace-tabs)</td><td><code>Navigator\Contracts\ProvidesNavigatorDefinition</code></td><td>Static tag, Live underneath</td><td><code>&lt;x-architect::static definition-class="..."&gt;</code> (<code>definition-class</code> is <strong>required</strong>, not <code>:definition</code>) — internally mounts <code>ModuleTabsManager</code></td><td><code>mount(string $definitionClass)</code></td></tr>
+</tbody>
+</table>
+<div class="callout callout-info">
+  <strong>Actions and Notifications are deliberately not in this table.</strong> Neither uses the definition-class + builder <code>-&gt;build()</code> pattern at all:
+  <ul>
+    <li><strong>Actions</strong> — mount <code>&lt;livewire:architect-action-engine /&gt;</code> once per page (no props, a page-level singleton), then trigger any action by dispatching the browser event <code>architect:action:trigger</code> with <code>{ actionClass, recordId }</code>. See <a href="architect-actions.html">Actions</a>.</li>
+    <li><strong>Notifications</strong> — <code>NotificationBuilder</code> (via <code>Architect::toast()</code>/<code>::alert()</code>/<code>::notify($user)</code>/<code>::announce()</code>) ends in <code>-&gt;send()</code>, an imperative fire-and-forget call — there is no definition class or engine <code>mount()</code> to speak of. See <a href="architect-notifications.html">Notifications</a>.</li>
+  </ul>
+</div>
+</section>
+
+<section id="definition-class-example">
+<h2>Implementing a definition class</h2>
+<p>Every definition class in the table above follows the same shape — implement the matching interface, expose a static <code>definition()</code>, and return the result of the matching builder chain:</p>
+<pre><code class="language-php">use Entelechy\Architect\Facades\Architect;
+use Entelechy\Architect\Toolbar\ArchitectToolbarDefinition;
+use Entelechy\Architect\Toolbar\Contracts\ProvidesToolbarDefinition;
+
+final class MembersToolbarDefinition implements ProvidesToolbarDefinition
+{
+    public static function definition(): ArchitectToolbarDefinition
+    {
+        return Architect::toolbar()
+            ->key('members-toolbar')
+            ->item(/* ... */)
+            ->build();
+    }
+}</code></pre>
+<p>Engines resolve definition classes via <code>is_subclass_of($class, Provides*Definition::class)</code>, not <code>method_exists()</code> duck-typing — a definition class missing the interface fails fast with a clear exception (or gets flagged by <code>architect:doctor</code> before you ever hit runtime), instead of silently duck-typing on a method name.</p>
+<div class="callout callout-warning">
+  <strong>Historical note:</strong> before this convention was unified, Toolbar/Supersearch/Navigator's workspace-tabs used a static <code>build()</code> method instead of <code>definition()</code>. If you're upgrading an older definition class for one of those three subsystems, rename its static factory method to <code>definition()</code> and add <code>implements Provides*Definition</code> — see <code>CHANGELOG.md</code>'s migration notes for the full rename.
+</div>
+</section>
+
+<section id="loading-assets-reminder">
+<h2>Don't forget the layout</h2>
+<p>Whichever tag you use, it must live inside a full HTML layout containing <code>@@architectStyles</code> (in <code>&lt;head&gt;</code>) and <code>@@architectScripts</code> (before <code>&lt;/body&gt;</code>) — Livewire injects its runtime JS by locating those tags in the response HTML, and Alpine/Architect's CSS never boot without them. See <a href="architect-styling.html#loading-assets">Styling Guide — Loading the Assets</a> for the full explanation and a copy-pasteable layout.</p>
+</section>
+
+</main>
+
+<aside id="toc"></aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="../_assets/docs.js"></script>
+</body>
+</html>

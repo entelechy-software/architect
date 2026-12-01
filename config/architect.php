@@ -4,6 +4,11 @@ use Entelechy\Architect\Permissions\AllowAllPermissionResolver;
 use Entelechy\Architect\Tenancy\NullTenantResolver;
 
 return [
+    'mcp' => [
+        'enabled' => env('ARCHITECT_MCP_ENABLED', false),
+        'definition_paths' => [],
+    ],
+
     'setup' => [
         'initialized' => false,
         'version' => 1,

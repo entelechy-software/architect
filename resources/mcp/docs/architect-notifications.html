@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notifications — Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_assets/docs.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<script>(function(){var t=localStorage.getItem('arch-docs-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');})()</script>
+</head>
+<body>
+<nav id="sidebar">
+  <div class="nav-brand"><h1>Architect</h1><p>entelechy/architect</p></div>
+  <div class="nav-section">Getting Started</div>
+  <a href="index.html">Home</a><a href="quick-start.html">Quick Start</a><a href="concepts.html">Core Concepts</a><a href="architect-rendering.html">How Rendering Works</a><a href="architect-status.html">Feature Maturity</a>
+  <div class="nav-section">Core Subsystems</div>
+    <a href="architect-tables.html">CRUD Tables</a><a href="architect-navigation.html">Navigation</a><a href="architect-stats.html">Stats Dashboard</a><a href="architect-toolbar.html">Toolbar</a><a href="architect-supersearch.html">Supersearch ⌘K</a><a href="architect-forms.html">Forms</a><a href="architect-notifications.html">Notifications</a><div class="nav-section">Helpers</div><a href="architect-storage-contracts.html">Storage Contracts</a><a href="architect-multi-tenancy.html">Multi-tenancy</a>
+  <div class="nav-section">Components</div>
+    <a href="architect-form-controls.html">Form Controls</a><a href="architect-content.html">Content / Entries</a><a href="architect-actions.html">Actions</a><a href="architect-panels.html">Panels</a>
+  <div class="nav-section">Tooling</div>
+  <a href="architect-styling.html">Styling Guide</a><a href="architect-mcp.html">MCP Tools</a><a href="architect-feature-matrix.html">Feature Matrix (Phase 2)</a>
+  <button id="theme-toggle"></button>
+</nav>
+<main>
+<div class="page-badge">Core Subsystem</div>
+<h1>Notifications</h1>
+<p class="lead">Toast alerts, page banners, per-user inboxes, system-wide announcements, and an admin-configurable rules engine — all from a single fluent API.</p>
+
+<section id="overview">
+<h2>Notification Types</h2>
+<table>
+<thead><tr><th>Type</th><th>When to use</th><th>Persistence</th></tr></thead>
+<tbody>
+<tr><td><strong>Toast</strong></td><td>Immediate feedback after an action (saved, error)</td><td>Session flash / Livewire event</td></tr>
+<tr><td><strong>Alert Banner</strong></td><td>Page-level notices (maintenance, warnings)</td><td>Session</td></tr>
+<tr><td><strong>Inbox</strong></td><td>Persistent per-user notifications requiring acknowledgement</td><td>Database</td></tr>
+<tr><td><strong>Announcement</strong></td><td>System-wide messages to all users</td><td>Database</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="facade-api">
+<h2>Facade API</h2>
+<pre><code>use Entelechy\Architect\Facades\Architect;
+
+// Toast
+Architect::toast()->success('Saved.')->send();
+Architect::toast()->error('Failed.')->persistent()->send();
+Architect::toast()->warning('Draft saved.')->dismissAfter(8000)->send();
+
+// Alert banner
+Architect::alert()->warning('Maintenance tonight 23:00.')->send();
+Architect::alert()->info('You are in beta.')->dismissible()->send();
+
+// Inbox (for a specific user)
+Architect::notify($user)
+    ->success('Export ready.')
+    ->actionUrl(route('exports.show', $export))
+    ->send();
+
+// System announcement
+Architect::announce()
+    ->info('Summer Ball tickets on sale!')
+    ->expires(Carbon::parse('2026-07-31'))
+    ->send();</code></pre>
+</section>
+
+<section id="notification-builder">
+<h2>NotificationBuilder API</h2>
+<table>
+<thead><tr><th>Method</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>as(string $type)</code></td><td>Explicit type: <code>'toast'|'alert'|'inbox'|'announcement'</code>.</td></tr>
+<tr><td><code>success(string)</code></td><td>Set severity to <code>success</code> and optionally set the message.</td></tr>
+<tr><td><code>error(string)</code></td><td>Set severity to <code>danger</code>.</td></tr>
+<tr><td><code>warning(string)</code></td><td>Set severity to <code>warning</code>.</td></tr>
+<tr><td><code>info(string)</code></td><td>Set severity to <code>info</code>.</td></tr>
+<tr><td><code>critical(string)</code></td><td>Set severity to <code>critical</code>. This only changes the CSS class applied (<code>arch-toast--critical</code> / <code>arch-alert-banner--critical</code>) — it does not make the notification persistent. Chain <code>-&gt;persistent()</code> as well if it must not auto-dismiss.</td></tr>
+<tr><td><code>message(string)</code></td><td>Override the notification message.</td></tr>
+<tr><td><code>severity(string)</code></td><td>Explicit severity string.</td></tr>
+<tr><td><code>dismissible(bool)</code></td><td>Show a close button.</td></tr>
+<tr><td><code>dismissAfter(int $ms)</code></td><td>Auto-dismiss after N milliseconds.</td></tr>
+<tr><td><code>persistent(bool)</code></td><td>Never auto-dismiss.</td></tr>
+<tr><td><code>for(mixed $user)</code></td><td>Target a specific user (sets type to <code>inbox</code>).</td></tr>
+<tr><td><code>inbox(string $type, array $data)</code></td><td>Store with a type tag and extra JSON payload.</td></tr>
+<tr><td><code>actionUrl(string)</code></td><td>CTA URL for inbox notifications.</td></tr>
+<tr><td><code>expires(Carbon)</code></td><td>Expiry for announcements.</td></tr>
+<tr><td><code>registerTrigger(string $key, string $label, array $context = [])</code></td><td>Shorthand for registering a trigger with <code>TriggerRegistry</code> without resolving it from the container yourself.</td></tr>
+<tr><td><code>send()</code></td><td>Dispatch the notification.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="livewire-components">
+<h2>Livewire Components</h2>
+<pre><code>{{-- In your base application layout: --}}
+&lt;livewire:architect-toast-manager /&gt;
+&lt;livewire:architect-alert-banner-manager /&gt;
+&lt;livewire:architect-announcement-banner /&gt;
+
+{{-- In the header / nav bar: --}}
+&lt;livewire:architect-notification-centre /&gt;</code></pre>
+<table>
+<thead><tr><th>Component</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>architect-toast-manager</code></td><td>Picks up the flashed toast on mount and re-dispatches it as an <code>architect:toast:show</code> browser event for Alpine; also exposes a <code>show()</code> method other Livewire components can call directly.</td></tr>
+<tr><td><code>architect-alert-banner-manager</code></td><td>Reads and clears the <code>architect_alerts</code> session array on mount; each alert is dismissible individually via its index.</td></tr>
+<tr><td><code>architect-announcement-banner</code></td><td>Queries active, non-expired <code>ArchitectAnnouncement</code> records. Dismissals are tracked per-session (<code>architect_dismissed_announcements</code>) — an announcement reappears in a new browser session even if previously dismissed.</td></tr>
+<tr><td><code>architect-notification-centre</code></td><td><code>recipientId</code> defaults to <code>auth()-&gt;id()</code>, so the zero-prop form above is the common case — only pass <code>:recipient-id</code> to scope to a different user. Exposes <code>toggle()</code>, <code>markRead(int $id)</code>, <code>markAllRead()</code>, and <code>unreadCount</code>; item count is capped by <code>architect.notifications.centre_max_items</code>.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="rules-engine">
+<h2>Rules Engine</h2>
+<p>Allow admins to configure which events trigger which notifications without code changes.</p>
+<pre><code>// 1. Register triggers (ServiceProvider::boot):
+use Entelechy\Architect\Notifications\TriggerRegistry;
+
+app(TriggerRegistry::class)->register(
+    key:     'member.created',
+    label:   'Member Created',
+    context: ['member_name' => 'string', 'member_email' => 'string'],
+);
+
+// 2. Fire a trigger from your domain code:
+use Entelechy\Architect\Notifications\NotificationRuleEngine;
+
+app(NotificationRuleEngine::class)->fire('member.created', [
+    'member_name'  => $member->name,
+    'member_email' => $member->email,
+]);</code></pre>
+<p>The engine queries <code>NotificationRule::forTrigger('member.created')</code>, substitutes <code>{{member_name}}</code> placeholders in the message template, and dispatches the configured notification type (toast/alert/inbox/announcement) with the rule's severity.</p>
+<div class="callout callout-warning">
+  <strong>Inbox rules need a recipient in the trigger context</strong>
+  For <code>notification_type = 'inbox'</code> rules, <code>NotificationRuleEngine</code> does not actually invoke <code>recipient_resolver</code> to look up a recipient — it only uses that column as an enabled/disabled gate (delivery is skipped when it's <code>null</code>). The recipient is always read from <code>$context['recipientId']</code> (defaulting to <code>0</code> if absent), so callers of <code>fire()</code> must pass <code>recipientId</code> explicitly for inbox rules to deliver to the right user. Toast/alert rule delivery ignores the rest of <code>$context</code> beyond template interpolation — there is no per-recipient targeting for those types.
+</div>
+<p>The rule engine is purely in-app (toast, alert banner, inbox, announcement). It does not send email, SMS, or push notifications, and is unrelated to Laravel's own <code>Illuminate\Notifications</code> system — <code>ArchitectNotification</code> is a separate model precisely to avoid clashing with <code>Illuminate\Notifications\DatabaseNotification</code>.</p>
+</section>
+
+<section id="migrations">
+<h2>Setup</h2>
+<p>Architect's own migrations (including the notification tables) are auto-loaded via <code>loadMigrationsFrom()</code> — there is nothing to publish, just run:</p>
+<pre><code>php artisan migrate</code></pre>
+<p>This creates <code>architect_notifications</code>, <code>architect_announcements</code>, and <code>architect_notification_rules</code>. All three respect <code>config('architect.notifications.connection')</code>, falling back to the app's default database connection.</p>
+</section>
+
+<section id="configuration">
+<h2>Configuration</h2>
+<p>Relevant keys in <code>config/architect.php</code>:</p>
+<pre><code>'toast' => [
+    'position' => 'bottom-right',
+    'duration' => 4000, // ms; overridden per-call via ->dismissAfter()
+],
+
+'notifications' => [
+    'driver' => 'database',
+    'polling_interval' => '30s',   // NotificationCentre poll frequency
+    'centre_max_items' => 50,      // max rows fetched per render
+    'connection' => null,          // null = config('database.default')
+],
+
+'features' => [
+    // ...
+    'notifications' => true, // master on/off switch for the subsystem
+],</code></pre>
+</section>
+</main>
+<aside id="toc"></aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="../_assets/docs.js"></script>
+</body>
+</html>

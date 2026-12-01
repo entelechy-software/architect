@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panels — Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_assets/docs.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<script>(function(){var t=localStorage.getItem('arch-docs-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');})()</script>
+</head>
+<body>
+<nav id="sidebar">
+  <div class="nav-brand"><h1>Architect</h1><p>entelechy/architect</p></div>
+  <div class="nav-section">Getting Started</div>
+  <a href="index.html">Home</a><a href="quick-start.html">Quick Start</a><a href="concepts.html">Core Concepts</a><a href="architect-rendering.html">How Rendering Works</a><a href="architect-status.html">Feature Maturity</a>
+  <div class="nav-section">Core Subsystems</div>
+        <a href="architect-tables.html">CRUD Tables</a><a href="architect-navigation.html">Navigation</a><a href="architect-stats.html">Stats Dashboard</a><a href="architect-toolbar.html">Toolbar</a><a href="architect-supersearch.html">Supersearch ⌘K</a><a href="architect-forms.html">Forms</a><a href="architect-notifications.html">Notifications</a><div class="nav-section">Helpers</div><a href="architect-storage-contracts.html">Storage Contracts</a><a href="architect-multi-tenancy.html">Multi-tenancy</a>
+  <div class="nav-section">Components</div>
+        <a href="architect-form-controls.html">Form Controls</a><a href="architect-content.html">Content / Entries</a><a href="architect-actions.html">Actions</a><a href="architect-panels.html">Panels</a>
+  <div class="nav-section">Tooling</div>
+  <a href="architect-styling.html">Styling Guide</a><a href="architect-mcp.html">MCP Tools</a><a href="architect-feature-matrix.html">Feature Matrix (Phase 2)</a>
+  <button id="theme-toggle"></button>
+</nav>
+<main>
+<div class="page-badge">Components</div>
+<h1>Panels</h1>
+<p class="lead">Flexible dashboard panels: stats cards, charts, image carousels, quick forms, and embedded tables in a configurable grid layout.</p>
+
+<section id="overview">
+<h2>Overview</h2>
+<p>Panels are rendered by the <code>PanelEngine</code> Livewire component and configured via <code>DashboardBuilder</code>. Each panel occupies a number of grid columns (1–12, applied per-<code>panel()</code> call) and renders its own Blade partial based on the panel's <code>getType()</code>.</p>
+<pre><code>use Entelechy\Architect\Facades\Architect;
+use Entelechy\Architect\Panels\Panels\StatsPanel;
+use Entelechy\Architect\Panels\Panels\ChartPanel;
+
+class HomeDashboard
+{
+    public static function definition(): \Entelechy\Architect\Panels\ArchitectDashboardDefinition
+    {
+        return Architect::dashboard('home')
+            ->panel(StatsPanel::make()->cards([...]), span: 12)
+            ->panel(ChartPanel::make()->style('area'), span: 8)
+            ->build();
+    }
+}</code></pre>
+<pre><code>&lt;livewire:architect-panel-engine definition-class="App\Dashboards\HomeDashboard" /&gt;</code></pre>
+</section>
+
+<section id="dashboardbuilder">
+<h2>DashboardBuilder API</h2>
+<table>
+<thead><tr><th>Method</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>Architect::dashboard(string $key = 'main')</code></td><td>Start building a dashboard.</td></tr>
+<tr><td><code>panel(Panel $panel, int $span = 12)</code></td><td>Add a panel occupying <code>$span</code> grid columns (of 12). Call multiple times for multiple panels.</td></tr>
+<tr><td><code>build()</code></td><td>Returns <code>ArchitectDashboardDefinition</code>.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="stats-panel">
+<h2>StatsPanel</h2>
+<pre><code>use Entelechy\Architect\Panels\Panels\StatsPanel;
+use Entelechy\Architect\Stats\Elements\MetricCard;
+
+StatsPanel::make('key-metrics')
+    ->span(12)
+    ->columns(4)
+    ->cards([
+        MetricCard::make('Total Members')->value(fn() => Member::count()),
+        MetricCard::make('Active Today')->value(fn() => Member::activeToday()->count())->trend(2.1),
+    ]);</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>StatsPanel::make(string $key)</code></td><td>Static factory.</td></tr>
+<tr><td><code>span(int)</code></td><td>Grid columns to span.</td></tr>
+<tr><td><code>columns(int)</code></td><td>Inner grid columns for the metric cards.</td></tr>
+<tr><td><code>cards(array|Closure)</code></td><td><code>MetricCard[]</code> or a closure returning them.</td></tr>
+<tr><td><code>title(string)</code></td><td>Optional section title above the cards.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="chart-panel">
+<h2>ChartPanel</h2>
+<pre><code>use Entelechy\Architect\Panels\Panels\ChartPanel;
+
+ChartPanel::make('signup-trend')
+    ->span(8)
+    ->chartType('line')
+    ->series(function ($range) {
+        return [
+            'labels' => collect($range->eachDay())->map->format('d M')->all(),
+            'datasets' => [[
+                'label' => 'New members',
+                'data'  => collect($range->eachDay())
+                            ->map(fn($day) => Member::whereDate('created_at', $day)->count())
+                            ->all(),
+            ]],
+        ];
+    });</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>ChartPanel::make(string $key)</code></td><td>Static factory.</td></tr>
+<tr><td><code>span(int)</code></td><td>Grid columns to span.</td></tr>
+<tr><td><code>chartType(string)</code></td><td>Chart.js type: <code>'line'|'bar'|'doughnut'|'pie'|'radar'</code>.</td></tr>
+<tr><td><code>series(Closure)</code></td><td>Data provider. Receives a <code>DateRange</code>; returns Chart.js data object.</td></tr>
+<tr><td><code>title(string)</code></td><td>Panel heading.</td></tr>
+<tr><td><code>height(int)</code></td><td>Chart height in pixels.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="image-carousel-panel">
+<h2>ImageCarouselPanel</h2>
+<pre><code>use Entelechy\Architect\Panels\Panels\ImageCarouselPanel;
+
+ImageCarouselPanel::make('gallery')
+    ->span(6)
+    ->images(fn() => Photo::recent(10)->pluck('url')->all())
+    ->captions(fn() => Photo::recent(10)->pluck('caption')->all())
+    ->autoplay(5000);</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>images(array|Closure)</code></td><td>Array of image URLs.</td></tr>
+<tr><td><code>captions(array|Closure)</code></td><td>Optional captions (same index as images).</td></tr>
+<tr><td><code>autoplay(int $ms)</code></td><td>Auto-advance interval in milliseconds. <code>0</code> = no autoplay.</td></tr>
+<tr><td><code>span(int)</code></td><td>Grid columns to span.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="quick-form-panel">
+<h2>QuickFormPanel</h2>
+<p>Embed a lightweight save-form directly in a dashboard panel. Shares the same <a href="architect-forms.html">field types</a> and structure API as <code>FormBuilder</code>, plus the same save-lifecycle hooks.</p>
+<pre><code>use Entelechy\Architect\Panels\Panels\QuickFormPanel;
+use Entelechy\Architect\Forms\Fields\TextField;
+use Entelechy\Architect\Forms\Fields\SelectField;
+
+QuickFormPanel::make()
+    ->title('Quick Add Member')
+    ->structure([
+        TextField::make('name')->required(),
+        TextField::make('email')->required()->validate(),
+        SelectField::make('status')->options(['active' => 'Active']),
+    ])
+    ->saveUsing(fn (array $data) => Member::create($data))
+    ->successMessage('Member added.')
+    ->onSavedDispatch('members-table:refresh')
+    ->notifyOnSave(
+        success: fn () => Architect::toast('Member added.'),
+        failure: fn (\Throwable $e) => Architect::alert('Could not add member.'),
+    );</code></pre>
+<table>
+<thead><tr><th>Method</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>QuickFormPanel::make()</code></td><td>Static factory.</td></tr>
+<tr><td><code>title(string)</code></td><td>Panel heading.</td></tr>
+<tr><td><code>structure(array $items)</code></td><td>Field/section/grid structure, identical to <code>FormBuilder::structure()</code>.</td></tr>
+<tr><td><code>saveUsing(Closure $callback)</code></td><td><code>fn (array $data) => ...</code>, called on submit.</td></tr>
+<tr><td><code>successMessage(string)</code></td><td>Inline success banner text shown after a successful save.</td></tr>
+<tr><td><code>onSavedDispatch(string $event, array $payload = [])</code></td><td>Dispatch a custom browser event (versioned via <code>EventPayload</code>, keyed <code>panel-{index}</code>) after a successful save — e.g. to refresh a sibling <code>EmbeddedTablePanel</code>.</td></tr>
+<tr><td><code>notifyOnSave(?Closure $success = null, ?Closure $failure = null)</code></td><td>Thin hooks for calling <code>Architect::toast()</code>/<code>Architect::alert()</code> on save success/failure — mirrors <code>FormBuilder::notifyOnSave()</code>. <code>PanelEngine</code> never notifies on its own.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="embedded-table-panel">
+<h2>EmbeddedTablePanel</h2>
+<p>Embed an Architect table definition as a panel.</p>
+<pre><code>use Entelechy\Architect\Panels\Panels\EmbeddedTablePanel;
+
+EmbeddedTablePanel::make('recent-members')
+    ->span(12)
+    ->title('Recently Joined Members')
+    ->definitionClass(\App\Modules\Members\Components\Tables\MembersTableDefinition::class)
+    ->limit(10);</code></pre>
+</section>
+</main>
+<aside id="toc"></aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="../_assets/docs.js"></script>
+</body>
+</html>

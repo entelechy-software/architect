@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-tenancy — Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_assets/docs.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<script>(function(){var t=localStorage.getItem('arch-docs-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');})()</script>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="nav-brand">
+    <h1>Architect</h1>
+    <p>entelechy/architect</p>
+  </div>
+  <div class="nav-section">Getting Started</div>
+  <a href="index.html">Home</a>
+  <a href="quick-start.html">Quick Start</a>
+  <a href="concepts.html">Core Concepts</a>
+  <a href="architect-rendering.html">How Rendering Works</a>
+  <a href="architect-status.html">Feature Maturity</a>
+  <div class="nav-section">Core Subsystems</div>
+  <a href="architect-tables.html">CRUD Tables</a>
+  <a href="architect-navigation.html">Navigation</a>
+  <a href="architect-stats.html">Stats Dashboard</a>
+  <a href="architect-toolbar.html">Toolbar</a>
+  <a href="architect-supersearch.html">Supersearch ⌘K</a>
+  <a href="architect-forms.html">Forms</a><a href="architect-notifications.html">Notifications</a><div class="nav-section">Helpers</div><a href="architect-storage-contracts.html">Storage Contracts</a><a href="architect-multi-tenancy.html">Multi-tenancy</a>
+  <div class="nav-section">Components</div>
+  <a href="architect-form-controls.html">Form Controls</a>
+  <a href="architect-content.html">Content / Entries</a>
+  <a href="architect-actions.html">Actions</a>
+  <a href="architect-panels.html">Panels</a>
+  <div class="nav-section">Tooling</div>
+  <a href="architect-styling.html">Styling Guide</a>
+  <a href="architect-mcp.html">MCP Tools</a>
+  <a href="architect-feature-matrix.html">Feature Matrix (Phase 2)</a>
+  <button id="theme-toggle"></button>
+</nav>
+
+<main>
+<div class="page-badge">Helpers</div>
+<h1>Multi-tenancy</h1>
+<p class="lead">Architect ships two independent, composable multi-tenancy primitives that <code>Table\AbstractEloquentDataModel::baseQuery()</code> applies automatically: row-level scoping in a shared database, and database-per-tenant connection switching. Single-tenant host apps do nothing extra — the default <code>NullTenantResolver</code> makes every <code>TenantContext</code> empty and every query unscoped.</p>
+
+<section id="tenant-context">
+<h2>TenantContext: the frozen snapshot</h2>
+<p><code>Entelechy\Architect\Tenancy\TenantContext</code> is a plain, immutable value object — "who is the current tenant, and how do I reach their data":</p>
+<pre><code class="language-php">final class TenantContext
+{
+    public function __construct(
+        public readonly string $identifier = '',
+        public readonly ?string $connection = null,
+        public readonly array $metadata = [],
+    ) {}
+}</code></pre>
+<ul>
+<li><strong><code>$identifier</code></strong> — the current tenant's ID. Empty string means "no tenant" (single-tenant mode).</li>
+<li><strong><code>$connection</code></strong> — <code>null</code> means shared-database/row-level scoping. A connection name (e.g. <code>'tenant_42'</code>) means "switch database connections for this tenant" (database-per-tenant).</li>
+<li><strong><code>$metadata</code></strong> — an extensible bag for adapter-specific data, so a custom resolver never has to break this constructor's signature to carry something extra.</li>
+</ul>
+<p>A single host app can mix both strategies across different models — the choice is per-request (via this object), not global.</p>
+</section>
+
+<section id="tenant-resolver">
+<h2>TenantResolver: bind your own</h2>
+<p><code>Entelechy\Architect\Contracts\TenantResolver</code> is a one-method interface:</p>
+<pre><code class="language-php">interface TenantResolver
+{
+    public function resolve(): TenantContext;
+}</code></pre>
+<p>The package binds <code>NullTenantResolver</code> by default (every context is empty, every query unscoped). Multi-tenant host apps bind their own implementation — typically in <code>AppServiceProvider::register()</code>, or via <code>config('architect.tenant.resolver')</code>:</p>
+<pre><code class="language-php">use Entelechy\Architect\Contracts\TenantResolver;
+
+$this->app->singleton(TenantResolver::class, MyTenantResolver::class);</code></pre>
+<p>A typical resolver reads the identifier from the authenticated user, a subdomain, or request middleware state, and returns it as a <code>TenantContext</code>:</p>
+<pre><code class="language-php">final class MyTenantResolver implements TenantResolver
+{
+    public function resolve(): TenantContext
+    {
+        $tenantId = auth()->user()?->tenant_id ?? '';
+
+        return new TenantContext(identifier: (string) $tenantId);
+    }
+}</code></pre>
+</section>
+
+<section id="row-level-scoping">
+<h2>Strategy 1: row-level scoping (shared database)</h2>
+<p>Use this when every tenant's rows live in the same table, distinguished by a tenant-id column. Opt an Eloquent model in with the <code>HasTenantScope</code> marker interface — <code>AbstractEloquentDataModel::baseQuery()</code> then automatically adds a <code>WHERE {column} = {identifier}</code> filter whenever <code>TenantContext::$identifier</code> is non-empty:</p>
+<pre><code class="language-php">use Entelechy\Architect\Tenancy\Concerns\ScopedToTenant;
+use Entelechy\Architect\Tenancy\Contracts\HasTenantScope;
+
+final class Project extends Model implements HasTenantScope
+{
+    use ScopedToTenant; // defaults tenantScopeColumn() to 'tenant_id'
+}</code></pre>
+<p>Skip the trait and implement <code>tenantScopeColumn()</code> directly if your column isn't named <code>tenant_id</code>:</p>
+<pre><code class="language-php">final class Project extends Model implements HasTenantScope
+{
+    public static function tenantScopeColumn(): string
+    {
+        return 'workspace_id';
+    }
+}</code></pre>
+<div class="callout callout-info">
+  <strong>No changes needed in your DataModel.</strong> As long as your <code>AbstractEloquentDataModel::modelClass()</code> points at a <code>HasTenantScope</code> model, scoping happens automatically inside the inherited <code>baseQuery()</code> — nothing to override.
+</div>
+</section>
+
+<section id="connection-switching">
+<h2>Strategy 2: database-per-tenant (connection switching)</h2>
+<p>Use this when each tenant has an entirely separate database/connection. Set <code>TenantContext::$connection</code> to the tenant's connection name in your resolver — <code>baseQuery()</code> then queries via <code>$modelClass::on($context-&gt;connection)</code> instead of the default connection. No marker interface is needed on the model for this strategy; isolation happens at the connection level, not the row level:</p>
+<pre><code class="language-php">final class MyTenantResolver implements TenantResolver
+{
+    public function resolve(): TenantContext
+    {
+        return new TenantContext(connection: 'tenant_'.tenant('id'));
+    }
+}</code></pre>
+<p>Both strategies apply independently inside <code>baseQuery()</code> — a model can implement <code>HasTenantScope</code> <em>and</em> the resolver can also set a connection, combining both per-model.</p>
+</section>
+
+<section id="decision-tree">
+<h2>Decision tree: which strategy should my host app use?</h2>
+<ol>
+<li><strong>Do all tenants already share one database, with existing tenant-id columns?</strong> Use row-level scoping (<code>HasTenantScope</code> + <code>ScopedToTenant</code>). It's the lowest-effort option and requires no infrastructure changes.</li>
+<li><strong>Do you need hard data isolation between tenants</strong> (compliance, per-tenant backup/restore, per-tenant scaling)? Use connection switching (<code>TenantContext::$connection</code>), typically with a database-per-tenant package like <a href="#stancl-tenancy"><code>stancl/tenancy</code></a> managing the connections themselves.</li>
+<li><strong>Not sure yet, or building a single-tenant app today that might become multi-tenant later?</strong> Do nothing — the default <code>NullTenantResolver</code> is a complete no-op. Add row-level scoping later without any breaking change, since <code>HasTenantScope</code> is opt-in per model.</li>
+<li><strong>Mixed needs across different models</strong> (e.g. most data is row-scoped, but one sensitive module needs its own database per tenant)? Combine both — bind a resolver whose <code>TenantContext</code> carries both a non-empty <code>$identifier</code> and a tenant-specific <code>$connection</code>; apply <code>HasTenantScope</code> only to the models that need row-level filtering on top.</li>
+</ol>
+</section>
+
+<section id="stancl-tenancy">
+<h2>Cookbook: adapting <code>stancl/tenancy</code></h2>
+<p><a href="https://tenancyforlaravel.com/">stancl/tenancy</a> is a popular database-per-tenant package for Laravel. It already switches the default database connection for you per-request via its own middleware — Architect's job is just to expose that as a <code>TenantContext</code>:</p>
+<pre><code class="language-php">use Entelechy\Architect\Contracts\TenantResolver;
+use Entelechy\Architect\Tenancy\TenantContext;
+use Stancl\Tenancy\Facades\Tenancy;
+
+final class StanclTenantResolver implements TenantResolver
+{
+    public function resolve(): TenantContext
+    {
+        if (! Tenancy::initialized()) {
+            return new TenantContext;
+        }
+
+        $tenant = tenant();
+
+        return new TenantContext(
+            identifier: (string) $tenant->getTenantKey(),
+            // stancl/tenancy already switched the default connection for
+            // this request — Architect doesn't need to switch again, so
+            // $connection stays null here rather than duplicating that work.
+        );
+    }
+}</code></pre>
+<p>Bind it in <code>AppServiceProvider::register()</code>:</p>
+<pre><code class="language-php">$this->app->singleton(TenantResolver::class, StanclTenantResolver::class);</code></pre>
+<div class="callout callout-warning">
+  <strong>Don't double-switch connections.</strong> If <code>stancl/tenancy</code>'s middleware has already swapped the default database connection for the current tenant before Architect's queries run, leave <code>TenantContext::$connection</code> as <code>null</code> — setting it would make <code>baseQuery()</code> explicitly call <code>$modelClass::on(...)</code> against a connection name that may not match what stancl just switched to. Only set <code>$connection</code> yourself if you are manually managing per-tenant connections without stancl/tenancy's middleware doing it for you.
+</div>
+</section>
+
+<section id="enforcement">
+<h2>Enforcement: TenantScopeAuditor</h2>
+<p><code>Support\Doctor\TenantScopeAuditor</code> catches a specific silent-failure mode: a <code>DataModel</code> subclass that overrides <code>baseQuery()</code> (e.g. to add eager loads or extra excludes) without calling <code>parent::baseQuery()</code> first — silently losing both tenant strategies with no error anywhere.</p>
+<pre><code class="language-php">protected function baseQuery(): Builder
+{
+    // Always call parent::baseQuery() first (or replicate its behaviour)
+    // to keep the automatic tenant scoping.
+    $query = parent::baseQuery();
+
+    return $query->with('owner');
+}</code></pre>
+<p>This check requires <code>config('architect.tenant.discovery.paths')</code> to be set explicitly — it's empty (and the check is skipped) by default, since most projects using this package are single-tenant. Point it at your app's DataModel directory to enable it:</p>
+<pre><code class="language-php">// config/architect.php
+'tenant' => [
+    'discovery' => [
+        'paths' => [app_path('DataModels')],
+    ],
+],</code></pre>
+</section>
+
+</main>
+
+<aside id="toc"></aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="../_assets/docs.js"></script>
+</body>
+</html>

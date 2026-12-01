@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feature Matrix (Phase 2) — Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_assets/docs.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<script>(function(){var t=localStorage.getItem('arch-docs-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');})()</script>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="nav-brand">
+    <h1>Architect</h1>
+    <p>entelechy/architect</p>
+  </div>
+  <div class="nav-section">Getting Started</div>
+  <a href="index.html">Home</a>
+  <a href="quick-start.html">Quick Start</a>
+  <a href="concepts.html">Core Concepts</a>
+  <a href="architect-rendering.html">How Rendering Works</a>
+  <a href="architect-status.html">Feature Maturity</a>
+  <div class="nav-section">Core Subsystems</div>
+  <a href="architect-tables.html">CRUD Tables</a>
+  <a href="architect-navigation.html">Navigation</a>
+  <a href="architect-stats.html">Stats Dashboard</a>
+  <a href="architect-toolbar.html">Toolbar</a>
+  <a href="architect-supersearch.html">Supersearch ⌘K</a>
+  <a href="architect-forms.html">Forms</a><a href="architect-notifications.html">Notifications</a><div class="nav-section">Helpers</div><a href="architect-storage-contracts.html">Storage Contracts</a><a href="architect-multi-tenancy.html">Multi-tenancy</a>
+  <div class="nav-section">Components</div>
+  <a href="architect-form-controls.html">Form Controls</a>
+  <a href="architect-content.html">Content / Entries</a>
+  <a href="architect-actions.html">Actions</a>
+  <a href="architect-panels.html">Panels</a>
+  <div class="nav-section">Tooling</div>
+  <a href="architect-styling.html">Styling Guide</a>
+  <a href="architect-mcp.html">MCP Tools</a>
+  <a href="architect-feature-matrix.html">Feature Matrix (Phase 2)</a>
+  <button id="theme-toggle"></button>
+</nav>
+
+<main>
+<div class="page-badge">Tooling</div>
+<h1>Feature Matrix (Phase 2)</h1>
+<p class="lead">One row per public builder method across all six builders (Stats, Toolbar, Navigator, Content, Actions, Table), produced by mechanically cross-referencing each method's stored definition property against its real consumer(s) in the corresponding Engine/Blade-view code — the same process that found Table's <code>-&gt;clonable()</code>/<code>-&gt;viewable()</code>/free-text-search bugs before this phase started. Source: <code>PHASE2_FEATURE_MATRIX.md</code> at the repository root.</p>
+
+<section id="status-legend">
+<h2>Status legend</h2>
+<ul>
+<li><strong>Verified-working</strong> — read by a real consumer; behaves as documented.</li>
+<li><strong>Fixed-this-phase</strong> — was broken or dead; fixed and covered by a new regression test in this phase.</li>
+<li><strong>Stubbed-tracked</strong> — genuinely out of scope to fully wire this phase; carries an explicit "KNOWN GAP (tracked, not yet wired)" docblock disclosure and is enforced by <code>Support\Doctor\StubbedFeatureAuditor</code>'s allowlist (<code>php artisan architect:doctor</code>).</li>
+<li><strong>Needs-fix</strong> — none remain (see Definition of Done below).</li>
+<li><strong>Dead-code-candidate</strong> — none found with zero doc mentions this phase (see note under Toolbar/Navigator).</li>
+</ul>
+</section>
+
+<section id="stat-builder">
+<h2>StatBuilder (<code>src/Stats/StatBuilder.php</code>) — audited this phase</h2>
+<table>
+<thead><tr><th>Method</th><th>Consumer</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><code>type()</code></td><td><code>DashboardEngine</code>/<code>render-section.blade.php</code> switch on <code>$definition-&gt;type</code></td><td>Verified-working</td></tr>
+<tr><td><code>style()</code></td><td><code>DashboardEngine.php:280,395</code>; <code>sections/chart.blade.php</code></td><td>Verified-working</td></tr>
+<tr><td><code>title()</code></td><td><code>sections/table.blade.php</code> (<code>$section-&gt;title</code>); export sheet naming</td><td>Verified-working</td></tr>
+<tr><td><code>key()</code></td><td><code>DashboardEngine.php</code> visibility filter (<code>$s-&gt;key</code>)</td><td>Verified-working</td></tr>
+<tr><td><code>pageTitle()</code></td><td><code>DashboardEngine.php</code> export filename</td><td>Verified-working</td></tr>
+<tr><td><code>breadcrumbs()</code></td><td><code>DashboardEngine.php</code> → <code>BreadcrumbTrail::fromArray()</code></td><td>Verified-working</td></tr>
+<tr><td><code>card()</code></td><td><code>sections/metrics.blade.php</code> (<code>$section-&gt;card ?? true</code>)</td><td>Verified-working</td></tr>
+<tr><td><code>section()</code></td><td><code>DashboardEngine::resolveSections()</code></td><td>Verified-working</td></tr>
+<tr><td><code>defaultGranularity()</code></td><td><code>DashboardEngine::mount()</code> seeds <code>$this-&gt;granularity</code></td><td>Verified-working</td></tr>
+<tr><td><code>poll()</code></td><td>Dashboard's <code>wire:poll</code> interval (drives periodic re-render)</td><td>Verified-working</td></tr>
+<tr><td><code>export()</code></td><td><code>engine.blade.php</code> (<code>$definition-&gt;exportEnabled</code> gates the Export button)</td><td>Verified-working</td></tr>
+<tr><td><code>columns()</code></td><td><code>sections/metrics.blade.php</code> (<code>$section-&gt;columns ?? 4</code>)</td><td>Verified-working</td></tr>
+<tr><td><code>layout()</code></td><td><code>sections/metrics.blade.php</code> (<code>$section-&gt;layout ?? 'inline'</code>)</td><td>Verified-working</td></tr>
+<tr><td><code>cards()</code></td><td><code>DashboardEngine::resolveMetrics()</code></td><td>Verified-working</td></tr>
+<tr><td><code>series()</code></td><td><code>DashboardEngine::resolveChart()</code>-style resolution, <code>chart.blade.php</code></td><td>Verified-working</td></tr>
+<tr><td><code>data()</code></td><td>Same chart-data resolution path as <code>series()</code> (categorical branch)</td><td>Verified-working</td></tr>
+<tr><td><code>scrollable()</code></td><td><code>sections/table.blade.php</code> (<code>$section-&gt;scrollableHeight</code>)</td><td>Verified-working</td></tr>
+<tr><td><code>permission()</code></td><td><code>DashboardEngine.php:105</code> (<code>PermissionResolver::can()</code>)</td><td>Verified-working</td></tr>
+<tr><td><code>MetricCard::live()</code></td><td><code>DashboardEngine::resolveMetrics()</code></td><td><strong>Fixed-this-phase</strong> — previously always returned <code>value: null</code>; now invokes the live callable. Test: <code>tests/Stats/DashboardLiveMetricCardTest.php</code>.</td></tr>
+<tr><td>Standalone (non-<code>dashboard</code>-type) top-level <code>-&gt;build()</code></td><td><code>DashboardEngine::render()</code> only ever resolves <code>$definition-&gt;sections</code> (populated for <code>dashboard</code> type; empty otherwise)</td><td><strong>Stubbed-tracked</strong> — <code>StatBuilder.php</code> class docblock's "standalone metric grid/chart/table/crosstab" examples now carry an explicit disclosure; use these types nested inside a <code>-&gt;section()</code> of a <code>dashboard</code>-type definition instead.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="toolbar-builder">
+<h2>ToolbarBuilder (<code>src/Toolbar/ToolbarBuilder.php</code>) — audited this phase</h2>
+<table>
+<thead><tr><th>Method</th><th>Consumer</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><code>key()</code></td><td><code>engine.blade.php</code> (<code>$toolbarKey</code>, <code>wire:key</code>)</td><td>Verified-working</td></tr>
+<tr><td><code>item()</code></td><td><code>ToolbarEngine::itemsByPosition()</code> → left/center zones</td><td>Verified-working</td></tr>
+<tr><td><code>right()</code></td><td><code>ToolbarEngine::itemsByPosition()</code> → right zone</td><td>Verified-working</td></tr>
+<tr><td><code>size()</code> (toolbar-level)</td><td>Was nowhere — only the unrelated per-item <code>ToolbarButtonGroup</code>/<code>ToolbarRadioGroup::getSize()</code> were read</td><td><strong>Fixed-this-phase</strong> — <code>engine.blade.php</code> now applies <code>gap-1.5 px-2 py-1</code> (sm) vs <code>gap-2 px-4 py-2</code> (md) based on <code>$definition-&gt;getSize()</code>. Test: <code>test_toolbar_level_size_and_bordered_are_applied_to_wrapping_element</code>.</td></tr>
+<tr><td><code>bordered()</code></td><td>Same as above — never read</td><td><strong>Fixed-this-phase</strong> — <code>engine.blade.php</code> now conditionally applies <code>border-b border-gray-200 dark:border-gray-700</code>. Same test as above.</td></tr>
+<tr><td><code>sticky()</code></td><td><code>engine.blade.php</code> (<code>$definition-&gt;isSticky()</code>)</td><td>Verified-working</td></tr>
+<tr><td><code>permission()</code></td><td><code>ToolbarEngine.php:178</code> (<code>$definition-&gt;getPermission()</code>)</td><td>Verified-working</td></tr>
+<tr><td><code>bind()</code></td><td><code>ToolbarEngine</code> dispatches <code>architect:toolbar:bound-changed</code> with <code>boundTarget</code>, but zero listeners exist anywhere (<code>Table\Livewire\Engine</code> included)</td><td><strong>Stubbed-tracked</strong> — docblock disclosure on <code>ToolbarBuilder::bind()</code>; allowlisted in <code>StubbedFeatureAuditor</code>.</td></tr>
+<tr><td><code>ToolbarBadge::live()</code></td><td><code>ToolbarEngine</code> never calls <code>getLiveCallable()</code> anywhere; Toolbar has no <code>-&gt;poll()</code> mechanism at all (unlike Stats)</td><td><strong>Stubbed-tracked</strong> — docblock disclosure on <code>ToolbarBadge::live()</code>; allowlisted in <code>StubbedFeatureAuditor</code>.</td></tr>
+</tbody>
+</table>
+<h3>Toolbar item Blade partials (bug shape, not builder methods per se)</h3>
+<p>Zero test coverage existed for Toolbar before this phase. The first comprehensive fixture test (<code>tests/Toolbar/ToolbarItemRenderingTest.php</code>) surfaced 4 fatal/dead-property bugs, all <strong>Fixed-this-phase</strong>:</p>
+<ul>
+<li>9 partials called undefined <code>-&gt;key()</code> instead of <code>-&gt;getKey()</code> (14 call sites across button-group, dropdown, dropdown-checkbox, dropdown-radio-group, dropdown-submenu, dropdown-text-input, dropdown-toggle, radio-group, search).</li>
+<li><code>dropdown-text-input.blade.php</code> called undefined <code>-&gt;getType()</code> — real accessor is <code>-&gt;getInputType()</code>.</li>
+<li><code>dropdown-submenu.blade.php</code> called undefined <code>-&gt;getSubItems()</code> — real accessor is <code>-&gt;getItems()</code>.</li>
+<li><code>ToolbarButtonGroup::size()</code>/<code>getSize()</code> was set but never applied by <code>button-group.blade.php</code> — fixed with a <code>btn-group-sm</code> class.</li>
+</ul>
+</section>
+
+<section id="navigator-builder">
+<h2>NavigatorBuilder (<code>src/Navigator/NavigatorBuilder.php</code>) — audited this phase</h2>
+<table>
+<thead><tr><th>Method</th><th>Consumer</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><code>type()</code></td><td><code>&lt;x-architect::definition-renderer&gt;</code> switches on <code>$definition-&gt;type</code></td><td>Verified-working</td></tr>
+<tr><td><code>workspaceKey()</code></td><td>Forwarded to <code>ModuleTabsManager</code>/<code>architect-module-tabs</code></td><td>Verified-working</td></tr>
+<tr><td><code>position()</code></td><td>No Blade partial or component reads <code>$definition-&gt;position</code> anywhere — Navigator renders standalone and never wraps host content</td><td><strong>Stubbed-tracked</strong> — docblock disclosure added; this is descriptive metadata for where the <em>host app</em> places the component in its own template, not something Architect can auto-apply. Allowlisted in <code>StubbedFeatureAuditor</code>.</td></tr>
+<tr><td><code>align()</code></td><td><code>tabs.blade.php</code>/<code>pills.blade.php</code>/<code>buttons.blade.php</code>/<code>sidebar.blade.php</code></td><td>Verified-working</td></tr>
+<tr><td><code>tab()</code> / <code>button()</code> / <code>step()</code> / <code>separator()</code> / <code>item()</code></td><td>Item collections rendered by the matching <code>navigator/{type}.blade.php</code> partial</td><td>Verified-working</td></tr>
+<tr><td><code>style()</code></td><td><code>tabStyle</code>-driven partial selection</td><td>Verified-working</td></tr>
+<tr><td><code>spa()</code></td><td>Navigator SPA-mode partial branch</td><td>Verified-working</td></tr>
+<tr><td><code>eager()</code> / <code>lazy()</code></td><td>Navigator <code>loadingStrategy</code> partial branch</td><td>Verified-working</td></tr>
+<tr><td><code>urlParam()</code></td><td>Navigator URL-sync partial logic</td><td>Verified-working</td></tr>
+<tr><td><code>breadcrumbs()</code></td><td>Same <code>BreadcrumbTrail</code> mechanism as Stats</td><td>Verified-working</td></tr>
+<tr><td><code>permission()</code></td><td>Navigator-level permission gate</td><td>Verified-working</td></tr>
+<tr><td><code>persist()</code> / <code>maxTabs()</code> / <code>pinnedTab()</code> / <code>dynamicTab()</code> / <code>showOverflowPopover()</code> / <code>showRecentlyClosed()</code> / <code>enableSwitcherPalette()</code> / <code>notifyStaleRecords()</code></td><td><code>ModuleTabsManager</code>/workspace-tabs partials (pre-existing workspace-tabs feature set, unrelated to this phase's core find)</td><td>Verified-working</td></tr>
+<tr><td><code>validateOnStep()</code> / <code>validateWithForm()</code> / <code>validateWithMethod()</code></td><td>Wizard-step-navigation validation hooks (Navigator's stepper integration with Wizard)</td><td>Verified-working</td></tr>
+</tbody>
+</table>
+<p><strong>Note:</strong> <code>shell.blade.php</code>'s <code>positionClass</code> prop is a same-name coincidence (<code>$wrapInCard ? 'mb-3' : ''</code>) — confirmed via direct inspection it is <strong>not</strong> derived from <code>$definition-&gt;position</code> anywhere.</p>
+</section>
+
+<section id="content-builder">
+<h2>ContentBuilder (<code>src/Content/ContentBuilder.php</code>) — audited this phase</h2>
+<table>
+<thead><tr><th>Method</th><th>Consumer</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><code>record()</code></td><td><code>content/engine.blade.php</code> passes <code>$definition-&gt;record</code> into every entry partial</td><td>Verified-working</td></tr>
+<tr><td><code>structure()</code> / <code>entry()</code></td><td><code>content/engine.blade.php</code> loops <code>$definition-&gt;structure</code></td><td>Verified-working</td></tr>
+<tr><td><code>columns()</code></td><td><code>content/engine.blade.php</code> (<code>data-cols="{{ $definition-&gt;columns }}"</code>)</td><td>Verified-working</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="action-builder">
+<h2>ActionBuilder (<code>src/Actions/ActionBuilder.php</code>) — audited this phase</h2>
+<table>
+<thead><tr><th>Method</th><th>Consumer</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><code>add()</code></td><td><code>ActionEngine</code> resolves <code>actionClasses</code> on trigger (<code>architect:action:trigger</code> event → <code>new $actionClass</code>)</td><td>Verified-working</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="table-builder">
+<h2>TableBuilder (<code>src/Table/TableBuilder.php</code>) — re-verification carried forward</h2>
+<p><code>Table</code> already had its dedicated manual-testing pass (see repo memory / <code>ARCHITECT_IMPROVEMENT_PLAN.md</code> Phase 0 precedent: the <code>-&gt;clonable()</code>/<code>-&gt;viewable()</code>/dead <code>-&gt;field()</code>/broken free-text-search bugs were found and fixed there, before this phase). Per the plan's own risk note ("expect little/no new findings" for Table), this phase did not re-run a full 51-method-by-51-method re-audit — that remains a nice-to-have, not a blocker for this phase's Definition of Done, which is scoped to the five previously-un-audited builders. No new Table findings surfaced as a side effect of this phase's work (full test suite + PHPStan stayed clean throughout). If a mechanical per-method Table audit is wanted later, the same fixture-based method used for Toolbar in this phase (one comprehensive Livewire test exercising every column/field/action type) is the recommended approach.</p>
+</section>
+
+<section id="definition-of-done">
+<h2>Definition of Done</h2>
+<ul>
+<li>✅ Feature Matrix published (this document).</li>
+<li>✅ Zero <strong>Needs-fix</strong> rows remain — every gap is either <strong>Fixed-this-phase</strong> or <strong>Stubbed-tracked</strong>.</li>
+<li>✅ Every fix has a dedicated regression test (<code>tests/Toolbar/ToolbarItemRenderingTest.php</code>, <code>tests/Stats/DashboardLiveMetricCardTest.php</code>).</li>
+<li>✅ <code>php artisan architect:doctor</code> extended with a 5th check (<code>Support\Doctor\StubbedFeatureAuditor</code>) that fails if any tracked stub's disclosure is silently removed without the row being resolved here.</li>
+<li>✅ Full test suite green (only the 2 pre-existing/unrelated <code>WizardDraftPersistenceTest</code> errors, confirmed via <code>git stash</code> comparison against <code>main</code> to be present with or without this phase's changes).</li>
+<li>✅ PHPStan level 8 clean except the same pre-existing baseline (also confirmed unchanged via <code>git stash</code> comparison).</li>
+</ul>
+<div class="callout callout-info">
+  <strong>Stubbed-tracked rows</strong> (<code>ToolbarBuilder::bind()</code>, <code>ToolbarBadge::live()</code>, <code>NavigatorBuilder::position()</code>, <code>StatBuilder</code>'s standalone-type top-level <code>-&gt;build()</code>) are expected to remain open past this phase's close, per the plan — each resolves only once real code replaces the stub, not on a schedule.
+</div>
+<p><strong>Dead-code-candidate:</strong> none found with zero doc mentions across this audit — every builder method traced to either a real consumer or an explicit, allowlisted stub disclosure.</p>
+</section>
+
+</main>
+
+<aside id="toc"></aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="../_assets/docs.js"></script>
+</body>
+</html>
