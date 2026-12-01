@@ -13,6 +13,40 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Standalone composition primitives use logical alignment and inherited tokens. */
+.arch-flow-row, .arch-gap-group, .arch-page-frame, .arch-page-frame__body { display: flex; gap: var(--arch-layout-gap, var(--arch-gap-md)); }
+.arch-flow-row { flex-direction: row; }
+.arch-flow-row[data-wrap="true"] { flex-wrap: wrap; }
+.arch-flow-row[data-align="start"] { align-items: flex-start; }
+.arch-flow-row[data-align="center"] { align-items: center; }
+.arch-flow-row[data-align="end"] { align-items: flex-end; }
+.arch-flow-row[data-align="stretch"] { align-items: stretch; }
+.arch-flow-row[data-align="baseline"] { align-items: baseline; }
+.arch-flow-row[data-justify="start"] { justify-content: flex-start; }
+.arch-flow-row[data-justify="center"] { justify-content: center; }
+.arch-flow-row[data-justify="end"] { justify-content: flex-end; }
+.arch-flow-row[data-justify="between"] { justify-content: space-between; }
+.arch-flow-row[data-justify="around"] { justify-content: space-around; }
+.arch-flow-row[data-justify="evenly"] { justify-content: space-evenly; }
+.arch-gap-group[data-direction="vertical"], .arch-page-frame { flex-direction: column; }
+.arch-gap-group[data-direction="horizontal"] { flex-direction: row; flex-wrap: wrap; }
+.arch-cell-matrix { display: grid; grid-template-columns: repeat(var(--arch-matrix-columns), minmax(0, 1fr)); gap: var(--arch-layout-gap, var(--arch-gap-md)); }
+.arch-page-frame__body { flex-direction: column; min-width: 0; }
+.arch-page-frame__content { flex: 1 1 0%; min-width: 0; }
+.arch-rule-line { border: 0; border-block-start: 1px solid var(--arch-color-border); margin: 0; }
+.arch-rule-line--vertical { align-self: stretch; border-block-start: 0; border-inline-start: 1px solid var(--arch-color-border); }
+:is(.arch-flow-row, .arch-gap-group, .arch-cell-matrix, .arch-page-frame)[data-gap="none"] { --arch-layout-gap: 0; }
+:is(.arch-flow-row, .arch-gap-group, .arch-cell-matrix, .arch-page-frame)[data-gap="xs"] { --arch-layout-gap: var(--arch-gap-xs); }
+:is(.arch-flow-row, .arch-gap-group, .arch-cell-matrix, .arch-page-frame)[data-gap="sm"] { --arch-layout-gap: var(--arch-gap-sm); }
+:is(.arch-flow-row, .arch-gap-group, .arch-cell-matrix, .arch-page-frame)[data-gap="md"] { --arch-layout-gap: var(--arch-gap-md); }
+:is(.arch-flow-row, .arch-gap-group, .arch-cell-matrix, .arch-page-frame)[data-gap="lg"] { --arch-layout-gap: var(--arch-gap-lg); }
+:is(.arch-flow-row, .arch-gap-group, .arch-cell-matrix, .arch-page-frame)[data-gap="xl"] { --arch-layout-gap: var(--arch-gap-xl); }
+@media (min-width: 640px) { .arch-cell-matrix { grid-template-columns: repeat(var(--arch-matrix-medium), minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+    .arch-cell-matrix { grid-template-columns: repeat(var(--arch-matrix-large), minmax(0, 1fr)); }
+    .arch-page-frame__body { flex-direction: row; }
+}
+
 /* ── Design tokens (CSS custom properties) ──────────────────────────────
    Override these at :root in the host app to rebrand the entire package
    without touching any individual component rule.

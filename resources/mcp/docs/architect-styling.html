@@ -34,6 +34,24 @@
 <p>All Architect components use scoped <code>arch-*</code> class names — they do not clash with your application's own Tailwind classes.</p>
 </section>
 
+<section id="composition">
+<h2>Composition primitives</h2>
+<p>These standalone Blade components work with Architect buttons, cards and other content. They inherit theme and direction from their surroundings.</p>
+<ul>
+<li><code>x-architect::rule-line</code>: horizontal separator; set <code>:vertical="true"</code> for a vertical separator.</li>
+<li><code>x-architect::flow-row</code>: wrapping row with <code>gap</code>, <code>align</code>, <code>justify</code> and <code>:wrap</code> props.</li>
+<li><code>x-architect::gap-group</code>: vertical or horizontal grouping with <code>direction</code> and <code>gap</code>.</li>
+<li><code>x-architect::cell-matrix</code>: responsive columns using integer <code>:columns</code>, <code>:medium</code> (640px) and <code>:large</code> (1024px), each from 1 to 12, and <code>gap</code>.</li>
+<li><code>x-architect::page-frame</code>: content with optional <code>header</code>, <code>aside</code> and <code>footer</code> slots. Its body stacks on small screens.</li>
+</ul>
+<p>Gap values are <code>none</code>, <code>xs</code>, <code>sm</code>, <code>md</code>, <code>lg</code> and <code>xl</code>. Invalid options raise an exception. Publish the updated Architect assets after upgrading.</p>
+<p>Row alignment accepts <code>start</code>, <code>center</code>, <code>end</code>, <code>stretch</code>, or <code>baseline</code>; justification accepts <code>start</code>, <code>center</code>, <code>end</code>, <code>between</code>, <code>around</code>, or <code>evenly</code>. Rows wrap by default. Groups default to vertical and also accept <code>horizontal</code>.</p>
+<pre><code>&lt;x-architect::cell-matrix :columns="1" :medium="2" :large="3" gap="md"&gt;
+    &lt;x-architect::card&gt;First&lt;/x-architect::card&gt;
+    &lt;x-architect::card&gt;Second&lt;/x-architect::card&gt;
+&lt;/x-architect::cell-matrix&gt;</code></pre>
+</section>
+
 <section id="loading-assets">
 <h2>Loading the Assets</h2>
 <p>Run <code>php artisan vendor:publish --tag=architect-assets</code> (or the <code>architect:install</code> wizard) to publish <code>architect.css</code>/<code>architect.js</code> to <code>public/vendor/architect/</code>. Then add the <code>@architectStyles</code> and <code>@architectScripts</code> Blade directives to your layout:</p>

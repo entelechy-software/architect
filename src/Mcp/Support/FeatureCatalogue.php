@@ -279,7 +279,7 @@ final class FeatureCatalogue
             ],
             'styling' => [
                 'title' => 'Styling, themes and elemental UI',
-                'summary' => 'Theme tokens (--arch-*), focus ring, animations, style helper props on components, context menus, popovers and pictures.',
+                'summary' => 'Theme tokens (--arch-*), focus ring, animations, standalone composition primitives, context menus, popovers and pictures.',
                 'namespaces' => ['Support\\Style', 'Support\\Theme', 'Elemental', 'View'],
                 'docs' => ['architect-styling', 'architect-rendering'],
                 'entry_points' => ['useTheme', 'resolveThemeUsing', 'activeTheme', 'contextMenu', 'picture', 'popover'],
@@ -288,7 +288,10 @@ final class FeatureCatalogue
                 'definition_contract' => null,
                 'commands' => [],
                 'config' => ['themes', 'default_theme', 'focus_ring', 'animations', 'asset_version'],
-                'notes' => ['Include @architectStyles in <head> and @architectScripts before </body>.'],
+                'notes' => [
+                    'Include @architectStyles in <head> and @architectScripts before </body>.',
+                    'Compose standalone Blade views with <x-architect::rule-line>, <x-architect::flow-row>, <x-architect::cell-matrix>, <x-architect::gap-group> and <x-architect::page-frame>; see the styling guide.',
+                ],
             ],
         ];
     }
