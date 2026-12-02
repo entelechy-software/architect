@@ -2,6 +2,8 @@
 <x-architect::field-wrapper :field="$field">
     <textarea id="field-{{ $field->getName() }}"
               class="arch-textarea"
+              @include('architect::forms.partials.field-accessibility', ['field' => $field])
+              @php if ($field->isRequired()) echo ' aria-required="true"'; @endphp
               rows="{{ $field->getRows() }}"
               wire:model="formData.{{ $field->getName() }}"
               @if ($field->getPlaceholder() !== null) placeholder="{{ $field->getPlaceholder() }}" @endif

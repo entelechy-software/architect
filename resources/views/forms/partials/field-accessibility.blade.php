@@ -1,0 +1,7 @@
+@php
+    $descriptionIds = [];
+    if ($field->getHint() !== null) $descriptionIds[] = 'field-'.$field->getName().'-hint';
+    if ($errors->has('formData.'.$field->getName())) $descriptionIds[] = 'field-'.$field->getName().'-error';
+    if ($descriptionIds !== []) echo ' aria-describedby="'.e(implode(' ', $descriptionIds)).'"';
+    if ($errors->has('formData.'.$field->getName())) echo ' aria-invalid="true"';
+@endphp

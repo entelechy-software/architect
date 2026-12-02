@@ -162,6 +162,7 @@ $dateRange = Architect::controls()->get('date-range');</code></pre>
 
 <section id="controls-by-category">
 <h2>Controls by category</h2>
+<p>Text and textarea inputs associate their hints and validation errors with <code>aria-describedby</code> and mark invalid inputs with <code>aria-invalid</code>. Autocomplete text fields use the same associations. Update published field-wrapper and text/textarea view overrides after upgrading; other form controls still require an accessibility audit.</p>
 <p>Each category below shows a quick example first, followed immediately by the full reference table of every registered control in that category and its additional fluent methods beyond the shared base <code>Field</code> API.</p>
 
 <h3>Text &amp; Structured Text</h3>

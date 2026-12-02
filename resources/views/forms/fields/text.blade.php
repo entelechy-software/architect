@@ -15,6 +15,8 @@
                    x-on:keydown.enter.prevent="chooseActive()"
                    x-on:keydown.escape="close()"
                    x-on:blur="close()"
+                   @include('architect::forms.partials.field-accessibility', ['field' => $field])
+                   @php if ($field->isRequired()) echo ' aria-required="true"'; @endphp
                    @if ($field->getPlaceholder() !== null) placeholder="{{ $field->getPlaceholder() }}" @endif>
             <div class="arch-autocomplete__suggestions" x-ref="suggestions"></div>
         </div>
@@ -22,6 +24,7 @@
     <input type="{{ $field->getClientValidationAttributes()['type'] ?? 'text' }}"
            id="field-{{ $field->getName() }}"
            class="arch-input"
+           @include('architect::forms.partials.field-accessibility', ['field' => $field])
            @if ($field->getMask() !== null)
                wire:ignore
                x-data="architectInputMask({ wireField: @js('formData.'.$field->getName()), mask: @js($field->getMask()) })"
@@ -46,4 +49,3 @@
              x-text="display">0</div>
     @endif
 </x-architect::field-wrapper>
-

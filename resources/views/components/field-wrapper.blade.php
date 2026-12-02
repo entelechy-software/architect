@@ -30,7 +30,7 @@
     </div>
 
     @if ($field->getHint() !== null)
-        <div class="arch-field__hint">{{ $field->getHint() }}</div>
+        <div id="field-{{ $field->getName() }}-hint" class="arch-field__hint">{{ $field->getHint() }}</div>
     @endif
 
     @error($errorKey)
