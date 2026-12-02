@@ -11,7 +11,7 @@
                class="arch-input"
                placeholder="{{ __('Start date') }}"
                aria-label="{{ $field->getLabel() }} - {{ __('Start date') }}"
-               @if ($errors->has('formData.' . $field->getName())) aria-invalid="true" aria-describedby="field-{{ $field->getName() }}-error" @endif
+               @include('architect::forms.partials.field-accessibility', ['field' => $field])
                autocomplete="off" @disabled($field->isDisabled($get))>
         <span class="arch-range-input__separator arch-date-range__separator" aria-hidden="true">&rarr;</span>
         <input type="text"
@@ -20,7 +20,7 @@
                class="arch-input"
                placeholder="{{ __('End date') }}"
                aria-label="{{ $field->getLabel() }} - {{ __('End date') }}"
-               @if ($errors->has('formData.' . $field->getName())) aria-invalid="true" aria-describedby="field-{{ $field->getName() }}-error" @endif
+               @include('architect::forms.partials.field-accessibility', ['field' => $field])
                autocomplete="off" @disabled($field->isDisabled($get))>
     </div>
 </x-architect::field-wrapper>

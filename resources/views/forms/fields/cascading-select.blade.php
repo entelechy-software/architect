@@ -2,6 +2,7 @@
 <x-architect::field-wrapper :field="$field">
     <select id="field-{{ $field->getName() }}"
             class="arch-select"
+            @include('architect::forms.partials.field-accessibility', ['field' => $field])
             wire:model="formData.{{ $field->getName() }}">
         <option value="">{{ __('Select…') }}</option>
         @foreach ($field->getOptions($get) as $value => $label)

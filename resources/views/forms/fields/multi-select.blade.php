@@ -3,6 +3,7 @@
     <select id="field-{{ $field->getName() }}"
             class="arch-select"
             multiple
+            @include('architect::forms.partials.field-accessibility', ['field' => $field])
             wire:model="formData.{{ $field->getName() }}">
         @foreach ($field->getOptions($get) as $value => $label)
             <option value="{{ $value }}">{{ $label }}</option>
