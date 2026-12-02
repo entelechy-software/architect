@@ -3,6 +3,7 @@
 return [
     'empty_state' => 'No records found.',
     'loading' => 'Loading…',
+    'dialog' => 'Dialog',
     'search_placeholder' => 'Search…',
     'create_button' => 'Create',
     'edit_button' => 'Edit',

@@ -291,7 +291,7 @@ final class FeatureCatalogue
                 'notes' => [
                     'Include @architectStyles in <head> and @architectScripts before </body>.',
                     'Compose standalone Blade views with <x-architect::rule-line>, <x-architect::flow-row>, <x-architect::cell-matrix>, <x-architect::gap-group> and <x-architect::page-frame>; see the styling guide.',
-                    'Standalone <x-architect::modal> dismisses on outside click unless dismissable is false; its focus and keyboard accessibility are not yet complete.',
+                    'Standalone <x-architect::modal> and <x-architect::slide-over> have dialog names, opt-in focus entry and return via manage-focus, and opt-in Escape handling via escape-dismissable. Focus containment and background isolation remain incomplete.',
                 ],
             ],
         ];

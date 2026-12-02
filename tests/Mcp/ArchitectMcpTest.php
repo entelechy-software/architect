@@ -96,6 +96,8 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectDocsTool::class, ['query' => 'TableBuilder'])->assertOk()->assertSee('architect-tables');
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => '../.env'])->assertHasErrors();
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-actions', 'section' => 'table-actions'])->assertOk()->assertSee('RowAction');
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'standalone-modal'])->assertOk()->assertSee(['Focus containment', 'slide-over']);
+        ArchitectServer::tool(ArchitectFeaturesTool::class, ['area' => 'styling'])->assertOk()->assertSee('focus entry');
         ArchitectServer::tool(ArchitectComponentsTool::class, ['filter' => 'architect-engine'])->assertOk()->assertSee('definitionClass');
         ArchitectServer::resource(ArchitectOverviewResource::class)->assertOk()->assertSee('tenancy');
         ArchitectServer::prompt(ArchitectImplementationPrompt::class, ['goal' => 'Build a form'])->assertOk()->assertSee('Build a form');

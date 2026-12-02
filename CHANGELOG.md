@@ -14,6 +14,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Dialogs:** standalone modal and slide-over expose dialog names, with opt-in `manage-focus` for focus entry and conditional restoration and `escape-dismissable` for Escape handling. Focus containment and background isolation remain incomplete. Republish JavaScript and update published view overrides.
 - **Modal:** clicking outside the standalone modal panel now dismisses it as documented; `dismissable=false` continues to prevent outside dismissal. Applications with published modal views must update their override.
 - **MCP:** replace the stale hard-coded control list and broken scaffolds; generators now validate their supported inputs, return source without writing files, and require application-specific review. Definition factory evaluation is opt-in and executes host code.
 - **Queues:** a queued export, bulk action or import now tells the person it has started *before* the job is dispatched. On the `sync` queue, or with a fast worker, the job had already finished, and the late "in progress" update replaced "ready" (and the Download link).

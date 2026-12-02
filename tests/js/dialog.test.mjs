@@ -1,0 +1,92 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { architectDialog } from '../../resources/js/components/architectDialog.js';
+
+function setup() {
+    const body = {};
+    const opener = { isConnected: true, focused: 0, focus() { this.focused++; globalThis.document.activeElement = this; } };
+    const panel = { focused: 0, focus() { this.focused++; globalThis.document.activeElement = this; }, contains(el) { return el === this; } };
+    globalThis.document = { activeElement: opener, body };
+    let watch;
+    const ticks = [];
+    const dialog = architectDialog(true);
+    dialog.$refs = { dialog: panel };
+    dialog.$watch = (key, fn) => { watch = fn; };
+    dialog.$nextTick = fn => ticks.push(fn);
+    dialog.init();
+    return { dialog, opener, panel, ticks, watch, close() { dialog.open = false; watch(false); } };
+}
+
+test('focus management is opt-in', () => {
+    const dialog = architectDialog();
+    dialog.open = false;
+    dialog.show();
+    assert.equal(dialog.open, true);
+});
+
+test('opening focuses the panel and closing restores the opener', () => {
+    const { dialog, opener, panel, ticks, close } = setup();
+    dialog.show();
+    ticks.shift()();
+    assert.equal(panel.focused, 1);
+    close();
+    assert.equal(opener.focused, 1);
+});
+
+test('a queued focus cannot run after a rapid close', () => {
+    const { dialog, opener, panel, ticks, close } = setup();
+    dialog.show();
+    close();
+    ticks.shift()();
+    assert.equal(panel.focused, 0);
+    assert.equal(globalThis.document.activeElement, opener);
+});
+
+test('closing does not steal focus moved elsewhere or to a removed opener', () => {
+    const { dialog, opener, ticks, close } = setup();
+    dialog.show();
+    ticks.shift()();
+    globalThis.document.activeElement = {};
+    close();
+    assert.equal(opener.focused, 0);
+
+    dialog.show();
+    opener.isConnected = false;
+    dialog.previousFocus = opener;
+    ticks.shift()();
+    close();
+    assert.equal(opener.focused, 0);
+});
+
+test('repeated open events do not replace the original opener', () => {
+    const { dialog, opener, panel, ticks, close } = setup();
+    dialog.show();
+    ticks.shift()();
+    dialog.show();
+    assert.equal(panel.focused, 1);
+    close();
+    assert.equal(opener.focused, 1);
+});
+
+test('a rapid reopen retains the opener and ignores stale close notifications', () => {
+    const { dialog, opener, panel, ticks, watch, close } = setup();
+    dialog.show();
+    ticks.shift()();
+    dialog.open = false;
+    dialog.show();
+    watch(false);
+    ticks.shift()();
+    assert.equal(globalThis.document.activeElement, panel);
+    close();
+    assert.equal(globalThis.document.activeElement, opener);
+});
+
+test('destroying an open dialog cancels queued focus and restores its opener', () => {
+    const { dialog, opener, panel, ticks } = setup();
+    dialog.show();
+    globalThis.document.activeElement = panel;
+    dialog.destroy();
+    ticks.shift()();
+    assert.equal(panel.focused, 0);
+    assert.equal(opener.focused, 1);
+});
