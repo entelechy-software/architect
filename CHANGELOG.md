@@ -17,6 +17,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Form boards:** keyboard instructions and move announcements use Laravel translations, including the same move template as interactive boards. Republish JavaScript and update published field view overrides.
 - **Motion:** sortable lists, interactive boards and the form board field disable drag-reorder animation when reduced motion is requested and respond to preference changes. Republish JavaScript.
 - **Popover:** Escape prevents the browser's default action as well as propagation, so an open popover does not also dismiss its native parent dialog.
 - **Themes:** scoped themes apply their dark values when the scope element itself has `data-theme="dark"` or the `dark` class, as well as when a dark ancestor is present.

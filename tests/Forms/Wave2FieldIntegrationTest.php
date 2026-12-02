@@ -65,6 +65,19 @@ class Wave2FieldIntegrationTest extends TestCase
             ->assertSee('directionAwareKeyboard: true', false);
     }
 
+    public function test_board_field_renders_translated_keyboard_messages(): void
+    {
+        app('translator')->setLoaded(['*' => ['*' => ['board-test' => [
+            'Press Alt and an arrow key to move this card between columns or within its column.' => 'Translated instruction',
+            ':item moved to :column, position :position of :total' => 'Translated :item :column :position :total',
+        ]]]]);
+        app()->setLocale('board-test');
+
+        Livewire::test(FormEngine::class, ['definitionClass' => KanbanBoardFormDefinition::class])
+            ->assertSee('Translated instruction', false)
+            ->assertSee('Translated :item :column :position :total', false);
+    }
+
     public function test_image_comparison_slider_field_validates_within_zero_and_one_hundred(): void
     {
         Livewire::test(FormEngine::class, ['definitionClass' => ImageComparisonSliderFormDefinition::class])

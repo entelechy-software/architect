@@ -7,6 +7,10 @@
             columns: @js($field->getColumns()),
             items: @js($field->getItems()),
             directionAwareKeyboard: @js($field->hasDirectionAwareKeyboard()),
+            messages: @js([
+                'instructions' => __('Press Alt and an arrow key to move this card between columns or within its column.'),
+                'moved' => __(':item moved to :column, position :position of :total'),
+            ]),
          })">
         @foreach ($field->getColumns() as $column)
             <div class="arch-kanban-board__column" data-column="{{ $column }}" role="group" aria-label="{{ $column }}">

@@ -2296,7 +2296,7 @@ function architectInputMask({ wireField, mask = null }) {
  * @param {Array<string>}        options.columns
  * @param {Object<string,string>} options.items  itemKey => card label.
  */
-function architectKanbanBoard({ wireField, columns = [], items = {}, directionAwareKeyboard = false }) {
+function architectKanbanBoard({ wireField, columns = [], items = {}, directionAwareKeyboard = false, messages = {} }) {
     return {
         board: {},
         sortables: [],
@@ -2336,7 +2336,7 @@ function architectKanbanBoard({ wireField, columns = [], items = {}, directionAw
             card.textContent = items[itemKey] ?? itemKey;
             card.tabIndex = 0;
             card.setAttribute('role', 'listitem');
-            card.setAttribute('aria-description', 'Press Alt and an arrow key to move this card between columns or within its column.');
+            card.setAttribute('aria-description', messages.instructions ?? 'Press Alt and an arrow key to move this card between columns or within its column.');
             card.addEventListener('keydown', (event) => this.onCardKey(card, event));
 
             return card;
@@ -2366,7 +2366,9 @@ function architectKanbanBoard({ wireField, columns = [], items = {}, directionAw
 
             const title = target.closest('[data-column]')?.dataset.column ?? '';
             if (this.statusEl) {
-                this.statusEl.textContent = `${card.textContent} moved to ${title}, position ${move.row + 1} of ${target.children.length}`;
+                const values = { item: card.textContent, column: title, position: move.row + 1, total: target.children.length };
+                const template = messages.moved ?? ':item moved to :column, position :position of :total';
+                this.statusEl.textContent = template.replace(/:(\w+)/g, (match, name) => name in values ? String(values[name]) : match);
             }
         },
 
