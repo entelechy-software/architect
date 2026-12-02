@@ -29,10 +29,19 @@
 
     {{-- Showing X–Y of Z --}}
     @if ($paginator->total() > 0)
-        <span class="arch-pagination-bar__summary">
-            {{ __('Showing') }} <strong>{{ number_format($paginator->firstItem()) }}</strong>–<strong>{{ number_format($paginator->lastItem()) }}</strong>
-            {{ __('of') }} <strong>{{ number_format($paginator->total()) }}</strong>
-        </span>
+        @php
+            $summaryKey = 'Showing :from–:to of :total';
+            $summaryTemplate = app('translator')->hasForLocale($summaryKey)
+                ? __($summaryKey)
+                : __('Showing').' :from–:to '.__('of').' :total';
+            $summaryNumbers = [
+                ':from' => number_format($paginator->firstItem()),
+                ':to' => number_format($paginator->lastItem()),
+                ':total' => number_format($paginator->total()),
+            ];
+            $summaryParts = preg_split('/(:total|:from|:to)(?![a-zA-Z0-9_])/', $summaryTemplate, -1, PREG_SPLIT_DELIM_CAPTURE);
+        @endphp
+        <span class="arch-pagination-bar__summary">@foreach ($summaryParts as $part)@if (array_key_exists($part, $summaryNumbers))<strong>{{ $summaryNumbers[$part] }}</strong>@else{{ $part }}@endif@endforeach</span>
     @else
         <span class="arch-pagination-bar__summary">{{ __('No results') }}</span>
     @endif

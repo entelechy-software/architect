@@ -46,4 +46,36 @@ class PaginationAccessibilityTest extends TestCase
         $this->assertStringNotContainsString('<select', $html);
         $this->assertStringNotContainsString('<nav', $html);
     }
+
+    public function test_summary_can_be_reordered_and_translation_markup_is_escaped(): void
+    {
+        app('translator')->setLoaded(['*' => ['*' => ['test' => [
+            'Showing :from–:to of :total' => '<em>All :total; from :from to :to</em>',
+        ]]]]);
+        app()->setLocale('test');
+
+        $html = Blade::render('<x-architect::pagination :paginator="$paginator" />', [
+            'paginator' => new LengthAwarePaginator(range(11, 20), 50, 10, 2),
+        ]);
+
+        $this->assertMatchesRegularExpression('/&lt;em&gt;All\\s*<strong>50<\\/strong>; from\\s*<strong>11<\\/strong> to\\s*<strong>20<\\/strong>&lt;\\/em&gt;/s', $html);
+        $this->assertStringNotContainsString('<em>All', $html);
+    }
+
+    public function test_legacy_fragment_translations_remain_a_fallback(): void
+    {
+        app('translator')->setLoaded(['*' => ['*' => ['test' => [
+            'Showing' => 'Displayed',
+            'of' => 'out of',
+        ]]]]);
+        app()->setLocale('test');
+
+        $html = Blade::render('<x-architect::pagination :paginator="$paginator" />', [
+            'paginator' => new LengthAwarePaginator(range(1, 10), 50, 10, 1),
+        ]);
+
+        $this->assertStringContainsString('Displayed', $html);
+        $this->assertStringContainsString('out of', $html);
+        $this->assertStringContainsString('<strong>50</strong>', $html);
+    }
 }
