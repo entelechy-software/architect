@@ -17,6 +17,7 @@
                type="text"
                id="field-{{ $field->getName() }}"
                class="arch-input"
+               @include('architect::forms.partials.field-accessibility', ['field' => $field])
                autocomplete="off"
                placeholder="{{ $field->getPlaceholder() ?? $field->getFormat() }}"
                value="{{ $field->getDefault() }}">
