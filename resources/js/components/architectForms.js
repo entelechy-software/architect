@@ -7,6 +7,7 @@
  */
 import Sortable from 'sortablejs';
 import { architectKanbanMove } from './architectKanbanMove.js';
+import { observeSortableMotion } from './sortableMotion.js';
 import Tribute from 'tributejs';
 import { CronExpressionParser } from 'cron-parser';
 import { Editor } from '@tiptap/core';
@@ -2298,6 +2299,8 @@ function architectInputMask({ wireField, mask = null }) {
 function architectKanbanBoard({ wireField, columns = [], items = {} }) {
     return {
         board: {},
+        sortables: [],
+        stopMotion: null,
 
         init() {
             // $el resolves to the element running the current handler, so keep the board root.
@@ -2312,12 +2315,18 @@ function architectKanbanBoard({ wireField, columns = [], items = {} }) {
                 const column = container.dataset.columnItems;
                 (this.board[column] ?? []).forEach((itemKey) => container.appendChild(this.buildCard(itemKey)));
 
-                Sortable.create(container, {
+                this.sortables.push(Sortable.create(container, {
                     group: `architect-kanban-${wireField}`,
                     animation: 150,
                     onEnd: () => this.syncBoard(),
-                });
+                }));
             });
+            this.stopMotion = observeSortableMotion(this.sortables);
+        },
+
+        destroy() {
+            this.stopMotion?.();
+            this.sortables.forEach((sortable) => sortable.destroy());
         },
 
         buildCard(itemKey) {

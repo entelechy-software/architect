@@ -1,5 +1,6 @@
 import Sortable from 'sortablejs';
 import { architectKanbanMove } from './architectKanbanMove.js';
+import { observeSortableMotion } from './sortableMotion.js';
 
 const CARD = '[data-kanban-id]';
 const CARDS = '[data-kanban-cards]';
@@ -46,6 +47,7 @@ export function architectKanban({ group, disabled = false, reorder = false, onMo
         timer: null,
         pending: null,
         destroyed: false,
+        stopMotion: null,
 
         init() {
             // $el is the element running the current handler, so keep the board root.
@@ -67,12 +69,14 @@ export function architectKanban({ group, disabled = false, reorder = false, onMo
                 }));
             });
 
+            this.stopMotion = observeSortableMotion(this.sortables);
             this.board.addEventListener('keydown', (event) => this.onKey(event));
         },
 
         destroy() {
             this.destroyed = true;
             clearTimeout(this.timer);
+            this.stopMotion?.();
             this.sortables.forEach((sortable) => sortable.destroy());
         },
 

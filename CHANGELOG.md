@@ -16,6 +16,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Motion:** sortable lists, interactive boards and the form board field disable drag-reorder animation when reduced motion is requested and respond to preference changes. Republish JavaScript.
 - **Popover:** Escape prevents the browser's default action as well as propagation, so an open popover does not also dismiss its native parent dialog.
 - **Themes:** scoped themes apply their dark values when the scope element itself has `data-theme="dark"` or the `dark` class, as well as when a dark ancestor is present.
 - **Motion:** metric-card count-up immediately shows its final value when reduced motion is requested, including changes while counting; loading spinners and row effects stop animating under that preference. Republish JavaScript and CSS, and update any published metric-card view override. The package-wide motion audit remains incomplete.

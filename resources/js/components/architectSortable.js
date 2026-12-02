@@ -1,4 +1,5 @@
 import Sortable from 'sortablejs';
+import { observeSortableMotion } from './sortableMotion.js';
 
 /**
  * Where a keyboard press moves an item: the new index for Alt+Up / Alt+Down / Alt+Home / Alt+End, or null when the key
@@ -63,6 +64,7 @@ export function architectSortable({ handle = null, disabled = false, onReorder =
         before: null,
         timer: null,
         destroyed: false,
+        stopMotion: null,
 
         init() {
             const list = this.$refs.list;
@@ -80,6 +82,7 @@ export function architectSortable({ handle = null, disabled = false, onReorder =
                 onStart: () => { this.before = architectSortableIds(list); },
                 onEnd: () => this.commit(),
             });
+            this.stopMotion = observeSortableMotion([this.sortable]);
 
             list.addEventListener('keydown', (event) => this.onKey(event));
         },
@@ -87,6 +90,7 @@ export function architectSortable({ handle = null, disabled = false, onReorder =
         destroy() {
             this.destroyed = true;
             clearTimeout(this.timer);
+            this.stopMotion?.();
             this.sortable?.destroy();
         },
 
