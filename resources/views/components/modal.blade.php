@@ -12,7 +12,7 @@
      x-on:architect:modal:close:{{ $name }}.window="open = false"
      x-cloak>
     <div class="arch-modal__backdrop" x-show="open" @if ($dismissable) @click="open = false" @endif></div>
-    <div class="arch-modal__wrapper" x-show="open">
+    <div class="arch-modal__wrapper" x-show="open" @if ($dismissable) @click.self="open = false" @endif>
         <div class="arch-modal__panel" {{ $attributes }}>
             @isset($title)
                 <div class="arch-card-header">{{ $title }}</div>

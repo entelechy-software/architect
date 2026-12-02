@@ -43,6 +43,11 @@
 </nav>
 
 <main>
+<section id="standalone-modal">
+<h2>Standalone modal backdrop</h2>
+<p><code>&lt;x-architect::modal name="example"&gt;</code> opens and closes with the <code>architect:modal:open:example</code> and <code>architect:modal:close:example</code> window events. Clicking outside its panel dismisses it by default; pass <code>:dismissable="false"</code> to prevent outside dismissal and provide an explicit close action. Published view overrides must be updated separately.</p>
+<p>The standalone modal does not yet provide a complete accessible dialog implementation; focus containment, focus restoration and keyboard dismissal remain planned.</p>
+</section>
 <div class="page-badge">Getting Started</div>
 <h1>How Rendering Works</h1>
 <p class="lead">One reference table answering the question every new contributor eventually has to reverse-engineer: for a given subsystem, what static method does my definition class need, what interface must it implement, and what tag actually renders it?</p>
