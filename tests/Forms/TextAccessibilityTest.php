@@ -22,11 +22,20 @@ class TextAccessibilityTest extends TestCase
         $form = Livewire::test(FormEngine::class, ['definitionClass' => TextAccessibilityFormDefinition::class]);
         $this->checkControls($form->html(), false);
         $form->assertDontSee('class="arch-autocomplete" wire:ignore', false)
-            ->assertSee('class="arch-autocomplete__suggestions" x-ref="suggestions" wire:ignore', false);
+            ->assertSee('aria-label="Suggestions for Lookup" x-ref="suggestions" wire:ignore', false);
         $form->call('submit')->assertHasErrors(['formData.title', 'formData.lookup', 'formData.masked', 'formData.bio']);
         $this->checkControls($form->html(), true);
         $form->set('formData.title', 'A')->set('formData.lookup', 'Alpha')->set('formData.masked', '12-34-56')->set('formData.bio', 'B')->call('submit')->assertHasNoErrors();
         $this->checkControls($form->html(), false);
+    }
+
+    public function test_autocomplete_list_name_is_translatable(): void
+    {
+        app('translator')->setLoaded(['*' => ['*' => ['test' => ['Suggestions for :label' => 'Choices for :label']]]]);
+        app()->setLocale('test');
+
+        Livewire::test(FormEngine::class, ['definitionClass' => TextAccessibilityFormDefinition::class])
+            ->assertSee('aria-label="Choices for Lookup"', false);
     }
 
     private function checkControls(string $html, bool $invalid): void
@@ -40,6 +49,12 @@ class TextAccessibilityTest extends TestCase
             libxml_use_internal_errors($previous);
         }
         $xpath = new DOMXPath($document);
+        $autocomplete = $document->getElementById('field-lookup');
+        $this->assertNotNull($autocomplete);
+        $this->assertSame('combobox', $autocomplete->getAttribute('role'));
+        $this->assertSame('list', $autocomplete->getAttribute('aria-autocomplete'));
+        $this->assertSame('field-lookup-suggestions', $autocomplete->getAttribute('aria-controls'));
+        $this->assertSame('listbox', $document->getElementById('field-lookup-suggestions')?->getAttribute('role'));
 
         foreach (['title', 'lookup', 'masked', 'bio'] as $name) {
             $input = $xpath->query("//*[@id='field-{$name}']")->item(0);

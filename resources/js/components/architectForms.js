@@ -829,7 +829,9 @@ function architectAutocomplete({ wireField, options = {} }) {
 
         move(delta) {
             if (this.suggestions.length === 0) return;
-            this.activeIndex = (this.activeIndex + delta + this.suggestions.length) % this.suggestions.length;
+            this.activeIndex = this.activeIndex < 0
+                ? (delta < 0 ? this.suggestions.length - 1 : 0)
+                : (this.activeIndex + delta + this.suggestions.length) % this.suggestions.length;
             this.render();
         },
 
@@ -857,15 +859,17 @@ function architectAutocomplete({ wireField, options = {} }) {
             container.innerHTML = '';
             this.suggestions.forEach((suggestion, index) => {
                 const item = document.createElement('div');
+                item.id = `${container.id}-option-${index}`;
                 item.className = 'arch-autocomplete__suggestion';
                 item.dataset.active = String(index === this.activeIndex);
+                item.setAttribute('role', 'option');
+                item.setAttribute('aria-selected', String(index === this.activeIndex));
                 item.textContent = suggestion.label;
-                // mousedown (not click) fires before the input's blur, so the
-                // choice registers before `close()`-on-blur would wipe it.
-                item.addEventListener('mousedown', (e) => {
+                item.addEventListener('pointerdown', (e) => {
                     e.preventDefault();
                     this.choose(suggestion);
                 });
+                item.addEventListener('click', () => this.choose(suggestion));
                 container.appendChild(item);
             });
         },
