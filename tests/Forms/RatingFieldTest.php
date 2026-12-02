@@ -16,9 +16,9 @@ class RatingFieldTest extends TestCase
         $field = RatingField::make('score')->label('Rating')->max(5);
 
         $this->view($field->getViewName(), ['field' => $field])
-            ->assertSee('for="field-score"', false)
+            ->assertSee('id="field-score-label"', false)
             ->assertSee('id="field-score" class="arch-rating"', false)
-            ->assertSee('role="radiogroup" aria-label="Rating"', false)
+            ->assertSee('role="radiogroup" aria-labelledby="field-score-label"', false)
             ->assertSee('aria-label="1 out of 5"', false)
             ->assertSee('aria-label="5 out of 5"', false)
             ->assertSee('wire:model="formData.score"', false);

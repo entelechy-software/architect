@@ -12,7 +12,9 @@ use Entelechy\Architect\Forms\Fields\DateField;
 use Entelechy\Architect\Forms\Fields\DateTimeField;
 use Entelechy\Architect\Forms\Fields\DateTimePicker;
 use Entelechy\Architect\Forms\Fields\DecimalField;
+use Entelechy\Architect\Forms\Fields\DurationField;
 use Entelechy\Architect\Forms\Fields\IntegerField;
+use Entelechy\Architect\Forms\Fields\NaturalLanguageDateField;
 use Entelechy\Architect\Forms\Fields\SelectField;
 use Entelechy\Architect\Forms\Fields\TimezoneField;
 use Entelechy\Architect\Forms\FormBuilder;
@@ -28,13 +30,14 @@ class BasicFieldAccessibilityTest extends TestCase
         $this->checkControls($form->html(), false);
         $form->call('submit')->assertHasErrors([
             'formData.choice', 'formData.date', 'formData.moment', 'formData.meeting', 'formData.timezone',
-            'formData.integer', 'formData.decimal', 'formData.consent',
+            'formData.integer', 'formData.decimal', 'formData.consent', 'formData.duration', 'formData.reminder',
         ]);
         $this->checkControls($form->html(), true);
         $form->set('formData.choice', 'a')->set('formData.date', '01/02/2026')
             ->set('formData.moment', '01/02/2026 10:30')->set('formData.meeting', '01/02/2026 10:30')
             ->set('formData.timezone', 'Europe/London')
             ->set('formData.integer', 1)->set('formData.decimal', 1.5)->set('formData.consent', true)
+            ->set('formData.duration', 10)->set('formData.reminder', 'next Friday')
             ->call('submit')->assertHasNoErrors();
         $this->checkControls($form->html(), false);
     }
@@ -50,12 +53,13 @@ class BasicFieldAccessibilityTest extends TestCase
             libxml_use_internal_errors($previous);
         }
 
-        foreach (['choice', 'date', 'moment', 'meeting', 'timezone', 'integer', 'decimal', 'consent'] as $name) {
+        foreach (['choice', 'date', 'moment', 'meeting', 'timezone', 'integer', 'decimal', 'consent', 'duration', 'reminder'] as $name) {
             $control = $document->getElementById("field-{$name}");
             $this->assertNotNull($control);
             $extra = match ($name) {
                 'integer' => "field-{$name}-bounds ",
                 'decimal' => "field-{$name}-precision ",
+                'duration' => "field-{$name}-unit ",
                 default => '',
             };
             $expected = $extra."field-{$name}-hint".($invalid ? " field-{$name}-error" : '');
@@ -86,6 +90,8 @@ final class BasicFieldAccessibilityFormDefinition implements ProvidesFormDefinit
             IntegerField::make('integer')->hint('Integer')->required(),
             DecimalField::make('decimal')->hint('Decimal')->required(),
             CheckboxField::make('consent')->hint('Confirm')->required(),
+            DurationField::make('duration')->hint('Enter duration')->required(),
+            NaturalLanguageDateField::make('reminder')->hint('Describe the date')->required(),
             SelectField::make('optional')->options(['a' => 'A']),
         ])->saveUsing(fn (array $data) => null)->build();
     }
