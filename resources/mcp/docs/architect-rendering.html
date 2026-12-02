@@ -47,6 +47,10 @@
 <h2>Loading indicator labels</h2>
 <p>Standalone <code>&lt;x-architect::loader&gt;</code> and <code>&lt;x-architect::skeleton&gt;</code> render status roles with translatable accessible labels. The loader uses the Laravel JSON translation key <code>Loading</code>; the skeleton uses <code>architect::architect.loading</code>. Pass <code>aria-label</code> to either for a contextual label. Update published component view overrides after upgrading.</p>
 </section>
+<section id="pagination-labels">
+<h2>Pagination accessibility</h2>
+<p>The standalone pagination component gives its per-page selector an accessible name and translates its navigation label using Laravel JSON keys <code>Rows per page:</code> and <code>Pagination navigation</code>. It preserves the existing Livewire pagination actions. Update published pagination view overrides after upgrading.</p>
+</section>
 <section id="standalone-modal">
 <h2>Standalone modal backdrop</h2>
 <p><code>&lt;x-architect::modal name="example"&gt;</code> opens and closes with the <code>architect:modal:open:example</code> and <code>architect:modal:close:example</code> window events. Clicking outside its panel dismisses it by default; pass <code>:dismissable="false"</code> to prevent outside dismissal and provide an explicit close action. Published view overrides must be updated separately.</p>

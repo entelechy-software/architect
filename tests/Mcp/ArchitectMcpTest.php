@@ -103,6 +103,7 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee('Keyboard instructions and move announcements use Laravel translations');
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'loading-labels'])->assertOk()->assertSee(['aria-label', 'architect::architect.loading']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-navigation', 'section' => 'breadcrumb-keyboard'])->assertOk()->assertSee(['Escape', 'Open :title menu']);
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'pagination-labels'])->assertOk()->assertSee(['Rows per page:', 'Pagination']);
         ArchitectServer::tool(ArchitectFeaturesTool::class, ['area' => 'styling'])->assertOk()->assertSee('focus entry');
         ArchitectServer::tool(ArchitectComponentsTool::class, ['filter' => 'architect-engine'])->assertOk()->assertSee('definitionClass');
         ArchitectServer::resource(ArchitectOverviewResource::class)->assertOk()->assertSee('tenancy');

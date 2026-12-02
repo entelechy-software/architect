@@ -18,6 +18,7 @@
             <select
                 wire:model.live="{{ $currentPageOptionProperty }}"
                 class="arch-select"
+                aria-label="{{ __('Rows per page:') }}"
             >
                 @foreach ($pageOptions as $option)
                     <option value="{{ $option }}">{{ $option }}</option>
@@ -38,7 +39,7 @@
 
     {{-- Page navigation --}}
     @if ($paginator->hasPages())
-        <nav aria-label="Pagination">
+        <nav aria-label="{{ __('Pagination navigation') }}">
             <ul class="arch-pagination">
                 {{-- Previous --}}
                 @if ($paginator->onFirstPage())
