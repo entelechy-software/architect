@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Tests\Forms;
 
 use DOMDocument;
+use DOMXPath;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Forms\Fields\CheckboxField;
+use Entelechy\Architect\Forms\Fields\ColorPicker;
 use Entelechy\Architect\Forms\Fields\DateField;
 use Entelechy\Architect\Forms\Fields\DateTimeField;
 use Entelechy\Architect\Forms\Fields\DateTimePicker;
@@ -30,14 +32,14 @@ class BasicFieldAccessibilityTest extends TestCase
         $this->checkControls($form->html(), false);
         $form->call('submit')->assertHasErrors([
             'formData.choice', 'formData.date', 'formData.moment', 'formData.meeting', 'formData.timezone',
-            'formData.integer', 'formData.decimal', 'formData.consent', 'formData.duration', 'formData.reminder',
+            'formData.integer', 'formData.decimal', 'formData.consent', 'formData.duration', 'formData.reminder', 'formData.color',
         ]);
         $this->checkControls($form->html(), true);
         $form->set('formData.choice', 'a')->set('formData.date', '01/02/2026')
             ->set('formData.moment', '01/02/2026 10:30')->set('formData.meeting', '01/02/2026 10:30')
             ->set('formData.timezone', 'Europe/London')
             ->set('formData.integer', 1)->set('formData.decimal', 1.5)->set('formData.consent', true)
-            ->set('formData.duration', 10)->set('formData.reminder', 'next Friday')
+            ->set('formData.duration', 10)->set('formData.reminder', 'next Friday')->set('formData.color', '#123456')
             ->call('submit')->assertHasNoErrors();
         $this->checkControls($form->html(), false);
     }
@@ -53,7 +55,7 @@ class BasicFieldAccessibilityTest extends TestCase
             libxml_use_internal_errors($previous);
         }
 
-        foreach (['choice', 'date', 'moment', 'meeting', 'timezone', 'integer', 'decimal', 'consent', 'duration', 'reminder'] as $name) {
+        foreach (['choice', 'date', 'moment', 'meeting', 'timezone', 'integer', 'decimal', 'consent', 'duration', 'reminder', 'color'] as $name) {
             $control = $document->getElementById("field-{$name}");
             $this->assertNotNull($control);
             $extra = match ($name) {
@@ -70,6 +72,8 @@ class BasicFieldAccessibilityTest extends TestCase
                 $this->assertNotNull($document->getElementById($id));
             }
         }
+        $xpath = new DOMXPath($document);
+        $this->assertSame(1, $xpath->query("//label[@for='field-color']")->length);
         $optional = $document->getElementById('field-optional');
         $this->assertNotNull($optional);
         $this->assertFalse($optional->hasAttribute('aria-describedby'));
@@ -92,6 +96,7 @@ final class BasicFieldAccessibilityFormDefinition implements ProvidesFormDefinit
             CheckboxField::make('consent')->hint('Confirm')->required(),
             DurationField::make('duration')->hint('Enter duration')->required(),
             NaturalLanguageDateField::make('reminder')->hint('Describe the date')->required(),
+            ColorPicker::make('color')->hint('Choose a color')->required(),
             SelectField::make('optional')->options(['a' => 'A']),
         ])->saveUsing(fn (array $data) => null)->build();
     }

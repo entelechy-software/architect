@@ -113,6 +113,7 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['required switch must be on', 'custom validation rules']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['Password-strength inputs associate hints', 'five strength labels']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['Duration and natural-language date', 'Rating exposes a named radio group']);
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['Color picker text inputs now have a matching field label', 'unsaved example color']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-supersearch', 'section' => 'overview'])->assertOk()->assertSee(['Laravel translations', 'Livewire requests']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-toolbar', 'section' => 'overview'])->assertOk()->assertSee(['keyboard reachable', 'Laravel translations']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-stats', 'section' => 'overview'])->assertOk()->assertSee(['Laravel translations', 'picker locale']);

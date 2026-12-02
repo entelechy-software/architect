@@ -777,7 +777,7 @@ function architectColorPicker({ wireField, format = 'hex', withAlpha = false }) 
         value: '',
 
         init() {
-            this.value = this.$wire.get(wireField) ?? (format === 'hex' ? '#0ea5e9' : '');
+            this.value = this.$wire.get(wireField) ?? '';
             this.$watch('value', (v) => this.$wire.set(wireField, v));
         },
 
