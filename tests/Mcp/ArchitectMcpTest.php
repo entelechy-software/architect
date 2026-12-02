@@ -117,6 +117,7 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-supersearch', 'section' => 'overview'])->assertOk()->assertSee(['Laravel translations', 'Livewire requests']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-toolbar', 'section' => 'overview'])->assertOk()->assertSee(['keyboard reachable', 'Laravel translations']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-stats', 'section' => 'overview'])->assertOk()->assertSee(['Laravel translations', 'picker locale']);
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-stats', 'section' => 'overview'])->assertOk()->assertSee('selected local calendar dates');
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'loading-labels'])->assertOk()->assertSee(['aria-label', 'architect::architect.loading']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-navigation', 'section' => 'breadcrumb-keyboard'])->assertOk()->assertSee(['Escape', 'Open :title menu']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'pagination-labels'])->assertOk()->assertSee(['Rows per page:', 'Pagination']);

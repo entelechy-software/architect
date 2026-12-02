@@ -14,7 +14,7 @@
                 defaultDate: ['{{ $dateFrom }}', '{{ $dateTo }}'],
                 onChange: (selectedDates) => {
                     if (selectedDates.length === 2) {
-                        const fmt = d => d.toISOString().slice(0, 10);
+                        const fmt = d => flatpickr.formatDate(d, 'Y-m-d');
                         $wire.set('dateFrom', fmt(selectedDates[0]));
                         $wire.set('dateTo',   fmt(selectedDates[1]));
                     }
