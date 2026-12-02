@@ -156,7 +156,7 @@ final class Themes
 
         request()->attributes->set(self::EMITTED_KEY, [...$emitted, $name]);
         $selector = '[data-arch-theme="'.$name.'"]';
-        $css = $theme->css($selector, '[data-theme="dark"] '.$selector.',.dark '.$selector);
+        $css = $theme->css($selector, '[data-theme="dark"] '.$selector.',.dark '.$selector.','.$selector.'[data-theme="dark"],'.$selector.'.dark');
 
         return new HtmlString('<style data-arch-theme-scope="'.e($name).'">'.$css.'</style>');
     }

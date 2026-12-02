@@ -119,16 +119,13 @@
   if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
 })();
 &lt;/script&gt;</code></pre>
-<p>Architect swaps all <code>--arch-*</code> tokens automatically under <code>[data-theme="dark"]</code>:</p>
+<p>Architect changes its dark surface and focus tokens under <code>[data-theme="dark"]</code>:</p>
 <pre><code>[data-theme="dark"] {
-  --arch-surface-bg:     #0d1117;
-  --arch-surface-card:   #161b22;
-  --arch-surface-border: #30363d;
-  --arch-text-default:   #c9d1d9;
-  --arch-text-strong:    #f0f6fc;
-  /* … all other tokens … */
+  --arch-color-surface: #0f172a;
+  --arch-color-surface-alt: #1e293b;
+  --arch-color-text: #f1f5f9;
 }</code></pre>
-<p>To add a theme toggle, dispatch the <code>arch-theme-change</code> event with detail <code>{ theme: 'dark' | 'light' }</code>. Architect's JS listener handles the DOM attribute update and persists the preference to <code>localStorage</code>.</p>
+<p>Hosts implement their own appearance toggle and persistence. Named scopes use their dark values when the scope or an ancestor has <code>data-theme="dark"</code> or class <code>dark</code>. A nested light appearance inside a dark ancestor is not currently isolated.</p>
 </section>
 
 <section id="customisation">
@@ -147,10 +144,13 @@
 
 <h3>Override via config</h3>
 <pre><code>// config/architect.php
-'theme' => [
-    'default' => 'light',        // 'light' | 'dark' | 'system'
-    'allow_toggle' => true,      // show theme toggle in UI
-],</code></pre>
+'themes' => [
+    'forest' => [
+        'light' => ['--arch-color-primary' => '#15803d'],
+        'dark' => ['--arch-color-primary' => '#4ade80'],
+    ],
+],
+'default_theme' => 'forest',</code></pre>
 </section>
 
 <section id="animations">

@@ -255,7 +255,7 @@ class ThemesTest extends TestCase
         $this->themes(['reports' => ['light' => ['--arch-color-primary' => '#0f766e'], 'dark' => ['--arch-color-primary' => '#5eead4']]]);
         $html = Blade::render('<x-architect::theme name="reports" class="mine" id="r"><x-architect::button>Go</x-architect::button></x-architect::theme>');
 
-        $this->assertStringContainsString('<style data-arch-theme-scope="reports">[data-arch-theme="reports"]{--arch-color-primary:#0f766e;}[data-theme="dark"] [data-arch-theme="reports"],.dark [data-arch-theme="reports"]{--arch-color-primary:#5eead4;}</style>', $html);
+        $this->assertStringContainsString('<style data-arch-theme-scope="reports">[data-arch-theme="reports"]{--arch-color-primary:#0f766e;}[data-theme="dark"] [data-arch-theme="reports"],.dark [data-arch-theme="reports"],[data-arch-theme="reports"][data-theme="dark"],[data-arch-theme="reports"].dark{--arch-color-primary:#5eead4;}</style>', $html);
         $this->assertMatchesRegularExpression('/<div data-arch-theme="reports"[^>]*class="mine"[^>]*id="r"[^>]*>/', $html);
         $this->assertStringContainsString('Go', $html);
     }

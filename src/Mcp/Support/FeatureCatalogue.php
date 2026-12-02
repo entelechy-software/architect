@@ -294,6 +294,7 @@ final class FeatureCatalogue
                     'Standalone <x-architect::modal> and <x-architect::slide-over> have dialog names, opt-in focus entry and return via manage-focus, and opt-in Escape handling via escape-dismissable. Focus containment and background isolation remain incomplete.',
                     'Slide-over position start/end follows inherited text direction; left/right remain physical edges. Republish package CSS after upgrading.',
                     'Metric count-up finishes immediately on reduced motion, including a preference change while animating; the package-wide motion audit is incomplete.',
+                    'Scoped themes use dark values when the scope or an ancestor has data-theme="dark" or class dark; nested light inside a dark ancestor is not isolated.',
                 ],
             ],
         ];
