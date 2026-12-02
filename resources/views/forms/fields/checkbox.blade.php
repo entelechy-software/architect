@@ -6,6 +6,7 @@
         <input type="checkbox"
                id="field-{{ $field->getName() }}"
                class="arch-checkbox__input"
+               @include('architect::forms.partials.field-accessibility', ['field' => $field])
                wire:model="formData.{{ $field->getName() }}">
         <span class="arch-checkbox__label">{{ $field->getLabel() }}</span>
     </label>
@@ -14,10 +15,10 @@
     @include('architect::forms.partials.consent-note', ['field' => $field])
 
     @if ($field->getHint() !== null)
-        <div class="arch-field__hint">{{ $field->getHint() }}</div>
+        <div id="field-{{ $field->getName() }}-hint" class="arch-field__hint">{{ $field->getHint() }}</div>
     @endif
 
     @error('formData.' . $field->getName())
-        <div class="arch-field__error">{{ $message }}</div>
+        <div id="field-{{ $field->getName() }}-error" class="arch-field__error">{{ $message }}</div>
     @enderror
 </div>

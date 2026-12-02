@@ -11,7 +11,7 @@
                wire:model="formData.{{ $field->getName() }}"
                @input.capture="enforce($event.target)"
                @change.capture="enforce($event.target, true)"
-               aria-describedby="field-{{ $field->getName() }}-bounds"
+               @include('architect::forms.partials.field-accessibility', ['field' => $field, 'extraDescriptionIds' => ['field-'.$field->getName().'-bounds']])
                @if ($field->getPlaceholder() !== null) placeholder="{{ $field->getPlaceholder() }}" @endif
                @if ($field->getMin() !== null) min="{{ $field->getMin() }}" @endif
                @if ($field->getMax() !== null) max="{{ $field->getMax() }}" @endif>

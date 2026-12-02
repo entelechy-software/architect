@@ -18,6 +18,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Forms:** select, checkbox, date, datetime, timezone, integer and decimal controls associate hints and validation errors and expose required and invalid state; numeric feedback remains associated. Update published field views.
 - **Forms:** text, autocomplete and textarea controls associate hints and validation errors with their inputs and expose invalid state. Update published field-wrapper and text/textarea view overrides.
 - **Forms:** masked and autocomplete text inputs now receive validation attribute updates during Livewire morphs; autocomplete suggestions remain excluded from morphing. Update published text field view overrides.
 - **Motion:** standalone slide-over and table form-panel transitions and backdrops use zero duration and delay under reduced motion. Republish CSS.

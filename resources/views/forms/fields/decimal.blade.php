@@ -11,7 +11,7 @@
                wire:model="formData.{{ $field->getName() }}"
                @input.capture="enforce($event.target)"
                @change.capture="enforce($event.target, true)"
-               aria-describedby="field-{{ $field->getName() }}-precision"
+               @include('architect::forms.partials.field-accessibility', ['field' => $field, 'extraDescriptionIds' => ['field-'.$field->getName().'-precision']])
                @if ($field->getPlaceholder() !== null) placeholder="{{ $field->getPlaceholder() }}" @endif>
         <span id="field-{{ $field->getName() }}-precision" class="arch-field__hint" role="status" x-text="message"></span>
     </div>
