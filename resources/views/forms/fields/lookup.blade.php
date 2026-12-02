@@ -26,7 +26,7 @@
                 :aria-expanded="open"
                 aria-haspopup="listbox">
             <span class="arch-combobox__value" x-show="hasValue" x-text="selectedLabel"></span>
-            <span class="arch-combobox__placeholder" x-show="!hasValue">{{ $field->getPlaceholder() ?? '— Select —' }}</span>
+            <span class="arch-combobox__placeholder" x-show="!hasValue">{{ $field->getPlaceholder() ?? __('— Select —') }}</span>
             <span class="arch-combobox__chevron"></span>
             <span class="arch-combobox__clear" x-show="hasValue" @click.stop="clear()">&times;</span>
         </button>

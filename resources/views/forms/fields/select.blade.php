@@ -9,7 +9,7 @@
             class="arch-select"
             @include('architect::forms.partials.field-accessibility', ['field' => $field])
             wire:model.live="formData.{{ $field->getName() }}">
-        <option value="">{{ $field->getPlaceholder() ?? '— Select —' }}</option>
+        <option value="">{{ $field->getPlaceholder() ?? __('— Select —') }}</option>
         @foreach ($field->getOptions($get) as $value => $optionLabel)
             <option value="{{ $value }}">{{ $optionLabel }}</option>
         @endforeach
