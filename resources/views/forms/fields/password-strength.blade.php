@@ -6,6 +6,7 @@
             confirmationField: @js($field->isConfirmationRequired() ? 'formData.'.$field->getName().'_confirmation' : null),
             minLength: {{ $field->getMinLength() }},
             labels: @js(['show' => __('Show'), 'hide' => __('Hide')]),
+            strengthLabels: @js([__('Very weak'), __('Weak'), __('Fair'), __('Strong'), __('Very strong')]),
             requirements: @js(! $field->isStrengthShown() ? [] : collect($field->getRequirementKeys())->map(fn ($key) => [
                 'key' => $key,
                 'label' => match ($key) {

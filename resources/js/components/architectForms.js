@@ -1844,7 +1844,7 @@ function architectPasswordChecks(value, minLength, requirements) {
  * @param {string} options.wireField
  * @param {number} options.minLength
  */
-function architectPasswordStrength({ wireField, minLength = 12, confirmationField = null, labels = { show: 'Show', hide: 'Hide' }, requirements = [] }) {
+function architectPasswordStrength({ wireField, minLength = 12, confirmationField = null, labels = { show: 'Show', hide: 'Hide' }, strengthLabels = ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'], requirements = [] }) {
     return {
         score: 0,
         label: '',
@@ -1885,8 +1885,7 @@ function architectPasswordStrength({ wireField, minLength = 12, confirmationFiel
 
             this.checks = architectPasswordChecks(v, minLength, requirements);
             this.score = Math.min(score, 4);
-            const labels = ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'];
-            this.label = v === '' ? '' : labels[this.score];
+            this.label = v === '' ? '' : strengthLabels[this.score];
 
             const colors = ['#dc2626', '#d97706', '#eab308', '#16a34a', '#0ea5e9'];
             const meter = this.$refs.meter;

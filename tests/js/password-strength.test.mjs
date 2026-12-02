@@ -76,3 +76,18 @@ test('with the strength display switched off, typing still works without a meter
     assert.doesNotThrow(() => c.onInput('anything'));
     assert.deepEqual(synced.at(-1), ['formData.password', 'anything']);
 });
+
+test('strength messages use the supplied localized labels and preserve default labels', () => {
+    const localized = component({ minLength: 8, strengthLabels: ['Lowest', 'Low', 'Middle', 'High', 'Highest'] });
+    localized.c.evaluate('a');
+    assert.equal(localized.c.label, 'Lowest');
+    localized.c.evaluate('Abcdefg1!');
+    assert.equal(localized.c.label, 'Highest');
+    assert.equal(localized.c.$refs.meter.dataset.label, 'Highest');
+    localized.c.evaluate('');
+    assert.equal(localized.c.label, '');
+
+    const defaultLabels = component();
+    defaultLabels.c.evaluate('a');
+    assert.equal(defaultLabels.c.label, 'Very weak');
+});

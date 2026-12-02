@@ -90,6 +90,27 @@ class PasswordRevealTest extends TestCase
             ->assertSee('x-ref="meter" wire:ignore', false);
     }
 
+    public function test_strength_labels_are_translated_and_serialized_safely(): void
+    {
+        app('translator')->setLoaded([
+            '*' => ['*' => ['test' => [
+                'Very weak' => "It's weak",
+                'Weak' => 'Below average',
+                'Fair' => 'Moderate',
+                'Strong' => 'Good',
+                'Very strong' => 'Excellent',
+            ]]],
+        ]);
+        app()->setLocale('test');
+
+        $html = $this->html(PasswordStrengthField::make('p'));
+        $this->assertStringContainsString('It\\\\u0027s weak', $html);
+        $this->assertStringContainsString('Below average', $html);
+        $this->assertStringContainsString('Moderate', $html);
+        $this->assertStringContainsString('Good', $html);
+        $this->assertStringContainsString('Excellent', $html);
+    }
+
     private function assertPasswordFeedback(string $html, bool $invalid): void
     {
         $document = new DOMDocument;
