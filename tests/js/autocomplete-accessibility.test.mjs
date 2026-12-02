@@ -40,7 +40,9 @@ test('autocomplete marks the active option and wraps in both directions', () => 
         assert.equal(container.children[1].attributes['aria-selected'], 'true');
         component.move(1);
         assert.equal(component.activeIndex, 0);
-        component.chooseActive();
+        let prevented = false;
+        component.onEnter({ preventDefault() { prevented = true; } });
+        assert.equal(prevented, true);
         assert.deepEqual(calls, [['formData.lookup', 'Alpha']]);
         assert.equal(component.$refs.input.value, 'Alpha');
         assert.equal(container.children.length, 0);
@@ -51,10 +53,38 @@ test('autocomplete marks the active option and wraps in both directions', () => 
         assert.equal(component.$refs.input.value, 'Beta');
         assert.deepEqual(calls.at(-1), ['formData.lookup', 'Beta']);
         component.filter('alpha');
-        let prevented = false;
-        container.children[0].handlers.pointerdown({ preventDefault() { prevented = true; } });
-        assert.equal(prevented, true);
+        let pointerPrevented = false;
+        container.children[0].handlers.pointerdown({ preventDefault() { pointerPrevented = true; } });
+        assert.equal(pointerPrevented, true);
         assert.equal(component.$refs.input.value, 'Alpha');
+    } finally {
+        globalThis.document = original;
+    }
+});
+
+test('enter or blur flushes pending free text before the form submits', () => {
+    const original = globalThis.document;
+    globalThis.document = {
+        createElement: () => ({
+            dataset: {}, setAttribute() {}, addEventListener() {},
+        }),
+    };
+    try {
+        const { component, calls } = setup();
+        component.$refs.input.value = 'custom';
+        component.onInput('custom');
+        let prevented = false;
+        component.onEnter({ preventDefault() { prevented = true; } });
+        assert.equal(prevented, false);
+        assert.deepEqual(calls, [['formData.lookup', 'custom', false]]);
+        assert.equal(component._debounce, null);
+
+        component.$refs.input.value = 'other';
+        component.onInput('other');
+        component.onBlur();
+        assert.deepEqual(calls.at(-1), ['formData.lookup', 'other', false]);
+        assert.equal(component._debounce, null);
+        assert.equal(component.suggestions.length, 0);
     } finally {
         globalThis.document = original;
     }

@@ -14,9 +14,9 @@
            x-on:input="onInput($event.target.value)"
            x-on:keydown.down.prevent="move(1)"
            x-on:keydown.up.prevent="move(-1)"
-           x-on:keydown.enter="if (activeIndex >= 0) { $event.preventDefault(); chooseActive(); }"
+           x-on:keydown.enter="onEnter($event)"
            x-on:keydown.escape="close()"
-           x-on:blur="close()"
+           x-on:blur="onBlur()"
            @include('architect::forms.partials.field-accessibility', ['field' => $field])
            @if ($field->getPlaceholder() !== null) placeholder="{{ $field->getPlaceholder() }}" @endif>
     <div id="field-{{ $field->getName() }}-suggestions" class="arch-autocomplete__suggestions" role="listbox"

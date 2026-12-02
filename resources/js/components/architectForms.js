@@ -813,7 +813,10 @@ function architectAutocomplete({ wireField, options = {} }) {
             this.activeIndex = -1;
             this.filter(value);
             clearTimeout(this._debounce);
-            this._debounce = setTimeout(() => this.$wire.set(wireField, value), 300);
+            this._debounce = setTimeout(() => {
+                this._debounce = null;
+                this.$wire.set(wireField, value);
+            }, 300);
         },
 
         filter(term) {
@@ -841,10 +844,32 @@ function architectAutocomplete({ wireField, options = {} }) {
             }
         },
 
+        flush() {
+            if (this._debounce === null) return;
+            clearTimeout(this._debounce);
+            this._debounce = null;
+            this.$wire.set(wireField, this.$refs.input.value, false);
+        },
+
+        onEnter(event) {
+            if (this.activeIndex >= 0) {
+                event.preventDefault();
+                this.chooseActive();
+            } else {
+                this.flush();
+            }
+        },
+
+        onBlur() {
+            this.flush();
+            this.close();
+        },
+
         choose(suggestion) {
             this.$refs.input.value = suggestion.label;
             this.close();
             clearTimeout(this._debounce);
+            this._debounce = null;
             this.$wire.set(wireField, suggestion.label);
         },
 

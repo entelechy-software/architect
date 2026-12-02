@@ -22,7 +22,9 @@ class TextAccessibilityTest extends TestCase
         $form = Livewire::test(FormEngine::class, ['definitionClass' => TextAccessibilityFormDefinition::class]);
         $this->checkControls($form->html(), false);
         $form->assertDontSee('class="arch-autocomplete" wire:ignore', false)
-            ->assertSee('aria-label="Suggestions for Lookup" x-ref="suggestions" wire:ignore', false);
+            ->assertSee('aria-label="Suggestions for Lookup" x-ref="suggestions" wire:ignore', false)
+            ->assertSee('x-on:keydown.enter="onEnter($event)"', false)
+            ->assertSee('x-on:blur="onBlur()"', false);
         $form->call('submit')->assertHasErrors(['formData.title', 'formData.lookup', 'formData.masked', 'formData.bio']);
         $this->checkControls($form->html(), true);
         $form->set('formData.title', 'A')->set('formData.lookup', 'Alpha')->set('formData.masked', '12-34-56')->set('formData.bio', 'B')->call('submit')->assertHasNoErrors();
