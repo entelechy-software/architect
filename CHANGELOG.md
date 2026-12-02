@@ -19,6 +19,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Changed
 
 - **Forms:** text, autocomplete and textarea controls associate hints and validation errors with their inputs and expose invalid state. Update published field-wrapper and text/textarea view overrides.
+- **Forms:** masked and autocomplete text inputs now receive validation attribute updates during Livewire morphs; autocomplete suggestions remain excluded from morphing. Update published text field view overrides.
 - **Motion:** standalone slide-over and table form-panel transitions and backdrops use zero duration and delay under reduced motion. Republish CSS.
 - **Slide-over:** correct the panel markup so its body and footer remain inside native modal dialogs as well as non-modal panels. Update published slide-over view overrides.
 - **Pagination:** the page-size selector has an accessible name and the navigation landmark is translatable. Update published pagination view overrides.

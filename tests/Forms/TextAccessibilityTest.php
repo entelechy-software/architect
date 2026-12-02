@@ -21,9 +21,11 @@ class TextAccessibilityTest extends TestCase
     {
         $form = Livewire::test(FormEngine::class, ['definitionClass' => TextAccessibilityFormDefinition::class]);
         $this->checkControls($form->html(), false);
-        $form->call('submit')->assertHasErrors(['formData.title', 'formData.lookup', 'formData.bio']);
+        $form->assertDontSee('class="arch-autocomplete" wire:ignore', false)
+            ->assertSee('class="arch-autocomplete__suggestions" x-ref="suggestions" wire:ignore', false);
+        $form->call('submit')->assertHasErrors(['formData.title', 'formData.lookup', 'formData.masked', 'formData.bio']);
         $this->checkControls($form->html(), true);
-        $form->set('formData.title', 'A')->set('formData.lookup', 'Alpha')->set('formData.bio', 'B')->call('submit')->assertHasNoErrors();
+        $form->set('formData.title', 'A')->set('formData.lookup', 'Alpha')->set('formData.masked', '12-34-56')->set('formData.bio', 'B')->call('submit')->assertHasNoErrors();
         $this->checkControls($form->html(), false);
     }
 
@@ -39,7 +41,7 @@ class TextAccessibilityTest extends TestCase
         }
         $xpath = new DOMXPath($document);
 
-        foreach (['title', 'lookup', 'bio'] as $name) {
+        foreach (['title', 'lookup', 'masked', 'bio'] as $name) {
             $input = $xpath->query("//*[@id='field-{$name}']")->item(0);
             $this->assertNotNull($input);
             $expected = "field-{$name}-hint".($invalid ? " field-{$name}-error" : '');
@@ -60,6 +62,7 @@ final class TextAccessibilityFormDefinition implements ProvidesFormDefinition
         return FormBuilder::make('accessible-text')->structure([
             TextField::make('title')->hint('Provide a title')->required(),
             TextField::make('lookup')->hint('Choose a suggestion')->autocomplete(['Alpha', 'Beta'])->required(),
+            TextField::make('masked')->hint('Enter six digits')->mask('sort_code')->required(),
             TextareaField::make('bio')->hint('Provide a description')->required(),
         ])->saveUsing(fn (array $data) => null)->build();
     }

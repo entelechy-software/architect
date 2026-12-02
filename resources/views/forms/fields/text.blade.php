@@ -2,7 +2,6 @@
 <x-architect::field-wrapper :field="$field">
     @if ($field->hasAutocomplete())
         <div class="arch-autocomplete"
-             wire:ignore
              x-data="architectAutocomplete({ wireField: @js('formData.'.$field->getName()), options: @js($field->getAutocompleteOptions($get)) })">
             <input type="text"
                    id="field-{{ $field->getName() }}"
@@ -18,7 +17,7 @@
                    @include('architect::forms.partials.field-accessibility', ['field' => $field])
                    @php if ($field->isRequired()) echo ' aria-required="true"'; @endphp
                    @if ($field->getPlaceholder() !== null) placeholder="{{ $field->getPlaceholder() }}" @endif>
-            <div class="arch-autocomplete__suggestions" x-ref="suggestions"></div>
+            <div class="arch-autocomplete__suggestions" x-ref="suggestions" wire:ignore></div>
         </div>
     @else
     <input type="{{ $field->getClientValidationAttributes()['type'] ?? 'text' }}"
@@ -26,7 +25,6 @@
            class="arch-input"
            @include('architect::forms.partials.field-accessibility', ['field' => $field])
            @if ($field->getMask() !== null)
-               wire:ignore
                x-data="architectInputMask({ wireField: @js('formData.'.$field->getName()), mask: @js($field->getMask()) })"
                x-on:input="onInput($event)"
            @else
