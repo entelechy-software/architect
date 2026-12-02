@@ -10,6 +10,9 @@ use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Forms\Fields\CheckboxList;
 use Entelechy\Architect\Forms\Fields\Radio;
+use Entelechy\Architect\Forms\Fields\SegmentedControlField;
+use Entelechy\Architect\Forms\Fields\ToggleButtons;
+use Entelechy\Architect\Forms\Fields\YesNoUnknownField;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\Livewire\FormEngine;
 use Entelechy\Architect\Tests\TestCase;
@@ -21,9 +24,10 @@ class ChoiceGroupAccessibilityTest extends TestCase
     {
         $form = Livewire::test(FormEngine::class, ['definitionClass' => ChoiceGroupAccessibilityDefinition::class]);
         $this->checkControls($form->html(), false);
-        $form->call('submit')->assertHasErrors(['formData.plan', 'formData.topics']);
+        $form->call('submit')->assertHasErrors(['formData.plan', 'formData.topics', 'formData.size', 'formData.status', 'formData.view', 'formData.views']);
         $this->checkControls($form->html(), true);
-        $form->set('formData.plan', 'a')->set('formData.topics', ['a'])->call('submit')->assertHasNoErrors();
+        $form->set('formData.plan', 'a')->set('formData.topics', ['a'])->set('formData.size', 'a')
+            ->set('formData.status', 'yes')->set('formData.view', 'a')->set('formData.views', ['a'])->call('submit')->assertHasNoErrors();
         $this->checkControls($form->html(), false);
     }
 
@@ -49,14 +53,14 @@ class ChoiceGroupAccessibilityTest extends TestCase
             libxml_use_internal_errors($previous);
         }
         $xpath = new DOMXPath($document);
-        foreach (['plan' => 'radiogroup', 'topics' => 'group'] as $name => $role) {
+        foreach (['plan' => 'radiogroup', 'topics' => 'group', 'size' => 'radiogroup', 'status' => 'radiogroup', 'view' => 'group', 'views' => 'group'] as $name => $role) {
             $group = $xpath->query("//*[@role='{$role}' and @aria-labelledby='field-{$name}-label']")->item(0);
             $this->assertNotNull($group);
             $this->assertNotNull($document->getElementById("field-{$name}-label"));
             $expected = "field-{$name}-hint".($invalid ? " field-{$name}-error" : '');
             $this->assertSame($expected, $group->attributes?->getNamedItem('aria-describedby')?->nodeValue);
             $this->assertSame($invalid ? 'true' : null, $group->attributes?->getNamedItem('aria-invalid')?->nodeValue);
-            $this->assertSame($name === 'plan' ? 'true' : null, $group->attributes?->getNamedItem('aria-required')?->nodeValue);
+            $this->assertSame($role === 'radiogroup' ? 'true' : null, $group->attributes?->getNamedItem('aria-required')?->nodeValue);
             foreach (explode(' ', $expected) as $id) {
                 $this->assertNotNull($document->getElementById($id));
             }
@@ -73,6 +77,10 @@ final class ChoiceGroupAccessibilityDefinition implements ProvidesFormDefinition
         return FormBuilder::make('accessible-choice-groups')->structure([
             Radio::make('plan')->label('Plan')->options(['a' => 'A', 'b' => 'B'])->hint('Select one')->required(),
             CheckboxList::make('topics')->label('Topics')->options(['a' => 'A', 'b' => 'B'])->hint('Select at least one')->searchable()->required(),
+            SegmentedControlField::make('size')->label('Size')->options(['a' => 'A', 'b' => 'B'])->hint('Choose a size')->required(),
+            YesNoUnknownField::make('status')->label('Status')->hint('Choose a status')->required(),
+            ToggleButtons::make('view')->label('View')->options(['a' => 'A', 'b' => 'B'])->hint('Choose a view')->required(),
+            ToggleButtons::make('views')->label('Views')->options(['a' => 'A', 'b' => 'B'])->hint('Choose views')->multiple()->required(),
         ])->saveUsing(fn (array $data) => null)->build();
     }
 }

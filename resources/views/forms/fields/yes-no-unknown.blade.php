@@ -1,6 +1,7 @@
 @php /** @var \Entelechy\Architect\Forms\Fields\YesNoUnknownField $field */ @endphp
-<x-architect::field-wrapper :field="$field">
-    <div class="arch-yes-no-unknown" role="radiogroup" aria-label="{{ $field->getLabel() }}">
+<x-architect::field-wrapper :field="$field" :group="true">
+    <div class="arch-yes-no-unknown" role="radiogroup" aria-labelledby="field-{{ $field->getName() }}-label"
+         @include('architect::forms.partials.field-accessibility', ['field' => $field])>
         <label>
             <input type="radio" name="formData.{{ $field->getName() }}" value="yes" wire:model="formData.{{ $field->getName() }}">
             <span>{{ $field->getYesLabel() }}</span>

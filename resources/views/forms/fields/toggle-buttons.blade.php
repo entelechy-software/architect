@@ -4,8 +4,9 @@
  * @var \Closure(string): mixed $get
  */
 @endphp
-<x-architect::field-wrapper :field="$field">
-    <div class="arch-toggle-buttons" role="group" aria-label="{{ $field->getLabel() }}" x-data="{
+<x-architect::field-wrapper :field="$field" :group="true">
+    <div class="arch-toggle-buttons" role="group" aria-labelledby="field-{{ $field->getName() }}-label"
+         @include('architect::forms.partials.field-accessibility', ['field' => $field, 'includeRequired' => false]) x-data="{
             multi: {{ $field->isMultiple() ? 'true' : 'false' }},
             value: $wire.entangle(@js('formData.'.$field->getName())),
             isActive(v) { return this.multi ? (this.value ?? []).includes(v) : this.value === v; },
