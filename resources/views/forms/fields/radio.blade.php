@@ -4,8 +4,10 @@
  * @var \Closure(string): mixed $get
  */
 @endphp
-<x-architect::field-wrapper :field="$field">
-    <div class="arch-radio-group" data-inline="{{ $field->isInline() ? 'true' : 'false' }}">
+<x-architect::field-wrapper :field="$field" :group="true">
+    <div class="arch-radio-group" data-inline="{{ $field->isInline() ? 'true' : 'false' }}"
+         role="radiogroup" aria-labelledby="field-{{ $field->getName() }}-label"
+         @include('architect::forms.partials.field-accessibility', ['field' => $field])>
         @foreach ($field->getOptions($get) as $value => $optionLabel)
             <label class="arch-radio">
                 <input type="radio"

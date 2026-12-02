@@ -18,6 +18,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Forms:** radio and checkbox lists expose named groups with hints and validation state; searchable checkbox lists have a translated accessible search name. Update published field-wrapper, radio and checkbox-list views together.
 - **Forms:** multi-select, cascading select and both date-range endpoints associate hints and validation errors and expose required and invalid state. Update published field views.
 - **Localization:** Supersearch interface strings, default prompt and search error messages use Laravel translations; custom prompts remain unchanged. Update published Supersearch view overrides.
 - **Localization:** select and lookup default prompts use Laravel's `— Select —` translation key; custom placeholders and the English default remain unchanged. Update published select and lookup views.

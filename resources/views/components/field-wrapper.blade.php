@@ -1,5 +1,6 @@
 @props([
     'field',
+    'group' => false,
 ])
 
 @php
@@ -13,7 +14,11 @@
      data-required="{{ $field->isRequired() ? 'true' : 'false' }}"
      @if ($errors->has($errorKey)) data-invalid="true" @endif>
     @if ($popover)<div class="arch-field__label-row">@endif
+    @if ($group)
+    <span class="arch-field__label" id="field-{{ $field->getName() }}-label">
+    @else
     <label class="arch-field__label" for="field-{{ $field->getName() }}">
+    @endif
         {{ $field->getLabel() }}
         @if ($field->isRequired())<span class="arch-field__required">*</span>@endif
         @if ($field->getTooltip() !== null)
@@ -22,7 +27,7 @@
                 title="{{ $field->getTooltip() }}"
             ></i>
         @endif
-    </label>
+    @if ($group)</span>@else</label>@endif
     @if ($popover){{ $popover }}</div>@endif
 
     <div class="arch-field__control">

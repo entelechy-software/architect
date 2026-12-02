@@ -105,6 +105,7 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['aria-describedby', 'other form controls']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['— Select —', 'Host-provided placeholders']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['both endpoints', 'cascading select']);
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['named groups', 'Search :label']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-supersearch', 'section' => 'overview'])->assertOk()->assertSee(['Laravel translations', 'Livewire requests']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'loading-labels'])->assertOk()->assertSee(['aria-label', 'architect::architect.loading']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-navigation', 'section' => 'breadcrumb-keyboard'])->assertOk()->assertSee(['Escape', 'Open :title menu']);

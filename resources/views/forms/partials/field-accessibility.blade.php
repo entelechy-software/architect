@@ -4,5 +4,5 @@
     if ($errors->has('formData.'.$field->getName())) $descriptionIds[] = 'field-'.$field->getName().'-error';
     if ($descriptionIds !== []) echo ' aria-describedby="'.e(implode(' ', $descriptionIds)).'"';
     if ($errors->has('formData.'.$field->getName())) echo ' aria-invalid="true"';
-    if ($field->isRequired()) echo ' aria-required="true"';
+    if (($includeRequired ?? true) && $field->isRequired()) echo ' aria-required="true"';
 @endphp

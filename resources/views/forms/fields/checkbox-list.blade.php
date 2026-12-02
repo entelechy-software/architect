@@ -4,14 +4,17 @@
  * @var \Closure(string): mixed $get
  */
 @endphp
-<x-architect::field-wrapper :field="$field">
+<x-architect::field-wrapper :field="$field" :group="true">
     <div class="arch-checkbox-list"
          data-columns="{{ $field->getColumns() }}"
+         role="group" aria-labelledby="field-{{ $field->getName() }}-label"
+         @include('architect::forms.partials.field-accessibility', ['field' => $field, 'includeRequired' => false])
          @if ($field->isSearchable()) x-data="{ query: '' }" @endif>
         @if ($field->isSearchable())
             <input type="text"
                    class="arch-input arch-checkbox-list__search"
                    x-model="query"
+                   aria-label="{{ __('Search :label', ['label' => $field->getLabel()]) }}"
                    placeholder="{{ __('Search…') }}">
         @endif
 
