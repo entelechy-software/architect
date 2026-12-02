@@ -18,7 +18,8 @@ class ToggleButtonsTest extends TestCase
             $field = ToggleButtons::make('view')->label('View')->options(['list' => 'List', "it's-grid" => 'Grid'])->multiple($multiple);
 
             $this->view($field->getViewName(), ['field' => $field, 'get' => fn (string $key): mixed => null])
-                ->assertSee('role="group" aria-label="View"', false)
+                ->assertSee('role="group" aria-labelledby="field-view-label"', false)
+                ->assertSee('id="field-view-label"', false)
                 ->assertSee(':aria-pressed=', false)
                 ->assertSee($multiple ? 'multi: true' : 'multi: false', false)
                 ->assertSee('List')
