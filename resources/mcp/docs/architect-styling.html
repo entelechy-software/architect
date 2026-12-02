@@ -130,6 +130,8 @@
 
 <section id="customisation">
 <h2>Customising Components</h2>
+<h3>Spacing density</h3>
+<p>Set <code>data-arch-density="compact"</code> on any wrapper to reduce the five shared <code>--arch-gap-*</code> spacing tokens. Nest <code>data-arch-density="standard"</code> to restore package-default spacing. Both work with named themes and update when the attribute changes; explicit theme or host CSS can override the same tokens. This spacing-only preset does not shrink fixed component padding or interactive targets. Republish CSS after upgrading.</p>
 
 <h3>Override via CSS variables (preferred)</h3>
 <pre><code>/* In your app.css, after @import 'vendor/architect/architect.css': */

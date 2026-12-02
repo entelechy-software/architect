@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- **Themes:** opt into compact shared spacing tokens with `data-arch-density="compact"`; a nested `data-arch-density="standard"` restores package-default gaps. Fixed component padding and interactive target sizes are unchanged. Republish CSS.
 - **Boards:** opt into visual left/right keyboard movement in right-to-left layouts with `directionAwareKeyboard()` on interactive boards and `KanbanBoardField`. The legacy column-order behavior remains the default. Republish JavaScript and update published board view overrides.
 - **Dialogs:** opt into native modal focus containment and background isolation with `:modal="true"` on standalone modals and slide-overs. Escape remains independently opt-in; native slide-overs open without the legacy transition. Requires native `showModal()` support. Republish CSS and JavaScript and update published view overrides.
 - **Slide-over:** opt into direction-aware `position="start"` or `position="end"`; the existing physical `left` and `right` options and default remain unchanged. Republish the package CSS.
