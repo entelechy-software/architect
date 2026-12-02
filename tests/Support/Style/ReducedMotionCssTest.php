@@ -14,5 +14,6 @@ class ReducedMotionCssTest extends TestCase
         $this->assertIsString($css);
         $this->assertMatchesRegularExpression('/@media \(prefers-reduced-motion: reduce\) \{\s*\.arch-skeleton,\s*\.arch-loader\[data-variant="spinner"\],\s*\.arch-btn--anim-spin i,\s*\.arch-btn--anim-spin svg,\s*\.arch-btn--anim-pulse,\s*\.arch-btn--loading::after \{ animation: none; \}/', $css);
         $this->assertMatchesRegularExpression('/@media \(prefers-reduced-motion: reduce\) \{\s*\.arch-row--deleting,.*?\.arch-switch-input::after \{ transition: none; \}/s', $css);
+        $this->assertMatchesRegularExpression('/@media \(prefers-reduced-motion: reduce\) \{\s*\.arch-slide-over,\s*\.arch-panel,\s*\.arch-panel__window,\s*\.arch-panel-backdrop \{\s*transition-duration: 0s !important;\s*transition-delay: 0s !important;/s', $css);
     }
 }
