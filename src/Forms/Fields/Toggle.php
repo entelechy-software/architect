@@ -9,9 +9,9 @@ namespace Entelechy\Architect\Forms\Fields;
  */
 class Toggle extends Field
 {
-    private string $onLabel = 'On';
+    private ?string $onLabel = null;
 
-    private string $offLabel = 'Off';
+    private ?string $offLabel = null;
 
     public function onLabel(string $label): static
     {
@@ -31,12 +31,12 @@ class Toggle extends Field
 
     public function getOnLabel(): string
     {
-        return $this->onLabel;
+        return $this->onLabel ?? __('On');
     }
 
     public function getOffLabel(): string
     {
-        return $this->offLabel;
+        return $this->offLabel ?? __('Off');
     }
 
     public function getViewName(): string
@@ -46,6 +46,12 @@ class Toggle extends Field
 
     public function getRules(): array
     {
-        return ['nullable', 'boolean'];
+        $rules = parent::getRules();
+        if ($this->isRequired()) {
+            $rules[0] = 'accepted';
+        }
+        $rules[] = 'boolean';
+
+        return $rules;
     }
 }

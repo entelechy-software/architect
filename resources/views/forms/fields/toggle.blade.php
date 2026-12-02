@@ -6,6 +6,7 @@
                     id="field-{{ $field->getName() }}"
                     class="arch-toggle__switch"
                     role="switch"
+                    @include('architect::forms.partials.field-accessibility', ['field' => $field])
                     :aria-checked="on ? 'true' : 'false'"
                     :data-on="on"
                     @click="on = !on">
