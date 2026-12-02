@@ -29,8 +29,26 @@ BLADE, [
 
         $this->assertStringContainsString('arch-breadcrumb-item__toggle', $html);
         $this->assertStringContainsString('aria-haspopup="menu"', $html);
+        $this->assertStringContainsString('aria-label="Open Admin menu"', $html);
+        $this->assertSame(2, substr_count($html, 'role="menuitem" tabindex="-1"'));
         $this->assertStringContainsString('Dashboard', $html);
         $this->assertStringContainsString('Users', $html);
         $this->assertStringContainsString('aria-current="page"', $html);
+    }
+
+    public function test_breadcrumb_and_menu_labels_support_host_translation_and_override(): void
+    {
+        app('translator')->setLoaded(['*' => ['*' => ['test' => [
+            'Breadcrumb' => 'Translated trail',
+            'Open :title menu' => 'Menu for :title',
+        ]]]]);
+        app()->setLocale('test');
+
+        $html = Blade::render('<x-architect::breadcrumbs :items="$items" aria-label="Orders trail" />', [
+            'items' => [['title' => 'Orders', 'menu' => [['title' => 'All', 'url' => '/orders']]]],
+        ]);
+        $this->assertStringContainsString('aria-label="Orders trail"', $html);
+        $this->assertStringContainsString('aria-label="Menu for Orders"', $html);
+        $this->assertStringNotContainsString('aria-label="Translated trail"', $html);
     }
 }

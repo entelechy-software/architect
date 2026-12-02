@@ -17,6 +17,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Breadcrumbs:** dropdown buttons have translated accessible names and support menu keyboard navigation, Escape and focus return. The trail name can be translated or overridden with `aria-label`. Update published breadcrumb view overrides.
 - **Loading indicators:** standalone loader labels use Laravel's `Loading` translation, and loader and skeleton components accept a contextual `aria-label` without duplicate attributes. Existing English defaults remain unchanged; update published view overrides.
 - **Motion:** skeletons, spinner loaders and animated button indicators stop under reduced motion even when animation tokens are overridden in a theme scope. Several fixed-duration form and pending-state transitions also stop while retaining their state indication. Republish CSS.
 - **Form boards:** keyboard instructions and move announcements use Laravel translations, including the same move template as interactive boards. Republish JavaScript and update published field view overrides.

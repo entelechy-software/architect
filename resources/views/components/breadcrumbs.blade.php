@@ -2,7 +2,7 @@
     'items' => [],
 ])
 
-<nav class="arch-breadcrumbs" aria-label="Breadcrumb" {{ $attributes }}>
+<nav {{ $attributes->merge(['class' => 'arch-breadcrumbs', 'aria-label' => __('Breadcrumb')]) }}>
     @if ($slot->isNotEmpty())
         {{ $slot }}
     @else
@@ -13,7 +13,29 @@
             @endphp
 
             @if ($hasMenu)
-                <span class="arch-breadcrumb-item arch-breadcrumb-item--dropdown" x-data="{ open: false }" @click.outside="open = false">
+                <span class="arch-breadcrumb-item arch-breadcrumb-item--dropdown"
+                      x-data="{
+                          open: false,
+                          focusItem(index) {
+                              const items = Array.from(this.$refs.menu.querySelectorAll('[role=menuitem]'));
+                              if (items.length) items[(index + items.length) % items.length].focus();
+                          },
+                          showMenu(index) {
+                              this.open = true;
+                              this.$nextTick(() => { if (this.open) this.focusItem(index) });
+                          },
+                          moveFocus(offset) {
+                              const items = Array.from(this.$refs.menu.querySelectorAll('[role=menuitem]'));
+                              this.focusItem(items.indexOf(document.activeElement) + offset);
+                          },
+                          closeMenu() {
+                              this.open = false;
+                              this.$refs.toggle.focus();
+                          }
+                      }"
+                      @click.outside="open = false"
+                      @focusout="if (! $el.contains($event.relatedTarget)) open = false"
+                      @keydown.escape="if (open) { $event.preventDefault(); $event.stopPropagation(); closeMenu() }">
                     @if (! $isCurrent)
                         <a href="{{ $item['url'] }}">{{ $item['title'] }}</a>
                     @else
@@ -22,21 +44,30 @@
 
                     <button type="button"
                             class="arch-breadcrumb-item__toggle"
+                            x-ref="toggle"
+                            aria-label="{{ __('Open :title menu', ['title' => $item['title']]) }}"
                             aria-haspopup="menu"
                             :aria-expanded="open"
-                            @click.prevent="open = !open">
+                            @click.prevent="open ? closeMenu() : showMenu(0)"
+                            @keydown.down.prevent="showMenu(0)"
+                            @keydown.up.prevent="showMenu(-1)">
                         <i class="fas fa-chevron-down" aria-hidden="true"></i>
                     </button>
 
                     <ul class="arch-breadcrumb-item__menu"
+                        x-ref="menu"
                         x-show="open"
                         x-cloak
+                        @keydown.down.prevent.stop="moveFocus(1)"
+                        @keydown.up.prevent.stop="moveFocus(-1)"
+                        @keydown.home.prevent.stop="focusItem(0)"
+                        @keydown.end.prevent.stop="focusItem(-1)"
                         x-transition:enter="transition ease-out duration-100"
                         x-transition:leave="transition ease-in duration-75"
                         role="menu">
                         @foreach ($item['menu'] as $menuItem)
                             <li role="none">
-                                <a role="menuitem" href="{{ $menuItem['url'] ?? '#' }}">
+                                <a role="menuitem" tabindex="-1" href="{{ $menuItem['url'] ?? '#' }}">
                                     {{ $menuItem['title'] }}
                                 </a>
                             </li>
