@@ -18,6 +18,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Forms:** currency, percentage, numeric stepper and slider controls associate hints and validation errors; sliders have labels and stepper buttons have translated contextual names. Update published field views.
 - **Stats:** dashboard control labels and empty table text use Laravel translations, and the date-range input has an associated label. Date formatting and picker locale are unchanged. Update published dashboard, date-filter and table/crosstab views.
 - **Toolbar:** search inputs use a separate accessible label, visible clear buttons are keyboard reachable, and toolbar search status and default labels use Laravel translations. A stable Livewire root prevents nested toolbars during updates. Update published toolbar engine and search views.
 - **Forms:** radio and checkbox lists expose named groups with hints and validation state; searchable checkbox lists have a translated accessible search name. Update published field-wrapper, radio and checkbox-list views together.
