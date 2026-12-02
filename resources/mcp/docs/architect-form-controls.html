@@ -365,7 +365,7 @@ QueryBuilderField::make('filters')
 <tr><td><code>DisplayField</code></td><td><code>formatUsing()</code>, <code>computedFrom()</code></td><td>Read-only display value; never posts data (<code>getRules()</code> is always empty). Add <code>computedFrom()</code> for a live calculated value.</td></tr>
 <tr><td><code>Custom</code></td><td><code>view()</code>, <code>viewData()</code></td><td>Escape hatch: renders an arbitrary Blade view or Livewire component as a field.</td></tr>
 <tr><td><code>SortableListField</code></td><td><code>options()</code></td><td>Drag-to-reorder list.</td></tr>
-<tr><td><code>KanbanBoardField</code></td><td><code>columns()</code></td><td>Drag-between-columns board input.</td></tr>
+<tr><td><code>KanbanBoardField</code></td><td><code>columns()</code>, <code>directionAwareKeyboard()</code></td><td>Drag-between-columns board input. Opt in to visual Alt+Left/Right movement in right-to-left layouts; the default retains column-order movement. Republish JavaScript and update published field view overrides.</td></tr>
 <tr><td><code>RankingField</code></td><td><code>options()</code></td><td>Drag-to-rank input.</td></tr>
 <tr><td><code>BlockEditor</code></td><td>&mdash;</td><td>Full page/layout builder (extends <code>Builder</code>). <span class="maturity-badge maturity-experimental" data-maturity-key="block-editor">Experimental</span></td></tr>
 <tr><td><code>DiffMergeField</code></td><td><code>current()</code>, <code>incoming()</code></td><td>Presents two versions for per-field merge selection.</td></tr>

@@ -99,6 +99,7 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'standalone-modal'])->assertOk()->assertSee(['focus containment', 'background isolation', 'slide-over', 'position="start"', 'inherited text direction']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-styling', 'section' => 'animations'])->assertOk()->assertSee(['reduced motion', 'audit is not complete', 'drag-reorder']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-styling', 'section' => 'dark-mode'])->assertOk()->assertSee(['Named scopes', 'nested light']);
+        ArchitectServer::tool(ArchitectFeaturesTool::class, ['area' => 'interactive'])->assertOk()->assertSee('directionAwareKeyboard');
         ArchitectServer::tool(ArchitectFeaturesTool::class, ['area' => 'styling'])->assertOk()->assertSee('focus entry');
         ArchitectServer::tool(ArchitectComponentsTool::class, ['filter' => 'architect-engine'])->assertOk()->assertSee('definitionClass');
         ArchitectServer::resource(ArchitectOverviewResource::class)->assertOk()->assertSee('tenancy');

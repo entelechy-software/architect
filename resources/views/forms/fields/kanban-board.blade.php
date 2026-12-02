@@ -6,6 +6,7 @@
             wireField: @js('formData.'.$field->getName()),
             columns: @js($field->getColumns()),
             items: @js($field->getItems()),
+            directionAwareKeyboard: @js($field->hasDirectionAwareKeyboard()),
          })">
         @foreach ($field->getColumns() as $column)
             <div class="arch-kanban-board__column" data-column="{{ $column }}" role="group" aria-label="{{ $column }}">

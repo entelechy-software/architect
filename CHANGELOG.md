@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- **Boards:** opt into visual left/right keyboard movement in right-to-left layouts with `directionAwareKeyboard()` on interactive boards and `KanbanBoardField`. The legacy column-order behavior remains the default. Republish JavaScript and update published board view overrides.
 - **Dialogs:** opt into native modal focus containment and background isolation with `:modal="true"` on standalone modals and slide-overs. Escape remains independently opt-in; native slide-overs open without the legacy transition. Requires native `showModal()` support. Republish CSS and JavaScript and update published view overrides.
 - **Slide-over:** opt into direction-aware `position="start"` or `position="end"`; the existing physical `left` and `right` options and default remain unchanged. Republish the package CSS.
 - **Composition:** standalone Blade layout primitives for separators, aligned rows, responsive grids, spaced groups and page regions. They compose with existing Architect content and inherit the active theme and text direction; republish the package assets after upgrading.

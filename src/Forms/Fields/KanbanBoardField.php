@@ -17,6 +17,22 @@ class KanbanBoardField extends Field
     /** @var array<string, string> */
     private array $items = [];
 
+    private bool $directionAwareKeyboard = false;
+
+    /** Make horizontal keyboard moves follow the board's visual direction. */
+    public function directionAwareKeyboard(bool $enabled = true): static
+    {
+        $clone = clone $this;
+        $clone->directionAwareKeyboard = $enabled;
+
+        return $clone;
+    }
+
+    public function hasDirectionAwareKeyboard(): bool
+    {
+        return $this->directionAwareKeyboard;
+    }
+
     /** @param  array<int, string>  $columns */
     public function columns(array $columns): static
     {

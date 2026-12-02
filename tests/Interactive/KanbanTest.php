@@ -7,6 +7,7 @@ namespace Entelechy\Architect\Tests\Interactive;
 use Entelechy\Architect\Architect;
 use Entelechy\Architect\Interactive\Kanban\KanbanBuilder;
 use Entelechy\Architect\Interactive\Livewire\KanbanBoard;
+use Entelechy\Architect\Interactive\Support\ClosurePayload;
 use Entelechy\Architect\Tests\Fixtures\Interactive\InteractiveItem;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
@@ -87,6 +88,21 @@ class KanbanTest extends InteractiveTestCase
         $this->assertCount(4, $configured->getColumns());
         $this->assertNull($base->getOrderColumn());
         $this->assertFalse($base->isDisabled());
+    }
+
+    public function test_direction_aware_keyboard_is_opt_in_and_survives_the_payload(): void
+    {
+        $base = $this->board();
+        $enabled = $base->directionAwareKeyboard();
+
+        $this->assertFalse($base->hasDirectionAwareKeyboard());
+        $this->assertTrue(KanbanBuilder::fromPayload($enabled->toPayload())->hasDirectionAwareKeyboard());
+        $this->assertFalse($enabled->directionAwareKeyboard(false)->hasDirectionAwareKeyboard());
+        $legacy = ClosurePayload::decode($base->toPayload());
+        unset($legacy['directionAwareKeyboard']);
+        $this->assertFalse(KanbanBuilder::fromPayload(ClosurePayload::encode($legacy))->hasDirectionAwareKeyboard());
+        $this->assertStringContainsString('directionAwareKeyboard: true', (string) $enabled);
+        $this->assertStringContainsString('directionAwareKeyboard: false', (string) $base);
     }
 
     public function test_cards_are_grouped_into_the_declared_columns_in_order(): void

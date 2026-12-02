@@ -65,6 +65,8 @@ final class KanbanBuilder implements Htmlable
 
     private string $ariaLabel = 'Board';
 
+    private bool $directionAwareKeyboard = false;
+
     /** @var class-string<Model> */
     private readonly string $model;
 
@@ -195,6 +197,15 @@ final class KanbanBuilder implements Htmlable
         return $clone;
     }
 
+    /** Make horizontal keyboard moves follow the board's visual direction. */
+    public function directionAwareKeyboard(bool $enabled = true): self
+    {
+        $clone = clone $this;
+        $clone->directionAwareKeyboard = $enabled;
+
+        return $clone;
+    }
+
     /**
      * The board's columns with their cards: value, label and records, in column order.
      *
@@ -278,6 +289,11 @@ final class KanbanBuilder implements Htmlable
         return $this->ariaLabel;
     }
 
+    public function hasDirectionAwareKeyboard(): bool
+    {
+        return $this->directionAwareKeyboard;
+    }
+
     /** @return array<string, string> */
     public function getColumns(): array
     {
@@ -355,6 +371,7 @@ final class KanbanBuilder implements Htmlable
             'authorization' => $this->authorization,
             'name' => $this->name,
             'ariaLabel' => $this->ariaLabel,
+            'directionAwareKeyboard' => $this->directionAwareKeyboard,
             'liveRefresh' => $this->liveRefresh?->toArray(),
         ]);
     }
@@ -371,6 +388,7 @@ final class KanbanBuilder implements Htmlable
             ->authorize($data['authorization'])
             ->name($data['name'])
             ->ariaLabel($data['ariaLabel'])
+            ->directionAwareKeyboard($data['directionAwareKeyboard'] ?? false)
             ->liveRefresh($data['liveRefresh']['seconds'] ?? null, $data['liveRefresh']['pauseWhenHidden'] ?? true, $data['liveRefresh']['indicator'] ?? true);
 
         if ($data['groupBy'] !== null) {

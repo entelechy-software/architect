@@ -6,13 +6,14 @@
  * @param {number}        column  Current column index.
  * @param {number}        row     Current row index.
  * @param {Array<number>} sizes
+ * @param {boolean}       rtl     Whether columns run right to left.
  * @returns {{column: number, row: number}|null}
  */
-export function architectKanbanMove(key, column, row, sizes) {
+export function architectKanbanMove(key, column, row, sizes, rtl = false) {
     switch (key) {
         case 'ArrowLeft':
         case 'ArrowRight': {
-            const target = column + (key === 'ArrowLeft' ? -1 : 1);
+            const target = column + (key === 'ArrowLeft' ? -1 : 1) * (rtl ? -1 : 1);
             if (target < 0 || target >= sizes.length) return null;
 
             return { column: target, row: Math.min(row, sizes[target]) };

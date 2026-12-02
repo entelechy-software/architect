@@ -28,3 +28,11 @@ test('other keys are ignored', () => {
     assert.equal(move('Enter', 0, 0, sizes), null);
     assert.equal(move('Tab', 0, 0, sizes), null);
 });
+
+test('RTL horizontal keys follow visual columns, while vertical moves stay unchanged', () => {
+    assert.deepEqual(move('ArrowLeft', 0, 1, sizes, true), { column: 1, row: 0 });
+    assert.deepEqual(move('ArrowRight', 2, 1, sizes, true), { column: 1, row: 0 });
+    assert.equal(move('ArrowRight', 0, 0, sizes, true), null);
+    assert.equal(move('ArrowLeft', 2, 0, sizes, true), null);
+    assert.deepEqual(move('ArrowDown', 2, 2, sizes, true), { column: 2, row: 3 });
+});

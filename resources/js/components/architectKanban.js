@@ -40,7 +40,7 @@ export function architectKanbanRestore(board, snapshot) {
  * Keyboard: Alt+Left/Right moves a focused card to the neighbouring column, Alt+Up/Down within its column (when
  * `reorder` is on). A run of key presses is sent once, when it stops, and each move is announced in `x-ref="status"`.
  */
-export function architectKanban({ group, disabled = false, reorder = false, onMove = async () => true, onFailed = () => {}, messages = {}, keyDelay = 450 } = {}) {
+export function architectKanban({ group, disabled = false, reorder = false, directionAwareKeyboard = false, onMove = async () => true, onFailed = () => {}, messages = {}, keyDelay = 450 } = {}) {
     return {
         sortables: [],
         before: null,
@@ -91,7 +91,8 @@ export function architectKanban({ group, disabled = false, reorder = false, onMo
             const from = containers.indexOf(card.parentElement);
             const row = cardsIn(card.parentElement).indexOf(card);
             const sizes = containers.map((c) => cardsIn(c).length - (c === card.parentElement ? 1 : 0));
-            const move = architectKanbanMove(event.key, from, row, sizes);
+            const rtl = directionAwareKeyboard && getComputedStyle(this.board).direction === 'rtl';
+            const move = architectKanbanMove(event.key, from, row, sizes, rtl);
             if (move === null) return;
 
             event.preventDefault();

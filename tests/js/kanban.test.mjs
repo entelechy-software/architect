@@ -173,3 +173,44 @@ test('the announcement fills in the template', () => {
 
     assert.equal(status.textContent, 'Acme moved to Won, position 1 of 3');
 });
+
+test('direction-aware keyboard moves follow changing board direction and preserve focus', () => {
+    const previous = globalThis.getComputedStyle;
+    let direction = 'rtl';
+    globalThis.getComputedStyle = () => ({ direction });
+    try {
+        const { c, board, status } = mount({ directionAwareKeyboard: true, messages: { moved: ':item :column' } });
+        const card = board.columns[0].cards[0];
+        card.closest = () => card;
+        card.focus = () => { card.focused = true; };
+        let prevented = 0;
+        const press = (key) => c.onKey({ altKey: true, key, target: card, preventDefault: () => prevented++ });
+        press('ArrowLeft');
+        assert.deepEqual(ids(board).qualified, ['1', '3']);
+        assert.equal(status.textContent, 'Card 1 qualified');
+        assert.equal(card.focused, true);
+        direction = 'ltr';
+        press('ArrowRight');
+        assert.deepEqual(ids(board).won, ['1']);
+        assert.equal(prevented, 2);
+        c.destroy();
+    } finally {
+        globalThis.getComputedStyle = previous;
+    }
+});
+
+test('default keyboard behavior continues to follow column order in RTL', () => {
+    const previous = globalThis.getComputedStyle;
+    globalThis.getComputedStyle = () => ({ direction: 'rtl' });
+    try {
+        const { c, board } = mount({});
+        const card = board.columns[0].cards[0];
+        card.closest = () => card;
+        card.focus = () => {};
+        c.onKey({ altKey: true, key: 'ArrowRight', target: card, preventDefault() {} });
+        assert.deepEqual(ids(board).qualified, ['1', '3']);
+        c.destroy();
+    } finally {
+        globalThis.getComputedStyle = previous;
+    }
+});

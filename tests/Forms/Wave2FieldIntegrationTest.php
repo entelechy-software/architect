@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Tests\Forms;
 
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
+use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Forms\Fields\DualListboxField;
 use Entelechy\Architect\Forms\Fields\EntityPickerField;
 use Entelechy\Architect\Forms\Fields\GradientEditorField;
@@ -16,7 +17,6 @@ use Entelechy\Architect\Forms\Fields\TemplateEditorField;
 use Entelechy\Architect\Forms\Fields\TreeSelectField;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\Livewire\FormEngine;
-use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
 use Livewire\Livewire;
@@ -51,6 +51,18 @@ class Wave2FieldIntegrationTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertSame($board, KanbanBoardFormDefinition::$savedData['board']);
+    }
+
+    public function test_board_field_direction_aware_keyboard_is_opt_in_and_rendered(): void
+    {
+        $base = KanbanBoardField::make('board');
+        $enabled = $base->directionAwareKeyboard();
+
+        $this->assertFalse($base->hasDirectionAwareKeyboard());
+        $this->assertTrue($enabled->hasDirectionAwareKeyboard());
+        $this->assertFalse($enabled->directionAwareKeyboard(false)->hasDirectionAwareKeyboard());
+        Livewire::test(FormEngine::class, ['definitionClass' => KanbanBoardFormDefinition::class])
+            ->assertSee('directionAwareKeyboard: true', false);
     }
 
     public function test_image_comparison_slider_field_validates_within_zero_and_one_hundred(): void
@@ -153,7 +165,6 @@ class Wave2FieldIntegrationTest extends TestCase
 
         $this->assertSame($html, MentionEditorFormDefinition::$savedData['note']);
     }
-
 }
 
 final class KanbanBoardFormDefinition implements ProvidesFormDefinition
@@ -166,6 +177,7 @@ final class KanbanBoardFormDefinition implements ProvidesFormDefinition
         return FormBuilder::make('wave2-kanban-board')
             ->structure([
                 KanbanBoardField::make('board')
+                    ->directionAwareKeyboard()
                     ->columns(['todo', 'done'])
                     ->items(['task-1' => 'Task One', 'task-2' => 'Task Two']),
             ])

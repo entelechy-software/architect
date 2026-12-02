@@ -17,6 +17,7 @@
         group: @js('arch-kanban-'.$this->getId()),
         disabled: @js(! $editable),
         reorder: @js($kanban->getOrderColumn() !== null),
+        directionAwareKeyboard: @js($kanban->hasDirectionAwareKeyboard()),
         onMove: (id, column, index) => $wire.move(id, column, index),
         onFailed: () => $wire.$refresh(),
         messages: @js([

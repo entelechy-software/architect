@@ -220,6 +220,7 @@ final class FeatureCatalogue
                 'notes' => [
                     'Each takes the Eloquent model class as its argument (Architect::kanban(Task::class)).',
                     'Render with ->render() / {!! $builder !!} in Blade; the builder serialises itself into the Livewire component\'s payload.',
+                    'KanbanBuilder::directionAwareKeyboard() opts into visual horizontal Alt+arrow moves in RTL; KanbanBoardField offers the same option. Defaults preserve column-order movement. Republish JavaScript and update published board views.',
                 ],
             ],
             'access' => [

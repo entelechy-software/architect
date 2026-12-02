@@ -2296,7 +2296,7 @@ function architectInputMask({ wireField, mask = null }) {
  * @param {Array<string>}        options.columns
  * @param {Object<string,string>} options.items  itemKey => card label.
  */
-function architectKanbanBoard({ wireField, columns = [], items = {} }) {
+function architectKanbanBoard({ wireField, columns = [], items = {}, directionAwareKeyboard = false }) {
     return {
         board: {},
         sortables: [],
@@ -2353,7 +2353,8 @@ function architectKanbanBoard({ wireField, columns = [], items = {} }) {
             const from = columnsEl.indexOf(card.parentElement);
             const rows = Array.from(card.parentElement.children);
             const row = rows.indexOf(card);
-            const move = architectKanbanMove(event.key, from, row, columnsEl.map((c) => c.children.length - (c === card.parentElement ? 1 : 0)));
+            const rtl = directionAwareKeyboard && getComputedStyle(this.boardEl).direction === 'rtl';
+            const move = architectKanbanMove(event.key, from, row, columnsEl.map((c) => c.children.length - (c === card.parentElement ? 1 : 0)), rtl);
             if (move === null) return;
 
             event.preventDefault();
