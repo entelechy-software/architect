@@ -8,7 +8,7 @@
         <div>
             <div class="px-4 pt-3 pb-1">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 select-none">
-                    Recent searches
+                    {{ __('Recent searches') }}
                 </p>
             </div>
             <template x-for="(term, idx) in recent" :key="idx">
@@ -24,7 +24,7 @@
                         type="button"
                         @click.stop="removeRecent(term); recent = getRecent()"
                         class="text-gray-300 dark:text-gray-600 hover:text-gray-500 dark:hover:text-gray-400 text-xs"
-                        title="Remove"
+                        title="{{ __('Remove') }}"
                     >
                         <i class="fas fa-xmark"></i>
                     </button>
@@ -36,7 +36,7 @@
     <template x-if="recent.length === 0">
         <div class="flex flex-col items-center justify-center py-10 px-4 text-center">
             <i class="fas fa-magnifying-glass text-gray-300 dark:text-gray-600 text-2xl mb-2"></i>
-            <p class="text-sm text-gray-400 dark:text-gray-500">Start typing to search…</p>
+            <p class="text-sm text-gray-400 dark:text-gray-500">{{ __('Start typing to search…') }}</p>
         </div>
     </template>
 </div>

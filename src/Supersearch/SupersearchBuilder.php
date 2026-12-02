@@ -35,7 +35,7 @@ final class SupersearchBuilder
 {
     private string $key = 'global';
 
-    private string $placeholder = 'Search or jump to…';
+    private ?string $placeholder = null;
 
     private string $shortcut = 'cmd+k';
 
@@ -123,7 +123,7 @@ final class SupersearchBuilder
     {
         return new ArchitectSupersearchDefinition(
             key: $this->key,
-            placeholder: $this->placeholder,
+            placeholder: $this->placeholder ?? __('Search or jump to…'),
             shortcut: $this->shortcut,
             searchSets: $this->searchSets,
             permission: $this->permission,

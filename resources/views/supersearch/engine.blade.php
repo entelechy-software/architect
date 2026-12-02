@@ -13,9 +13,9 @@
 <div
     data-arch-root
     x-data="architectSupersearch({
-        key:          '{{ $definition->key }}',
-        shortcut:     '{{ $definition->shortcut }}',
-        placeholder:  '{{ $definition->placeholder }}',
+        key:          @js($definition->key),
+        shortcut:     @js($definition->shortcut),
+        placeholder:  @js($definition->placeholder),
     })"
     x-init="init()"
     @architect:supersearch:open.window="openOverlay()"
@@ -28,7 +28,7 @@
             class="fixed inset-0 z-[9000] overflow-y-auto"
             role="dialog"
             aria-modal="true"
-            aria-label="Search"
+            aria-label="{{ __('Search') }}"
             x-transition:enter="transition ease-out duration-150"
             x-transition:enter-start="opacity-0"
             x-transition:enter-end="opacity-100"
@@ -68,7 +68,7 @@
                         type="button"
                         @click="closeOverlay()"
                         class="shrink-0 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 text-xs px-1"
-                        title="Close (Esc)"
+                        title="{{ __('Close (Esc)') }}"
                     >
                         <kbd class="inline-flex items-center rounded border border-gray-300 dark:border-gray-600 px-1 py-0.5 font-mono text-[10px]">Esc</kbd>
                     </button>
@@ -118,15 +118,15 @@
                 <div class="flex items-center gap-x-3 border-t border-gray-100 dark:border-gray-800 px-4 py-2 text-xs text-gray-400 dark:text-gray-500">
                     <span class="flex items-center gap-1">
                         <kbd class="inline-flex items-center rounded border border-gray-200 dark:border-gray-700 px-1 font-mono text-[10px]">↑↓</kbd>
-                        Navigate
+                        {{ __('Navigate') }}
                     </span>
                     <span class="flex items-center gap-1">
                         <kbd class="inline-flex items-center rounded border border-gray-200 dark:border-gray-700 px-1 font-mono text-[10px]">↵</kbd>
-                        Select
+                        {{ __('Select') }}
                     </span>
                     <span class="flex items-center gap-1">
                         <kbd class="inline-flex items-center rounded border border-gray-200 dark:border-gray-700 px-1 font-mono text-[10px]">Esc</kbd>
-                        Close
+                        {{ __('Close') }}
                     </span>
                 </div>
 
@@ -141,7 +141,7 @@
             x-transition
         >
             <i class="fas fa-check text-green-400 dark:text-green-600"></i>
-            Copied to clipboard
+            {{ __('Copied to clipboard') }}
         </div>
     </template>
 </div>
