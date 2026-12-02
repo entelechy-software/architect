@@ -24,7 +24,7 @@
     @endif
     <div class="arch-card-body p-0">
         @if (empty($rows))
-            <p class="text-sm text-gray-400 dark:text-gray-500 px-4 py-3">No data for selected period.</p>
+            <p class="text-sm text-gray-400 dark:text-gray-500 px-4 py-3">{{ __('No data for selected period.') }}</p>
         @elseif ($scrollable)
             {{-- Sticky header + scrolling body --}}
             <div class="overflow-x-auto">

@@ -5,7 +5,7 @@
         $dateFrom  string — Y-m-d
         $dateTo    string — Y-m-d
 --}}
-<div
+<label
     x-data="{
         init() {
             flatpickr(this.$refs.dateInput, {
@@ -24,12 +24,12 @@
     }"
     class="flex items-center gap-2"
 >
-    <label class="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">Date range:</label>
+    <span class="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ __('Date range:') }}</span>
     <input
         x-ref="dateInput"
         type="text"
-        placeholder="Select date range…"
+        placeholder="{{ __('Select date range…') }}"
         class="arch-input arch-input-sm w-56"
         readonly
     />
-</div>
+</label>
