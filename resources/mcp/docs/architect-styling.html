@@ -155,6 +155,7 @@
 
 <section id="animations">
 <h2>Animations</h2>
+<p>Skeletons, spinner loaders and animated button indicators stop under reduced motion even when an enclosing theme overrides animation tokens; their loading indicators remain visible. Republish CSS after upgrading.</p>
 <p>Architect includes several opt-out UI animations. Metric-card count-up, loading-button spinners, row enter, save flash and shake effects, and drag-reorder animations in sortable lists, interactive boards and the form board field respect <code>prefers-reduced-motion</code>. Drag-reorder animation updates when the preference changes; republish JavaScript. The package-wide motion audit is not complete; do not assume every effect respects the preference.</p>
 
 <h3>Always-on animations</h3>

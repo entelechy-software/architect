@@ -1150,6 +1150,11 @@ dialog.arch-slide-over:not([open]) { display: none; }
     animation: spin 0.65s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
+    .arch-skeleton,
+    .arch-loader[data-variant="spinner"],
+    .arch-btn--anim-spin i,
+    .arch-btn--anim-spin svg,
+    .arch-btn--anim-pulse,
     .arch-btn--loading::after { animation: none; }
 }
 
@@ -1953,6 +1958,18 @@ body.modal-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
     .arch-typed-text__cursor { display: none; }
     .arch-typed-text[data-armed]:not([data-ready]) .arch-typed-text__text { visibility: visible; animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .arch-row--deleting,
+    .arch-row--archiving,
+    .arch-file-upload .arch-progress__fill,
+    .arch-dash-section,
+    .arch-dash-section .arch-section-controls,
+    .arch-card-drag-handle,
+    .arch-check-input,
+    .arch-switch-input,
+    .arch-switch-input::after { transition: none; }
 }
 
 /* Approvals: the queue of changes waiting for a decision. */

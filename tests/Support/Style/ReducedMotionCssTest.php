@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Entelechy\Architect\Tests\Support\Style;
+
+use Entelechy\Architect\Tests\TestCase;
+
+class ReducedMotionCssTest extends TestCase
+{
+    public function test_loading_indicators_and_fixed_state_transitions_have_explicit_reduced_motion_rules(): void
+    {
+        $css = file_get_contents(__DIR__.'/../../../resources/css/architect.css');
+        $this->assertIsString($css);
+        $this->assertMatchesRegularExpression('/@media \(prefers-reduced-motion: reduce\) \{\s*\.arch-skeleton,\s*\.arch-loader\[data-variant="spinner"\],\s*\.arch-btn--anim-spin i,\s*\.arch-btn--anim-spin svg,\s*\.arch-btn--anim-pulse,\s*\.arch-btn--loading::after \{ animation: none; \}/', $css);
+        $this->assertMatchesRegularExpression('/@media \(prefers-reduced-motion: reduce\) \{\s*\.arch-row--deleting,.*?\.arch-switch-input::after \{ transition: none; \}/s', $css);
+    }
+}

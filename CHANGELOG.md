@@ -17,6 +17,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Motion:** skeletons, spinner loaders and animated button indicators stop under reduced motion even when animation tokens are overridden in a theme scope. Several fixed-duration form and pending-state transitions also stop while retaining their state indication. Republish CSS.
 - **Form boards:** keyboard instructions and move announcements use Laravel translations, including the same move template as interactive boards. Republish JavaScript and update published field view overrides.
 - **Motion:** sortable lists, interactive boards and the form board field disable drag-reorder animation when reduced motion is requested and respond to preference changes. Republish JavaScript.
 - **Popover:** Escape prevents the browser's default action as well as propagation, so an open popover does not also dismiss its native parent dialog.
