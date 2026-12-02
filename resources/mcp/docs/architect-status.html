@@ -65,21 +65,14 @@
 </section>
 
 <section id="non-stable-controls">
-<h2>Forms controls: the 25 non-Stable entries</h2>
-<p>The remaining 77 registered Forms controls are <code>Maturity::Stable</code>. Full descriptions, extra methods, and usage examples for every control (including these 25) live on the <a href="architect-form-controls.html">Form Controls</a> reference page — this table is the maturity-focused summary, not a replacement for it.</p>
+<h2>Forms controls: non-Stable entries</h2>
+<p>Full descriptions and usage examples live on the <a href="architect-form-controls.html">Form Controls</a> reference page. Consult the runtime control registry for current maturity metadata.</p>
 <table>
 <thead><tr><th>Key</th><th>Maturity</th><th>Caveat</th></tr></thead>
 <tbody>
-<tr><td><code>date-range</code></td><td><span class="maturity-badge maturity-beta" data-maturity-key="date-range">Beta</span></td><td>Plain text inputs; no flatpickr enhancement unlike <code>date</code>/<code>datetime</code>.</td></tr>
-<tr><td><code>datetime-range</code></td><td><span class="maturity-badge maturity-beta" data-maturity-key="datetime-range">Beta</span></td><td>Same as above — plain text inputs, no flatpickr enhancement.</td></tr>
-<tr><td><code>timezone</code></td><td><span class="maturity-badge maturity-beta" data-maturity-key="timezone">Beta</span></td><td>Renders a plain <code>&lt;select&gt;</code>, not actually searchable yet.</td></tr>
 <tr><td><code>avatar-upload</code></td><td><span class="maturity-badge maturity-beta" data-maturity-key="avatar-upload">Beta</span></td><td>No server-side image resizing; the stored file is exactly what the browser sent. Exercised in desktop Chrome only.</td></tr>
 <tr><td><code>image-crop</code></td><td><span class="maturity-badge maturity-beta" data-maturity-key="image-crop">Beta</span></td><td>The crop is rendered by the browser into a canvas, so it needs a modern browser; EXIF orientation is handled by the browser.</td></tr>
 <tr><td><code>camera-capture</code></td><td><span class="maturity-badge maturity-beta" data-maturity-key="camera-capture">Beta</span></td><td>Needs a secure (https or localhost) page and camera permission. Exercised with a fake camera in desktop Chrome; not yet tested on real mobile hardware.</td></tr>
-<tr><td><code>search-with-filters</code></td><td><span class="maturity-badge maturity-experimental" data-maturity-key="search-with-filters">Experimental</span></td><td>Newer control; interaction/edge cases still being hardened.</td></tr>
-<tr><td><code>annotation</code></td><td><span class="maturity-badge maturity-experimental" data-maturity-key="annotation">Experimental</span></td><td>Newer control; interaction/edge cases still being hardened.</td></tr>
-<tr><td><code>timeline-editor</code></td><td><span class="maturity-badge maturity-experimental" data-maturity-key="timeline-editor">Experimental</span></td><td>Newer control; interaction/edge cases still being hardened.</td></tr>
-<tr><td><code>block-editor</code></td><td><span class="maturity-badge maturity-experimental" data-maturity-key="block-editor">Experimental</span></td><td>Full page/layout builder; newer and the largest surface area of any control.</td></tr>
 <tr><td><code>signature-pad</code></td><td><span class="maturity-badge maturity-planned" data-maturity-key="signature-pad">Planned</span></td><td>Wave 3 hardware/media field, deferred.</td></tr>
 </tbody>
 </table>

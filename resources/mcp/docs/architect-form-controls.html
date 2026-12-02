@@ -26,7 +26,7 @@
 <main>
 <div class="page-badge">Components</div>
 <h1>Form Controls</h1>
-<p class="lead">The full Architect field library: all 99 registered controls, category examples, shared field API notes, and placeholders for real work examples to add over time.</p>
+<p class="lead">The Architect field library: registered controls, category examples, and shared field API notes.</p>
 
 <div class="callout callout-info">
   <strong>Reference page</strong>
@@ -35,15 +35,12 @@
 
 <section id="roadmap">
 <h2>Roadmap: Beta, Experimental &amp; Planned controls</h2>
-<p>77 of the 102 registered controls are <strong>Stable</strong> and need no special caution. The 25 below are not — each is called out with a maturity badge (also shown inline in the category tables further down this page) and the specific caveat to know before relying on it. See <a href="architect-status.html">Feature Maturity</a> for the site-wide legend and enforcement mechanism (<code>php artisan architect:doctor</code> fails if any badge here drifts from the registry).</p>
+<p>Non-Stable controls are listed below with their caveats. See <a href="architect-status.html">Feature Maturity</a> for the legend, and consult the runtime control registry for current maturity metadata.</p>
 
 <h3 id="roadmap-beta">Beta</h3>
 <table>
 <thead><tr><th>Control</th><th>Maturity</th><th>Caveat</th></tr></thead>
 <tbody>
-<tr><td><code>date-range</code> (<code>DateRangeField</code>)</td><td><span class="maturity-badge maturity-beta" data-maturity-key="date-range">Beta</span></td><td>Plain text inputs; no flatpickr enhancement unlike <code>date</code>/<code>datetime</code>.</td></tr>
-<tr><td><code>datetime-range</code> (<code>DateTimeRangeField</code>)</td><td><span class="maturity-badge maturity-beta" data-maturity-key="datetime-range">Beta</span></td><td>Same as above — plain text inputs, no flatpickr enhancement.</td></tr>
-<tr><td><code>timezone</code> (<code>TimezoneField</code>)</td><td><span class="maturity-badge maturity-beta" data-maturity-key="timezone">Beta</span></td><td>Renders a plain <code>&lt;select&gt;</code>, not actually searchable yet.</td></tr>
 <tr><td><code>avatar-upload</code> (<code>AvatarUploadField</code>)</td><td><span class="maturity-badge maturity-beta" data-maturity-key="avatar-upload">Beta</span></td><td>No server-side image resizing; the stored file is exactly what the browser sent. Exercised in desktop Chrome only.</td></tr>
 <tr><td><code>image-crop</code> (<code>ImageCropField</code>)</td><td><span class="maturity-badge maturity-beta" data-maturity-key="image-crop">Beta</span></td><td>The crop is rendered by the browser into a canvas, so it needs a modern browser; EXIF orientation is handled by the browser.</td></tr>
 <tr><td><code>camera-capture</code> (<code>CameraCaptureField</code>)</td><td><span class="maturity-badge maturity-beta" data-maturity-key="camera-capture">Beta</span></td><td>Needs a secure (https or localhost) page and camera permission. Exercised with a fake camera in desktop Chrome; not yet tested on real mobile hardware.</td></tr>
@@ -51,15 +48,7 @@
 </table>
 
 <h3 id="roadmap-experimental">Experimental</h3>
-<table>
-<thead><tr><th>Control</th><th>Maturity</th><th>Caveat</th></tr></thead>
-<tbody>
-<tr><td><code>search-with-filters</code> (<code>SearchWithFiltersField</code>)</td><td><span class="maturity-badge maturity-experimental" data-maturity-key="search-with-filters">Experimental</span></td><td>Newer control; interaction/edge cases still being hardened.</td></tr>
-<tr><td><code>annotation</code> (<code>AnnotationField</code>)</td><td><span class="maturity-badge maturity-experimental" data-maturity-key="annotation">Experimental</span></td><td>Newer control; interaction/edge cases still being hardened.</td></tr>
-<tr><td><code>timeline-editor</code> (<code>TimelineEditorField</code>)</td><td><span class="maturity-badge maturity-experimental" data-maturity-key="timeline-editor">Experimental</span></td><td>Newer control; interaction/edge cases still being hardened.</td></tr>
-<tr><td><code>block-editor</code> (<code>BlockEditor</code>)</td><td><span class="maturity-badge maturity-experimental" data-maturity-key="block-editor">Experimental</span></td><td>Full page/layout builder; newer and the largest surface area of any control.</td></tr>
-</tbody>
-</table>
+<p>The current registry has no Experimental controls.</p>
 
 <h3 id="roadmap-planned">Planned</h3>
 <table>
@@ -245,10 +234,10 @@ CronScheduleBuilderField::make('schedule');</code></pre>
 <tr><td><code>DateField</code></td><td><code>mustBeAfter()</code></td><td>Date picker.</td></tr>
 <tr><td><code>DateTimeField</code></td><td><code>mustBeAfter()</code></td><td>Date + time picker.</td></tr>
 <tr><td><code>DateTimePicker</code></td><td><code>withTime()</code>, <code>minDate()</code>, <code>maxDate()</code>, <code>format()</code></td><td>Flatpickr-powered calendar picker.</td></tr>
-<tr><td><code>DateRangeField</code></td><td><code>minDate()</code>, <code>maxDate()</code></td><td>Start/end date range input. <span class="maturity-badge maturity-beta" data-maturity-key="date-range">Beta</span></td></tr>
-<tr><td><code>DateTimeRangeField</code></td><td>&mdash;</td><td>Start/end date+time range input. <span class="maturity-badge maturity-beta" data-maturity-key="datetime-range">Beta</span></td></tr>
+<tr><td><code>DateRangeField</code></td><td><code>minDate()</code>, <code>maxDate()</code></td><td>Start/end date range inputs with Flatpickr enhancement and server-side validation.</td></tr>
+<tr><td><code>DateTimeRangeField</code></td><td>&mdash;</td><td>Start/end date-time inputs with Flatpickr enhancement and server-side validation.</td></tr>
 <tr><td><code>DurationField</code></td><td><code>maxMinutes()</code></td><td>Duration input in minutes.</td></tr>
-<tr><td><code>TimezoneField</code></td><td>&mdash;</td><td>Searchable IANA timezone picker. <span class="maturity-badge maturity-beta" data-maturity-key="timezone">Beta</span></td></tr>
+<tr><td><code>TimezoneField</code></td><td>&mdash;</td><td>Searchable IANA timezone picker.</td></tr>
 <tr><td><code>RecurrenceBuilderField</code></td><td><code>frequencies()</code></td><td>Structured recurrence rule builder.</td></tr>
 <tr><td><code>NaturalLanguageDateField</code></td><td>&mdash;</td><td>Free-text date input for natural-language parsing.</td></tr>
 <tr><td><code>CronScheduleBuilderField</code></td><td>&mdash;</td><td>Builds a cron expression from a friendly schedule.</td></tr>
@@ -293,7 +282,7 @@ MaskedInputField::make('sort_code')
 <tr><td><code>MaskedInputField</code></td><td><code>mask()</code></td><td>Text input enforcing a fixed format mask.</td></tr>
 <tr><td><code>PasswordStrengthField</code></td><td><code>minLength()</code>, <code>requireConfirmation()</code></td><td>Password input with live strength feedback.</td></tr>
 <tr><td><code>CardInputField</code></td><td><code>providerScriptUrl()</code>, <code>publishableKey()</code></td><td>Card entry via a payment provider's hosted fields.</td></tr>
-<tr><td><code>SearchWithFiltersField</code></td><td><code>availableFilters()</code></td><td>Search input with structured filter chips. <span class="maturity-badge maturity-experimental" data-maturity-key="search-with-filters">Experimental</span></td></tr>
+<tr><td><code>SearchWithFiltersField</code></td><td><code>availableFilters()</code></td><td>Search input with structured filter chips.</td></tr>
 <tr><td><code>QueryLanguageTextField</code></td><td>&mdash;</td><td>Structured query-language text input.</td></tr>
 <tr><td><code>RegexBuilderTesterField</code></td><td><code>sampleText()</code></td><td>Regex pattern builder/tester.</td></tr>
 </tbody>
@@ -352,10 +341,10 @@ CameraCaptureField::make('photo')->facingMode('environment')->maxWidth(1280)->st
 <tr><td><code>RatingField</code></td><td><code>max()</code></td><td>Star/numeric rating input.</td></tr>
 <tr><td><code>GradientEditorField</code></td><td>&mdash;</td><td>Multi-stop colour gradient editor.</td></tr>
 <tr><td><code>SignaturePadField</code></td><td><code>penColor()</code>, <code>backgroundColor()</code></td><td>Canvas-based signature capture. <span class="maturity-badge maturity-planned" data-maturity-key="signature-pad">Planned</span></td></tr>
-<tr><td><code>AnnotationField</code></td><td><code>imageUrl()</code></td><td>Draws bounding boxes/polygons/labels over an image. <span class="maturity-badge maturity-experimental" data-maturity-key="annotation">Experimental</span></td></tr>
+<tr><td><code>AnnotationField</code></td><td><code>imageUrl()</code></td><td>Draws bounding boxes/polygons/labels over an image.</td></tr>
 <tr><td><code>DialKnobField</code></td><td><code>min()</code>, <code>max()</code></td><td>Rotational dial/knob control.</td></tr>
 <tr><td><code>MatrixInputField</code></td><td><code>rows()</code>, <code>columns()</code></td><td>Survey-style response grid.</td></tr>
-<tr><td><code>TimelineEditorField</code></td><td><code>totalDuration()</code></td><td>Timeline editor for labelled segments. <span class="maturity-badge maturity-experimental" data-maturity-key="timeline-editor">Experimental</span></td></tr>
+<tr><td><code>TimelineEditorField</code></td><td><code>totalDuration()</code></td><td>Timeline editor for labelled segments.</td></tr>
 <tr><td><code>ImageComparisonSliderField</code></td><td><code>beforeImageUrl()</code>, <code>afterImageUrl()</code></td><td>Draggable divider comparing two images.</td></tr>
 </tbody>
 </table>
@@ -382,7 +371,7 @@ QueryBuilderField::make('filters')
 <tr><td><code>SortableListField</code></td><td><code>options()</code></td><td>Drag-to-reorder list.</td></tr>
 <tr><td><code>KanbanBoardField</code></td><td><code>columns()</code>, <code>directionAwareKeyboard()</code></td><td>Drag-between-columns board input. Opt in to visual Alt+Left/Right movement in right-to-left layouts; the default retains column-order movement. Keyboard instructions and move announcements use Laravel translations; the move template has <code>:item</code>, <code>:column</code>, <code>:position</code> and <code>:total</code> placeholders. Republish JavaScript and update published field view overrides.</td></tr>
 <tr><td><code>RankingField</code></td><td><code>options()</code></td><td>Drag-to-rank input.</td></tr>
-<tr><td><code>BlockEditor</code></td><td>&mdash;</td><td>Full page/layout builder (extends <code>Builder</code>). <span class="maturity-badge maturity-experimental" data-maturity-key="block-editor">Experimental</span></td></tr>
+<tr><td><code>BlockEditor</code></td><td>&mdash;</td><td>Full page/layout builder (extends <code>Builder</code>).</td></tr>
 <tr><td><code>DiffMergeField</code></td><td><code>current()</code>, <code>incoming()</code></td><td>Presents two versions for per-field merge selection.</td></tr>
 <tr><td><code>QueryBuilderField</code></td><td><code>availableFields()</code></td><td>Visual nested AND/OR query builder.</td></tr>
 <tr><td><code>RulesWorkflowBuilderField</code></td><td><code>availableNodeTypes()</code></td><td>Visual workflow builder (nodes + edges).</td></tr>
