@@ -47,6 +47,7 @@
 <h2>Standalone modal backdrop</h2>
 <p><code>&lt;x-architect::modal name="example"&gt;</code> opens and closes with the <code>architect:modal:open:example</code> and <code>architect:modal:close:example</code> window events. Clicking outside its panel dismisses it by default; pass <code>:dismissable="false"</code> to prevent outside dismissal and provide an explicit close action. Published view overrides must be updated separately.</p>
 <p>Standalone modal and slide-over components name their dialogs from the title slot or an explicit <code>aria-label</code> or <code>aria-labelledby</code> (otherwise a generic translated label). Opt into <code>:manage-focus="true"</code> to move focus into the dialog on opening and return it to the opener when focus remains in the dialog or on the document body. Opt into <code>:escape-dismissable="true"</code> to handle Escape within the dialog; it closes only when dismissable. Both options default to false. Focus containment and background isolation are not yet implemented: these components are not complete accessible modal dialogs. Republish package JavaScript and update published view overrides.</p>
+<p>For slide-overs, <code>position="start"</code> and <code>position="end"</code> follow the panel's inherited text direction, including nested <code>dir</code> overrides and runtime changes. The default <code>right</code> and the <code>left</code> option remain physical edges. Republish the package CSS after upgrading.</p>
 </section>
 <div class="page-badge">Getting Started</div>
 <h1>How Rendering Works</h1>

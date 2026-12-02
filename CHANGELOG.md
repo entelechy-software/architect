@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- **Slide-over:** opt into direction-aware `position="start"` or `position="end"`; the existing physical `left` and `right` options and default remain unchanged. Republish the package CSS.
 - **Composition:** standalone Blade layout primitives for separators, aligned rows, responsive grids, spaced groups and page regions. They compose with existing Architect content and inherit the active theme and text direction; republish the package assets after upgrading.
 - **MCP:** opt-in local stdio server with feature and API discovery, registered controls and components, packaged documentation search, definition inspection, diagnostics, scaffolding, an overview resource and an implementation prompt. Install `laravel/mcp` separately in host applications.
 

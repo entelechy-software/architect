@@ -37,4 +37,14 @@ class DialogFocusTest extends TestCase
             $this->assertStringNotContainsString('@keydown.escape.stop', $fallback);
         }
     }
+
+    public function test_slide_over_logical_positions_are_forwarded_without_changing_the_default(): void
+    {
+        foreach (['start', 'end', 'left', 'right'] as $position) {
+            $html = Blade::render('<x-architect::slide-over :position="$position" />', ['position' => $position]);
+            $this->assertStringContainsString('data-position="'.$position.'"', $html);
+        }
+
+        $this->assertStringContainsString('data-position="right"', Blade::render('<x-architect::slide-over />'));
+    }
 }

@@ -444,6 +444,8 @@
 /* Slide-over panels */
 .arch-slide-over { position: fixed; top: 0; right: 0; height: 100%; z-index: var(--arch-z-slide-over); background: var(--arch-color-surface); box-shadow: var(--arch-shadow-lg); display: flex; flex-direction: column; overflow: hidden; }
 .arch-slide-over[data-position="left"] { left: 0; right: auto; }
+.arch-slide-over[data-position="start"] { left: auto; right: auto; inset-inline-start: 0; }
+.arch-slide-over[data-position="end"] { left: auto; right: auto; inset-inline-end: 0; }
 .arch-slide-over[data-width="sm"] { width: 24rem; }
 .arch-slide-over[data-width="md"] { width: 36rem; }
 .arch-slide-over[data-width="lg"] { width: 48rem; }
