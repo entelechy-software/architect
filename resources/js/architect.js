@@ -11,7 +11,7 @@
  *   });
  */
 import flatpickr                        from 'flatpickr';
-import flatpickrLocales                 from 'flatpickr/dist/esm/l10n/index.js';
+import flatpickrLocales                 from './generated/flatpickr-locales.mjs';
 import { registerArchitectToolbar }     from './components/architectToolbar.js';
 import { registerArchitectSupersearch } from './components/architectSupersearch.js';
 import { registerModuleTabs }           from './components/moduleTabs.js';

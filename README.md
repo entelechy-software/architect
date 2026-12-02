@@ -25,6 +25,11 @@ Composer manifest specifically so Laravel package discovery still registers the
 
 Publish package views only if you want to override the shipped Blade templates.
 
+For package development, regenerate isolated picker locales with
+`npm run generate:picker-locales` after updating Flatpickr or Vite, then run
+`npm run build:architect:js`. The JavaScript tests check that the generated
+module matches the installed dependencies.
+
 Initialize the project setup and install hooks:
 
 ```bash
