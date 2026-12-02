@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Tests\Forms;
 
+use DOMDocument;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Forms\Fields\PasswordStrengthField;
@@ -74,6 +75,40 @@ class PasswordRevealTest extends TestCase
         $this->assertSame(2, substr_count($html, ':type="revealed ? \'text\' : \'password\'"'));
         $this->assertStringContainsString('x-on:input="onConfirmInput($event.target.value)"', $html);
         $this->assertStringContainsString('autocomplete="new-password"', $html);
+    }
+
+    public function test_password_input_describes_validation_feedback_through_livewire_updates(): void
+    {
+        RevealFormDefinition::$field = PasswordStrengthField::make('p')->hint('Use a strong password')->required()->showToggle()->requireNumbers();
+        $form = Livewire::test(FormEngine::class, ['definitionClass' => RevealFormDefinition::class]);
+        $this->assertPasswordFeedback($form->html(), false);
+        $form->call('submit')->assertHasErrors(['formData.p']);
+        $this->assertPasswordFeedback($form->html(), true);
+        $form->set('formData.p', 'Password1234')->call('submit')->assertHasNoErrors();
+        $this->assertPasswordFeedback($form->html(), false);
+        $form->assertDontSee('class="arch-password-strength" wire:ignore', false)
+            ->assertSee('x-ref="meter" wire:ignore', false);
+    }
+
+    private function assertPasswordFeedback(string $html, bool $invalid): void
+    {
+        $document = new DOMDocument;
+        $previous = libxml_use_internal_errors(true);
+        try {
+            $document->loadHTML($html);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+        $input = $document->getElementById('field-p');
+        $this->assertNotNull($input);
+        $this->assertSame('true', $input->getAttribute('aria-required'));
+        $this->assertSame($invalid ? 'true' : '', $input->getAttribute('aria-invalid'));
+        $this->assertSame('field-p-hint'.($invalid ? ' field-p-error' : ''), $input->getAttribute('aria-describedby'));
+        $this->assertNotNull($document->getElementById('field-p-hint'));
+        if ($invalid) {
+            $this->assertNotNull($document->getElementById('field-p-error'));
+        }
     }
 }
 

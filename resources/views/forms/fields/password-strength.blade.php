@@ -1,7 +1,6 @@
 @php /** @var \Entelechy\Architect\Forms\Fields\PasswordStrengthField $field */ @endphp
 <x-architect::field-wrapper :field="$field">
     <div class="arch-password-strength"
-         wire:ignore
          x-data="architectPasswordStrength({
             wireField: @js('formData.'.$field->getName()),
             confirmationField: @js($field->isConfirmationRequired() ? 'formData.'.$field->getName().'_confirmation' : null),
@@ -22,6 +21,7 @@
                    :type="revealed ? 'text' : 'password'"
                    id="field-{{ $field->getName() }}"
                    class="arch-input"
+                   @include('architect::forms.partials.field-accessibility', ['field' => $field])
                    style="flex:1;min-width:0"
                    autocomplete="new-password"
                    x-ref="input"
@@ -40,7 +40,7 @@
             @endif
         </div>
         @if ($field->isStrengthShown())
-        <div class="arch-password-strength__meter" x-ref="meter"></div>
+        <div class="arch-password-strength__meter" x-ref="meter" wire:ignore></div>
         <p class="arch-password-strength__label" x-show="label !== ''" x-text="label"></p>
         <ul class="arch-password-strength__requirements" x-show="checks.length > 0" x-cloak
             style="list-style:none;margin:0.5rem 0 0;padding:0;font-size:0.875rem"
