@@ -4,6 +4,7 @@
         wireField: @js('formData.' . $field->getName()),
         minDate: @js($field->getMinDate()),
         maxDate: @js($field->getMaxDate()),
+        locale: @js(\Entelechy\Architect\Support\DatePickerLocale::current()),
     })">
         <input type="text"
                x-ref="start"

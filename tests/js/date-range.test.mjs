@@ -45,12 +45,14 @@ test('pickers restore values, update each endpoint, clear, and clean up', () => 
 test('datetime pickers use 24-hour time', () => {
     const options = [];
     globalThis.window = { flatpickr: (_, config) => { options.push(config); return { destroy() {} }; } };
-    const component = architectDateRange({ wireField: 'formData.times', withTime: true });
+    const component = architectDateRange({ wireField: 'formData.times', withTime: true, locale: 'fr' });
     component.$refs = { start: {}, end: {} };
     component.$wire = { get: () => null };
     component.init();
     assert.equal(options[0].enableTime, true);
     assert.equal(options[0].time_24hr, true);
     assert.equal(options[0].dateFormat, 'd/m/Y H:i');
+    assert.equal(options[0].locale, 'fr');
+    assert.equal(options[1].locale, 'fr');
     delete globalThis.window;
 });

@@ -279,6 +279,10 @@ return [
         'enabled' => env('ARCHITECT_PLAYGROUND', false),
     ],
 
+    // Null preserves Flatpickr's existing global locale. Set a supported Flatpickr
+    // locale identifier, such as 'fr', for Architect date pickers per request.
+    'date_picker_locale' => null,
+
     /*
     |--------------------------------------------------------------------------
     | Animations

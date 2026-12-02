@@ -1,4 +1,4 @@
-export function architectDateRange({ wireField, withTime = false, minDate = null, maxDate = null }) {
+export function architectDateRange({ wireField, withTime = false, minDate = null, maxDate = null, locale = null }) {
     const boundDate = (value) => {
         if (!value) return undefined;
         const [year, month, day] = value.split('-').map(Number);
@@ -17,6 +17,7 @@ export function architectDateRange({ wireField, withTime = false, minDate = null
                 allowInput: true,
                 minDate: boundDate(minDate),
                 maxDate: boundDate(maxDate),
+                ...(locale !== null ? { locale } : {}),
             };
             for (const key of ['start', 'end']) {
                 const picker = window.flatpickr(this.$refs[key], {

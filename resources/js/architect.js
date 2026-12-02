@@ -11,6 +11,7 @@
  *   });
  */
 import flatpickr                        from 'flatpickr';
+import flatpickrLocales                 from 'flatpickr/dist/esm/l10n/index.js';
 import { registerArchitectToolbar }     from './components/architectToolbar.js';
 import { registerArchitectSupersearch } from './components/architectSupersearch.js';
 import { registerModuleTabs }           from './components/moduleTabs.js';
@@ -63,6 +64,9 @@ export function registerArchitectComponents(Alpine) {
 
 // Expose flatpickr globally so blade views can call flatpickr(...) directly.
 if (typeof window !== 'undefined') {
+    for (const [name, locale] of Object.entries(flatpickrLocales)) {
+        if (!(name in flatpickr.l10ns)) flatpickr.l10ns[name] = locale;
+    }
     window.flatpickr = flatpickr;
 }
 
