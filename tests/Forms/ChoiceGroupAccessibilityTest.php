@@ -42,6 +42,21 @@ class ChoiceGroupAccessibilityTest extends TestCase
             ->assertSee('aria-label="Find Topics"', false);
     }
 
+    public function test_three_state_defaults_are_translated_without_changing_explicit_labels(): void
+    {
+        app('translator')->setLoaded([
+            '*' => ['*' => ['test' => ['Yes' => 'Affirmative', 'No' => 'Negative', 'Not known' => 'Uncertain']]],
+        ]);
+        app()->setLocale('test');
+
+        $default = YesNoUnknownField::make('status');
+        $this->assertSame(['Affirmative', 'Negative', 'Uncertain'], [$default->getYesLabel(), $default->getNoLabel(), $default->getUnknownLabel()]);
+        $custom = $default->labels('Yes', 'No', 'Not known');
+        $this->assertSame(['Yes', 'No', 'Not known'], [$custom->getYesLabel(), $custom->getNoLabel(), $custom->getUnknownLabel()]);
+        Livewire::test(FormEngine::class, ['definitionClass' => ChoiceGroupAccessibilityDefinition::class])
+            ->assertSee('Affirmative')->assertSee('Negative')->assertSee('Uncertain');
+    }
+
     private function checkControls(string $html, bool $invalid): void
     {
         $document = new DOMDocument;

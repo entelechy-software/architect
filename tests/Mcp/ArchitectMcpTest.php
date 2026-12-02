@@ -107,7 +107,7 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['— Select —', 'Host-provided placeholders']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['both endpoints', 'cascading select']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['named groups', 'Search :label']);
-        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['Segmented and yes/no/unknown', 'Toggle button groups']);
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['Segmented and yes/no/unknown', 'default yes/no/unknown labels', 'Toggle button groups']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['Decrease :label', 'slider']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['required switch must be on', 'custom validation rules']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['Password-strength inputs associate hints', 'five strength labels']);

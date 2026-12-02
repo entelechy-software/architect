@@ -11,11 +11,11 @@ namespace Entelechy\Architect\Forms\Fields;
  */
 class YesNoUnknownField extends Field
 {
-    private string $yesLabel = 'Yes';
+    private ?string $yesLabel = null;
 
-    private string $noLabel = 'No';
+    private ?string $noLabel = null;
 
-    private string $unknownLabel = 'Not known';
+    private ?string $unknownLabel = null;
 
     public function labels(string $yes, string $no, string $unknown): static
     {
@@ -29,17 +29,17 @@ class YesNoUnknownField extends Field
 
     public function getYesLabel(): string
     {
-        return $this->yesLabel;
+        return $this->yesLabel ?? __('Yes');
     }
 
     public function getNoLabel(): string
     {
-        return $this->noLabel;
+        return $this->noLabel ?? __('No');
     }
 
     public function getUnknownLabel(): string
     {
-        return $this->unknownLabel;
+        return $this->unknownLabel ?? __('Not known');
     }
 
     public function getViewName(): string
