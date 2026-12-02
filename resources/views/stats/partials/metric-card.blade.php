@@ -45,23 +45,7 @@
                 </p>
             @elseif ($useCountUp)
                 <p class="text-2xl font-semibold text-gray-800 dark:text-gray-100"
-                    x-data="{ n: 0 }"
-                    x-init="
-                        (function() {
-                            var target = {{ $numericValue }};
-                            var start  = null;
-                            var dur    = 800;
-                            var ease   = function(p) { return p < 0.5 ? 2*p*p : -1+(4-2*p)*p; };
-                            function step(ts) {
-                                if (!start) start = ts;
-                                var p = Math.min((ts - start) / dur, 1);
-                                $data.n = Math.round(ease(p) * target);
-                                if (p < 1) requestAnimationFrame(step);
-                                else $data.n = target;
-                            }
-                            requestAnimationFrame(step);
-                        })();
-                    "
+                    x-data="architectCountUp(@js($numericValue))"
                     x-text="n.toLocaleString()"
                 >{{ $value }}</p>
             @else

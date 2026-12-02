@@ -283,13 +283,13 @@ return [
     |--------------------------------------------------------------------------
     | Animations
     |--------------------------------------------------------------------------
-    | Master switch for all UI animations. Set to false to disable all
-    | animations package-wide (e.g. for accessibility-first deployments).
+    | Switch for supported opt-in animations such as table effects, metric
+    | count-up and typed text. It does not disable every CSS or JS animation.
     | Individual animations can also be controlled per-definition via the
     | ->animateRows(), ->animatePanels(), ->animateErrors(), ->animateButtons()
     | methods on TableBuilder, and ->countUp() on MetricCard.
     |
-    | Note: prefers-reduced-motion is always respected regardless of this flag.
+    | Reduced-motion support is being audited across the package.
     |
     */
     'animations' => true,

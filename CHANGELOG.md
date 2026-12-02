@@ -15,6 +15,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Motion:** metric-card count-up immediately shows its final value when reduced motion is requested, including changes while counting; loading spinners and row effects stop animating under that preference. Republish JavaScript and CSS, and update any published metric-card view override. The package-wide motion audit remains incomplete.
 - **Dialogs:** standalone modal and slide-over expose dialog names, with opt-in `manage-focus` for focus entry and conditional restoration and `escape-dismissable` for Escape handling. Focus containment and background isolation remain incomplete. Republish JavaScript and update published view overrides.
 - **Modal:** clicking outside the standalone modal panel now dismisses it as documented; `dismissable=false` continues to prevent outside dismissal. Applications with published modal views must update their override.
 - **MCP:** replace the stale hard-coded control list and broken scaffolds; generators now validate their supported inputs, return source without writing files, and require application-specific review. Definition factory evaluation is opt-in and executes host code.

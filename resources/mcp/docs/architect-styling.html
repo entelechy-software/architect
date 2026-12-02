@@ -155,7 +155,7 @@
 
 <section id="animations">
 <h2>Animations</h2>
-<p>Architect ships with a suite of opt-out UI animations. All animations respect <code>prefers-reduced-motion</code> automatically via the existing CSS custom property pattern.</p>
+<p>Architect includes several opt-out UI animations. Metric-card count-up, loading-button spinners and row enter, save flash and shake effects respect <code>prefers-reduced-motion</code>. The package-wide motion audit is not complete; do not assume every effect respects the preference.</p>
 
 <h3>Always-on animations</h3>
 <table>
@@ -183,12 +183,12 @@
 <pre><code>MetricCard::make('Revenue')
     ->value(fn() => Order::sum('total'))
     ->countUp(false);  // disable count-up animation for this card</code></pre>
-<p>Count-up is enabled by default for static (non-live) cards with a numeric value. Pass <code>false</code> to render the value instantly.</p>
+<p>Count-up is enabled by default for static (non-live) cards with a numeric value. Pass <code>false</code> to render the value instantly. With reduced motion it shows the final value immediately, including when the preference changes during the count. Republish JavaScript and update any published metric-card view override.</p>
 
 <h3>Global master switch</h3>
 <pre><code>// config/architect.php
-'animations' => false,  // disables all package animations</code></pre>
-<p>Set <code>animations</code> to <code>false</code> in <code>config/architect.php</code> to disable all animations package-wide. This takes precedence over every per-definition flag. Useful for accessibility-first deployments or enterprise apps where motion is undesirable.</p>
+'animations' => false,  // disables supported table, metric and typed-text effects</code></pre>
+<p>This setting controls supported effects but does not disable every CSS or JavaScript animation in the package.</p>
 
 <h3>CSS custom properties</h3>
 <p>Animation durations are CSS custom properties — override them in your app CSS to tune timing without touching Blade templates:</p>
@@ -197,7 +197,7 @@
     --arch-row-flash-duration:  2s;    /* default 1.4s */
     --arch-shake-duration:      0.6s;  /* default 0.4s */
 }</code></pre>
-<p>The <code>prefers-reduced-motion</code> media query sets all three to <code>0ms</code> automatically, so users who prefer reduced motion are never affected regardless of your overrides.</p>
+<p>The <code>prefers-reduced-motion</code> media query sets all three to <code>0ms</code> and disables the corresponding row and shake animations. Host overrides of the tokens can affect other uses of those values.</p>
 </section>
 
 <section id="colour-names">

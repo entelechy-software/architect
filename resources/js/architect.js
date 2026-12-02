@@ -33,6 +33,7 @@ import { registerArchitectLiveRefresh } from './components/architectLiveRefresh.
 import { registerArchitectResponsive }  from './components/architectResponsive.js';
 import { registerArchitectTypedText }   from './components/architectTypedText.js';
 import { registerArchitectDialog }      from './components/architectDialog.js';
+import { registerArchitectCountUp }     from './components/architectCountUp.js';
 
 export function registerArchitectComponents(Alpine) {
     registerArchitectToolbar(Alpine);
@@ -57,6 +58,7 @@ export function registerArchitectComponents(Alpine) {
     registerArchitectResponsive();
     registerArchitectTypedText(Alpine);
     registerArchitectDialog(Alpine);
+    registerArchitectCountUp(Alpine);
 }
 
 // Expose flatpickr globally so blade views can call flatpickr(...) directly.

@@ -176,7 +176,7 @@
     }
 }
 
-/* Reduced motion — one block covers every component automatically */
+/* Reduced-motion defaults for token-driven animations */
 @media (prefers-reduced-motion: reduce) {
     :root {
         --arch-animation-pulse:    none;
@@ -186,9 +186,6 @@
         --arch-row-flash-duration: 0ms;
         --arch-shake-duration:     0ms;
     }
-    .arch-table-body[data-arch-anim-rows] tr,
-    .arch-row--saved,
-    .arch-shake { animation: none; }
     [data-arch-anim-buttons] .arch-button:active { transform: none !important; }
 }
 
@@ -1148,6 +1145,9 @@
     border-radius: 50%;
     animation: spin 0.65s linear infinite;
 }
+@media (prefers-reduced-motion: reduce) {
+    .arch-btn--loading::after { animation: none; }
+}
 
 /* ── Button press micro-interaction ─────────────────────────────────────────
    Scoped to tables that opt in via data-arch-anim-buttons on the wrapper.
@@ -1207,6 +1207,11 @@
 
 .arch-shake {
     animation: arch-shake var(--arch-shake-duration, 0.4s) ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+    .arch-table-body[data-arch-anim-rows] tr,
+    .arch-row--saved,
+    .arch-shake { animation: none; }
 }
 
 /* ── Panel transition timing classes ────────────────────────────────────────
