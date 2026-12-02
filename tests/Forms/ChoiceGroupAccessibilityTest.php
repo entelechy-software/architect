@@ -8,6 +8,7 @@ use DOMDocument;
 use DOMXPath;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
+use Entelechy\Architect\Forms\Fields\ButtonGroupField;
 use Entelechy\Architect\Forms\Fields\CheckboxList;
 use Entelechy\Architect\Forms\Fields\Radio;
 use Entelechy\Architect\Forms\Fields\RatingField;
@@ -25,11 +26,11 @@ class ChoiceGroupAccessibilityTest extends TestCase
     {
         $form = Livewire::test(FormEngine::class, ['definitionClass' => ChoiceGroupAccessibilityDefinition::class]);
         $this->checkControls($form->html(), false);
-        $form->call('submit')->assertHasErrors(['formData.plan', 'formData.topics', 'formData.size', 'formData.status', 'formData.view', 'formData.views', 'formData.rating']);
+        $form->call('submit')->assertHasErrors(['formData.plan', 'formData.topics', 'formData.size', 'formData.status', 'formData.view', 'formData.views', 'formData.rating', 'formData.alignment']);
         $this->checkControls($form->html(), true);
         $form->set('formData.plan', 'a')->set('formData.topics', ['a'])->set('formData.size', 'a')
             ->set('formData.status', 'yes')->set('formData.view', 'a')->set('formData.views', ['a'])
-            ->set('formData.rating', 3)->call('submit')->assertHasNoErrors();
+            ->set('formData.rating', 3)->set('formData.alignment', 'a')->call('submit')->assertHasNoErrors();
         $this->checkControls($form->html(), false);
     }
 
@@ -70,7 +71,7 @@ class ChoiceGroupAccessibilityTest extends TestCase
             libxml_use_internal_errors($previous);
         }
         $xpath = new DOMXPath($document);
-        foreach (['plan' => 'radiogroup', 'topics' => 'group', 'size' => 'radiogroup', 'status' => 'radiogroup', 'view' => 'group', 'views' => 'group', 'rating' => 'radiogroup'] as $name => $role) {
+        foreach (['plan' => 'radiogroup', 'topics' => 'group', 'size' => 'radiogroup', 'status' => 'radiogroup', 'view' => 'group', 'views' => 'group', 'rating' => 'radiogroup', 'alignment' => 'radiogroup'] as $name => $role) {
             $group = $xpath->query("//*[@role='{$role}' and @aria-labelledby='field-{$name}-label']")->item(0);
             $this->assertNotNull($group);
             $this->assertNotNull($document->getElementById("field-{$name}-label"));
@@ -99,6 +100,7 @@ final class ChoiceGroupAccessibilityDefinition implements ProvidesFormDefinition
             ToggleButtons::make('view')->label('View')->options(['a' => 'A', 'b' => 'B'])->hint('Choose a view')->required(),
             ToggleButtons::make('views')->label('Views')->options(['a' => 'A', 'b' => 'B'])->hint('Choose views')->multiple()->required(),
             RatingField::make('rating')->label('Rating')->hint('Choose a rating')->required(),
+            ButtonGroupField::make('alignment')->label('Alignment')->options(['a' => 'A', 'b' => 'B'])->hint('Choose alignment')->required(),
         ])->saveUsing(fn (array $data) => null)->build();
     }
 }
