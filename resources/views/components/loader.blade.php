@@ -4,11 +4,8 @@
     'color' => 'primary',
 ])
 
-<div class="arch-loader"
+<div {{ $attributes->merge(['class' => 'arch-loader', 'role' => 'status', 'aria-label' => __('Loading')]) }}
      data-variant="{{ $variant }}"
      data-size="{{ $size }}"
-     data-color="{{ $color }}"
-     role="status"
-     aria-label="Loading"
-     {{ $attributes }}>
+     data-color="{{ $color }}">
 </div>
