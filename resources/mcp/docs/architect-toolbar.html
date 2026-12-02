@@ -30,6 +30,7 @@
 
 <section id="overview">
 <h2>Overview</h2>
+<p>Toolbar search inputs expose their configured label independently of the placeholder, and the clear button is keyboard reachable while visible. Toolbar, default search, clear, suggestion and search-status text use Laravel translations; custom labels remain host-provided. The engine has a stable Livewire root to prevent nested toolbars on updates. Update published toolbar engine and search view overrides after upgrading.</p>
 <p>Toolbars are rendered by <code>ToolbarEngine</code> and configured via <code>ToolbarBuilder</code>. Items flow left to right; <code>->right()</code> items are pushed to the trailing edge. Wrap the builder chain in a definition class exposing a static <code>build(): ArchitectToolbarDefinition</code> method:</p>
 <pre><code>use Entelechy\Architect\Facades\Architect;
 use Entelechy\Architect\Toolbar\ArchitectToolbarDefinition;

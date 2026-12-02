@@ -38,7 +38,7 @@ use Entelechy\Architect\Toolbar\Items\Contracts\ToolbarItem;
  */
 final class ToolbarSearch implements ToolbarItem
 {
-    private string $label = 'Search';
+    private ?string $label = null;
 
     private ?string $placeholder = null;
 
@@ -235,7 +235,7 @@ final class ToolbarSearch implements ToolbarItem
 
     public function getLabel(): string
     {
-        return $this->label;
+        return $this->label ?? __('Search');
     }
 
     public function getPlaceholder(): ?string

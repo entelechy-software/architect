@@ -18,6 +18,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Toolbar:** search inputs use a separate accessible label, visible clear buttons are keyboard reachable, and toolbar search status and default labels use Laravel translations. A stable Livewire root prevents nested toolbars during updates. Update published toolbar engine and search views.
 - **Forms:** radio and checkbox lists expose named groups with hints and validation state; searchable checkbox lists have a translated accessible search name. Update published field-wrapper, radio and checkbox-list views together.
 - **Forms:** multi-select, cascading select and both date-range endpoints associate hints and validation errors and expose required and invalid state. Update published field views.
 - **Localization:** Supersearch interface strings, default prompt and search error messages use Laravel translations; custom prompts remain unchanged. Update published Supersearch view overrides.

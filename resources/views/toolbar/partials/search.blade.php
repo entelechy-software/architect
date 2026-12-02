@@ -57,6 +57,7 @@
             type="search"
             autocomplete="off"
             :value="{{ $alpineId }}_val"
+            aria-label="{{ $item->getLabel() }}"
             placeholder="{{ $item->getPlaceholder() ?? $item->getLabel() }}"
             @if ($item->isDisabled()) disabled @endif
             @focus="{{ $alpineId }}_open = true"
@@ -92,8 +93,7 @@
                 wire:click="clearSearch('{{ $searchKey }}')"
                 @click="{{ $alpineId }}_val = ''"
                 class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                aria-label="Clear search"
-                tabindex="-1"
+                aria-label="{{ __('Clear search') }}"
             >
                 <i class="fas fa-times text-xs"></i>
             </button>
@@ -114,14 +114,14 @@
             x-transition:leave-start="opacity-100 translate-y-0"
             x-transition:leave-end="opacity-0 -translate-y-1"
             role="listbox"
-            aria-label="{{ $item->getPlaceholder() ?? $item->getLabel() }} suggestions"
+            aria-label="{{ __(':label suggestions', ['label' => $item->getPlaceholder() ?? $item->getLabel()]) }}"
             class="absolute z-30 mt-1 w-full min-w-[16rem] rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-800"
         >
             {{-- Loading spinner (shown by Livewire while requestSuggestions is in flight) --}}
             @if ($isLoading)
                 <li class="flex items-center gap-2 px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
                     <i class="fas fa-circle-notch fa-spin text-primary-500"></i>
-                    <span>Searching…</span>
+                    <span>{{ __('Searching…') }}</span>
                 </li>
             @else
                 @forelse ($suggestions as $suggestion)
@@ -147,7 +147,7 @@
                 @empty
                     {{-- No results row — only shows when we had a query but got nothing back --}}
                     @if (($searchValues[$searchKey] ?? '') !== '')
-                        <li class="px-4 py-3 text-sm text-gray-400 dark:text-gray-500 italic">No results found.</li>
+                        <li class="px-4 py-3 text-sm text-gray-400 dark:text-gray-500 italic">{{ __('No results found.') }}</li>
                     @endif
                 @endforelse
             @endif

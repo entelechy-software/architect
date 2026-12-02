@@ -10,6 +10,7 @@
     then calls $wire.loadFromLocalStorage() and $wire.loadFromUrl() to hydrate
     Livewire state. URL params take priority over localStorage.
 --}}
+<div style="display: contents">
 @if ($hasError)
     <x-architect::callout type="danger">{{ $errorMessage }}</x-architect::callout>
 @else
@@ -25,7 +26,7 @@
     x-init="init()"
     class="architect-toolbar flex items-center bg-white dark:bg-gray-900 {{ $definition->getSize() === 'sm' ? 'gap-1.5 px-2 py-1' : 'gap-2 px-4 py-2' }} {{ $definition->isBordered() ? 'border-b border-gray-200 dark:border-gray-700' : '' }} {{ $definition->isSticky() ? 'sticky top-0 z-20' : '' }}"
     role="toolbar"
-    aria-label="Toolbar"
+    aria-label="{{ __('Toolbar') }}"
 >
     {{-- Left items --}}
     <div class="flex items-center gap-2 flex-wrap">
@@ -67,3 +68,4 @@
     @endif
 </div>
 @endif
+</div>
