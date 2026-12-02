@@ -5,7 +5,7 @@ import { architectDialog } from '../../resources/js/components/architectDialog.j
 function setup() {
     const body = {};
     const opener = { isConnected: true, focused: 0, focus() { this.focused++; globalThis.document.activeElement = this; } };
-    const panel = { focused: 0, focus() { this.focused++; globalThis.document.activeElement = this; }, contains(el) { return el === this; } };
+    const panel = { focused: 0, focus() { this.focused++; globalThis.document.activeElement = this; }, contains(el) { return el === this; }, querySelectorAll() { return []; } };
     globalThis.document = { activeElement: opener, body };
     let watch;
     const ticks = [];
@@ -89,4 +89,86 @@ test('destroying an open dialog cancels queued focus and restores its opener', (
     ticks.shift()();
     assert.equal(panel.focused, 0);
     assert.equal(opener.focused, 1);
+});
+
+test('native modal opening and closing is cancelled safely when state changes quickly', () => {
+    const body = {};
+    const opener = { isConnected: true, focus() { globalThis.document.activeElement = this; } };
+    const panel = {
+        open: false,
+        contains(el) { return el === this; },
+        querySelectorAll() { return []; },
+        showModal() { this.open = true; globalThis.document.activeElement = this; },
+        close() { this.open = false; globalThis.document.activeElement = opener; },
+    };
+    globalThis.document = { activeElement: opener, body };
+    const ticks = [];
+    let watch;
+    const dialog = architectDialog(false, true);
+    dialog.$refs = { dialog: panel };
+    dialog.$watch = (_, fn) => { watch = fn; };
+    dialog.$nextTick = fn => ticks.push(fn);
+    dialog.init();
+    dialog.show();
+    dialog.open = false;
+    watch(false);
+    ticks.shift()();
+    assert.equal(panel.open, false);
+    dialog.show();
+    ticks.shift()();
+    assert.equal(panel.open, true);
+    dialog.open = false;
+    watch(false);
+    assert.equal(panel.open, false);
+    assert.equal(globalThis.document.activeElement, opener);
+});
+
+test('native backdrop dismissal only responds to clicks outside the panel rectangle', () => {
+    const panel = { getBoundingClientRect: () => ({ left: 10, right: 100, top: 20, bottom: 80 }) };
+    const dialog = architectDialog(false, true);
+    dialog.$refs = { dialog: panel };
+    dialog.open = true;
+    dialog.backdrop({ target: panel, clientX: 30, clientY: 40 });
+    assert.equal(dialog.open, true);
+    dialog.backdrop({ target: {}, clientX: 0, clientY: 0 });
+    assert.equal(dialog.open, true);
+    dialog.backdrop({ target: panel, clientX: 5, clientY: 40 });
+    assert.equal(dialog.open, false);
+});
+
+test('direct open state mutation also activates a native modal', () => {
+    const opener = { isConnected: true };
+    globalThis.document = { activeElement: opener, body: {} };
+    const panel = { open: false, showModal() { this.open = true; }, querySelectorAll() { return []; } };
+    const ticks = [];
+    let watch;
+    const dialog = architectDialog(false, true);
+    dialog.$refs = { dialog: panel };
+    dialog.$watch = (_, fn) => { watch = fn; };
+    dialog.$nextTick = fn => ticks.push(fn);
+    dialog.init();
+    dialog.open = true;
+    watch(true);
+    ticks.shift()();
+    assert.equal(panel.open, true);
+    assert.equal(dialog.previousFocus, opener);
+});
+
+test('closing a parent notifies nested dialogs from inside out before closing the parent', () => {
+    const events = [];
+    globalThis.CustomEvent = class { constructor(type) { this.type = type; } };
+    globalThis.document = { activeElement: {}, body: {} };
+    const descendants = ['outer', 'inner'].map(name => ({
+        dispatchEvent(event) { events.push(`${name}:${event.type}`); },
+    }));
+    const panel = {
+        open: true,
+        querySelectorAll() { return descendants; },
+        close() { this.open = false; events.push('parent:close'); },
+        contains() { return false; },
+    };
+    const dialog = architectDialog(false, true);
+    dialog.$refs = { dialog: panel };
+    dialog.close();
+    assert.deepEqual(events, ['inner:architect:dialog:ancestor-close', 'outer:architect:dialog:ancestor-close', 'parent:close']);
 });

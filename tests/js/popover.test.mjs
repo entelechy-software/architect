@@ -157,11 +157,12 @@ test('Escape closes it and stops the event reaching anything else', () => {
     component.show(true);
 
     let stopped = false;
-    const event = Object.assign(new Event('keydown'), { key: 'Escape', stopPropagation: () => { stopped = true; } });
+    const event = Object.assign(new Event('keydown', { cancelable: true }), { key: 'Escape', stopPropagation: () => { stopped = true; } });
     document.dispatchEvent(event);
 
     assert.equal(component.open, false);
     assert.equal(stopped, true);
+    assert.equal(event.defaultPrevented, true);
 });
 
 test('Escape does nothing when dismissOnEscape(false)', () => {

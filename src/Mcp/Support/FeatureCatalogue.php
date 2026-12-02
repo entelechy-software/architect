@@ -291,7 +291,7 @@ final class FeatureCatalogue
                 'notes' => [
                     'Include @architectStyles in <head> and @architectScripts before </body>.',
                     'Compose standalone Blade views with <x-architect::rule-line>, <x-architect::flow-row>, <x-architect::cell-matrix>, <x-architect::gap-group> and <x-architect::page-frame>; see the styling guide.',
-                    'Standalone <x-architect::modal> and <x-architect::slide-over> have dialog names, opt-in focus entry and return via manage-focus, and opt-in Escape handling via escape-dismissable. Focus containment and background isolation remain incomplete.',
+                    'Standalone <x-architect::modal> and <x-architect::slide-over> support opt-in native modal focus containment and background isolation via modal, opt-in Escape handling via escape-dismissable, and non-modal focus entry via manage-focus.',
                     'Slide-over position start/end follows inherited text direction; left/right remain physical edges. Republish package CSS after upgrading.',
                     'Metric count-up finishes immediately on reduced motion, including a preference change while animating; the package-wide motion audit is incomplete.',
                     'Scoped themes use dark values when the scope or an ancestor has data-theme="dark" or class dark; nested light inside a dark ancestor is not isolated.',

@@ -436,6 +436,8 @@
 .arch-modal__backdrop { position: fixed; inset: 0; z-index: var(--arch-z-modal); background: rgb(0 0 0 / 0.4); }
 .arch-modal__wrapper  { position: fixed; inset: 0; z-index: var(--arch-z-modal); display: flex; align-items: center; justify-content: center; }
 .arch-modal__panel    { box-shadow: var(--arch-shadow-lg); background: var(--arch-color-surface); border-radius: var(--arch-radius-lg); }
+dialog.arch-modal__panel { position: fixed; inset: 0; margin: auto; border: 0; padding: 0; color: var(--arch-color-text); }
+dialog.arch-modal__panel::backdrop, dialog.arch-slide-over::backdrop { background: rgb(0 0 0 / 0.4); }
 .arch-toast { z-index: var(--arch-z-toast); }
 
 /* Slide-over panels */
@@ -447,6 +449,8 @@
 .arch-slide-over[data-width="md"] { width: 36rem; }
 .arch-slide-over[data-width="lg"] { width: 48rem; }
 .arch-slide-over--embedded { position: absolute; }
+dialog.arch-slide-over { left: auto; right: 0; margin: 0; border: 0; padding: 0; max-width: 100%; max-height: 100%; color: var(--arch-color-text); }
+dialog.arch-slide-over:not([open]) { display: none; }
 
 /* Step wizard */
 .arch-wizard { @apply flex flex-col gap-6; }

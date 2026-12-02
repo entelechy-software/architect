@@ -4,26 +4,32 @@
     'dismissable' => true,
     'manageFocus' => false,
     'escapeDismissable' => false,
+    'modal' => false,
 ])
 
-<div class="arch-modal"
+<div class="arch-modal" data-architect-dialog
      data-size="{{ $size }}"
      @if ($dismissable) data-dismissable="true" @endif
-     x-data="architectDialog(@js($manageFocus))"
+     x-data="architectDialog(@js($manageFocus), @js($modal))"
      x-id="['architect-dialog-title']"
      x-on:architect:modal:open:{{ $name }}.window="show()"
      x-on:architect:modal:close:{{ $name }}.window="open = false"
+     x-on:architect:dialog:ancestor-close="close()"
      x-cloak>
     <div class="arch-modal__backdrop" x-show="open" @if ($dismissable) @click="open = false" @endif></div>
     <div class="arch-modal__wrapper" x-show="open" @if ($dismissable) @click.self="open = false" @endif>
-        <div class="arch-modal__panel" {{ $attributes }} x-ref="dialog" role="dialog" tabindex="-1"
+        <{{ $modal ? 'dialog' : 'div' }} class="arch-modal__panel" {{ $attributes }} x-ref="dialog" role="dialog" tabindex="-1"
              @if ($attributes->has('aria-label') || $attributes->has('aria-labelledby'))
              @elseif (isset($title))
              :aria-labelledby="$id('architect-dialog-title')"
              @else
              aria-label="{{ __('architect::architect.dialog') }}"
              @endif
-             @if ($escapeDismissable) @keydown.escape.stop="{{ $dismissable ? 'open = false' : '' }}" @endif>
+             @if ($modal)
+             @cancel.prevent="{{ $dismissable && $escapeDismissable ? 'open = false' : '' }}"
+             @keydown.escape.stop.prevent="{{ $dismissable && $escapeDismissable ? 'open = false' : '' }}"
+             @if ($dismissable) @click="backdrop($event)" @endif
+             @elseif ($escapeDismissable) @keydown.escape.stop="{{ $dismissable ? 'open = false' : '' }}" @endif>
             @isset($title)
                 <div class="arch-card-header" :id="$id('architect-dialog-title')">{{ $title }}</div>
             @endisset
@@ -31,6 +37,6 @@
             @isset($footer)
                 <div class="arch-card-footer">{{ $footer }}</div>
             @endisset
-        </div>
+        </{{ $modal ? 'dialog' : 'div' }}>
     </div>
 </div>

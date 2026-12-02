@@ -96,7 +96,7 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectDocsTool::class, ['query' => 'TableBuilder'])->assertOk()->assertSee('architect-tables');
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => '../.env'])->assertHasErrors();
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-actions', 'section' => 'table-actions'])->assertOk()->assertSee('RowAction');
-        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'standalone-modal'])->assertOk()->assertSee(['Focus containment', 'slide-over', 'position="start"', 'inherited text direction']);
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'standalone-modal'])->assertOk()->assertSee(['focus containment', 'background isolation', 'slide-over', 'position="start"', 'inherited text direction']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-styling', 'section' => 'animations'])->assertOk()->assertSee(['reduced motion', 'audit is not complete']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-styling', 'section' => 'dark-mode'])->assertOk()->assertSee(['Named scopes', 'nested light']);
         ArchitectServer::tool(ArchitectFeaturesTool::class, ['area' => 'styling'])->assertOk()->assertSee('focus entry');

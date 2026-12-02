@@ -9,12 +9,14 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- **Dialogs:** opt into native modal focus containment and background isolation with `:modal="true"` on standalone modals and slide-overs. Escape remains independently opt-in; native slide-overs open without the legacy transition. Requires native `showModal()` support. Republish CSS and JavaScript and update published view overrides.
 - **Slide-over:** opt into direction-aware `position="start"` or `position="end"`; the existing physical `left` and `right` options and default remain unchanged. Republish the package CSS.
 - **Composition:** standalone Blade layout primitives for separators, aligned rows, responsive grids, spaced groups and page regions. They compose with existing Architect content and inherit the active theme and text direction; republish the package assets after upgrading.
 - **MCP:** opt-in local stdio server with feature and API discovery, registered controls and components, packaged documentation search, definition inspection, diagnostics, scaffolding, an overview resource and an implementation prompt. Install `laravel/mcp` separately in host applications.
 
 ### Changed
 
+- **Popover:** Escape prevents the browser's default action as well as propagation, so an open popover does not also dismiss its native parent dialog.
 - **Themes:** scoped themes apply their dark values when the scope element itself has `data-theme="dark"` or the `dark` class, as well as when a dark ancestor is present.
 - **Motion:** metric-card count-up immediately shows its final value when reduced motion is requested, including changes while counting; loading spinners and row effects stop animating under that preference. Republish JavaScript and CSS, and update any published metric-card view override. The package-wide motion audit remains incomplete.
 - **Dialogs:** standalone modal and slide-over expose dialog names, with opt-in `manage-focus` for focus entry and conditional restoration and `escape-dismissable` for Escape handling. Focus containment and background isolation remain incomplete. Republish JavaScript and update published view overrides.

@@ -18,7 +18,7 @@ class DialogFocusTest extends TestCase
                     <x-architect::button>Close</x-architect::button>
                 </x-dynamic-component>
             BLADE, ['component' => $component]);
-            foreach (['x-data="architectDialog(true)"', 'role="dialog"', 'tabindex="-1"', ':aria-labelledby=', 'architect:'.$component.':open:example', 'architect:'.$component.':close:example', '@keydown.escape.stop="open = false"', 'arch-button'] as $expected) {
+            foreach (['x-data="architectDialog(true, false)"', 'role="dialog"', 'tabindex="-1"', ':aria-labelledby=', 'architect:'.$component.':open:example', 'architect:'.$component.':close:example', '@keydown.escape.stop="open = false"', 'arch-button'] as $expected) {
                 $this->assertStringContainsString($expected, $html);
             }
         }
@@ -33,8 +33,22 @@ class DialogFocusTest extends TestCase
             $this->assertStringContainsString('@keydown.escape.stop=""', $html);
             $fallback = Blade::render('<x-dynamic-component :component="\'architect::\'.$component" />', ['component' => $component]);
             $this->assertStringContainsString('aria-label="Dialog"', $fallback);
-            $this->assertStringContainsString('x-data="architectDialog(false)"', $fallback);
+            $this->assertStringContainsString('x-data="architectDialog(false, false)"', $fallback);
             $this->assertStringNotContainsString('@keydown.escape.stop', $fallback);
+        }
+    }
+
+    public function test_native_modal_is_opt_in_and_respects_dismissal_options(): void
+    {
+        foreach (['modal', 'slide-over'] as $component) {
+            $html = Blade::render('<x-dynamic-component :component="\'architect::\'.$component" :modal="true" :escape-dismissable="true">Body</x-dynamic-component>', ['component' => $component]);
+            $this->assertStringContainsString('<dialog class=', $html);
+            $this->assertStringContainsString('architectDialog(false, true)', $html);
+            $this->assertStringContainsString('@cancel.prevent="open = false"', $html);
+            $this->assertStringContainsString('@click="backdrop($event)"', $html);
+            $locked = Blade::render('<x-dynamic-component :component="\'architect::\'.$component" :modal="true" :dismissable="false" :escape-dismissable="true" />', ['component' => $component]);
+            $this->assertStringContainsString('@cancel.prevent=""', $locked);
+            $this->assertStringNotContainsString('@click="backdrop($event)"', $locked);
         }
     }
 

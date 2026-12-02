@@ -258,6 +258,7 @@ export function architectPopover({ id, name, placement = 'bottom', openOn = 'cli
             add(document, 'keydown', (event) => {
                 if (event.key !== 'Escape' || !dismissEscape) return;
                 // Escape closes this popover only, not whatever (a modal, say) it was opened from.
+                event.preventDefault();
                 event.stopPropagation();
                 this.hide(true);
             }, true);
