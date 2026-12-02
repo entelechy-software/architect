@@ -17,6 +17,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Slide-over:** correct the panel markup so its body and footer remain inside native modal dialogs as well as non-modal panels. Update published slide-over view overrides.
 - **Pagination:** the page-size selector has an accessible name and the navigation landmark is translatable. Update published pagination view overrides.
 - **Breadcrumbs:** dropdown buttons have translated accessible names and support menu keyboard navigation, Escape and focus return. The trail name can be translated or overridden with `aria-label`. Update published breadcrumb view overrides.
 - **Loading indicators:** standalone loader labels use Laravel's `Loading` translation, and loader and skeleton components accept a contextual `aria-label` without duplicate attributes. Existing English defaults remain unchanged; update published view overrides.

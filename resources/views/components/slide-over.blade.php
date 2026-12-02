@@ -35,10 +35,10 @@
          @elseif ($escapeDismissable) @keydown.escape.stop="{{ $dismissable ? 'open = false' : '' }}" @endif>
         <div class="arch-slide-over-header">
             <span class="arch-slide-over-title" :id="$id('architect-dialog-title')">{{ $title ?? '' }}</span>
-        </{{ $modal ? 'dialog' : 'div' }}>
+        </div>
         <div class="arch-slide-over-body">{{ $slot }}</div>
         @isset($footer)
             <div class="arch-slide-over-footer">{{ $footer }}</div>
         @endisset
-    </div>
+    </{{ $modal ? 'dialog' : 'div' }}>
 </div>

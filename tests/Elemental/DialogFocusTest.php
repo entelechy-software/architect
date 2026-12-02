@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Tests\Elemental;
 
+use DOMDocument;
+use DOMXPath;
 use Entelechy\Architect\Tests\TestCase;
 use Illuminate\Support\Facades\Blade;
 
@@ -60,5 +62,33 @@ class DialogFocusTest extends TestCase
         }
 
         $this->assertStringContainsString('data-position="right"', Blade::render('<x-architect::slide-over />'));
+    }
+
+    public function test_slide_over_body_and_footer_remain_inside_the_panel_in_both_modes(): void
+    {
+        foreach ([false, true] as $modal) {
+            $html = Blade::render(<<<'BLADE'
+                <x-architect::slide-over :modal="$modal">
+                    <x-slot:title>Title</x-slot:title>
+                    <button id="body-action">Body action</button>
+                    <x-slot:footer><button id="footer-action">Footer action</button></x-slot:footer>
+                </x-architect::slide-over>
+            BLADE, ['modal' => $modal]);
+
+            $document = new DOMDocument;
+            $previous = libxml_use_internal_errors(true);
+            try {
+                $this->assertTrue($document->loadHTML($html));
+            } finally {
+                libxml_clear_errors();
+                libxml_use_internal_errors($previous);
+            }
+
+            $xpath = new DOMXPath($document);
+            $panel = $modal ? 'dialog' : 'div';
+            $this->assertSame(1, $xpath->query("//{$panel}[contains(concat(' ', normalize-space(@class), ' '), ' arch-slide-over ')]//*[@id='body-action']")->length);
+            $this->assertSame(1, $xpath->query("//{$panel}[contains(concat(' ', normalize-space(@class), ' '), ' arch-slide-over ')]//*[@id='footer-action']")->length);
+            $this->assertSame(1, $xpath->query("//{$panel}[contains(concat(' ', normalize-space(@class), ' '), ' arch-slide-over ')]/div[contains(concat(' ', normalize-space(@class), ' '), ' arch-slide-over-header ')]")->length);
+        }
     }
 }
