@@ -289,7 +289,7 @@ MaskedInputField::make('sort_code')
 <thead><tr><th>Class</th><th>Extra methods</th><th>Description</th></tr></thead>
 <tbody>
 <tr><td><code>PhoneField</code></td><td><code>defaultCountry()</code></td><td>International telephone input.</td></tr>
-<tr><td><code>OtpField</code></td><td><code>length()</code></td><td>Fixed-length numeric OTP/PIN input.</td></tr>
+<tr><td><code>OtpField</code></td><td><code>length()</code>, <code>segmented()</code>, <code>submitOnComplete()</code></td><td>Fixed-length numeric OTP/PIN input. Segmented digits support paste and keyboard navigation. Both layouts expose hints and validation feedback; the segmented group's attributes update on validation while its digit inputs retain their state. Update published OTP and field-wrapper views and include the OTP segmented partial after upgrading.</td></tr>
 <tr><td><code>MaskedInputField</code></td><td><code>mask()</code></td><td>Text input enforcing a fixed format mask.</td></tr>
 <tr><td><code>PasswordStrengthField</code></td><td><code>minLength()</code>, <code>requireConfirmation()</code></td><td>Password input with live strength feedback.</td></tr>
 <tr><td><code>CardInputField</code></td><td><code>providerScriptUrl()</code>, <code>publishableKey()</code></td><td>Card entry via a payment provider's hosted fields.</td></tr>

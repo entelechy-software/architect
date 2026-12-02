@@ -45,12 +45,24 @@ class OtpSegmentedTest extends TestCase
 
         $this->assertSame(4, substr_count($html, 'data-otp-index='));
         $this->assertStringContainsString('role="group"', $html);
-        $this->assertStringContainsString('aria-label="Security code"', $html);
+        $this->assertStringContainsString('aria-labelledby="field-code-label"', $html);
         $this->assertStringContainsString('aria-label="Digit 1 of 4"', $html);
         $this->assertStringContainsString('aria-label="Digit 4 of 4"', $html);
         $this->assertSame(1, substr_count($html, 'autocomplete="one-time-code"'), 'only the first box asks for the SMS code');
         $this->assertStringContainsString('inputmode="numeric"', $html);
         $this->assertStringContainsString('submitOnComplete: false', $html);
+    }
+
+    public function test_both_layouts_expose_feedback_after_validation(): void
+    {
+        foreach ([false, true] as $segmented) {
+            $form = $this->otp(OtpField::make('code')->label('Code')->hint('Enter four digits')->length(4)->segmented($segmented)->required());
+            $form->assertSee('field-code-hint', false)->call('submit')->assertHasErrors(['formData.code'])
+                ->assertSee('aria-invalid="true"', false)
+                ->assertSee('aria-describedby="field-code-hint field-code-error"', false)
+                ->set('formData.code', '1234')->call('submit')->assertHasNoErrors()
+                ->assertDontSee('aria-invalid="true"', false);
+        }
     }
 
     public function test_submit_on_complete_is_passed_to_the_component(): void
