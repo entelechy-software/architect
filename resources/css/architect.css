@@ -134,6 +134,64 @@
 
     /* Frosted-glass surface — semi-transparent, used for sticky headers and footers */
     --arch-color-surface-glass: rgba(255, 255, 255, 0.85);
+
+    /* Appearance-sensitive component tokens; each theme boundary can switch these locally. */
+    --arch-color-tag-background: var(--arch-color-primary-muted);
+    --arch-color-primary-muted-background: var(--arch-color-primary-muted);
+    --arch-color-success-muted-background: var(--arch-color-success-muted);
+    --arch-color-warning-muted-background: var(--arch-color-warning-muted);
+    --arch-color-danger-muted-background: var(--arch-color-danger-muted);
+    --arch-color-info-muted-background: var(--arch-color-info-muted);
+    --arch-color-edit-outline: rgba(99, 102, 241, 0.55);
+    --arch-color-edit-outline-active: rgba(99, 102, 241, 0.75);
+    --arch-color-drag-handle: rgba(0, 0, 0, 0.2);
+    --arch-color-drag-handle-hover: rgba(0, 0, 0, 0.55);
+    --arch-color-drag-handle-hover-bg: rgba(0, 0, 0, 0.05);
+    --arch-color-explorer-notice: #92400e;
+    --arch-color-explorer-notice-bg: rgba(245, 158, 11, 0.15);
+    --arch-color-link-primary: var(--arch-color-primary);
+    --arch-color-link-primary-hover: var(--arch-color-primary-dark);
+    --arch-color-link-success: color-mix(in srgb, var(--arch-color-success) 75%, black);
+    --arch-color-link-success-hover: color-mix(in srgb, var(--arch-color-success) 55%, black);
+    --arch-color-link-warning: color-mix(in srgb, var(--arch-color-warning) 70%, black);
+    --arch-color-link-warning-hover: color-mix(in srgb, var(--arch-color-warning) 52%, black);
+    --arch-color-link-danger: var(--arch-color-danger);
+    --arch-color-link-danger-hover: color-mix(in srgb, var(--arch-color-danger) 78%, black);
+    --arch-color-link-info: var(--arch-color-info);
+    --arch-color-link-info-hover: color-mix(in srgb, var(--arch-color-info) 78%, black);
+
+    /* Light-side aliases let an explicit light scope escape inherited dark tokens. */
+    --arch-theme-light-color-surface: #ffffff;
+    --arch-theme-light-color-surface-alt: #f9fafb;
+    --arch-theme-light-color-border: #e5e7eb;
+    --arch-theme-light-color-text: #111827;
+    --arch-theme-light-color-text-muted: #6b7280;
+    --arch-theme-light-color-surface-glass: rgba(255, 255, 255, 0.85);
+    --arch-theme-light-focus-ring-color: #1d4ed8;
+    --arch-theme-light-focus-ring-contrast: #ffffff;
+    --arch-theme-light-color-tag-background: #e0f2fe;
+    --arch-theme-light-color-primary-muted-background: #e0f2fe;
+    --arch-theme-light-color-success-muted-background: #dcfce7;
+    --arch-theme-light-color-warning-muted-background: #fef3c7;
+    --arch-theme-light-color-danger-muted-background: #fee2e2;
+    --arch-theme-light-color-info-muted-background: #dbeafe;
+    --arch-theme-light-color-edit-outline: rgba(99, 102, 241, 0.55);
+    --arch-theme-light-color-edit-outline-active: rgba(99, 102, 241, 0.75);
+    --arch-theme-light-color-drag-handle: rgba(0, 0, 0, 0.2);
+    --arch-theme-light-color-drag-handle-hover: rgba(0, 0, 0, 0.55);
+    --arch-theme-light-color-drag-handle-hover-bg: rgba(0, 0, 0, 0.05);
+    --arch-theme-light-color-explorer-notice: #92400e;
+    --arch-theme-light-color-explorer-notice-bg: rgba(245, 158, 11, 0.15);
+    --arch-theme-light-color-link-primary: #0ea5e9;
+    --arch-theme-light-color-link-primary-hover: #0284c7;
+    --arch-theme-light-color-link-success: color-mix(in srgb, #16a34a 75%, black);
+    --arch-theme-light-color-link-success-hover: color-mix(in srgb, #16a34a 55%, black);
+    --arch-theme-light-color-link-warning: color-mix(in srgb, #d97706 70%, black);
+    --arch-theme-light-color-link-warning-hover: color-mix(in srgb, #d97706 52%, black);
+    --arch-theme-light-color-link-danger: #dc2626;
+    --arch-theme-light-color-link-danger-hover: color-mix(in srgb, #dc2626 78%, black);
+    --arch-theme-light-color-link-info: #2563eb;
+    --arch-theme-light-color-link-info-hover: color-mix(in srgb, #2563eb 78%, black);
 }
 
 /* Opt-in spacing density; components using fixed padding are unaffected. */
@@ -152,20 +210,90 @@
     --arch-gap-xl: 2rem;
 }
 
-/* Dark mode token overrides */
-[data-theme="dark"] {
+/* Appearance is inherited from the nearest explicit light/dark marker. */
+:is(.dark, [data-theme="dark"]) {
     --arch-color-surface:       #0f172a;
     --arch-color-surface-alt:   #1e293b;
     --arch-color-border:        #334155;
     --arch-color-text:          #f1f5f9;
     --arch-color-text-muted:    #94a3b8;
     --arch-color-surface-glass: rgba(15, 23, 42, 0.88);
-}
-
-/* Focus ring on dark surfaces. Also matches a Tailwind-style .dark class, since hosts often set only that. */
-.dark, [data-theme="dark"] {
     --arch-focus-ring-color:    #7dd3fc;   /* sky-300 on slate-900 */
     --arch-focus-ring-contrast: #0f172a;
+    --arch-color-tag-background: var(--arch-color-surface-alt);
+    --arch-color-primary-muted-background: color-mix(in srgb, var(--arch-color-primary) 22%, var(--arch-color-surface));
+    --arch-color-success-muted-background: color-mix(in srgb, var(--arch-color-success) 22%, var(--arch-color-surface));
+    --arch-color-warning-muted-background: color-mix(in srgb, var(--arch-color-warning) 22%, var(--arch-color-surface));
+    --arch-color-danger-muted-background: color-mix(in srgb, var(--arch-color-danger) 22%, var(--arch-color-surface));
+    --arch-color-info-muted-background: color-mix(in srgb, var(--arch-color-info) 22%, var(--arch-color-surface));
+    --arch-color-edit-outline: rgba(129, 140, 248, 0.55);
+    --arch-color-edit-outline-active: rgba(129, 140, 248, 0.75);
+    --arch-color-drag-handle: rgba(255, 255, 255, 0.2);
+    --arch-color-drag-handle-hover: rgba(255, 255, 255, 0.55);
+    --arch-color-drag-handle-hover-bg: rgba(255, 255, 255, 0.06);
+    --arch-color-explorer-notice: #fcd34d;
+    --arch-color-explorer-notice-bg: rgba(217, 119, 6, 0.2);
+    --arch-color-link-primary: color-mix(in srgb, var(--arch-color-primary) 55%, white);
+    --arch-color-link-primary-hover: color-mix(in srgb, var(--arch-color-primary) 35%, white);
+    --arch-color-link-success: color-mix(in srgb, var(--arch-color-success) 55%, white);
+    --arch-color-link-success-hover: color-mix(in srgb, var(--arch-color-success) 35%, white);
+    --arch-color-link-warning: color-mix(in srgb, var(--arch-color-warning) 55%, white);
+    --arch-color-link-warning-hover: color-mix(in srgb, var(--arch-color-warning) 35%, white);
+    --arch-color-link-danger: color-mix(in srgb, var(--arch-color-danger) 55%, white);
+    --arch-color-link-danger-hover: color-mix(in srgb, var(--arch-color-danger) 35%, white);
+    --arch-color-link-info: color-mix(in srgb, var(--arch-color-info) 55%, white);
+    --arch-color-link-info-hover: color-mix(in srgb, var(--arch-color-info) 35%, white);
+}
+[data-theme="light"],
+.light {
+    color-scheme: light;
+    --arch-theme-light-color-tag-background: var(--arch-color-primary-muted);
+    --arch-theme-light-color-primary-muted-background: var(--arch-color-primary-muted);
+    --arch-theme-light-color-success-muted-background: var(--arch-color-success-muted);
+    --arch-theme-light-color-warning-muted-background: var(--arch-color-warning-muted);
+    --arch-theme-light-color-danger-muted-background: var(--arch-color-danger-muted);
+    --arch-theme-light-color-info-muted-background: var(--arch-color-info-muted);
+    --arch-theme-light-color-link-primary: var(--arch-color-primary);
+    --arch-theme-light-color-link-primary-hover: var(--arch-color-primary-dark);
+    --arch-theme-light-color-link-success: color-mix(in srgb, var(--arch-color-success) 75%, black);
+    --arch-theme-light-color-link-success-hover: color-mix(in srgb, var(--arch-color-success) 55%, black);
+    --arch-theme-light-color-link-warning: color-mix(in srgb, var(--arch-color-warning) 70%, black);
+    --arch-theme-light-color-link-warning-hover: color-mix(in srgb, var(--arch-color-warning) 52%, black);
+    --arch-theme-light-color-link-danger: var(--arch-color-danger);
+    --arch-theme-light-color-link-danger-hover: color-mix(in srgb, var(--arch-color-danger) 78%, black);
+    --arch-theme-light-color-link-info: var(--arch-color-info);
+    --arch-theme-light-color-link-info-hover: color-mix(in srgb, var(--arch-color-info) 78%, black);
+    --arch-color-surface: var(--arch-theme-light-color-surface);
+    --arch-color-surface-alt: var(--arch-theme-light-color-surface-alt);
+    --arch-color-border: var(--arch-theme-light-color-border);
+    --arch-color-text: var(--arch-theme-light-color-text);
+    --arch-color-text-muted: var(--arch-theme-light-color-text-muted);
+    --arch-color-surface-glass: var(--arch-theme-light-color-surface-glass);
+    --arch-focus-ring-color: var(--arch-theme-light-focus-ring-color);
+    --arch-focus-ring-contrast: var(--arch-theme-light-focus-ring-contrast);
+    --arch-color-tag-background: var(--arch-theme-light-color-tag-background);
+    --arch-color-primary-muted-background: var(--arch-theme-light-color-primary-muted-background);
+    --arch-color-success-muted-background: var(--arch-theme-light-color-success-muted-background);
+    --arch-color-warning-muted-background: var(--arch-theme-light-color-warning-muted-background);
+    --arch-color-danger-muted-background: var(--arch-theme-light-color-danger-muted-background);
+    --arch-color-info-muted-background: var(--arch-theme-light-color-info-muted-background);
+    --arch-color-edit-outline: var(--arch-theme-light-color-edit-outline);
+    --arch-color-edit-outline-active: var(--arch-theme-light-color-edit-outline-active);
+    --arch-color-drag-handle: var(--arch-theme-light-color-drag-handle);
+    --arch-color-drag-handle-hover: var(--arch-theme-light-color-drag-handle-hover);
+    --arch-color-drag-handle-hover-bg: var(--arch-theme-light-color-drag-handle-hover-bg);
+    --arch-color-explorer-notice: var(--arch-theme-light-color-explorer-notice);
+    --arch-color-explorer-notice-bg: var(--arch-theme-light-color-explorer-notice-bg);
+    --arch-color-link-primary: var(--arch-theme-light-color-link-primary);
+    --arch-color-link-primary-hover: var(--arch-theme-light-color-link-primary-hover);
+    --arch-color-link-success: var(--arch-theme-light-color-link-success);
+    --arch-color-link-success-hover: var(--arch-theme-light-color-link-success-hover);
+    --arch-color-link-warning: var(--arch-theme-light-color-link-warning);
+    --arch-color-link-warning-hover: var(--arch-theme-light-color-link-warning-hover);
+    --arch-color-link-danger: var(--arch-theme-light-color-link-danger);
+    --arch-color-link-danger-hover: var(--arch-theme-light-color-link-danger-hover);
+    --arch-color-link-info: var(--arch-theme-light-color-link-info);
+    --arch-color-link-info-hover: var(--arch-theme-light-color-link-info-hover);
 }
 
 /* Focus ring for people who ask for more contrast (OS "increase contrast"). Config can force it on:
@@ -180,6 +308,10 @@
         --arch-focus-ring-color:    #ffffff;
         --arch-focus-ring-contrast: #000000;
     }
+    :root, .light, [data-theme="light"] {
+        --arch-theme-light-focus-ring-color: #000000;
+        --arch-theme-light-focus-ring-contrast: #ffffff;
+    }
 }
 /* Windows High Contrast / forced colours: use the system focus colour. Shadows are removed in this mode,
    so the ring is an outline. */
@@ -187,6 +319,11 @@
     :root,
     .dark,
     [data-theme="dark"] {
+        --arch-focus-ring-color:    Highlight;
+        --arch-focus-ring-contrast: Canvas;
+    }
+    .light,
+    [data-theme="light"] {
         --arch-focus-ring-color:    Highlight;
         --arch-focus-ring-contrast: Canvas;
     }
@@ -333,31 +470,20 @@
 .arch-link:hover { color: var(--arch-color-primary-dark); }
 /* Colored links: data-color on a link. Success and warning are darkened a little so small text keeps contrast on a light surface;
    on the dark theme every colour is lightened instead. primary is the brand colour as it always was. */
-.arch-link[data-color="primary"] { color: var(--arch-color-primary); }
-.arch-link[data-color="primary"]:hover { color: var(--arch-color-primary-dark); }
+.arch-link[data-color="primary"] { color: var(--arch-color-link-primary); }
+.arch-link[data-color="primary"]:hover { color: var(--arch-color-link-primary-hover); }
 .arch-link[data-color="secondary"] { color: var(--arch-color-text-muted); }
 .arch-link[data-color="secondary"]:hover { color: var(--arch-color-text); }
 .arch-link[data-color="gray"] { color: var(--arch-color-text-muted); }
 .arch-link[data-color="gray"]:hover { color: var(--arch-color-text); }
-.arch-link[data-color="success"] { color: color-mix(in srgb, var(--arch-color-success) 75%, black); }
-.arch-link[data-color="success"]:hover { color: color-mix(in srgb, var(--arch-color-success) 55%, black); }
-.arch-link[data-color="warning"] { color: color-mix(in srgb, var(--arch-color-warning) 70%, black); }
-.arch-link[data-color="warning"]:hover { color: color-mix(in srgb, var(--arch-color-warning) 52%, black); }
-.arch-link[data-color="danger"] { color: var(--arch-color-danger); }
-.arch-link[data-color="danger"]:hover { color: color-mix(in srgb, var(--arch-color-danger) 78%, black); }
-.arch-link[data-color="info"] { color: var(--arch-color-info); }
-.arch-link[data-color="info"]:hover { color: color-mix(in srgb, var(--arch-color-info) 78%, black); }
-[data-theme="dark"] .arch-link[data-color="primary"], .dark .arch-link[data-color="primary"] { color: color-mix(in srgb, var(--arch-color-primary) 55%, white); }
-[data-theme="dark"] .arch-link[data-color="primary"]:hover, .dark .arch-link[data-color="primary"]:hover { color: color-mix(in srgb, var(--arch-color-primary) 35%, white); }
-[data-theme="dark"] .arch-link[data-color="success"], .dark .arch-link[data-color="success"] { color: color-mix(in srgb, var(--arch-color-success) 55%, white); }
-[data-theme="dark"] .arch-link[data-color="success"]:hover, .dark .arch-link[data-color="success"]:hover { color: color-mix(in srgb, var(--arch-color-success) 35%, white); }
-[data-theme="dark"] .arch-link[data-color="warning"], .dark .arch-link[data-color="warning"] { color: color-mix(in srgb, var(--arch-color-warning) 55%, white); }
-[data-theme="dark"] .arch-link[data-color="warning"]:hover, .dark .arch-link[data-color="warning"]:hover { color: color-mix(in srgb, var(--arch-color-warning) 35%, white); }
-[data-theme="dark"] .arch-link[data-color="danger"], .dark .arch-link[data-color="danger"] { color: color-mix(in srgb, var(--arch-color-danger) 55%, white); }
-[data-theme="dark"] .arch-link[data-color="danger"]:hover, .dark .arch-link[data-color="danger"]:hover { color: color-mix(in srgb, var(--arch-color-danger) 35%, white); }
-[data-theme="dark"] .arch-link[data-color="info"], .dark .arch-link[data-color="info"] { color: color-mix(in srgb, var(--arch-color-info) 55%, white); }
-[data-theme="dark"] .arch-link[data-color="info"]:hover, .dark .arch-link[data-color="info"]:hover { color: color-mix(in srgb, var(--arch-color-info) 35%, white); }
-[data-theme="dark"] .arch-link[data-color="secondary"], [data-theme="dark"] .arch-link[data-color="gray"], .dark .arch-link[data-color="secondary"], .dark .arch-link[data-color="gray"] { color: var(--arch-color-text-muted); }
+.arch-link[data-color="success"] { color: var(--arch-color-link-success); }
+.arch-link[data-color="success"]:hover { color: var(--arch-color-link-success-hover); }
+.arch-link[data-color="warning"] { color: var(--arch-color-link-warning); }
+.arch-link[data-color="warning"]:hover { color: var(--arch-color-link-warning-hover); }
+.arch-link[data-color="danger"] { color: var(--arch-color-link-danger); }
+.arch-link[data-color="danger"]:hover { color: var(--arch-color-link-danger-hover); }
+.arch-link[data-color="info"] { color: var(--arch-color-link-info); }
+.arch-link[data-color="info"]:hover { color: var(--arch-color-link-info-hover); }
 .arch-link[data-underline="hover"] { text-decoration-color: transparent; }
 .arch-link[data-underline="hover"]:hover { text-decoration-color: currentColor; }
 .arch-link[data-underline="none"], .arch-link[data-underline="none"]:hover { text-decoration: none; }
@@ -835,7 +961,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
     max-width: 100%;
     border: 1px solid var(--arch-color-border);
     border-radius: var(--arch-radius-md);
-    background: var(--arch-color-primary-muted);
+    background: var(--arch-color-tag-background);
     color: var(--arch-color-text);
 }
 .arch-tags-input__tag-label { min-width: 0; overflow-wrap: anywhere; }
@@ -854,7 +980,6 @@ dialog.arch-slide-over:not([open]) { display: none; }
     transition: background-color var(--arch-transition), color var(--arch-transition);
 }
 .arch-tags-input__remove:hover { background: var(--arch-color-danger-muted); color: var(--arch-color-danger); }
-[data-theme="dark"] .arch-tags-input__tag { background: var(--arch-color-surface-alt); }
 
 /* Key/value */
 .arch-key-value { @apply flex flex-col; gap: var(--arch-gap-sm); }
@@ -1009,12 +1134,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
     border-radius: 0.75rem;
     transition: outline-color 0.15s ease;
 }
-.arch-dash-section.arch-section--editing {
-    outline-color: rgba(99, 102, 241, 0.55);
-}
-[data-theme="dark"] .arch-dash-section.arch-section--editing {
-    outline-color: rgba(129, 140, 248, 0.55);
-}
+.arch-dash-section.arch-section--editing { outline-color: var(--arch-color-edit-outline); }
 /* Controls pill: dimmed at rest, full opacity on section hover or in edit mode */
 .arch-dash-section .arch-section-controls {
     opacity: 0.35;
@@ -1029,10 +1149,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
     opacity: 0.4;
 }
 .arch-dash-section.arch-section--drag-over {
-    outline-color: rgba(99, 102, 241, 0.75);
-}
-[data-theme="dark"] .arch-dash-section.arch-section--drag-over {
-    outline-color: rgba(129, 140, 248, 0.75);
+    outline-color: var(--arch-color-edit-outline-active);
 }
 
 /* Card-level drag-to-reorder (metrics sections) */
@@ -1054,31 +1171,21 @@ dialog.arch-slide-over:not([open]) { display: none; }
 }
 /* Visible (dimly) in edit mode; bright on card hover */
 .arch-section--editing .arch-card-drag-handle {
-    color: rgba(0, 0, 0, 0.2);
+    color: var(--arch-color-drag-handle);
     pointer-events: auto;
 }
 .arch-section--editing .arch-card-drag-wrapper:hover .arch-card-drag-handle {
-    color: rgba(0, 0, 0, 0.55);
-    background-color: rgba(0, 0, 0, 0.05);
-}
-[data-theme="dark"] .arch-section--editing .arch-card-drag-handle {
-    color: rgba(255, 255, 255, 0.2);
-}
-[data-theme="dark"] .arch-section--editing .arch-card-drag-wrapper:hover .arch-card-drag-handle {
-    color: rgba(255, 255, 255, 0.55);
-    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--arch-color-drag-handle-hover);
+    background-color: var(--arch-color-drag-handle-hover-bg);
 }
 /* Drag state for individual cards */
 .arch-card-drag-wrapper.arch-card--dragging {
     opacity: 0.4;
 }
 .arch-card-drag-wrapper.arch-card--drag-over {
-    outline: 2px dashed rgba(99, 102, 241, 0.55);
+    outline: 2px dashed var(--arch-color-edit-outline);
     outline-offset: 3px;
     border-radius: 0.5rem;
-}
-[data-theme="dark"] .arch-card-drag-wrapper.arch-card--drag-over {
-    outline-color: rgba(129, 140, 248, 0.55);
 }
 
 .arch-stat { }
@@ -1471,7 +1578,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-explorer__sort { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .arch-explorer__sort .fa-sort { opacity: 0.35; }
 .arch-explorer__pager { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; font-size: var(--arch-font-size-sm, 0.875rem); }
-[data-theme="dark"] .arch-explorer__notice, .dark .arch-explorer__notice { color: #fcd34d; background: rgba(217, 119, 6, 0.2); }
+.arch-explorer__notice { color: var(--arch-color-explorer-notice); background: var(--arch-color-explorer-notice-bg); }
 
 /* Picture */
 .arch-picture__img { max-width: 100%; height: auto; }
@@ -1710,11 +1817,11 @@ body.modal-open { overflow: hidden; }
 [data-arch-bg="danger-muted"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-danger-muted); }
 [data-arch-bg="info-muted"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-info-muted); }
 /* The pale "-muted" tints are light colours; on dark surfaces they become a tint of the colour over the surface. */
-[data-theme="dark"] [data-arch-bg="primary-muted"][data-arch-bg][data-arch-bg], .dark [data-arch-bg="primary-muted"][data-arch-bg][data-arch-bg] { background-color: color-mix(in srgb, var(--arch-color-primary) 22%, var(--arch-color-surface)); }
-[data-theme="dark"] [data-arch-bg="success-muted"][data-arch-bg][data-arch-bg], .dark [data-arch-bg="success-muted"][data-arch-bg][data-arch-bg] { background-color: color-mix(in srgb, var(--arch-color-success) 22%, var(--arch-color-surface)); }
-[data-theme="dark"] [data-arch-bg="warning-muted"][data-arch-bg][data-arch-bg], .dark [data-arch-bg="warning-muted"][data-arch-bg][data-arch-bg] { background-color: color-mix(in srgb, var(--arch-color-warning) 22%, var(--arch-color-surface)); }
-[data-theme="dark"] [data-arch-bg="danger-muted"][data-arch-bg][data-arch-bg], .dark [data-arch-bg="danger-muted"][data-arch-bg][data-arch-bg] { background-color: color-mix(in srgb, var(--arch-color-danger) 22%, var(--arch-color-surface)); }
-[data-theme="dark"] [data-arch-bg="info-muted"][data-arch-bg][data-arch-bg], .dark [data-arch-bg="info-muted"][data-arch-bg][data-arch-bg] { background-color: color-mix(in srgb, var(--arch-color-info) 22%, var(--arch-color-surface)); }
+[data-arch-bg="primary-muted"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-primary-muted-background); }
+[data-arch-bg="success-muted"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-success-muted-background); }
+[data-arch-bg="warning-muted"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-warning-muted-background); }
+[data-arch-bg="danger-muted"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-danger-muted-background); }
+[data-arch-bg="info-muted"][data-arch-bg][data-arch-bg] { background-color: var(--arch-color-info-muted-background); }
 
 /* Borders: style first, then width and colour, so each helper can be given alone or together. */
 [data-arch-border="solid"][data-arch-border][data-arch-border] { border-style: solid; border-width: 1px; border-color: var(--arch-color-border); }

@@ -28,15 +28,21 @@ class ColoredLinksTest extends StyleTestCase
         $this->assertStringContainsString('class="arch-link"', $tag);
     }
 
-    public function test_every_colour_renders_and_has_normal_hover_and_dark_rules(): void
+    public function test_every_colour_renders_and_uses_appearance_specific_tokens(): void
     {
         $css = (string) file_get_contents(__DIR__.'/../../../resources/css/architect.css');
+        $this->assertSame(1, preg_match('/:is\(\.dark, \[data-theme="dark"\]\) \{([^}]*)\}/', $css, $dark));
 
         foreach (self::COLORS as $color) {
             $this->assertStringContainsString('data-color="'.$color.'"', $this->tag($this->render('<x-architect::link color="'.$color.'">x</x-architect::link>'), 'arch-link'));
-            $this->assertStringContainsString('.arch-link[data-color="'.$color.'"] {', $css, $color);
-            $this->assertStringContainsString('.arch-link[data-color="'.$color.'"]:hover {', $css, $color);
-            $this->assertStringContainsString('[data-theme="dark"] .arch-link[data-color="'.$color.'"]', $css, $color);
+            $token = in_array($color, ['secondary', 'gray'], true) ? '--arch-color-text-muted' : '--arch-color-link-'.$color;
+            $hoverToken = in_array($color, ['secondary', 'gray'], true)
+                ? '--arch-color-text'
+                : '--arch-color-link-'.$color.'-hover';
+            $this->assertMatchesRegularExpression('/\.arch-link\[data-color="'.$color.'"\] \{ color: var\('.preg_quote($token, '/').'\); \}/', $css, $color);
+            $this->assertMatchesRegularExpression('/\.arch-link\[data-color="'.$color.'"\]:hover \{ color: var\('.preg_quote($hoverToken, '/').'\); \}/', $css, $color);
+            $this->assertStringContainsString($token.':', $dark[1], $color.' dark token');
+            $this->assertStringContainsString($hoverToken.':', $dark[1], $color.' dark hover token');
         }
     }
 

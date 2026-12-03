@@ -126,7 +126,7 @@ final class Themes
             return new HtmlString('');
         }
 
-        $css = $theme->css(':root', '.dark,[data-theme="dark"]');
+        $css = $theme->css(':root,.light,[data-theme="light"]', '.dark,[data-theme="dark"]');
 
         return new HtmlString('<style id="architect-theme" data-arch-theme-name="'.e($theme->name).'">'.$css.'</style>');
     }
@@ -156,7 +156,11 @@ final class Themes
 
         request()->attributes->set(self::EMITTED_KEY, [...$emitted, $name]);
         $selector = '[data-arch-theme="'.$name.'"]';
-        $css = $theme->css($selector, '[data-theme="dark"] '.$selector.',.dark '.$selector.','.$selector.'[data-theme="dark"],'.$selector.'.dark');
+        $lightSelector = $selector.','.$selector.' :where(.light,[data-theme="light"])';
+        $darkSelector = $selector.':is(.dark,[data-theme="dark"]),'
+            .$selector.' :where(.dark,[data-theme="dark"]),'
+            .':is(.dark,[data-theme="dark"]) '.$selector.':not(.light,[data-theme="light"]):not(.light *,[data-theme="light"] *)';
+        $css = $theme->css($lightSelector, $darkSelector);
 
         return new HtmlString('<style data-arch-theme-scope="'.e($name).'">'.$css.'</style>');
     }

@@ -125,7 +125,7 @@
   --arch-color-surface-alt: #1e293b;
   --arch-color-text: #f1f5f9;
 }</code></pre>
-<p>Hosts implement their own appearance toggle and persistence. Named scopes use their dark values when the scope or an ancestor has <code>data-theme="dark"</code> or class <code>dark</code>. A nested light appearance inside a dark ancestor is not currently isolated.</p>
+<p>Hosts implement their own appearance toggle and persistence. Dark and light appearances inherit from the nearest explicit marker. Set <code>data-theme="light"</code> or class <code>light</code> on a nested wrapper inside a dark region to restore light tokens and the enclosing named theme's configured light values; a nested dark marker switches back. Component-specific dark styling follows inherited tokens rather than distant dark-ancestor selectors. Update published theme wrappers and republish CSS after upgrading.</p>
 </section>
 
 <section id="customisation">

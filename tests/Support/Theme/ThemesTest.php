@@ -41,7 +41,7 @@ class ThemesTest extends TestCase
 
         $this->assertSame(['default', 'acme'], array_keys($themes->all()));
         $this->assertSame('acme', $themes->activeName());
-        $this->assertSame(':root{--arch-color-primary:#7c3aed;}.dark,[data-theme="dark"]{--arch-color-primary:#7c3aed;}', $this->css($themes));
+        $this->assertSame(':root,.light,[data-theme="light"]{--arch-color-primary:#7c3aed;--arch-theme-light-color-primary:#7c3aed;}.dark,[data-theme="dark"]{--arch-color-primary:#7c3aed;}', $this->css($themes));
     }
 
     private function css(Themes $themes): string
@@ -53,7 +53,7 @@ class ThemesTest extends TestCase
     {
         $themes = $this->themes(['plain' => ['label' => 'Plain', 'light' => ['--arch-color-primary' => '#111111'], 'dark' => ['--arch-color-primary' => '#eeeeee', '--arch-color-surface' => '#000000']]], 'plain');
 
-        $this->assertSame(':root{--arch-color-primary:#111111;}.dark,[data-theme="dark"]{--arch-color-primary:#eeeeee;--arch-color-surface:#000000;}', $this->css($themes));
+        $this->assertSame(':root,.light,[data-theme="light"]{--arch-color-primary:#111111;--arch-theme-light-color-primary:#111111;}.dark,[data-theme="dark"]{--arch-color-primary:#eeeeee;--arch-color-surface:#000000;}', $this->css($themes));
         $this->assertSame('Plain', $themes->get('plain')?->label);
     }
 
@@ -61,7 +61,7 @@ class ThemesTest extends TestCase
     {
         $themes = $this->themes(['a' => ['light' => ['--arch-color-primary' => '#111111']], 'b' => ['dark' => ['--arch-color-primary' => '#eeeeee']]], 'a');
 
-        $this->assertSame(':root{--arch-color-primary:#111111;}', $this->css($themes));
+        $this->assertSame(':root,.light,[data-theme="light"]{--arch-color-primary:#111111;--arch-theme-light-color-primary:#111111;}', $this->css($themes));
         $themes = $this->themes(['b' => ['dark' => ['--arch-color-primary' => '#eeeeee']]], 'b');
         $this->assertSame('.dark,[data-theme="dark"]{--arch-color-primary:#eeeeee;}', $this->css($themes));
     }
@@ -77,7 +77,7 @@ class ThemesTest extends TestCase
         $this->themes(['acme' => ['--arch-color-primary' => '#7c3aed']], 'acme');
         $html = $this->directive();
 
-        $this->assertMatchesRegularExpression('/<link rel="stylesheet" href="[^"]*architect\.css[^"]*">.*<style id="architect-theme" data-arch-theme-name="acme">:root\{--arch-color-primary:#7c3aed;\}/s', $html);
+        $this->assertMatchesRegularExpression('/<link rel="stylesheet" href="[^"]*architect\.css[^"]*">.*<style id="architect-theme" data-arch-theme-name="acme">:root,\.light,\[data-theme="light"\]\{--arch-color-primary:#7c3aed;--arch-theme-light-color-primary:#7c3aed;\}/s', $html);
 
         $this->themes([]);
         $this->assertStringNotContainsString('architect-theme', $this->directive());
@@ -255,7 +255,7 @@ class ThemesTest extends TestCase
         $this->themes(['reports' => ['light' => ['--arch-color-primary' => '#0f766e'], 'dark' => ['--arch-color-primary' => '#5eead4']]]);
         $html = Blade::render('<x-architect::theme name="reports" class="mine" id="r"><x-architect::button>Go</x-architect::button></x-architect::theme>');
 
-        $this->assertStringContainsString('<style data-arch-theme-scope="reports">[data-arch-theme="reports"]{--arch-color-primary:#0f766e;}[data-theme="dark"] [data-arch-theme="reports"],.dark [data-arch-theme="reports"],[data-arch-theme="reports"][data-theme="dark"],[data-arch-theme="reports"].dark{--arch-color-primary:#5eead4;}</style>', $html);
+        $this->assertStringContainsString('<style data-arch-theme-scope="reports">[data-arch-theme="reports"],[data-arch-theme="reports"] :where(.light,[data-theme="light"]){--arch-color-primary:#0f766e;--arch-theme-light-color-primary:#0f766e;}[data-arch-theme="reports"]:is(.dark,[data-theme="dark"]),[data-arch-theme="reports"] :where(.dark,[data-theme="dark"]),:is(.dark,[data-theme="dark"]) [data-arch-theme="reports"]:not(.light,[data-theme="light"]):not(.light *,[data-theme="light"] *){--arch-color-primary:#5eead4;}</style>', $html);
         $this->assertMatchesRegularExpression('/<div data-arch-theme="reports"[^>]*class="mine"[^>]*id="r"[^>]*>/', $html);
         $this->assertStringContainsString('Go', $html);
     }

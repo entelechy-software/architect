@@ -59,8 +59,7 @@ class FocusRingStylesheetTest extends TestCase
     public function test_the_default_ring_meets_3_to_1_against_every_surface_in_both_themes(): void
     {
         $light = $this->block(':root');
-        $darkSurfaces = $this->block('[data-theme="dark"]');
-        $dark = $this->block('.dark, [data-theme="dark"]');
+        $dark = $this->block(':is(.dark, [data-theme="dark"])');
 
         $lightRing = $this->token('--arch-focus-ring-color', $light);
         foreach (['--arch-color-surface', '--arch-color-surface-alt'] as $surface) {
@@ -69,7 +68,7 @@ class FocusRingStylesheetTest extends TestCase
 
         $darkRing = $this->token('--arch-focus-ring-color', $dark);
         foreach (['--arch-color-surface', '--arch-color-surface-alt'] as $surface) {
-            $this->assertGreaterThanOrEqual(3.0, $this->contrast($darkRing, $this->token($surface, $darkSurfaces)), "dark ring on {$surface}");
+            $this->assertGreaterThanOrEqual(3.0, $this->contrast($darkRing, $this->token($surface, $dark)), "dark ring on {$surface}");
         }
     }
 

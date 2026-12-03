@@ -140,7 +140,11 @@ final class Theme
         $css = '';
 
         if ($this->light !== []) {
-            $css .= $lightSelector.'{'.self::declarations($this->light).'}';
+            $light = $this->light;
+            foreach ($this->light as $property => $value) {
+                $light[self::lightAlias($property)] = $value;
+            }
+            $css .= $lightSelector.'{'.self::declarations($light).'}';
         }
 
         if ($this->dark !== []) {
@@ -148,6 +152,11 @@ final class Theme
         }
 
         return $css;
+    }
+
+    private static function lightAlias(string $property): string
+    {
+        return '--arch-theme-light-'.substr($property, strlen('--arch-'));
     }
 
     /** @param  array<string, string>  $variables */
