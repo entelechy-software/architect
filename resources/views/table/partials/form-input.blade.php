@@ -426,10 +426,10 @@
         </div>
         <div class="col-span-2 flex flex-col justify-center items-center gap-1">
             <x-architect::button size="sm" color="gray" outlined class="w-full" @click="addAll()" title="Add all">
-                <i class="fas fa-angle-double-right"></i>
+                <i class="fas fa-angle-double-right arch-directional-icon"></i>
             </x-architect::button>
             <x-architect::button size="sm" color="gray" outlined class="w-full" @click="removeAll()" title="Remove all">
-                <i class="fas fa-angle-double-left"></i>
+                <i class="fas fa-angle-double-left arch-directional-icon"></i>
             </x-architect::button>
         </div>
         <div class="col-span-5">

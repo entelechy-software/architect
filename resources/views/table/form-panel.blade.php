@@ -82,7 +82,7 @@
                         Cancel
                     </button>
                     <button type="submit" class="arch-btn arch-btn-primary">
-                        <i class="fas fa-save ml-1"></i>
+                        <i class="fas fa-save ms-1"></i>
                         {{ $isCreate ? 'Create' : 'Save changes' }}
                     </button>
                 </div>
@@ -190,7 +190,7 @@
                             @if ($panelState === 'create' || $panelState === 'edit')
                                 <button type="button" class="arch-btn arch-btn-link link-secondary" wire:click="close">Cancel</button>
                                 <button type="submit" class="arch-btn arch-btn-primary">
-                                    <i class="fas fa-save ml-1"></i>
+                                    <i class="fas fa-save ms-1"></i>
                                     {{ $isCreate ? 'Create' : 'Save changes' }}
                                 </button>
                             @elseif ($panelState === 'view')
@@ -308,7 +308,7 @@
                     @if ($panelState === 'create' || $panelState === 'edit')
                         <button type="button" class="arch-btn arch-btn-link link-secondary" wire:click="close">Cancel</button>
                         <button type="submit" class="arch-btn arch-btn-primary">
-                            <i class="fas fa-save ml-1"></i>
+                            <i class="fas fa-save ms-1"></i>
                             {{ $isCreate ? 'Create' : 'Save changes' }}
                         </button>
                     @elseif ($panelState === 'view')

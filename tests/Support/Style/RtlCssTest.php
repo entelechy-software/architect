@@ -26,8 +26,41 @@ class RtlCssTest extends TestCase
             'text-align: start',
             ':dir(rtl) .arch-group-toggle[aria-expanded="false"] .arch-group-chevron { transform: rotate(90deg); }',
             ':dir(rtl) .arch-toggle__switch[data-on="true"] .arch-toggle__thumb { transform: translateX(-1rem); }',
+            ':dir(rtl) .arch-directional-icon { transform: scaleX(-1); }',
         ] as $rule) {
             $this->assertStringContainsString($rule, $css, $rule);
+        }
+    }
+
+    public function test_table_views_use_logical_alignment_and_compiled_utilities(): void
+    {
+        $tableViewPaths = array_merge(
+            glob(__DIR__.'/../../../resources/views/table/*.blade.php') ?: [],
+            glob(__DIR__.'/../../../resources/views/table/import-wizard/*.blade.php') ?: [],
+            glob(__DIR__.'/../../../resources/views/table/partials/*.blade.php') ?: [],
+        );
+
+        foreach ($tableViewPaths as $path) {
+            $view = file_get_contents($path);
+            $this->assertIsString($view);
+            $this->assertDoesNotMatchRegularExpression(
+                '/\b(?:ml|mr|pl|pr)-\d+\b|\b(?:left|right)-\d+\b|\btext-(?:left|right)\b/',
+                $view,
+                $path,
+            );
+        }
+
+        $compiledCss = file_get_contents(__DIR__.'/../../../resources/dist/architect.css');
+        $this->assertIsString($compiledCss);
+
+        foreach ([
+            '/\.end-0\{[^}]*inset-inline-end/',
+            '/\.me-1\{[^}]*margin-inline-end/',
+            '/\.ms-1\{[^}]*margin-inline-start/',
+            '/\.pe-4\{[^}]*padding-inline-end/',
+            '/\.text-end\{[^}]*text-align:end/',
+        ] as $rule) {
+            $this->assertMatchesRegularExpression($rule, $compiledCss, $rule);
         }
     }
 }

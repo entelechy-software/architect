@@ -121,10 +121,10 @@
     <div
         x-show="showEditSuccess"
         x-transition
-        class="fixed top-0 right-0 p-3 mt-toast-overlay"
+        class="fixed top-0 end-0 p-3 mt-toast-overlay"
     >
         <div class="arch-alert arch-alert-success flex items-center mb-0" role="alert">
-            <i class="fas fa-check-circle ml-2"></i>
+            <i class="fas fa-check-circle ms-2"></i>
             <div>Changes saved successfully</div>
         </div>
     </div>
@@ -132,10 +132,10 @@
     <div
         x-show="showEditError"
         x-transition
-        class="fixed top-0 right-0 p-3 mt-toast-overlay"
+        class="fixed top-0 end-0 p-3 mt-toast-overlay"
     >
         <div class="arch-alert arch-alert-danger flex items-center mb-0" role="alert">
-            <i class="fas fa-exclamation-circle ml-2"></i>
+            <i class="fas fa-exclamation-circle ms-2"></i>
             <div x-text="editErrorMessage"></div>
         </div>
     </div>
@@ -309,7 +309,7 @@
                     x-bind:title="_arInterval > 0 ? 'Refresh (auto in ' + _arRemaining + 's)' : 'Refresh table data'"
                 >
                     <span x-show="_arInterval > 0 || _arLoading" style="display:none" class="fi-btn-icon-ctn text-gray-500 dark:text-gray-400">
-                        <svg width="14" height="14" viewBox="0 0 20 20" class="mt-refresh-spinner ml-1">
+                        <svg width="14" height="14" viewBox="0 0 20 20" class="mt-refresh-spinner ms-1">
                             <circle
                                 cx="10" cy="10" r="8"
                                 fill="none" stroke="currentColor" stroke-width="2"
@@ -591,9 +591,9 @@
                                 >
                                     {{ $column->getLabel() }}
                                     @if ($sortColumn === $column->getKey())
-                                        <i class="fas fa-chevron-{{ $sortDirection === 'asc' ? 'up' : 'down' }} mr-1 text-sm"></i>
+                                        <i class="fas fa-chevron-{{ $sortDirection === 'asc' ? 'up' : 'down' }} me-1 text-sm"></i>
                                     @else
-                                        <i class="fas fa-sort mr-1 text-sm text-gray-500 dark:text-gray-400"></i>
+                                        <i class="fas fa-sort me-1 text-sm text-gray-500 dark:text-gray-400"></i>
                                     @endif
                                 </button>
                             @else
@@ -601,13 +601,13 @@
                             @endif
                             @if ($column->getTooltip() !== null)
                                 <i
-                                    class="fas fa-circle-info ml-1 text-xs text-gray-400 dark:text-gray-500 cursor-help"
+                                    class="fas fa-circle-info ms-1 text-xs text-gray-400 dark:text-gray-500 cursor-help"
                                     title="{{ $column->getTooltip() }}"
                                 ></i>
                             @endif
                         </th>
                     @endforeach
-                    <th class="w-1 text-right"></th>
+                    <th class="w-1 text-end"></th>
                 </tr>
             </thead>
             <tbody
@@ -1271,7 +1271,7 @@
                                 @endif
                             </td>
                         @endforeach
-                        <td class="arch-row-actions text-right">
+                        <td class="arch-row-actions text-end">
                             @php
                                 $rowIsArchived = (bool) ($row['archived'] ?? false);
                                 $rowPending = $approvalPending[(int) ($row['id'] ?? 0)] ?? null;
@@ -1722,7 +1722,7 @@
                 }"
                 data-copy-payload='{!! $_copyPayloadJson !!}'
             >
-                <span class="arch-badge arch-badge-primary-lt ml-2">{{ count($selected) }} selected</span>
+                <span class="arch-badge arch-badge-primary-lt ms-2">{{ count($selected) }} selected</span>
 
                 @foreach ($definition->bulkActions as $action)
                     @if ($action->requiresReason())
@@ -1734,7 +1734,7 @@
                             title="{{ $action->getLabel() }}"
                         >
                             @if ($action->icon())
-                                <i class="fas fa-{{ $action->icon() }} ml-1"></i>
+                                <i class="fas fa-{{ $action->icon() }} ms-1"></i>
                             @endif
                             {{ $action->getLabel() }}
                         </button>
@@ -1747,7 +1747,7 @@
                             title="{{ $action->getLabel() }}"
                         >
                             @if ($action->icon())
-                                <i class="fas fa-{{ $action->icon() }} ml-1"></i>
+                                <i class="fas fa-{{ $action->icon() }} ms-1"></i>
                             @endif
                             {{ $action->getLabel() }}
                         </button>
@@ -1759,7 +1759,7 @@
                             title="{{ $action->getLabel() }}"
                         >
                             @if ($action->icon())
-                                <i class="fas fa-{{ $action->icon() }} ml-1"></i>
+                                <i class="fas fa-{{ $action->icon() }} ms-1"></i>
                             @endif
                             {{ $action->getLabel() }}
                         </button>
@@ -1777,7 +1777,7 @@
                         ? 'Copy ' . $_visibleSelectedCount . ' row' . ($_visibleSelectedCount === 1 ? '' : 's') . ' as tab-separated text'
                         : 'No selected rows are visible on this page' }}"
                 >
-                    <i class="fas fa-copy ml-1"></i>
+                    <i class="fas fa-copy ms-1"></i>
                     <span x-text="_copied === 'd' ? 'Copied!' : 'Copy'">Copy</span>
                 </button>
                 <button
@@ -1789,13 +1789,13 @@
                         ? 'Copy ' . $_visibleSelectedCount . ' row' . ($_visibleSelectedCount === 1 ? '' : 's') . ' with column headings'
                         : 'No selected rows are visible on this page' }}"
                 >
-                    <i class="fas fa-table ml-1"></i>
+                    <i class="fas fa-table ms-1"></i>
                     <span x-text="_copied === 'h' ? 'Copied!' : 'Copy (with headings)'">Copy (with headings)</span>
                 </button>
 
                 <button
                     type="button"
-                    class="arch-btn arch-btn-sm arch-btn-outline-secondary mr-2"
+                    class="arch-btn arch-btn-sm arch-btn-outline-secondary me-2"
                     wire:click="clearSelection"
                     title="Clear selection"
                 >
@@ -1850,7 +1850,7 @@
         <div class="arch-dialog" @keydown.escape.window="$wire.call('cancelArchive')">
             <div class="arch-dialog-header">
                 <h3 class="arch-dialog-title" id="arch-archive-dialog-title">
-                    <i class="fas fa-archive text-amber-500 mr-2"></i>Archive record
+                    <i class="fas fa-archive text-amber-500 me-2"></i>Archive record
                 </h3>
                 <button type="button" class="arch-btn-close" wire:click="cancelArchive" aria-label="Close"></button>
             </div>
@@ -1912,13 +1912,13 @@
         <div class="arch-dialog" @keydown.escape.window="$wire.call('cancelDelete')">
             <div class="arch-dialog-header">
                 <h3 class="arch-dialog-title" id="arch-delete-dialog-title">
-                    <i class="fas fa-trash text-red-500 mr-2"></i>Delete record permanently
+                    <i class="fas fa-trash text-red-500 me-2"></i>Delete record permanently
                 </h3>
                 <button type="button" class="arch-btn-close" wire:click="cancelDelete" aria-label="Close"></button>
             </div>
             <div class="arch-dialog-body">
                 <div class="arch-alert arch-alert-danger mb-3">
-                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <i class="fas fa-exclamation-triangle me-2"></i>
                     <span><strong>Warning:</strong> This action cannot be undone.</span>
                 </div>
                 @if ($definition->deletablePhraseRequired && $pendingDeleteRequiredPhrase !== null)
@@ -1989,7 +1989,7 @@
             <div class="arch-dialog-header">
                 <h3 class="arch-dialog-title" id="arch-bulk-reason-dialog-title">
                     @if ($pendingAction->icon())
-                        <i class="fas fa-{{ $pendingAction->icon() }} mr-2"></i>
+                        <i class="fas fa-{{ $pendingAction->icon() }} me-2"></i>
                     @endif
                     {{ $pendingAction->getLabel() }} {{ count($selected) }} record(s)
                 </h3>

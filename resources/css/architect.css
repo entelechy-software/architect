@@ -747,6 +747,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-toggle__thumb { position: absolute; top: 0.125rem; inset-inline-start: 0.125rem; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: #fff; transition: transform var(--arch-transition); }
 .arch-toggle__switch[data-on="true"] .arch-toggle__thumb { transform: translateX(1rem); }
 :dir(rtl) .arch-toggle__switch[data-on="true"] .arch-toggle__thumb { transform: translateX(-1rem); }
+:dir(rtl) .arch-directional-icon { transform: scaleX(-1); }
 .arch-toggle__label { font-size: var(--arch-font-size-sm); color: var(--arch-color-text-muted); }
 
 /* Rating */

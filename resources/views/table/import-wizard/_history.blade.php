@@ -20,10 +20,10 @@
                     <th>#</th>
                     <th>{{ __('architect::architect.import_filename') }}</th>
                     <th>{{ __('architect::architect.import_when') }}</th>
-                    <th class="text-right">{{ __('architect::architect.import_imported') }}</th>
-                    <th class="text-right">{{ __('architect::architect.import_failed') }}</th>
+                    <th class="text-end">{{ __('architect::architect.import_imported') }}</th>
+                    <th class="text-end">{{ __('architect::architect.import_failed') }}</th>
                     <th>{{ __('architect::architect.import_status') }}</th>
-                    <th class="text-right">{{ __('architect::architect.import_action') }}</th>
+                    <th class="text-end">{{ __('architect::architect.import_action') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -32,8 +32,8 @@
                         <td>#{{ $b['id'] }}</td>
                         <td><span class="truncate inline-block" style="max-width: 200px;">{{ $b['filename'] }}</span></td>
                         <td class="text-sm text-gray-500 dark:text-gray-400">{{ $b['created_at'] }}</td>
-                        <td class="text-right">{{ $b['imported_rows'] }}</td>
-                        <td class="text-right">{{ $b['failed_rows'] }}</td>
+                        <td class="text-end">{{ $b['imported_rows'] }}</td>
+                        <td class="text-end">{{ $b['failed_rows'] }}</td>
                         <td>
                             @switch($b['status'])
                                 @case('complete')
@@ -52,13 +52,13 @@
                                     <span class="arch-badge bg-gray-100 dark:bg-gray-700/50 text-gray-900 dark:text-white">{{ $b['status'] }}</span>
                             @endswitch
                         </td>
-                        <td class="text-right">
+                        <td class="text-end">
                             @if ($b['can_reverse'])
                                 <button type="button" class="arch-btn arch-btn-sm arch-btn-outline-danger"
                                     wire:click="reverseBatch({{ $b['id'] }})"
                                     wire:confirm="{{ __('architect::architect.import_reverse_confirm') }}"
                                 >
-                                    <i class="fas fa-undo ml-1"></i>{{ __('architect::architect.import_reverse_button') }}
+                                    <i class="fas fa-undo ms-1"></i>{{ __('architect::architect.import_reverse_button') }}
                                 </button>
                             @elseif ($b['status'] !== 'reversed')
                                 <span class="text-gray-500 dark:text-gray-400 text-sm" title="{{ __('architect::architect.import_reversal_expired') }}">—</span>

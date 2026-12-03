@@ -33,7 +33,7 @@
         </div>
         <div class="mt-2">
             <button type="button" class="arch-btn arch-btn-outline-primary arch-btn-sm" wire:click="downloadTemplate">
-                <i class="fas fa-download ml-1"></i>{{ __('architect::architect.import_download_template') }}
+                <i class="fas fa-download ms-1"></i>{{ __('architect::architect.import_download_template') }}
             </button>
         </div>
     </div>
@@ -62,7 +62,7 @@
         @error('file')<div class="invalid-feedback block">{{ $message }}</div>@enderror
 
         <div class="arch-form-hint mt-2">
-            <ul class="mb-0 pl-3">
+            <ul class="mb-0 ps-3">
                 <li>{{ __('architect::architect.import_utf8_encoded') }}</li>
                 <li>{{ __('architect::architect.import_template_headers_exact') }}</li>
                 <li>{{ __('architect::architect.import_formula_sanitized') }}</li>
@@ -70,7 +70,7 @@
         </div>
 
         <div wire:loading wire:target="file" class="mt-2 text-gray-500 dark:text-gray-400 text-sm">
-            <i class="fas fa-spinner fa-spin ml-1"></i>{{ __('architect::architect.uploading') }}
+            <i class="fas fa-spinner fa-spin ms-1"></i>{{ __('architect::architect.uploading') }}
         </div>
     </div>
 </div>

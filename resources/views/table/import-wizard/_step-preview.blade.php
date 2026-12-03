@@ -13,16 +13,16 @@
 {{-- Status bar --}}
 <div class="flex flex-wrap gap-3 items-center mb-3 p-2 border rounded-md bg-gray-100 dark:bg-gray-700/50">
     <span class="text-sm text-gray-700 dark:text-gray-200">
-        <i class="fas fa-check ml-1 text-green-600 dark:text-green-400"></i>{{ __('architect::architect.import_valid_count', ['count' => $validCount]) }}
+        <i class="fas fa-check ms-1 text-green-600 dark:text-green-400"></i>{{ __('architect::architect.import_valid_count', ['count' => $validCount]) }}
     </span>
     <span class="text-sm text-gray-700 dark:text-gray-200">
-        <i class="fas fa-times ml-1 text-red-600 dark:text-red-400"></i>{{ __('architect::architect.import_invalid_count', ['count' => $invalidCount]) }}
+        <i class="fas fa-times ms-1 text-red-600 dark:text-red-400"></i>{{ __('architect::architect.import_invalid_count', ['count' => $invalidCount]) }}
     </span>
     @if ($duplicateCount > 0)
         <span class="text-sm text-gray-700 dark:text-gray-200">
-            <i class="fas fa-clone ml-1"></i>{{ trans_choice('architect::architect.import_duplicate_count', $duplicateCount, ['count' => $duplicateCount]) }}
+            <i class="fas fa-clone ms-1"></i>{{ trans_choice('architect::architect.import_duplicate_count', $duplicateCount, ['count' => $duplicateCount]) }}
         </span>
-        <div class="arch-check arch-switch ml-auto mb-0">
+        <div class="arch-check arch-switch ms-auto mb-0">
             <input class="arch-check-input" type="checkbox" id="skip-dupes" wire:model.live="skipDuplicates">
             <label class="arch-check-label text-sm" for="skip-dupes">{{ __('architect::architect.import_skip_duplicates') }}</label>
         </div>
@@ -31,7 +31,7 @@
 
 @if ($invalidCount > 0)
     <div class="arch-alert arch-alert-warning text-sm">
-        <i class="fas fa-info-circle ml-1"></i>
+        <i class="fas fa-info-circle ms-1"></i>
         {{ __('architect::architect.import_fix_highlighted_rows') }}
     </div>
 @endif
