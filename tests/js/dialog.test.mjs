@@ -91,6 +91,26 @@ test('destroying an open dialog cancels queued focus and restores its opener', (
     assert.equal(opener.focused, 1);
 });
 
+test('explicit close and the open watcher notify nested dialogs only once', () => {
+    const events = [];
+    globalThis.CustomEvent = class { constructor(type) { this.type = type; } };
+    const { dialog, panel, ticks, watch } = setup();
+    const descendants = ['outer', 'inner'].map(name => ({
+        dispatchEvent(event) { events.push(`${name}:${event.type}`); },
+    }));
+    panel.querySelectorAll = () => descendants;
+
+    dialog.show();
+    ticks.shift()();
+    dialog.close();
+    watch(false);
+
+    assert.deepEqual(events, [
+        'inner:architect:dialog:ancestor-close',
+        'outer:architect:dialog:ancestor-close',
+    ]);
+});
+
 test('native modal opening and closing is cancelled safely when state changes quickly', () => {
     const body = {};
     const opener = { isConnected: true, focus() { globalThis.document.activeElement = this; } };
@@ -169,6 +189,8 @@ test('closing a parent notifies nested dialogs from inside out before closing th
     };
     const dialog = architectDialog(false, true);
     dialog.$refs = { dialog: panel };
+    dialog.open = true;
+    dialog.active = true;
     dialog.close();
     assert.deepEqual(events, ['inner:architect:dialog:ancestor-close', 'outer:architect:dialog:ancestor-close', 'parent:close']);
 });
