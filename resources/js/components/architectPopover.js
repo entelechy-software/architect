@@ -17,14 +17,16 @@ const OPPOSITE = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
  * @param {{width:number,height:number}} options.panel
  * @param {{width:number,height:number}} options.viewport
  * @param {string} options.placement  'top' | 'bottom' | 'left' | 'right', optionally '-start' / '-end'.
+ * @param {'ltr'|'rtl'} [options.direction] Inline direction for start/end alignment.
  * @param {number} options.offset     Gap between trigger and panel.
  * @param {number} options.margin     Minimum distance kept from the viewport edge.
  * @param {number} options.arrowInset Keeps the arrow this far from the panel's corners.
  * @returns {{x:number,y:number,side:string,placement:string,arrow:number,maxHeight:number|null,maxWidth:number|null}}
  */
-export function architectPopoverPosition({ trigger, panel, viewport, placement = 'bottom', offset = 8, margin = 8, arrowInset = 14 }) {
+export function architectPopoverPosition({ trigger, panel, viewport, placement = 'bottom', direction = 'ltr', offset = 8, margin = 8, arrowInset = 14 }) {
     const [requested, align = 'center'] = placement.split('-');
     const vertical = (side) => side === 'top' || side === 'bottom';
+    const rtl = direction === 'rtl';
     const room = {
         top: trigger.top - margin,
         bottom: viewport.height - trigger.bottom - margin,
@@ -43,9 +45,14 @@ export function architectPopoverPosition({ trigger, panel, viewport, placement =
 
     if (vertical(side)) {
         y = side === 'top' ? trigger.top - offset - panel.height : trigger.bottom + offset;
-        const start = align === 'start' ? trigger.left : align === 'end' ? trigger.right - panel.width : trigger.left + (trigger.width - panel.width) / 2;
+        const start = align === 'start'
+            ? (rtl ? trigger.right - panel.width : trigger.left)
+            : align === 'end'
+                ? (rtl ? trigger.left : trigger.right - panel.width)
+                : trigger.left + (trigger.width - panel.width) / 2;
         x = clamp(start, margin, viewport.width - margin - panel.width);
-        arrow = clamp(trigger.left + trigger.width / 2 - x, arrowInset, panel.width - arrowInset);
+        const arrowFromLeft = trigger.left + trigger.width / 2 - x;
+        arrow = clamp(rtl ? panel.width - arrowFromLeft : arrowFromLeft, arrowInset, panel.width - arrowInset);
     } else {
         x = side === 'left' ? trigger.left - offset - panel.width : trigger.right + offset;
         const start = align === 'start' ? trigger.top : align === 'end' ? trigger.bottom - panel.height : trigger.top + (trigger.height - panel.height) / 2;
@@ -222,6 +229,7 @@ export function architectPopover({ id, name, placement = 'bottom', openOn = 'cli
                 panel: { width: box.width, height: box.height },
                 viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
                 placement,
+                direction: getComputedStyle(this.anchor).direction,
                 offset,
             });
 

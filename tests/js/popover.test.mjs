@@ -33,6 +33,17 @@ test('start and end align the panel edge with the trigger edge', () => {
     assert.equal(architectPopoverPosition({ trigger, panel, viewport, placement: 'bottom-end' }).placement, 'bottom-end');
 });
 
+test('start and end alignments follow RTL inline direction, including the arrow offset', () => {
+    const trigger = rect(400, 300, 40, 20);
+    const start = architectPopoverPosition({ trigger, panel, viewport, placement: 'bottom-start', direction: 'rtl' });
+    const end = architectPopoverPosition({ trigger, panel, viewport, placement: 'bottom-end', direction: 'rtl' });
+
+    assert.equal(start.x, trigger.right - panel.width);
+    assert.equal(start.arrow, 20);
+    assert.equal(end.x, trigger.left);
+    assert.equal(end.arrow, panel.width - 20);
+});
+
 test('it flips to the opposite side when the requested one is too tight and the other has more room', () => {
     const nearTop = architectPopoverPosition({ trigger: rect(400, 20, 40, 20), panel, viewport, placement: 'top' });
     assert.equal(nearTop.side, 'bottom');
@@ -84,7 +95,10 @@ const makeElement = () => {
     const attributes = {};
     return Object.assign(target, {
         attributes,
-        style: { setProperty() {} },
+        style: {
+            properties: {},
+            setProperty(name, value) { this.properties[name] = value; },
+        },
         dataset: {},
         hidden: false,
         contains(other) { return other === this || (this.children ?? []).includes(other); },
@@ -114,6 +128,7 @@ const setup = (options = {}) => {
     globalThis.window = new EventTarget();
     globalThis.window.addEventListener = EventTarget.prototype.addEventListener.bind(globalThis.window);
     globalThis.document = Object.assign(new EventTarget(), { documentElement: { clientWidth: 1000, clientHeight: 800 } });
+    globalThis.getComputedStyle = (element) => ({ direction: element.direction ?? 'ltr' });
     globalThis.requestAnimationFrame = (fn) => { fn(); return 1; };
     globalThis.cancelAnimationFrame = () => {};
 
@@ -239,6 +254,18 @@ test('a trigger with no box (hidden or detached) closes the popover instead of p
     component.show(true);
 
     assert.equal(component.open, false);
+});
+
+test('runtime positioning reads the trigger direction for RTL start alignment', () => {
+    const { component, panelEl, trigger } = setup({ placement: 'bottom-start' });
+    trigger.direction = 'rtl';
+    trigger.getBoundingClientRect = () => rect(400, 300, 40, 20);
+    panelEl.getBoundingClientRect = () => rect(0, 0, 200, 100);
+
+    component.position();
+
+    assert.equal(panelEl.style.left, '240px');
+    assert.equal(panelEl.style.properties['--arch-popover-arrow'], '20px');
 });
 
 test('a span-style trigger (role="button") opens on Enter and Space; a native button is left to its click', () => {
