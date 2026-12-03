@@ -159,7 +159,7 @@
 <h2>Animations</h2>
 <p>Standalone non-modal slide-over transitions and table form-panel transitions and backdrops use zero duration and delay under reduced motion, including Alpine inline transition styles. Native modal slide-overs already open without a transition. Republish CSS after upgrading.</p>
 <p>Skeletons, spinner loaders and animated button indicators stop under reduced motion even when an enclosing theme overrides animation tokens; their loading indicators remain visible. Republish CSS after upgrading.</p>
-<p>Architect includes several opt-out UI animations. Metric-card count-up, loading-button spinners, row enter, save flash and shake effects, dropdown and breadcrumb menu transitions, and drag-reorder animations in sortable lists, interactive boards and the form board field respect <code>prefers-reduced-motion</code>. Drag-reorder animation updates when the preference changes; republish CSS and JavaScript. The package-wide motion audit is not complete; do not assume every effect respects the preference.</p>
+<p>CSS motion on elements and pseudo-elements carrying an Architect class is reduced to near-zero duration and delay under <code>prefers-reduced-motion</code>. This covers loading indicators, popover and progress effects, row enter, save flash and shake effects, dropdown and breadcrumb menu transitions, and table form-panel transitions. Metric-card count-up and drag-reorder animations in sortable lists, interactive boards and the form board field also react to preference changes; republish CSS and JavaScript. JavaScript and third-party effects need separate handling, so the package-wide motion audit is not complete.</p>
 
 <h3>Always-on animations</h3>
 <table>

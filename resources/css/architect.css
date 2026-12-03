@@ -339,6 +339,16 @@
         --arch-row-flash-duration: 0ms;
         --arch-shake-duration:     0ms;
     }
+    :where([class^="arch-"], [class*=" arch-"]),
+    :where([class^="arch-"], [class*=" arch-"])::before,
+    :where([class^="arch-"], [class*=" arch-"])::after {
+        animation-delay: 0s !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-delay: 0s !important;
+        transition-duration: 0.01ms !important;
+    }
     [data-arch-anim-buttons] .arch-button:active { transform: none !important; }
 }
 

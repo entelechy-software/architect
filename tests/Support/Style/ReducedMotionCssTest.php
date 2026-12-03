@@ -8,6 +8,22 @@ use Entelechy\Architect\Tests\TestCase;
 
 class ReducedMotionCssTest extends TestCase
 {
+    public function test_architect_classed_elements_and_pseudo_elements_get_minimal_motion(): void
+    {
+        $css = file_get_contents(__DIR__.'/../../../resources/css/architect.css');
+        $dist = file_get_contents(__DIR__.'/../../../resources/dist/architect.css');
+        $this->assertIsString($css);
+        $this->assertIsString($dist);
+
+        $selector = ':where([class^="arch-"], [class*=" arch-"])';
+        $this->assertStringContainsString($selector.'::before', $css);
+        $this->assertStringContainsString($selector.'::after', $css);
+        $this->assertStringContainsString('animation-duration: 0.01ms !important;', $css);
+        $this->assertStringContainsString('animation-iteration-count: 1 !important;', $css);
+        $this->assertStringContainsString('transition-duration: 0.01ms !important;', $css);
+        $this->assertStringContainsString('animation-duration:.01ms!important', $dist);
+    }
+
     public function test_loading_indicators_and_fixed_state_transitions_have_explicit_reduced_motion_rules(): void
     {
         $css = file_get_contents(__DIR__.'/../../../resources/css/architect.css');
