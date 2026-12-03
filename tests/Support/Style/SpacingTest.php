@@ -47,7 +47,7 @@ class SpacingTest extends StyleTestCase
         $this->assertNotContains('auto', StyleProps::tokens('padding-x'));
 
         $css = (string) file_get_contents(__DIR__.'/../../../resources/css/architect.css');
-        $this->assertStringContainsString('[data-arch-mx="auto"][data-arch-mx][data-arch-mx] { margin-left: auto; margin-right: auto; }', $css);
+        $this->assertStringContainsString('[data-arch-mx="auto"][data-arch-mx][data-arch-mx] { margin-inline: auto; }', $css);
         $this->assertStringNotContainsString('data-arch-p="auto"', $css);
         $this->assertStringContainsString('[data-arch-gap="md"][data-arch-gap][data-arch-gap] { gap: var(--arch-gap-md); }', $css);
     }

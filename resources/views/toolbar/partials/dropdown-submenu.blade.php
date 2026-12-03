@@ -42,7 +42,7 @@
         x-transition:leave-start="opacity-100 translate-y-0"
         x-transition:leave-end="opacity-0 -translate-y-1"
         role="menu"
-        class="border-l-2 border-gray-200 dark:border-gray-600 ml-4 my-0.5"
+        class="border-s-2 border-gray-200 dark:border-gray-600 ms-4 my-0.5"
     >
         @foreach ($dropdownItem->getItems() as $subItem)
             @include('architect::toolbar.partials.dropdown-item', [

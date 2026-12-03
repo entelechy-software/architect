@@ -61,8 +61,8 @@
 
                 {{-- Granularity toggle --}}
                 @if ($hasChart)
-                    <div class="flex items-center gap-1 ml-auto">
-                        <span class="text-xs text-gray-500 dark:text-gray-400 mr-1">{{ __('Period:') }}</span>
+                    <div class="flex items-center gap-1 ms-auto">
+                        <span class="text-xs text-gray-500 dark:text-gray-400 me-1">{{ __('Period:') }}</span>
                         @foreach (['H' => 'Hourly', 'D' => 'Daily', 'M' => 'Monthly', 'A' => 'Annually'] as $gKey => $label)
                             <button
                                 type="button"
@@ -79,9 +79,9 @@
                         type="button"
                         @click="$wire.export(visibleKeys)"
                         wire:loading.attr="disabled"
-                        class="arch-btn arch-btn-outline-secondary arch-btn-sm {{ $hasChart ? '' : 'ml-auto' }}"
+                        class="arch-btn arch-btn-outline-secondary arch-btn-sm {{ $hasChart ? '' : 'ms-auto' }}"
                     >
-                        <i class="fas fa-file-excel mr-1.5"></i>
+                        <i class="fas fa-file-excel me-1.5"></i>
                         <span wire:loading.remove wire:target="export">{{ __('Export') }}</span>
                         <span wire:loading wire:target="export">{{ __('Exporting…') }}</span>
                     </button>
@@ -91,9 +91,9 @@
                 <button
                     type="button"
                     @click="toggleEdit()"
-                    class="arch-btn arch-btn-outline-secondary arch-btn-sm {{ !$hasChart && !$definition->exportEnabled ? 'ml-auto' : '' }}"
+                    class="arch-btn arch-btn-outline-secondary arch-btn-sm {{ !$hasChart && !$definition->exportEnabled ? 'ms-auto' : '' }}"
                 >
-                    <i class="fas fa-sliders-h mr-1.5"></i>{{ __('Customise') }}
+                    <i class="fas fa-sliders-h me-1.5"></i>{{ __('Customise') }}
                 </button>
 
             </div>
@@ -108,14 +108,14 @@
                         @click="open = !open"
                         class="arch-btn arch-btn-outline-secondary arch-btn-sm"
                     >
-                        <i class="fas fa-bookmark mr-1.5"></i>{{ __('Presets') }}
-                        <i class="fas fa-chevron-down ml-1.5 text-[10px]"></i>
+                        <i class="fas fa-bookmark me-1.5"></i>{{ __('Presets') }}
+                        <i class="fas fa-chevron-down ms-1.5 text-[10px]"></i>
                     </button>
                     <div
                         x-show="open"
                         @click.outside="open = false"
                         x-transition
-                        class="absolute left-0 top-full mt-1 z-30 min-w-[200px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-1"
+                        class="absolute start-0 top-full mt-1 z-30 min-w-[200px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-1"
                     >
                         {{-- Save current as… --}}
                         <div class="px-3 py-2 border-b border-gray-100 dark:border-gray-700">
@@ -144,13 +144,13 @@
                                 <button
                                     type="button"
                                     @click="loadPreset(preset.name); open = false"
-                                    class="text-sm text-gray-700 dark:text-gray-200 flex-1 text-left"
+                                    class="text-sm text-gray-700 dark:text-gray-200 flex-1 text-start"
                                     x-text="preset.name"
                                 ></button>
                                 <button
                                     type="button"
                                     @click.stop="deletePreset(preset.name)"
-                                    class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 transition-opacity ml-2"
+                                    class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 transition-opacity ms-2"
                                     title="{{ __('Delete preset') }}"
                                 >
                                     <i class="fas fa-times text-[10px]"></i>
@@ -167,14 +167,14 @@
                         @click="open = !open"
                         class="arch-btn arch-btn-outline-secondary arch-btn-sm"
                     >
-                        <i class="fas fa-eye mr-1.5"></i>{{ __('Configure') }}
-                        <i class="fas fa-chevron-down ml-1.5 text-[10px]"></i>
+                        <i class="fas fa-eye me-1.5"></i>{{ __('Configure') }}
+                        <i class="fas fa-chevron-down ms-1.5 text-[10px]"></i>
                     </button>
                     <div
                         x-show="open"
                         @click.outside="open = false"
                         x-transition
-                        class="absolute right-0 top-full mt-1 z-30 min-w-[220px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-2"
+                        class="absolute end-0 top-full mt-1 z-30 min-w-[220px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-2"
                     >
                         <p class="px-3 pb-1 text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide">{{ __('Sections') }}</p>
                         <template x-for="s in sortedSections" :key="s.key">
@@ -201,16 +201,16 @@
                     @click="reset()"
                     class="arch-btn arch-btn-outline-secondary arch-btn-sm"
                 >
-                    <i class="fas fa-undo mr-1.5"></i>{{ __('Reset') }}
+                    <i class="fas fa-undo me-1.5"></i>{{ __('Reset') }}
                 </button>
 
                 {{-- Done --}}
                 <button
                     type="button"
                     @click="toggleEdit()"
-                    class="arch-btn arch-btn-secondary arch-btn-sm ml-auto"
+                    class="arch-btn arch-btn-secondary arch-btn-sm ms-auto"
                 >
-                    <i class="fas fa-check mr-1.5"></i>{{ __('Done') }}
+                    <i class="fas fa-check me-1.5"></i>{{ __('Done') }}
                 </button>
 
             </div>
@@ -229,7 +229,7 @@
             @click="reset()"
             class="arch-btn arch-btn-outline-secondary arch-btn-sm"
         >
-            <i class="fas fa-undo mr-1.5"></i>{{ __('Reset layout') }}
+            <i class="fas fa-undo me-1.5"></i>{{ __('Reset layout') }}
         </button>
     </div>
 
@@ -289,15 +289,15 @@
             >
                 {{-- Floating section controls: drag handle, width/height steppers, fullscreen --}}
                 <div
-                    class="arch-section-controls absolute top-0 right-3 -translate-y-1/2 z-10 flex items-center rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm overflow-hidden"
+                    class="arch-section-controls absolute top-0 end-3 -translate-y-1/2 z-10 flex items-center rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm overflow-hidden"
                     x-show="fullscreenKey !== '{{ $sectionKey }}'"
                 >
                     {{-- Edit-mode controls (drag + width + height) — hidden until Customise is active --}}
-                    <div class="flex items-center border-r border-gray-200 dark:border-gray-600" x-show="editMode">
+                    <div class="flex items-center border-e border-gray-200 dark:border-gray-600" x-show="editMode">
 
                         {{-- Drag handle --}}
                         <span
-                            class="dash-drag-handle cursor-grab px-2 py-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 border-r border-gray-200 dark:border-gray-600"
+                            class="dash-drag-handle cursor-grab px-2 py-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 border-e border-gray-200 dark:border-gray-600"
                             title="{{ __('Drag to reorder') }}"
                             @mousedown="handleMouseDown()"
                         >
@@ -305,14 +305,14 @@
                         </span>
 
                         {{-- Width stepper --}}
-                        <div class="flex items-center border-r border-gray-200 dark:border-gray-600">
+                        <div class="flex items-center border-e border-gray-200 dark:border-gray-600">
                             <button
                                 type="button"
                                 @click.stop="stepSpan('{{ $sectionKey }}', -1)"
                                 :disabled="atSpanMin('{{ $sectionKey }}')"
                                 class="px-1.5 py-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
                                 title="{{ __('Narrower') }}"
-                            ><i class="fas fa-chevron-left text-[9px]"></i></button>
+                            ><i class="fas fa-chevron-left arch-directional-icon text-[9px]"></i></button>
                             <span class="flex flex-col items-center select-none px-1">
                                 <span class="text-[8px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 leading-none">{{ __('W') }}</span>
                                 <span class="text-[10px] font-medium text-gray-600 dark:text-gray-300 leading-none mt-0.5 min-w-[1.75rem] text-center" x-text="getSpanLabel('{{ $sectionKey }}')"></span>
@@ -323,7 +323,7 @@
                                 :disabled="atSpanMax('{{ $sectionKey }}')"
                                 class="px-1.5 py-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
                                 title="{{ __('Wider') }}"
-                            ><i class="fas fa-chevron-right text-[9px]"></i></button>
+                            ><i class="fas fa-chevron-right arch-directional-icon text-[9px]"></i></button>
                         </div>
 
                         {{-- Height stepper --}}
@@ -371,7 +371,7 @@
                         @click="closeFullscreen()"
                         class="arch-btn arch-btn-outline-secondary arch-btn-sm"
                     >
-                        <i class="fas fa-compress mr-1.5"></i>{{ __('Close fullscreen') }}
+                        <i class="fas fa-compress me-1.5"></i>{{ __('Close fullscreen') }}
                     </button>
                 </div>
 

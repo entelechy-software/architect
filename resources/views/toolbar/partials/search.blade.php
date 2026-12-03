@@ -47,7 +47,7 @@
     <div class="relative flex items-center">
         {{-- Left icon --}}
         @if ($item->getIcon())
-            <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 z-10 text-gray-400">
+            <span class="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 z-10 text-gray-400">
                 <i class="{{ $item->getIcon() }} text-xs"></i>
             </span>
         @endif
@@ -75,10 +75,10 @@
             @endif
             @class([
                 'block w-full rounded-md border text-sm py-1.5 transition',
-                'pl-8' => $item->getIcon() !== '',
-                'pl-3' => $item->getIcon() === '',
-                'pr-8' => $item->isClearable(),
-                'pr-3' => !$item->isClearable(),
+                'ps-8' => $item->getIcon() !== '',
+                'ps-3' => $item->getIcon() === '',
+                'pe-8' => $item->isClearable(),
+                'pe-3' => !$item->isClearable(),
                 'border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:border-primary-500 arch-focus-ring',
                 'dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:border-primary-400',
                 'opacity-50 cursor-not-allowed' => $item->isDisabled(),
@@ -92,7 +92,7 @@
                 x-show="{{ $alpineId }}_val !== ''"
                 wire:click="clearSearch('{{ $searchKey }}')"
                 @click="{{ $alpineId }}_val = ''"
-                class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                class="absolute end-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                 aria-label="{{ __('Clear search') }}"
             >
                 <i class="fas fa-times text-xs"></i>
@@ -131,7 +131,7 @@
                             wire:click="selectSuggestion('{{ $searchKey }}', '{{ addslashes($suggestion['value']) }}', '{{ addslashes($suggestion['label']) }}')"
                             @mousedown.prevent
                             @click="{{ $alpineId }}_open = false"
-                            class="flex w-full items-start gap-3 px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 text-left"
+                            class="flex w-full items-start gap-3 px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 text-start"
                         >
                             @if (!empty($suggestion['icon']))
                                 <i class="{{ $suggestion['icon'] }} mt-0.5 w-4 shrink-0 text-center text-gray-400"></i>

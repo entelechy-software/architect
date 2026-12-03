@@ -28,7 +28,7 @@
         @elseif ($scrollable)
             {{-- Sticky header + scrolling body --}}
             <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left">
+                <table class="w-full text-sm text-start">
                     <thead class="bg-gray-50 dark:bg-gray-700/50 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">
                         <tr>
                             @foreach ($columns as $col)
@@ -38,7 +38,7 @@
                     </thead>
                 </table>
                 <div class="overflow-y-auto" style="max-height: {{ $section->scrollableHeight }}px">
-                    <table class="w-full text-sm text-left">
+                    <table class="w-full text-sm text-start">
                         <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                             @foreach ($rows as $row)
                                 <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
@@ -51,7 +51,7 @@
                     </table>
                 </div>
                 @if ($totals !== null)
-                    <table class="w-full text-sm text-left border-t-2 border-gray-200 dark:border-gray-600">
+                    <table class="w-full text-sm text-start border-t-2 border-gray-200 dark:border-gray-600">
                         <tbody>
                             <tr class="bg-gray-50 dark:bg-gray-700/50 font-semibold">
                                 @foreach ($totals as $cell)
@@ -65,7 +65,7 @@
         @else
             {{-- Standard non-scrolling table --}}
             <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left">
+                <table class="w-full text-sm text-start">
                     <thead class="bg-gray-50 dark:bg-gray-700/50 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">
                         <tr>
                             @foreach ($columns as $col)

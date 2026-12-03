@@ -22,9 +22,9 @@
      })">
     <div class="arch-calendar__toolbar">
         <div class="arch-calendar__nav" role="group" aria-label="{{ __('Change period') }}">
-            <button type="button" class="arch-button" data-variant="outline" data-color="secondary" data-size="sm" wire:click="previous" aria-label="{{ __('Previous') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" class="arch-button" data-variant="outline" data-color="secondary" data-size="sm" wire:click="previous" aria-label="{{ __('Previous') }}"><i class="fas fa-chevron-left arch-directional-icon" aria-hidden="true"></i></button>
             <button type="button" class="arch-button" data-variant="outline" data-color="secondary" data-size="sm" wire:click="today">{{ __('Today') }}</button>
-            <button type="button" class="arch-button" data-variant="outline" data-color="secondary" data-size="sm" wire:click="next" aria-label="{{ __('Next') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="arch-button" data-variant="outline" data-color="secondary" data-size="sm" wire:click="next" aria-label="{{ __('Next') }}"><i class="fas fa-chevron-right arch-directional-icon" aria-hidden="true"></i></button>
         </div>
         <div class="arch-calendar__title" aria-live="polite" data-calendar-title>{{ $layout['title'] }}</div>
         @if (count($views) > 1)

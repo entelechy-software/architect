@@ -50,7 +50,7 @@
                     @if ($isDisabled) disabled @endif
                 >
                     @if ($item->getIcon()) <i class="{{ $item->getIcon() }}"></i> @endif
-                    <span class="flex-1 text-left">{{ $item->getLabel() }}</span>
+                    <span class="flex-1 text-start">{{ $item->getLabel() }}</span>
                     @if ($item->getBadge() !== null)
                         <span class="arch-badge arch-badge-secondary text-xs">{{ $item->getBadge() }}</span>
                     @endif
@@ -95,7 +95,7 @@
                         @if ($item->getIcon())
                             <i class="{{ $item->getIcon() }}"></i>
                         @endif
-                        <span class="flex-1 text-left">{{ $item->getLabel() }}</span>
+                        <span class="flex-1 text-start">{{ $item->getLabel() }}</span>
                         @if ($item->getBadge() !== null)
                             <span class="arch-badge arch-badge-secondary text-xs">{{ $item->getBadge() }}</span>
                         @endif
@@ -117,7 +117,7 @@
                         @if ($item->getIcon())
                             <i class="{{ $item->getIcon() }}"></i>
                         @endif
-                        <span class="flex-1 text-left">{{ $item->getLabel() }}</span>
+                        <span class="flex-1 text-start">{{ $item->getLabel() }}</span>
                         @if ($item->getBadge() !== null)
                             <span class="arch-badge arch-badge-secondary text-xs">{{ $item->getBadge() }}</span>
                         @endif
@@ -135,7 +135,7 @@
                         @if ($item->getIcon())
                             <i class="{{ $item->getIcon() }}"></i>
                         @endif
-                        <span class="flex-1 text-left">{{ $item->getLabel() }}</span>
+                        <span class="flex-1 text-start">{{ $item->getLabel() }}</span>
                         @if ($item->getBadge() !== null)
                             <span class="arch-badge arch-badge-secondary text-xs">{{ $item->getBadge() }}</span>
                         @endif

@@ -33,7 +33,7 @@
                     role="menuitemradio"
                     aria-checked="{{ $isSelected ? 'true' : 'false' }}"
                     @class([
-                        'flex w-full items-center gap-3 px-4 py-2 text-sm text-left hover:bg-gray-100 dark:hover:bg-gray-700',
+                        'flex w-full items-center gap-3 px-4 py-2 text-sm text-start hover:bg-gray-100 dark:hover:bg-gray-700',
                         'text-primary-600 dark:text-primary-400 font-medium' => $isSelected,
                         'text-gray-700 dark:text-gray-300' => !$isSelected,
                     ])

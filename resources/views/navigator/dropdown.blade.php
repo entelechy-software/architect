@@ -32,7 +32,7 @@
         <div
             x-show="open"
             x-transition
-            class="absolute left-0 z-20 mt-2 min-w-56 rounded-xl border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-900"
+            class="absolute start-0 z-20 mt-2 min-w-56 rounded-xl border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-900"
             role="menu"
         >
             @foreach ($definition->items as $item)

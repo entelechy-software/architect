@@ -77,10 +77,10 @@
                     @if (! $isDisabled) x-on:click="switchTab('{{ $tabSlug }}')" @endif
                     @if ($isDisabled) disabled @endif
                 >
-                    @if ($itemIcon) <i class="{{ $itemIcon }} mr-1.5"></i> @endif
+                    @if ($itemIcon) <i class="{{ $itemIcon }} me-1.5"></i> @endif
                     {{ $item->getLabel() }}
                     @if ($item->getBadge() !== null)
-                        <span class="arch-badge arch-badge-secondary text-xs ml-1">{{ $item->getBadge() }}</span>
+                        <span class="arch-badge arch-badge-secondary text-xs ms-1">{{ $item->getBadge() }}</span>
                     @endif
                 </button>
             @endif
@@ -168,10 +168,10 @@
                     @if (! $isDisabled) @click="$dispatch('architect:open-record', { type: '{{ $navTabType }}', props: {}, fallback: '{{ $navFallback }}' })" @endif
                     @if ($isDisabled) disabled @endif
                 >
-                    @if ($itemIcon) <i class="{{ $itemIcon }} mr-1.5"></i> @endif
+                    @if ($itemIcon) <i class="{{ $itemIcon }} me-1.5"></i> @endif
                     {{ $item->getLabel() }}
                     @if ($item->getBadge() !== null)
-                        <span class="arch-badge arch-badge-secondary text-xs ml-1">{{ $item->getBadge() }}</span>
+                        <span class="arch-badge arch-badge-secondary text-xs ms-1">{{ $item->getBadge() }}</span>
                     @endif
                 </button>
             @else
@@ -181,10 +181,10 @@
                     role="tab"
                     @if ($isActive) aria-current="page" @endif
                 >
-                    @if ($itemIcon) <i class="{{ $itemIcon }} mr-1.5"></i> @endif
+                    @if ($itemIcon) <i class="{{ $itemIcon }} me-1.5"></i> @endif
                     {{ $item->getLabel() }}
                     @if ($item->getBadge() !== null)
-                        <span class="arch-badge arch-badge-secondary text-xs ml-1">{{ $item->getBadge() }}</span>
+                        <span class="arch-badge arch-badge-secondary text-xs ms-1">{{ $item->getBadge() }}</span>
                     @endif
                 </a>
             @endif

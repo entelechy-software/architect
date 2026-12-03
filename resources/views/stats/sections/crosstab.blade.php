@@ -26,12 +26,12 @@
             <p class="text-sm text-gray-400 dark:text-gray-500 px-4 py-3">{{ __('No data for selected period.') }}</p>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left">
+                <table class="w-full text-sm text-start">
                     <thead class="bg-gray-50 dark:bg-gray-700/50 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">
                         <tr>
                             <th class="px-4 py-2.5 font-medium">{{ $rowLabel }}</th>
                             @foreach ($columns as $col)
-                                <th class="px-4 py-2.5 font-medium text-right">{{ $col }}</th>
+                                <th class="px-4 py-2.5 font-medium text-end">{{ $col }}</th>
                             @endforeach
                         </tr>
                     </thead>
@@ -40,7 +40,7 @@
                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
                                 <td class="px-4 py-2.5 text-gray-700 dark:text-gray-300">{{ $row['label'] }}</td>
                                 @foreach ($row['counts'] as $count)
-                                    <td class="px-4 py-2.5 text-right tabular-nums text-gray-700 dark:text-gray-300">
+                                    <td class="px-4 py-2.5 text-end tabular-nums text-gray-700 dark:text-gray-300">
                                         {{ $count }}
                                     </td>
                                 @endforeach

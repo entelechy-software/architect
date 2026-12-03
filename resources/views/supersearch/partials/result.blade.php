@@ -94,7 +94,7 @@
             <span class="text-[10px] text-gray-300 dark:text-gray-600">
                 @switch($actionType)
                     @case('href')
-                        <i class="fas fa-arrow-right"></i>
+                        <i class="fas fa-arrow-right arch-directional-icon"></i>
                         @break
                     @case('open-tab')
                         <i class="fas fa-external-link-alt"></i>

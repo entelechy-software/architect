@@ -23,10 +23,16 @@ class RtlCssTest extends TestCase
             'padding-inline: 0.625rem 0.25rem',
             'margin-inline-start: 0.5rem',
             'inset-inline-start: calc(100% - 0.875rem - 1px)',
+            'padding-inline-start: 1.5rem',
+            'margin-inline-start: auto',
+            'inset-inline: 0',
+            'padding-inline: var(--arch-gap-sm)',
+            'margin-inline: auto',
             'text-align: start',
             ':dir(rtl) .arch-group-toggle[aria-expanded="false"] .arch-group-chevron { transform: rotate(90deg); }',
             ':dir(rtl) .arch-toggle__switch[data-on="true"] .arch-toggle__thumb { transform: translateX(-1rem); }',
             ':dir(rtl) .arch-directional-icon { transform: scaleX(-1); }',
+            ':dir(rtl) .arch-treeview__item[aria-expanded="false"] > .arch-treeview__row .arch-treeview__toggle i { transform: rotate(180deg); }',
         ] as $rule) {
             $this->assertStringContainsString($rule, $css, $rule);
         }
@@ -44,7 +50,7 @@ class RtlCssTest extends TestCase
             $view = file_get_contents($path);
             $this->assertIsString($view);
             $this->assertDoesNotMatchRegularExpression(
-                '/\b(?:ml|mr|pl|pr)-\d+\b|\b(?:left|right)-\d+\b|\btext-(?:left|right)\b/',
+                '/\b(?:ml|mr|pl|pr)-(?:\d+|auto|px)\b|\b(?:left|right)-\d+\b|\btext-(?:left|right)\b/',
                 $view,
                 $path,
             );
@@ -58,9 +64,51 @@ class RtlCssTest extends TestCase
             '/\.me-1\{[^}]*margin-inline-end/',
             '/\.ms-1\{[^}]*margin-inline-start/',
             '/\.pe-4\{[^}]*padding-inline-end/',
+            '/\.ps-8\{[^}]*padding-inline-start/',
+            '/\.pe-8\{[^}]*padding-inline-end/',
+            '/\.start-0\{[^}]*inset-inline-start/',
+            '/\.end-3\{[^}]*inset-inline-end/',
+            '/\.border-s-2\{[^}]*border-inline-start-width/',
+            '/\.border-e\{[^}]*border-inline-end-width/',
+            '/\.text-start\{[^}]*text-align:start/',
             '/\.text-end\{[^}]*text-align:end/',
         ] as $rule) {
             $this->assertMatchesRegularExpression($rule, $compiledCss, $rule);
+        }
+    }
+
+    public function test_directional_views_use_logical_alignment_and_spacing(): void
+    {
+        $viewPaths = [
+            __DIR__.'/../../../resources/views/stats/engine.blade.php',
+            __DIR__.'/../../../resources/views/stats/sections/table.blade.php',
+            __DIR__.'/../../../resources/views/stats/sections/crosstab.blade.php',
+            __DIR__.'/../../../resources/views/navigator/sidebar.blade.php',
+            __DIR__.'/../../../resources/views/navigator/tabs.blade.php',
+            __DIR__.'/../../../resources/views/navigator/dropdown.blade.php',
+            __DIR__.'/../../../resources/views/toolbar/partials/search.blade.php',
+            __DIR__.'/../../../resources/views/toolbar/partials/dropdown.blade.php',
+            __DIR__.'/../../../resources/views/toolbar/partials/dropdown-radio-group.blade.php',
+            __DIR__.'/../../../resources/views/toolbar/partials/dropdown-checkbox.blade.php',
+            __DIR__.'/../../../resources/views/toolbar/partials/dropdown-action.blade.php',
+            __DIR__.'/../../../resources/views/toolbar/partials/dropdown-toggle.blade.php',
+            __DIR__.'/../../../resources/views/toolbar/partials/dropdown-submenu.blade.php',
+            __DIR__.'/../../../resources/views/toolbar/partials/separator.blade.php',
+            __DIR__.'/../../../resources/views/forms/fields/display.blade.php',
+            __DIR__.'/../../../resources/views/components/field-wrapper.blade.php',
+            __DIR__.'/../../../resources/views/supersearch/engine.blade.php',
+            __DIR__.'/../../../resources/views/supersearch/partials/result.blade.php',
+            __DIR__.'/../../../resources/views/interactive/calendar.blade.php',
+        ];
+
+        foreach ($viewPaths as $path) {
+            $view = file_get_contents($path);
+            $this->assertIsString($view);
+            $this->assertDoesNotMatchRegularExpression(
+                '/\b(?:ml|mr|pl|pr)-(?:\d+|auto|px)\b|\b(?:left|right)-\d+\b|\btext-(?:left|right)\b/',
+                $view,
+                $path,
+            );
         }
     }
 }

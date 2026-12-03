@@ -36,7 +36,7 @@
             @if ($dropdownItem->isDisabled()) disabled @endif
             role="menuitem"
             @class([
-                'flex w-full items-center gap-2 px-4 py-2 text-sm text-left hover:bg-gray-100 dark:hover:bg-gray-700',
+                'flex w-full items-center gap-2 px-4 py-2 text-sm text-start hover:bg-gray-100 dark:hover:bg-gray-700',
                 'text-red-600 dark:text-red-400' => $isDanger,
                 'text-gray-700 dark:text-gray-300' => !$isDanger,
             ])
@@ -54,7 +54,7 @@
             @if ($dropdownItem->isDisabled()) disabled @endif
             role="menuitem"
             @class([
-                'flex w-full items-center gap-2 px-4 py-2 text-sm text-left hover:bg-gray-100 dark:hover:bg-gray-700',
+                'flex w-full items-center gap-2 px-4 py-2 text-sm text-start hover:bg-gray-100 dark:hover:bg-gray-700',
                 'text-red-600 dark:text-red-400' => $isDanger,
                 'text-gray-700 dark:text-gray-300' => !$isDanger,
             ])
