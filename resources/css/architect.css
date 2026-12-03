@@ -425,7 +425,7 @@
 .arch-avatar__img { @apply w-full h-full object-cover; }
 .arch-avatar__initials { @apply w-full h-full flex items-center justify-center font-medium text-white; font-size: var(--arch-font-size-sm); }
 .arch-avatar-group { display: flex; }
-.arch-avatar-group .arch-avatar { margin-left: -0.5rem; box-shadow: 0 0 0 2px var(--arch-color-surface); }
+.arch-avatar-group .arch-avatar { margin-inline-start: -0.5rem; box-shadow: 0 0 0 2px var(--arch-color-surface); }
 .arch-avatar-group__overflow { @apply inline-flex items-center justify-center; border-radius: var(--arch-radius-full); background: var(--arch-color-border); color: var(--arch-color-text-muted); font-size: var(--arch-font-size-xs); font-weight: var(--arch-font-weight-medium); }
 
 /* Icon */
@@ -504,12 +504,12 @@
 
 /* Split button */
 .arch-split-button { position: relative; display: inline-flex; }
-.arch-split-button__primary { border-right: none; border-radius: var(--arch-radius-md) 0 0 var(--arch-radius-md); }
-.arch-split-button__toggle  { border-radius: 0 var(--arch-radius-md) var(--arch-radius-md) 0; }
+.arch-split-button__primary { border-inline-end: none; border-start-start-radius: var(--arch-radius-md); border-end-start-radius: var(--arch-radius-md); }
+.arch-split-button__toggle  { border-start-end-radius: var(--arch-radius-md); border-end-end-radius: var(--arch-radius-md); }
 .arch-split-button__menu    { position: absolute; top: 100%; z-index: var(--arch-z-dropdown); background: var(--arch-color-surface); border-radius: var(--arch-radius-md); box-shadow: var(--arch-shadow-md); }
 
 /* Callout */
-.arch-callout { @apply flex gap-3 rounded-lg p-4; border-left: 4px solid; }
+.arch-callout { @apply flex gap-3 rounded-lg p-4; border-inline-start: 4px solid; }
 .arch-callout[data-type="info"]    { background-color: var(--arch-color-info-muted);    border-color: var(--arch-color-info); }
 .arch-callout[data-type="success"] { background-color: var(--arch-color-success-muted); border-color: var(--arch-color-success); }
 .arch-callout[data-type="warning"] { background-color: var(--arch-color-warning-muted); border-color: var(--arch-color-warning); }
@@ -694,7 +694,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-field { @apply flex flex-col; gap: var(--arch-gap-xs); }
 .arch-field__label-row { display: flex; align-items: center; gap: 0.25rem; }
 .arch-field__label { font-size: var(--arch-font-size-sm); font-weight: var(--arch-font-weight-medium); color: var(--arch-color-text); }
-.arch-field__required { color: var(--arch-color-danger); margin-left: 0.125rem; }
+.arch-field__required { color: var(--arch-color-danger); margin-inline-start: 0.125rem; }
 .arch-field__control { display: flex; flex-direction: column; }
 .arch-field__hint { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
 
@@ -704,7 +704,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-consent__note--granted { color: var(--arch-color-success); }
 .arch-consent__note--outdated { color: var(--arch-color-warning); font-weight: 600; }
 .arch-field__error { font-size: var(--arch-font-size-xs); color: var(--arch-color-danger); }
-.arch-field__char-count { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); text-align: right; }
+.arch-field__char-count { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); text-align: end; }
 .arch-field__static { font-size: var(--arch-font-size-sm); color: var(--arch-color-text); }
 .arch-field[data-invalid="true"] .arch-input,
 .arch-field[data-invalid="true"] .arch-select,
@@ -744,8 +744,9 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-toggle__row { @apply inline-flex items-center gap-2; cursor: pointer; }
 .arch-toggle__switch { width: 2.5rem; height: 1.5rem; border-radius: var(--arch-radius-full); background: var(--arch-color-border); position: relative; transition: background-color var(--arch-transition); border: none; padding: 0; }
 .arch-toggle__switch[data-on="true"] { background: var(--arch-color-primary); }
-.arch-toggle__thumb { position: absolute; top: 0.125rem; left: 0.125rem; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: #fff; transition: transform var(--arch-transition); }
+.arch-toggle__thumb { position: absolute; top: 0.125rem; inset-inline-start: 0.125rem; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: #fff; transition: transform var(--arch-transition); }
 .arch-toggle__switch[data-on="true"] .arch-toggle__thumb { transform: translateX(1rem); }
+:dir(rtl) .arch-toggle__switch[data-on="true"] .arch-toggle__thumb { transform: translateX(-1rem); }
 .arch-toggle__label { font-size: var(--arch-font-size-sm); color: var(--arch-color-text-muted); }
 
 /* Rating */
@@ -1169,7 +1170,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-card-drag-handle {
     position: absolute;
     top: 0.375rem;
-    right: 0.375rem;
+    inset-inline-end: 0.375rem;
     z-index: 20;
     padding: 0.25rem;
     border-radius: 0.25rem;
@@ -1549,12 +1550,13 @@ dialog.arch-slide-over:not([open]) { display: none; }
 
 /* Table row grouping */
 .arch-group-row > td { padding: 0; background: var(--arch-color-surface-alt); border-top: 1px solid var(--arch-color-border); border-bottom: 1px solid var(--arch-color-border); }
-.arch-group-toggle { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.5rem 0.75rem; border: 0; background: transparent; color: inherit; font: inherit; font-weight: var(--arch-font-weight-semibold); text-align: left; cursor: pointer; outline-offset: -2px; }
+.arch-group-toggle { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.5rem 0.75rem; border: 0; background: transparent; color: inherit; font: inherit; font-weight: var(--arch-font-weight-semibold); text-align: start; cursor: pointer; outline-offset: -2px; }
 .arch-group-toggle:hover { background: var(--arch-color-primary-muted); }
 .arch-group-chevron { width: 1rem; font-size: 0.7rem; color: var(--arch-color-text-muted); transition: transform 120ms ease; }
 .arch-group-toggle[aria-expanded="false"] .arch-group-chevron { transform: rotate(-90deg); }
+:dir(rtl) .arch-group-toggle[aria-expanded="false"] .arch-group-chevron { transform: rotate(90deg); }
 .arch-group-count { font-size: var(--arch-font-size-xs); font-weight: var(--arch-font-weight-medium); color: var(--arch-color-text-muted); background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-full); padding: 0 0.5rem; }
-.arch-group-summary { margin-left: auto; font-weight: var(--arch-font-weight-medium); color: var(--arch-color-text-muted); }
+.arch-group-summary { margin-inline-start: auto; font-weight: var(--arch-font-weight-medium); color: var(--arch-color-text-muted); }
 @media (prefers-reduced-motion: reduce) { .arch-group-chevron { transition: none; } }
 
 /* Explorer */
@@ -1572,12 +1574,12 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-explorer__field .arch-select, .arch-explorer__field .arch-input { min-width: 7rem; max-width: 14rem; }
 .arch-explorer__error { margin: 0 0 0.5rem; font-size: var(--arch-font-size-xs); color: var(--arch-color-danger); }
 .arch-explorer__chips { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
-.arch-explorer__chip { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0.25rem 0.125rem 0.625rem; font-size: var(--arch-font-size-xs); border-radius: var(--arch-radius-full); background: var(--arch-color-primary-muted); border: 1px solid var(--arch-color-border); }
+.arch-explorer__chip { display: inline-flex; align-items: center; gap: 0.25rem; padding-block: 0.125rem; padding-inline: 0.625rem 0.25rem; font-size: var(--arch-font-size-xs); border-radius: var(--arch-radius-full); background: var(--arch-color-primary-muted); border: 1px solid var(--arch-color-border); }
 .arch-explorer__chip button { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border: 0; border-radius: 9999px; background: transparent; color: inherit; cursor: pointer; }
 .arch-explorer__chip button:hover { background: var(--arch-color-border); }
 .arch-explorer__status { font-size: var(--arch-font-size-sm, 0.875rem); color: var(--arch-color-text-muted); }
 .arch-explorer__status.is-loading { opacity: 0.6; }
-.arch-explorer__notice { margin-left: 0.5rem; padding: 0.125rem 0.5rem; border-radius: var(--arch-radius-md); background: var(--arch-color-warning-muted); color: #92400e; }
+.arch-explorer__notice { margin-inline-start: 0.5rem; padding: 0.125rem 0.5rem; border-radius: var(--arch-radius-md); background: var(--arch-color-warning-muted); color: #92400e; }
 .arch-explorer__denied { padding: 1rem; border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); background: var(--arch-color-surface-alt); }
 .arch-explorer__scroll { overflow: auto; max-height: 32rem; border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); }
 .arch-explorer__table { width: 100%; border-collapse: collapse; font-size: var(--arch-font-size-sm, 0.875rem); }
@@ -1601,7 +1603,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-entry__swatch-hex { font-family: var(--arch-font-family-mono); font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
 .arch-entry__code { position: relative; background: var(--arch-color-surface-alt); border-radius: var(--arch-radius-md); @apply p-3; }
 .arch-entry__code pre { font-family: var(--arch-font-family-mono); font-size: var(--arch-font-size-sm); white-space: pre-wrap; word-break: break-word; margin: 0; }
-.arch-entry__code .arch-entry__copy { position: absolute; top: 0.5rem; right: 0.5rem; }
+.arch-entry__code .arch-entry__copy { position: absolute; inset-block-start: 0.5rem; inset-inline-end: 0.5rem; }
 .arch-entry__repeatable-item { background: var(--arch-color-surface-alt); border-radius: var(--arch-radius-md); @apply p-3; }
 
 /* Checkbox */
@@ -1640,13 +1642,13 @@ dialog.arch-slide-over:not([open]) { display: none; }
     content: ''; position: absolute;
     width: 0.875rem; height: 0.875rem;
     border-radius: 50%; background: #fff;
-    top: 50%; left: 1px;
+    top: 50%; inset-inline-start: 1px;
     transform: translateY(-50%);
-    transition: left 150ms ease;
+    transition: inset-inline-start 150ms ease;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
 }
 .arch-switch-input:checked { background: var(--arch-color-primary); }
-.arch-switch-input:checked::after { left: calc(100% - 0.875rem - 1px); }
+.arch-switch-input:checked::after { inset-inline-start: calc(100% - 0.875rem - 1px); }
 
 /* Chip (removable tag) */
 .arch-chip { @apply inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full; background-color: var(--arch-color-primary-muted); color: var(--arch-color-primary-dark); }
@@ -2079,7 +2081,7 @@ body.modal-open { overflow: hidden; }
 .arch-typed-text[data-reserve] > .arch-typed-text__text { grid-area: 1 / 1; }
 .arch-typed-text__sizer { visibility: hidden; pointer-events: none; user-select: none; }
 .arch-typed-text__text { white-space: pre-wrap; }
-.arch-typed-text__cursor { display: inline-block; width: 0.08em; min-width: 2px; height: 1em; margin-left: 0.08em; vertical-align: text-bottom; background: currentColor; animation: arch-typed-blink 1s steps(1) infinite; }
+.arch-typed-text__cursor { display: inline-block; width: 0.08em; min-width: 2px; height: 1em; margin-inline-start: 0.08em; vertical-align: text-bottom; background: currentColor; animation: arch-typed-blink 1s steps(1) infinite; }
 .arch-typed-text[data-no-cursor] .arch-typed-text__cursor { display: none; }
 @keyframes arch-typed-blink { 50% { opacity: 0; } }
 /* Until the script has taken over (data-ready) the static first string would flash before the typing clears it; hide it, but only
@@ -2133,7 +2135,7 @@ body.modal-open { overflow: hidden; }
 .arch-approvals__meta, .arch-approvals__note, .arch-approvals__why { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
 .arch-approvals__reason { margin: 0.375rem 0 0; }
 .arch-approvals__changes { margin: 0.5rem 0 0; font-size: var(--arch-font-size-xs); border-collapse: collapse; }
-.arch-approvals__changes th { text-align: left; font-weight: 500; padding: 0.125rem 1rem 0.125rem 0; color: var(--arch-color-text-muted); }
+.arch-approvals__changes th { text-align: start; font-weight: 500; padding-block: 0.125rem; padding-inline: 0 1rem; color: var(--arch-color-text-muted); }
 .arch-approvals__from { text-decoration: line-through; color: var(--arch-color-text-muted); }
 .arch-approvals__to { font-weight: 600; }
 .arch-approvals__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.625rem; }

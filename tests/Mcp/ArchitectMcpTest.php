@@ -96,7 +96,7 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectDocsTool::class, ['query' => 'TableBuilder'])->assertOk()->assertSee('architect-tables');
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => '../.env'])->assertHasErrors();
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-actions', 'section' => 'table-actions'])->assertOk()->assertSee('RowAction');
-        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'standalone-modal'])->assertOk()->assertSee(['focus containment', 'background isolation', 'slide-over', 'position="start"', 'inherited text direction']);
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'standalone-modal'])->assertOk()->assertSee(['focus containment', 'background isolation', 'slide-over', 'position="start"', 'inherited text direction', 'callout accents', 'incremental coverage']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-styling', 'section' => 'animations'])->assertOk()->assertSee(['reduced motion', 'audit is not complete', 'drag-reorder', 'breadcrumb menu transitions', 'enclosing theme overrides', 'table form-panel transitions']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-styling', 'section' => 'dark-mode'])->assertOk()->assertSee(['Dark Mode', 'nearest explicit marker', 'enclosing named theme']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-styling', 'section' => 'customisation'])->assertOk()->assertSee(['data-arch-density', 'spacing-only']);
