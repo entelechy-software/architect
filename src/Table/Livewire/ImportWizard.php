@@ -246,13 +246,13 @@ class ImportWizard extends Component
         $def = $this->definition();
         $importDef = $def->importDefinition;
         if ($importDef === null) {
-            $this->errorMessage = 'This table does not support import.';
+            $this->errorMessage = __('architect::architect.import_not_supported');
 
             return;
         }
 
         if ($this->file === null) {
-            $this->errorMessage = 'Please select a CSV file to upload.';
+            $this->errorMessage = __('architect::architect.import_select_csv');
 
             return;
         }
@@ -260,11 +260,10 @@ class ImportWizard extends Component
         // File size cap (kilobytes).
         $sizeKb = (int) ceil($this->file->getSize() / 1024);
         if ($sizeKb > $importDef->maxFileSizeKb) {
-            $this->errorMessage = sprintf(
-                'File is %d KB; the maximum allowed is %d KB.',
-                $sizeKb,
-                $importDef->maxFileSizeKb,
-            );
+            $this->errorMessage = __('architect::architect.import_file_size_exceeded', [
+                'size' => $sizeKb,
+                'max' => $importDef->maxFileSizeKb,
+            ]);
 
             return;
         }
@@ -272,14 +271,14 @@ class ImportWizard extends Component
         // Rate limits.
         $user = $this->currentUser();
         if ($user === null) {
-            $this->errorMessage = 'You must be signed in to import.';
+            $this->errorMessage = __('architect::architect.import_sign_in_required');
 
             return;
         }
 
         $userId = (int) $user->getAttribute('id');
         if ($userId <= 0) {
-            $this->errorMessage = 'Could not resolve your user id. Please reload the page and try again.';
+            $this->errorMessage = __('architect::architect.import_user_id_unresolved');
 
             return;
         }
@@ -299,7 +298,7 @@ class ImportWizard extends Component
 
         $contents = file_get_contents($this->file->getRealPath());
         if ($contents === false) {
-            $this->errorMessage = 'Could not read uploaded file.';
+            $this->errorMessage = __('architect::architect.import_file_unreadable');
 
             return;
         }
@@ -558,7 +557,7 @@ class ImportWizard extends Component
     public function goToConfirm(): void
     {
         if (! $this->canCommit()) {
-            $this->errorMessage = 'Fix the highlighted rows before continuing.';
+            $this->errorMessage = __('architect::architect.import_fix_rows_to_continue');
 
             return;
         }
@@ -588,7 +587,7 @@ class ImportWizard extends Component
 
         $user = $this->currentUser();
         if ($user === null) {
-            $this->errorMessage = 'You must be signed in to import.';
+            $this->errorMessage = __('architect::architect.import_sign_in_required');
 
             return;
         }
@@ -596,7 +595,7 @@ class ImportWizard extends Component
         // An import writes records straight through the data model, so it would sidestep a table that holds new records
         // for approval.
         if ($def->approval?->covers('create') === true) {
-            $this->errorMessage = 'This table holds new records for approval, so they cannot be imported.';
+            $this->errorMessage = __('architect::architect.import_approval_records_blocked');
 
             return;
         }
@@ -610,14 +609,14 @@ class ImportWizard extends Component
         }
 
         if (! $this->canCommit()) {
-            $this->errorMessage = 'Fix the highlighted rows before committing.';
+            $this->errorMessage = __('architect::architect.import_fix_rows_to_commit');
 
             return;
         }
 
         $userId = (int) $user->getAttribute('id');
         if ($userId <= 0) {
-            $this->errorMessage = 'Could not resolve your user id. Please reload the page and try again.';
+            $this->errorMessage = __('architect::architect.import_user_id_unresolved');
 
             return;
         }
@@ -639,7 +638,7 @@ class ImportWizard extends Component
         ));
 
         if ($rowsToCommit === []) {
-            $this->errorMessage = 'All rows are currently ignored. Unignore at least one valid row to continue.';
+            $this->errorMessage = __('architect::architect.import_all_rows_ignored');
 
             return;
         }
@@ -656,7 +655,7 @@ class ImportWizard extends Component
 
         // Live progress for <livewire:architect-progress-notifications />, so a big import is not a silent spinner.
         $progressKey = 'import-'.md5($this->definitionClass);
-        $progressLabel = __('Importing :file', ['file' => $filename]);
+        $progressLabel = __('architect::architect.import_progress_label', ['file' => $filename]);
         $report = function (callable $send): void {
             try {
                 $send();
@@ -680,21 +679,21 @@ class ImportWizard extends Component
                 },
             );
         } catch (\Throwable $e) {
-            $report(fn () => Architect::progress($progressKey)->for($userId)->label($progressLabel)->fail(__('The import stopped: :reason', ['reason' => $e->getMessage()]))->send());
+            $report(fn () => Architect::progress($progressKey)->for($userId)->label($progressLabel)->fail(__('architect::architect.import_progress_failure', ['reason' => $e->getMessage()]))->send());
 
             throw $e;
         }
 
         $report(fn () => Architect::progress($progressKey)->for($userId)->label($progressLabel)->complete(
             $batch->failed_rows > 0
-                ? __(':imported imported, :failed failed', ['imported' => $batch->imported_rows, 'failed' => $batch->failed_rows])
-                : __(':imported rows imported', ['imported' => $batch->imported_rows]),
+                ? __('architect::architect.import_progress_partial', ['imported' => $batch->imported_rows, 'failed' => $batch->failed_rows])
+                : __('architect::architect.import_progress_success', ['imported' => $batch->imported_rows]),
         )->send());
 
         $this->lastBatchId = $batch->id;
         $this->lastImported = $batch->imported_rows;
         $this->lastFailed = $batch->failed_rows;
-        $this->successMessage = sprintf('Imported %d row(s).', $batch->imported_rows);
+        $this->successMessage = __('architect::architect.import_success_message', ['count' => $batch->imported_rows]);
         $this->step = 4;
     }
 
@@ -715,13 +714,13 @@ class ImportWizard extends Component
         $job = new RunQueuedImport($this->definitionClass, $disk, $path, $filename, $this->skipDuplicates, $manager->capture($user)->toArray(), $progressKey);
         $manager->route($job, $queue->connection, $queue->queue);
         // Reported before the dispatch: on the sync queue the job has finished when dispatch returns.
-        QueueProgress::report($progressKey, $user, fn ($p) => $p->label(__('Importing :file', ['file' => $filename]))->indeterminate());
+        QueueProgress::report($progressKey, $user, fn ($p) => $p->label(__('architect::architect.import_progress_label', ['file' => $filename]))->indeterminate());
         dispatch($job);
 
         $this->lastBatchId = null;
         $this->lastImported = 0;
         $this->lastFailed = 0;
-        $this->successMessage = sprintf('%d row(s) are being imported in the background. You will see how it is going in your notifications, and the batch appears in the history when it starts.', count($rows));
+        $this->successMessage = __('architect::architect.import_queued_success_message', ['count' => count($rows)]);
         $this->step = 4;
     }
 
@@ -737,13 +736,13 @@ class ImportWizard extends Component
     {
         $batch = ImportBatch::find($batchId);
         if ($batch === null) {
-            $this->errorMessage = 'Batch not found.';
+            $this->errorMessage = __('architect::architect.import_batch_not_found');
 
             return;
         }
 
         if (! $this->canReverse($batch)) {
-            $this->errorMessage = 'You are not allowed to reverse this batch (or the reversal window has expired).';
+            $this->errorMessage = __('architect::architect.import_reversal_not_allowed');
 
             return;
         }
@@ -751,7 +750,10 @@ class ImportWizard extends Component
         $userId = (int) ($this->currentUser()?->getKey() ?? 0);
         $count = $batch->reverse($userId);
 
-        $this->successMessage = sprintf('Reversed %d record(s) from batch #%d.', $count, $batch->id);
+        $this->successMessage = __('architect::architect.import_reversed_success_message', [
+            'count' => $count,
+            'batch' => $batch->id,
+        ]);
         $this->loadHistory();
     }
 

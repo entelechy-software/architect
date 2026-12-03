@@ -34,16 +34,16 @@
                         <div class="arch-panel__header-copy">
                             <h2 class="arch-panel__title" id="module-table-import-title">
                                 @if ($historyOpen)
-                                    <i class="fas fa-history ml-2"></i>Import History
+                                    <i class="fas fa-history ml-2"></i>{{ __('architect::architect.import_history_title') }}
                                 @else
-                                    <i class="fas fa-file-import ml-2"></i>Import CSV
+                                    <i class="fas fa-file-import ml-2"></i>{{ __('architect::architect.import_csv_title') }}
                                 @endif
                             </h2>
                             @if (! $historyOpen)
                                 <div class="flex flex-wrap items-center gap-3 mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                    <span>Step {{ $step }} of 4</span>
+                                    <span>{{ __('architect::architect.import_step_of', ['step' => $step, 'total' => 4]) }}</span>
                                     @if ($step >= 2)
-                                        <span><i class="fas fa-list-check ml-1"></i>{{ $this->selectedCount }} selected</span>
+                                        <span><i class="fas fa-list-check ml-1"></i>{{ __('architect::architect.import_selected_count', ['count' => $this->selectedCount]) }}</span>
                                     @endif
                                 </div>
                             @endif
@@ -51,14 +51,14 @@
                         <div class="flex gap-2 items-center">
                             @if (!$historyOpen)
                                 <button type="button" class="arch-btn arch-btn-sm arch-btn-outline-secondary" wire:click="showHistory">
-                                    <i class="fas fa-history ml-1"></i>History
+                                    <i class="fas fa-history ml-1"></i>{{ __('architect::architect.import_history_button') }}
                                 </button>
                             @else
                                 <button type="button" class="arch-btn arch-btn-sm arch-btn-outline-secondary" wire:click="hideHistory">
-                                    <i class="fas fa-arrow-left ml-1"></i>Back to wizard
+                                    <i class="fas fa-arrow-left ml-1"></i>{{ __('architect::architect.import_back_to_wizard') }}
                                 </button>
                             @endif
-                            <button type="button" class="arch-panel__close" wire:click="closeWizard" aria-label="Close">
+                            <button type="button" class="arch-panel__close" wire:click="closeWizard" aria-label="{{ __('architect::architect.close_button') }}">
                                 <span aria-hidden="true">&times;</span>
                             </button>
                         </div>
@@ -108,31 +108,31 @@
                     @unless ($historyOpen)
                         <div class="arch-panel__footer">
                             @if ($step === 1)
-                                <button type="button" class="arch-btn arch-btn-secondary" wire:click="closeWizard">Cancel</button>
+                                <button type="button" class="arch-btn arch-btn-secondary" wire:click="closeWizard">{{ __('architect::architect.cancel_button') }}</button>
                                 <button type="button" class="arch-btn arch-btn-primary"
                                     wire:click="processUpload"
                                     wire:loading.attr="disabled"
                                     @disabled(!$file)
                                 >
                                     <span wire:loading.remove wire:target="processUpload">
-                                        <i class="fas fa-upload ml-1"></i>Upload &amp; Preview
+                                        <i class="fas fa-upload ml-1"></i>{{ __('architect::architect.import_upload_and_preview') }}
                                     </span>
                                     <span wire:loading wire:target="processUpload">
-                                        <i class="fas fa-spinner fa-spin ml-1"></i>Parsing…
+                                        <i class="fas fa-spinner fa-spin ml-1"></i>{{ __('architect::architect.import_parsing') }}
                                     </span>
                                 </button>
                             @elseif ($step === 2)
-                                <button type="button" class="arch-btn arch-btn-secondary" wire:click="closeWizard">Cancel</button>
+                                <button type="button" class="arch-btn arch-btn-secondary" wire:click="closeWizard">{{ __('architect::architect.cancel_button') }}</button>
                                 <button type="button" class="arch-btn arch-btn-primary"
                                     wire:click="goToConfirm"
                                     @disabled(!$this->canCommit)
                                 >
-                                    Continue
+                                    {{ __('architect::architect.import_continue') }}
                                     <i class="fas fa-arrow-right mr-1"></i>
                                 </button>
                             @elseif ($step === 3)
                                 <button type="button" class="arch-btn arch-btn-secondary" wire:click="backToPreview">
-                                    <i class="fas fa-arrow-left ml-1"></i>Back
+                                    <i class="fas fa-arrow-left ml-1"></i>{{ __('architect::architect.import_back') }}
                                 </button>
                                 <button type="button" class="arch-btn arch-btn-success"
                                     wire:click="commitImport"
@@ -141,17 +141,17 @@
                                     @disabled(!$this->canCommit)
                                 >
                                     <span wire:loading.remove wire:target="commitImport">
-                                        <i class="fas fa-check ml-1"></i>Confirm &amp; Import
+                                        <i class="fas fa-check ml-1"></i>{{ __('architect::architect.import_confirm_and_import') }}
                                     </span>
                                     <span wire:loading wire:target="commitImport">
-                                        <i class="fas fa-spinner fa-spin ml-1"></i>Importing…
+                                        <i class="fas fa-spinner fa-spin ml-1"></i>{{ __('architect::architect.import_importing') }}
                                     </span>
                                 </button>
                             @elseif ($step === 4)
                                 <button type="button" class="arch-btn arch-btn-outline-secondary" wire:click="showHistory">
-                                    <i class="fas fa-history ml-1"></i>View History
+                                    <i class="fas fa-history ml-1"></i>{{ __('architect::architect.import_view_history') }}
                                 </button>
-                                <button type="button" class="arch-btn arch-btn-primary" wire:click="closeWizard">Close</button>
+                                <button type="button" class="arch-btn arch-btn-primary" wire:click="closeWizard">{{ __('architect::architect.close_button') }}</button>
                             @endif
                         </div>
                     @endunless

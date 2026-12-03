@@ -530,6 +530,7 @@ class Member extends Model implements HasViewAll
     reversalWindowMinutes: 120,                // window during which the uploader can reverse the batch
 );</code></pre>
 <p><strong>Dependency:</strong> every key in <code>columns</code> must already be declared via <code>-&gt;column()</code> on the same table — <code>build()</code> throws <code>LogicException</code> at boot time otherwise (not on first click), via <code>ImportDefinition::getImportColumns()</code>. See <a href="#m-column"><code>column()</code></a>.</p>
+<p>The upload, preview, confirmation, result, history, progress and parser-feedback text uses <code>architect::architect.import_*</code> translation keys. Hosts can publish the package language files with <code>php artisan vendor:publish --tag=architect-lang</code> and override the needed keys in <code>lang/vendor/architect/{locale}/architect.php</code>, for example <code>import_csv_title</code> or <code>import_no_imports</code>.</p>
 
 <h3 id="alerts-ui">Alerts &amp; UI toggles</h3>
 

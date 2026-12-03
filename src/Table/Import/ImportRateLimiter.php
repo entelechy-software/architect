@@ -53,11 +53,10 @@ final class ImportRateLimiter
         $count = ImportBatch::countForUserWithin($userId, $definitionClass, $since);
 
         if ($count >= $limit['attempts']) {
-            return sprintf(
-                'You have reached the per-user import limit (%d imports per %s). Please try again later.',
-                $limit['attempts'],
-                $limit['period'],
-            );
+            return __('architect::architect.import_user_rate_limit', [
+                'attempts' => $limit['attempts'],
+                'period' => $limit['period'],
+            ]);
         }
 
         return null;
@@ -78,11 +77,10 @@ final class ImportRateLimiter
         $count = ImportBatch::countForTenantWithin($definitionClass, $since, $tenantIdentifier);
 
         if ($count >= $limit['attempts']) {
-            return sprintf(
-                'Your union has reached the import limit (%d imports per %s). Please try again later.',
-                $limit['attempts'],
-                $limit['period'],
-            );
+            return __('architect::architect.import_union_rate_limit', [
+                'attempts' => $limit['attempts'],
+                'period' => $limit['period'],
+            ]);
         }
 
         return null;

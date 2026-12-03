@@ -6,25 +6,24 @@
 @if (count($batches) === 0)
     <div class="text-center py-5 text-gray-500 dark:text-gray-400">
         <i class="fas fa-inbox fa-3x mb-3"></i>
-        <p class="mb-0">No imports yet for this table.</p>
+        <p class="mb-0">{{ __('architect::architect.import_no_imports') }}</p>
     </div>
 @else
     <p class="text-gray-500 dark:text-gray-400 text-sm">
-        Showing the most recent {{ count($batches) }} imports for this table.
-        Reversal undoes the records created by an import (archives them when the
-        table supports archiving, otherwise hard-deletes).
+        {{ trans_choice('architect::architect.import_recent_history', count($batches), ['count' => count($batches)]) }}
+        {{ __('architect::architect.import_reversal_explanation') }}
     </p>
     <div class="table-responsive">
         <table class="arch-table arch-table-sm">
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>Filename</th>
-                    <th>When</th>
-                    <th class="text-right">Imported</th>
-                    <th class="text-right">Failed</th>
-                    <th>Status</th>
-                    <th class="text-right">Action</th>
+                    <th>{{ __('architect::architect.import_filename') }}</th>
+                    <th>{{ __('architect::architect.import_when') }}</th>
+                    <th class="text-right">{{ __('architect::architect.import_imported') }}</th>
+                    <th class="text-right">{{ __('architect::architect.import_failed') }}</th>
+                    <th>{{ __('architect::architect.import_status') }}</th>
+                    <th class="text-right">{{ __('architect::architect.import_action') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -38,13 +37,13 @@
                         <td>
                             @switch($b['status'])
                                 @case('complete')
-                                    <span class="arch-badge bg-green-600">Complete</span>
+                                    <span class="arch-badge bg-green-600">{{ __('architect::architect.import_complete_status') }}</span>
                                     @break
                                 @case('partial')
-                                    <span class="arch-badge bg-amber-500 text-gray-900 dark:text-white">Partial</span>
+                                    <span class="arch-badge bg-amber-500 text-gray-900 dark:text-white">{{ __('architect::architect.import_partial_status') }}</span>
                                     @break
                                 @case('reversed')
-                                    <span class="arch-badge bg-gray-500">Reversed</span>
+                                    <span class="arch-badge bg-gray-500">{{ __('architect::architect.import_reversed_status') }}</span>
                                     @if (!empty($b['reversed_at']))
                                         <small class="text-gray-500 dark:text-gray-400 block">{{ $b['reversed_at'] }}</small>
                                     @endif
@@ -57,12 +56,12 @@
                             @if ($b['can_reverse'])
                                 <button type="button" class="arch-btn arch-btn-sm arch-btn-outline-danger"
                                     wire:click="reverseBatch({{ $b['id'] }})"
-                                    wire:confirm="Reverse this import? Records created by it will be archived or deleted."
+                                    wire:confirm="{{ __('architect::architect.import_reverse_confirm') }}"
                                 >
-                                    <i class="fas fa-undo ml-1"></i>Reverse
+                                    <i class="fas fa-undo ml-1"></i>{{ __('architect::architect.import_reverse_button') }}
                                 </button>
                             @elseif ($b['status'] !== 'reversed')
-                                <span class="text-gray-500 dark:text-gray-400 text-sm" title="Reversal window expired or not authorised">—</span>
+                                <span class="text-gray-500 dark:text-gray-400 text-sm" title="{{ __('architect::architect.import_reversal_expired') }}">—</span>
                             @endif
                         </td>
                     </tr>

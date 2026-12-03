@@ -13,18 +13,18 @@
 {{-- Status bar --}}
 <div class="flex flex-wrap gap-3 items-center mb-3 p-2 border rounded-md bg-gray-100 dark:bg-gray-700/50">
     <span class="text-sm text-gray-700 dark:text-gray-200">
-        <i class="fas fa-check ml-1 text-green-600 dark:text-green-400"></i>{{ $validCount }} valid
+        <i class="fas fa-check ml-1 text-green-600 dark:text-green-400"></i>{{ __('architect::architect.import_valid_count', ['count' => $validCount]) }}
     </span>
     <span class="text-sm text-gray-700 dark:text-gray-200">
-        <i class="fas fa-times ml-1 text-red-600 dark:text-red-400"></i>{{ $invalidCount }} invalid
+        <i class="fas fa-times ml-1 text-red-600 dark:text-red-400"></i>{{ __('architect::architect.import_invalid_count', ['count' => $invalidCount]) }}
     </span>
     @if ($duplicateCount > 0)
         <span class="text-sm text-gray-700 dark:text-gray-200">
-            <i class="fas fa-clone ml-1"></i>{{ $duplicateCount }} duplicate {{ $duplicateCount === 1 ? '' : 's' }}
+            <i class="fas fa-clone ml-1"></i>{{ trans_choice('architect::architect.import_duplicate_count', $duplicateCount, ['count' => $duplicateCount]) }}
         </span>
         <div class="arch-check arch-switch ml-auto mb-0">
             <input class="arch-check-input" type="checkbox" id="skip-dupes" wire:model.live="skipDuplicates">
-            <label class="arch-check-label text-sm" for="skip-dupes">Skip duplicates on import</label>
+            <label class="arch-check-label text-sm" for="skip-dupes">{{ __('architect::architect.import_skip_duplicates') }}</label>
         </div>
     @endif
 </div>
@@ -32,7 +32,7 @@
 @if ($invalidCount > 0)
     <div class="arch-alert arch-alert-warning text-sm">
         <i class="fas fa-info-circle ml-1"></i>
-        Edit the highlighted cells below. Unselected rows are skipped. Continue enables once every selected row is valid.
+        {{ __('architect::architect.import_fix_highlighted_rows') }}
     </div>
 @endif
 
@@ -49,7 +49,7 @@
                             wire:click="setAllRowSelections($event.target.checked)"
                             @checked($this->allSelectableRowsSelected)
                             @disabled(!$this->hasSelectableRows)
-                            aria-label="Select or unselect all rows"
+                            aria-label="{{ __('architect::architect.import_select_all_rows') }}"
                         >
                         <span>#</span>
                     </div>
@@ -79,7 +79,7 @@
                                 wire:click="toggleIgnoreRow({{ $idx }})"
                                 @checked(!$isIgnored)
                                 @disabled($isExample)
-                                aria-label="Select row {{ $idx + 1 }} for import"
+                                aria-label="{{ __('architect::architect.import_select_row', ['row' => $idx + 1]) }}"
                             >
                             <span>{{ $idx + 1 }}</span>
                         </div>
@@ -160,7 +160,7 @@
                                                 $key,
                                                 md5($src . '|' . (string) $cellValue . '|' . (string) ($row['display_values'][$key] ?? '')),
                                             );
-                                            $placeholderText = 'Select ' . strtolower($col->getLabel()) . '...';
+                                            $placeholderText = __('architect::architect.import_select_value', ['label' => strtolower($col->getLabel())]);
                                             $selectedNumeric = preg_match('/^\d+$/', (string) $cellValue)
                                                 ? (string) $cellValue
                                                 : null;
@@ -196,7 +196,7 @@
                                                 <span class="arch-combobox-value" x-show="hasValue" x-text="selectedLabel"></span>
                                                 <span class="arch-combobox-placeholder" x-show="!hasValue">
                                                     @if ($cellValue !== '' && ! preg_match('/^\d+$/', (string) $cellValue))
-                                                        {{ $cellValue }} (unmatched)
+                                                        {{ __('architect::architect.import_unmatched_value', ['value' => $cellValue]) }}
                                                     @else
                                                         {{ $placeholderText }}
                                                     @endif
@@ -212,14 +212,14 @@
                                                         class="arch-combobox-search"
                                                         x-model="query"
                                                         @input="onQueryInput()"
-                                                        placeholder="Search..."
+                                                        placeholder="{{ __('architect::architect.search_placeholder') }}"
                                                         autocomplete="off"
                                                     >
                                                 </div>
                                                 <ul x-ref="optionList" class="arch-combobox-options">
                                                     <li class="arch-combobox-loading" x-show="loading">
                                                         <i class="fas fa-circle-notch fa-spin text-gray-400"></i>
-                                                        Loading...
+                                                        {{ __('architect::architect.loading') }}
                                                     </li>
                                                     <template x-for="(opt, optionIdx) in options" :key="opt.id">
                                                         <li
@@ -234,13 +234,13 @@
                                                         </li>
                                                     </template>
                                                     <li class="arch-combobox-empty" x-show="!loading && options.length === 0 && query">
-                                                        No results found.
+                                                        {{ __('architect::architect.import_no_results_found') }}
                                                     </li>
                                                 </ul>
                                             </div>
                                         </div>
                                         @if ($cellValue !== '' && ! preg_match('/^\d+$/', (string) $cellValue))
-                                            <div class="block text-sm text-danger-600 dark:text-danger-400">No matching record found for this value.</div>
+                                            <div class="block text-sm text-danger-600 dark:text-danger-400">{{ __('architect::architect.import_no_matching_record') }}</div>
                                         @endif
                                         @break
 

@@ -47,7 +47,7 @@ final class RunQueuedImport implements ShouldQueue
     public function handle(QueueManager $manager, ImportProcessor $processor): void
     {
         $asked = null;
-        $label = 'Importing '.$this->filename;
+        $label = __('architect::architect.import_progress_label', ['file' => $this->filename]);
 
         try {
             $manager->run(QueuedContext::fromArray($this->context), function (?Authenticatable $user) use (&$asked, $label, $processor): void {
@@ -57,7 +57,7 @@ final class RunQueuedImport implements ShouldQueue
         } catch (AuthorizationException|QueuedWorkException|UserNotFound $e) {
             QueueProgress::report($this->progressKey, $asked, fn ($p) => $p->label($label)->fail($e->getMessage()));
         } catch (\Throwable $e) {
-            QueueProgress::report($this->progressKey, $asked, fn ($p) => $p->label($label)->fail('The import stopped: '.$e->getMessage()));
+            QueueProgress::report($this->progressKey, $asked, fn ($p) => $p->label($label)->fail(__('architect::architect.import_progress_failure', ['reason' => $e->getMessage()])));
 
             throw $e;
         } finally {
@@ -70,7 +70,7 @@ final class RunQueuedImport implements ShouldQueue
         $class = $this->definitionClass;
 
         if (! class_exists($class) || ! is_subclass_of($class, ProvidesTableDefinition::class)) {
-            throw new QueuedWorkException('The table this import was for no longer exists.');
+            throw new QueuedWorkException(__('architect::architect.import_queue_table_missing'));
         }
 
         $definition = $class::definition();
@@ -78,11 +78,11 @@ final class RunQueuedImport implements ShouldQueue
         $userId = (int) $user?->getAuthIdentifier();
 
         if ($importDef === null || $user === null || $userId <= 0) {
-            throw new QueuedWorkException('This table can no longer be imported into.');
+            throw new QueuedWorkException(__('architect::architect.import_queue_import_unavailable'));
         }
 
         if (! app(PermissionResolver::class)->can($user, $importDef->permission)) {
-            throw new AuthorizationException('You can no longer import into this table.');
+            throw new AuthorizationException(__('architect::architect.import_queue_permission_lost'));
         }
 
         app(PermissionGate::class)->assertGoverned($user, $definition, 'import');
@@ -90,7 +90,7 @@ final class RunQueuedImport implements ShouldQueue
         $payload = json_decode((string) Storage::disk($this->disk)->get($this->path), true);
 
         if (! is_array($payload)) {
-            throw new QueuedWorkException('The uploaded rows are no longer available. Upload the file again.');
+            throw new QueuedWorkException(__('architect::architect.import_queue_rows_unavailable'));
         }
 
         $keyed = [];
@@ -111,7 +111,9 @@ final class RunQueuedImport implements ShouldQueue
         );
 
         QueueProgress::report($this->progressKey, $user, fn ($p) => $p->label($label)->complete(
-            $batch->failed_rows > 0 ? "{$batch->imported_rows} imported, {$batch->failed_rows} failed" : "{$batch->imported_rows} rows imported",
+            $batch->failed_rows > 0
+                ? __('architect::architect.import_progress_partial', ['imported' => $batch->imported_rows, 'failed' => $batch->failed_rows])
+                : __('architect::architect.import_progress_success', ['imported' => $batch->imported_rows]),
         ));
     }
 }

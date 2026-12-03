@@ -63,7 +63,7 @@ final class ImportProcessor
             return [
                 'headers' => [],
                 'rows' => [],
-                'globalErrors' => ['File is not valid UTF-8. Re-save the spreadsheet as "CSV UTF-8" and try again.'],
+                'globalErrors' => [__('architect::architect.import_invalid_utf8')],
             ];
         }
 
@@ -86,7 +86,7 @@ final class ImportProcessor
             return [
                 'headers' => [],
                 'rows' => [],
-                'globalErrors' => ['CSV is empty.'],
+                'globalErrors' => [__('architect::architect.import_csv_empty')],
             ];
         }
 
@@ -101,12 +101,10 @@ final class ImportProcessor
         // human labels because that is what the user sees in the
         // template and in their spreadsheet.
         if ($headers !== $expectedLabels) {
-            $globalErrors[] = sprintf(
-                'CSV headers do not match the template. Expected: [%s]. Got: [%s]. '.
-                'Download a fresh template from the wizard and paste your data into it.',
-                implode(', ', $expectedLabels),
-                implode(', ', $headers),
-            );
+            $globalErrors[] = __('architect::architect.import_csv_headers_mismatch', [
+                'expected' => implode(', ', $expectedLabels),
+                'actual' => implode(', ', $headers),
+            ]);
         }
 
         $rows = [];
@@ -115,10 +113,7 @@ final class ImportProcessor
             $rowNumber++;
 
             if ($rowNumber > $maxRows) {
-                $globalErrors[] = sprintf(
-                    'CSV contains more than %d rows. Split the file and import in batches.',
-                    $maxRows,
-                );
+                $globalErrors[] = __('architect::architect.import_csv_max_rows', ['max' => $maxRows]);
                 break;
             }
 
@@ -140,7 +135,7 @@ final class ImportProcessor
         fclose($handle);
 
         if ($rows === [] && $globalErrors === []) {
-            $globalErrors[] = 'CSV contains a header row but no data rows.';
+            $globalErrors[] = __('architect::architect.import_csv_header_no_data');
         }
 
         return [
