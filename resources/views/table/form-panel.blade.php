@@ -242,11 +242,11 @@
                 aria-modal="true"
                 aria-labelledby="module-table-panel-title"
                 x-transition:enter="transform transition arch-ease-spring duration-300"
-                x-transition:enter-start="translate-x-full"
+                x-transition:enter-start="arch-panel-transition-offscreen"
                 x-transition:enter-end="translate-x-0"
                 x-transition:leave="transform transition ease-in duration-200"
                 x-transition:leave-start="translate-x-0"
-                x-transition:leave-end="translate-x-full"
+                x-transition:leave-end="arch-panel-transition-offscreen"
             >
             @if ($panelState === 'create' || $panelState === 'edit')
             <form wire:submit.prevent="submit">

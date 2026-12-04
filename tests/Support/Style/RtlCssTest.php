@@ -165,4 +165,40 @@ class RtlCssTest extends TestCase
             $this->assertMatchesRegularExpression($rule, $css, $rule);
         }
     }
+
+    public function test_table_form_panel_uses_logical_end_and_rtl_aware_entry_motion(): void
+    {
+        $css = file_get_contents(__DIR__.'/../../../resources/css/architect.css');
+        $view = file_get_contents(__DIR__.'/../../../resources/views/table/form-panel.blade.php');
+        $compiledCss = file_get_contents(__DIR__.'/../../../resources/dist/architect.css');
+        $this->assertIsString($css);
+        $this->assertIsString($view);
+        $this->assertIsString($compiledCss);
+
+        $this->assertMatchesRegularExpression('/\.arch-panel--slide-over \{[^}]*inset-inline-end: 0;/', $css);
+        $this->assertStringContainsString('.arch-panel-transition-offscreen { --tw-translate-x: 100%; }', $css);
+        $this->assertStringContainsString(':dir(rtl) .arch-panel-transition-offscreen { --tw-translate-x: -100%; }', $css);
+        $this->assertMatchesRegularExpression('/\.arch-panel--slide-over\{[^}]*inset-inline-end:0;/', $compiledCss);
+        $this->assertStringContainsString('.arch-panel-transition-offscreen{--tw-translate-x:100%}', $compiledCss);
+        $this->assertStringContainsString(':dir(rtl) .arch-panel-transition-offscreen{--tw-translate-x:-100%}', $compiledCss);
+        $this->assertSame(2, substr_count($view, 'arch-panel-transition-offscreen'));
+        $this->assertStringNotContainsString('translate-x-full', $view);
+    }
+
+    public function test_toolbar_toggle_thumb_moves_with_inline_direction(): void
+    {
+        $css = file_get_contents(__DIR__.'/../../../resources/css/architect.css');
+        $view = file_get_contents(__DIR__.'/../../../resources/views/toolbar/partials/dropdown-toggle.blade.php');
+        $compiledCss = file_get_contents(__DIR__.'/../../../resources/dist/architect.css');
+        $this->assertIsString($css);
+        $this->assertIsString($view);
+        $this->assertIsString($compiledCss);
+
+        $this->assertStringContainsString('.arch-toolbar-toggle-thumb--on { --tw-translate-x: 1rem; }', $css);
+        $this->assertStringContainsString(':dir(rtl) .arch-toolbar-toggle-thumb--on { --tw-translate-x: -1rem; }', $css);
+        $this->assertStringContainsString('.arch-toolbar-toggle-thumb--on{--tw-translate-x:1rem}', $compiledCss);
+        $this->assertStringContainsString(':dir(rtl) .arch-toolbar-toggle-thumb--on{--tw-translate-x:-1rem}', $compiledCss);
+        $this->assertStringContainsString("'arch-toolbar-toggle-thumb--on' => \$isOn", $view);
+        $this->assertStringNotContainsString("'translate-x-4' => \$isOn", $view);
+    }
 }

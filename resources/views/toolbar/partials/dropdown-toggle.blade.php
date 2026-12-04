@@ -46,7 +46,7 @@
         ])>
             <span @class([
                 'inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200',
-                'translate-x-4' => $isOn,
+                'arch-toolbar-toggle-thumb--on' => $isOn,
                 'translate-x-0' => !$isOn,
             ])></span>
         </span>

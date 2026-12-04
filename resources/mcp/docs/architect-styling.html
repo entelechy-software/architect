@@ -85,40 +85,24 @@
 
 <section id="design-tokens">
 <h2>Design Tokens (CSS Variables)</h2>
-<p>All colours, radii, and spacing values are exposed as CSS custom properties on <code>:root</code>. Override them in your application stylesheet to theme Architect without rebuilding the package assets.</p>
+<p>Architect exposes semantic colour, radius, gap, typography, shadow, focus and motion tokens as CSS custom properties. Override them in your application stylesheet or a named theme without rebuilding the package assets. To inspect the effective value for a component in browser DevTools, run <code>getComputedStyle(element).getPropertyValue('--arch-color-primary')</code>; the Computed panel shows the winning theme or nested scope.</p>
 <pre><code>:root {
-  /* Brand */
-  --arch-color-primary:        #0969da;
-  --arch-color-primary-dark:   #0550ae;
-  --arch-color-primary-light:  #dbeafe;
-
-  /* Semantic */
-  --arch-color-success:        #1a7f37;
-  --arch-color-warning:        #9a6700;
-  --arch-color-danger:         #cf222e;
-  --arch-color-info:           #0969da;
-
-  /* Surface */
-  --arch-surface-bg:           #ffffff;
-  --arch-surface-card:         #f6f8fa;
-  --arch-surface-border:       #d0d7de;
-  --arch-surface-hover:        #eaeef2;
-
-  /* Text */
-  --arch-text-default:         #24292f;
-  --arch-text-muted:           #57606a;
-  --arch-text-strong:          #1f2328;
-
-  /* Radius */
-  --arch-radius-sm:            4px;
-  --arch-radius-md:            8px;
-  --arch-radius-lg:            12px;
-  --arch-radius-pill:          9999px;
-
-  /* Spacing */
-  --arch-spacing-sm:           0.5rem;
-  --arch-spacing-md:           1rem;
-  --arch-spacing-lg:           1.5rem;
+  --arch-color-primary:       #0969da;
+  --arch-color-primary-dark:  #0550ae;
+  --arch-color-primary-muted: #dbeafe;
+  --arch-color-surface:       #ffffff;
+  --arch-color-surface-alt:   #f6f8fa;
+  --arch-color-border:        #d0d7de;
+  --arch-color-text:          #24292f;
+  --arch-color-text-muted:    #57606a;
+  --arch-radius-sm:           0.25rem;
+  --arch-radius-md:           0.5rem;
+  --arch-radius-lg:           0.75rem;
+  --arch-radius-full:         9999px;
+  --arch-gap-sm:              0.5rem;
+  --arch-gap-md:              1rem;
+  --arch-gap-lg:              1.5rem;
+  --arch-shadow-md:           0 4px 6px -1px rgb(0 0 0 / 0.1);
 }</code></pre>
 </section>
 

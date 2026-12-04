@@ -1754,7 +1754,11 @@ dialog.arch-slide-over:not([open]) { display: none; }
 /* Form panel (Table create/edit — slide-over | modal | page modes) */
 .arch-panel { }
 .arch-panel-backdrop { position: fixed; inset: 0; z-index: calc(var(--arch-z-slide-over) - 1); background: rgb(0 0 0 / 0.4); }
-.arch-panel--slide-over { position: fixed; top: 0; right: 0; height: 100%; z-index: var(--arch-z-slide-over); background: var(--arch-color-surface); box-shadow: var(--arch-shadow-lg); display: flex; flex-direction: column; overflow: hidden; }
+.arch-panel--slide-over { position: fixed; top: 0; inset-inline-end: 0; height: 100%; z-index: var(--arch-z-slide-over); background: var(--arch-color-surface); box-shadow: var(--arch-shadow-lg); display: flex; flex-direction: column; overflow: hidden; }
+.arch-panel-transition-offscreen { --tw-translate-x: 100%; }
+:dir(rtl) .arch-panel-transition-offscreen { --tw-translate-x: -100%; }
+.arch-toolbar-toggle-thumb--on { --tw-translate-x: 1rem; }
+:dir(rtl) .arch-toolbar-toggle-thumb--on { --tw-translate-x: -1rem; }
 .arch-panel--modal { position: fixed; inset: 0; z-index: var(--arch-z-slide-over); display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .arch-panel-backdrop--embedded { position: absolute; }
 .arch-panel--slide-over--embedded { position: absolute; }
