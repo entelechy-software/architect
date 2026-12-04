@@ -664,7 +664,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
     box-shadow: 0 1px 0 var(--arch-color-border);
 }
 .arch-table { width: 100%; border-collapse: separate; border-spacing: 0; }
-.arch-th, .arch-table th { font-size: var(--arch-font-size-xs); font-weight: var(--arch-font-weight-semibold); color: var(--arch-color-text-muted); @apply px-4 py-3 text-left uppercase tracking-wide; }
+.arch-th, .arch-table th { font-size: var(--arch-font-size-xs); font-weight: var(--arch-font-weight-semibold); color: var(--arch-color-text-muted); @apply px-4 py-3 text-start uppercase tracking-wide; }
 .arch-td, .arch-table td { font-size: var(--arch-font-size-sm); @apply px-4 py-3; }
 .arch-tr, .arch-table tr { border-bottom: 1px solid var(--arch-color-border); }
 .arch-tr:hover, .arch-table tr:hover { background-color: var(--arch-color-surface-alt); }
@@ -763,8 +763,8 @@ dialog.arch-slide-over:not([open]) { display: none; }
 
 /* Toggle buttons */
 .arch-toggle-buttons { display: inline-flex; flex: none; align-self: flex-start; width: fit-content; max-width: 100%; overflow-x: auto; border-radius: var(--arch-radius-md); border: 1px solid var(--arch-color-border); }
-.arch-toggle-buttons__item { @apply px-3 py-1.5 text-sm font-medium; flex: none; background: var(--arch-color-surface); color: var(--arch-color-text); border-right: 1px solid var(--arch-color-border); cursor: pointer; transition: background-color var(--arch-transition), color var(--arch-transition); }
-.arch-toggle-buttons__item:last-child { border-right: none; }
+.arch-toggle-buttons__item { @apply px-3 py-1.5 text-sm font-medium; flex: none; background: var(--arch-color-surface); color: var(--arch-color-text); border-inline-end: 1px solid var(--arch-color-border); cursor: pointer; transition: background-color var(--arch-transition), color var(--arch-transition); }
+.arch-toggle-buttons__item:last-child { border-inline-end: none; }
 .arch-toggle-buttons__item:hover:not([data-active="true"]) { background: var(--arch-color-surface-alt); }
 .arch-toggle-buttons__item[data-active="true"] { background: var(--arch-color-primary); color: #fff; }
 
@@ -926,8 +926,8 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-progress-item__action { flex: none; color: var(--arch-color-primary); font-weight: var(--arch-font-weight-medium); text-decoration: underline; }
 .arch-progress-item__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .arch-progress__fill--indeterminate { animation: arch-progress-slide 1.4s ease-in-out infinite; transition: none; }
-@keyframes arch-progress-slide { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
-@media (prefers-reduced-motion: reduce) { .arch-progress__fill--indeterminate { animation: none; margin-left: 0; width: 100% !important; opacity: 0.5; } }
+@keyframes arch-progress-slide { 0% { margin-inline-start: -40%; } 100% { margin-inline-start: 100%; } }
+@media (prefers-reduced-motion: reduce) { .arch-progress__fill--indeterminate { animation: none; margin-inline-start: 0; width: 100% !important; opacity: 0.5; } }
 
 /* The navigator wrapper adds no box of its own, so the navigator keeps its position in the page layout. */
 .arch-scrollspy--contents { display: contents; }
@@ -1032,7 +1032,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
 /* Dial knob */
 .arch-dial-knob { @apply flex justify-center; }
 .arch-dial-knob__face { position: relative; width: 5rem; height: 5rem; border-radius: 50%; background: var(--arch-color-surface-alt); border: 1px solid var(--arch-color-border); cursor: grab; touch-action: none; }
-.arch-dial-knob__pointer { position: absolute; top: 0.375rem; left: 50%; width: 0.25rem; height: 1.5rem; margin-left: -0.125rem; background: var(--arch-color-primary); border-radius: var(--arch-radius-full); transform-origin: 50% 2.125rem; }
+.arch-dial-knob__pointer { position: absolute; top: 0.375rem; inset-inline-start: 50%; width: 0.25rem; height: 1.5rem; margin-inline-start: -0.125rem; background: var(--arch-color-primary); border-radius: var(--arch-radius-full); transform-origin: 50% 2.125rem; }
 .arch-dial-knob__value { position: absolute; inset: 0; @apply flex items-center justify-center; font-size: var(--arch-font-size-sm); font-weight: var(--arch-font-weight-medium); color: var(--arch-color-text); pointer-events: none; }
 
 /* Kanban board */
@@ -1101,7 +1101,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
 /* Query builder */
 .arch-query-builder__group { border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); @apply p-3 mb-2; }
 .arch-query-builder__group-toolbar { @apply flex items-center gap-2 mb-2; }
-.arch-query-builder__rows { @apply flex flex-col gap-2 pl-3; border-left: 2px solid var(--arch-color-border); }
+.arch-query-builder__rows { @apply flex flex-col gap-2 ps-3; border-inline-start: 2px solid var(--arch-color-border); }
 .arch-query-builder__condition { @apply flex items-center gap-2; }
 
 /* Rules workflow builder */
@@ -1372,7 +1372,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
    ─────────────────────────────────────────────────────────────────────── */
 
 /* Alerts */
-.arch-alert { @apply flex items-start gap-3 rounded-lg p-4 text-sm; border-left: 4px solid; }
+.arch-alert { @apply flex items-start gap-3 rounded-lg p-4 text-sm; border-inline-start: 4px solid; }
 .arch-alert-danger  { background-color: var(--arch-color-danger-muted);  border-color: var(--arch-color-danger);  color: var(--arch-color-danger); }
 .arch-alert-success { background-color: var(--arch-color-success-muted); border-color: var(--arch-color-success); color: var(--arch-color-success); }
 .arch-alert-warning  { background-color: var(--arch-color-warning-muted); border-color: var(--arch-color-warning); color: var(--arch-color-warning); }
@@ -1487,8 +1487,8 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-calendar__weekdays { background: var(--arch-color-surface-alt); border-bottom: 1px solid var(--arch-color-border); }
 .arch-calendar__weekday { padding: 0.375rem 0.5rem; font-size: var(--arch-font-size-xs); font-weight: var(--arch-font-weight-semibold); color: var(--arch-color-text-muted); text-transform: uppercase; }
 .arch-calendar__week + .arch-calendar__week { border-top: 1px solid var(--arch-color-border); }
-.arch-calendar__day { min-height: 6.5rem; min-width: 0; padding: 0.25rem; border-left: 1px solid var(--arch-color-border); cursor: pointer; outline-offset: -2px; }
-.arch-calendar__day:first-child { border-left: 0; }
+.arch-calendar__day { min-height: 6.5rem; min-width: 0; padding: 0.25rem; border-inline-start: 1px solid var(--arch-color-border); cursor: pointer; outline-offset: -2px; }
+.arch-calendar__day:first-child { border-inline-start: 0; }
 .arch-calendar__day:hover { background: var(--arch-color-surface-alt); }
 .arch-calendar__day[data-outside="true"] { background: var(--arch-color-surface-alt); color: var(--arch-color-text-muted); }
 .arch-calendar__daynum { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; padding: 0 0.25rem; border-radius: var(--arch-radius-full); font-size: var(--arch-font-size-sm); }
@@ -1506,7 +1506,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-calendar__more { border: 0; background: transparent; text-align: start; font-size: var(--arch-font-size-xs); color: var(--arch-color-primary); cursor: pointer; padding: 0 0.375rem; }
 .arch-calendar__grid { border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); overflow: hidden; background: var(--arch-color-surface); --arch-cal-gutter: 4.75rem; --arch-cal-hour-height: 3rem; }
 .arch-calendar__head { display: grid; grid-template-columns: var(--arch-cal-gutter) repeat(var(--arch-cal-cols), minmax(0, 1fr)); border-bottom: 1px solid var(--arch-color-border); background: var(--arch-color-surface-alt); }
-.arch-calendar__colhead { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0.375rem 0.25rem; border-left: 1px solid var(--arch-color-border); min-width: 0; }
+.arch-calendar__colhead { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0.375rem 0.25rem; border-inline-start: 1px solid var(--arch-color-border); min-width: 0; }
 .arch-calendar__colname { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); text-transform: uppercase; }
 .arch-calendar__colday { display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; height: 1.75rem; border-radius: var(--arch-radius-full); font-weight: var(--arch-font-weight-semibold); }
 .arch-calendar__event--allday { width: 100%; }
@@ -1514,7 +1514,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-calendar__body { display: grid; grid-template-columns: var(--arch-cal-gutter) repeat(var(--arch-cal-cols), minmax(0, 1fr)); max-height: 36rem; overflow-y: auto; }
 .arch-calendar__gutter { display: flex; flex-direction: column; }
 .arch-calendar__hour { height: var(--arch-cal-hour-height); box-sizing: border-box; padding: 0 0.5rem; white-space: nowrap; font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); text-align: end; transform: translateY(-0.5em); }
-.arch-calendar__col { position: relative; height: calc(var(--arch-cal-hours) * var(--arch-cal-hour-height)); border-left: 1px solid var(--arch-color-border); cursor: pointer; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--arch-cal-hour-height) - 1px), var(--arch-color-border) calc(var(--arch-cal-hour-height) - 1px), var(--arch-color-border) var(--arch-cal-hour-height)); }
+.arch-calendar__col { position: relative; height: calc(var(--arch-cal-hours) * var(--arch-cal-hour-height)); border-inline-start: 1px solid var(--arch-color-border); cursor: pointer; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--arch-cal-hour-height) - 1px), var(--arch-color-border) calc(var(--arch-cal-hour-height) - 1px), var(--arch-color-border) var(--arch-cal-hour-height)); }
 .arch-calendar__col[data-today="true"] { background-color: var(--arch-color-primary-muted); }
 .arch-calendar__event--timed { position: absolute; flex-direction: column; align-items: flex-start; gap: 0; box-sizing: border-box; min-height: 1.25rem; box-shadow: 0 0 0 1px var(--arch-color-surface); }
 
@@ -1673,7 +1673,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
 
 /* Combobox — flat single-hyphen variant used by Table/Filters lookup markup
    (distinct from the double-underscore Forms\Fields\LookupField combobox above). */
-.arch-combobox-trigger { @apply w-full px-3 py-2 text-sm text-left flex items-center justify-between gap-2; background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); }
+.arch-combobox-trigger { @apply w-full px-3 py-2 text-sm text-start flex items-center justify-between gap-2; background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); }
 .arch-combobox-dropdown { position: absolute; z-index: var(--arch-z-dropdown); background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); box-shadow: var(--arch-shadow-md); margin-top: 0.25rem; min-width: 100%; }
 .arch-combobox-search-wrap { @apply p-2; border-bottom: 1px solid var(--arch-color-border); }
 .arch-combobox-search,
@@ -1704,7 +1704,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
 
 /* Dropdown menu (flat, legacy markup) */
 .arch-dropdown-menu { position: absolute; z-index: var(--arch-z-dropdown); background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); box-shadow: var(--arch-shadow-md); min-width: 10rem; }
-.arch-dropdown-item { @apply flex items-center gap-2 px-3 py-2 text-sm w-full text-left; cursor: pointer; }
+.arch-dropdown-item { @apply flex items-center gap-2 px-3 py-2 text-sm w-full text-start; cursor: pointer; }
 .arch-dropdown-item:hover { background: var(--arch-color-surface-alt); }
 .arch-dropdown-divider { border-top: 1px solid var(--arch-color-border); margin: 0.25rem 0; }
 
@@ -1811,7 +1811,7 @@ body.modal-open { overflow: hidden; }
 .arch-module-tabs__panel { height: 100%; overflow-y: auto; }
 .arch-module-tabs__loading { position: absolute; inset: 0; background: var(--arch-color-surface); }
 .arch-module-tabs__context-menu { position: fixed; z-index: var(--arch-z-dropdown); background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); box-shadow: var(--arch-shadow-md); min-width: 10rem; }
-.arch-module-tabs__context-item { @apply flex items-center px-3 py-2 text-sm w-full text-left; cursor: pointer; }
+.arch-module-tabs__context-item { @apply flex items-center px-3 py-2 text-sm w-full text-start; cursor: pointer; }
 .arch-module-tabs__context-item:hover { background: var(--arch-color-surface-alt); }
 .arch-module-tabs__context-item--danger { color: var(--arch-color-danger); }
 .arch-module-tabs__context-divider { border-top: 1px solid var(--arch-color-border); margin: 0.25rem 0; }

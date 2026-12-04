@@ -406,7 +406,7 @@ class CalendarTest extends TestCase
         $this->assertStringContainsString('arch-calendar__event--timed', $html);
         $this->assertStringContainsString('arch-calendar__event--allday', $html);
         $this->assertStringContainsString('data-grid-minutes="1440"', $html);
-        $this->assertStringContainsString('left: calc(0 / 1 * 100%)', $html);
+        $this->assertStringContainsString('inset-inline-start: calc(0 / 1 * 100%)', $html);
     }
 
     public function test_a_single_view_has_no_switcher(): void

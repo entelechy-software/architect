@@ -17,7 +17,7 @@
                     aria-description="{{ __('Press Alt and the up or down arrow key to move this item.') }}">
                     <span class="arch-sortable-list__handle" aria-hidden="true">::</span>
                     <span x-text="label(key)"></span>
-                    <span style="margin-left:auto;display:inline-flex;gap:0.25rem">
+                    <span style="margin-inline-start:auto;display:inline-flex;gap:0.25rem">
                         <button type="button" class="arch-button" data-variant="ghost" data-color="secondary" data-size="sm"
                                 :disabled="index === 0" :aria-label="@js(__('Move up')) + ': ' + label(key)"
                                 x-on:click="move(index, -1)">&uarr;</button>

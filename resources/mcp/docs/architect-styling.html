@@ -52,6 +52,19 @@
 &lt;/x-architect::cell-matrix&gt;</code></pre>
 </section>
 
+<section id="direction-aware-layout">
+<h2>Direction-aware layout</h2>
+<p>Shared component alignment, spacing, dividers and nested hierarchy use CSS logical directions and inherit <code>dir</code> from their surrounding scope. Use <code>dir="rtl"</code> for right-to-left layouts. API options explicitly named <code>left</code> and <code>right</code>, such as physical slide-over positions, retain their physical meaning.</p>
+<pre><code>&lt;section dir="rtl"&gt;
+    &lt;div class="arch-alert arch-alert-success"&gt;Saved successfully.&lt;/div&gt;
+    &lt;div class="arch-toggle-buttons" role="group" aria-label="Example view"&gt;
+        &lt;button class="arch-toggle-buttons__item"&gt;Overview&lt;/button&gt;
+        &lt;button class="arch-toggle-buttons__item"&gt;Activity&lt;/button&gt;
+    &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+<p>The package's docs-site styling guide and test-site composition demo show the same inherited RTL behavior. Republish the package CSS after upgrading.</p>
+</section>
+
 <section id="loading-assets">
 <h2>Loading the Assets</h2>
 <p>Run <code>php artisan vendor:publish --tag=architect-assets</code> (or the <code>architect:install</code> wizard) to publish <code>architect.css</code>/<code>architect.js</code> to <code>public/vendor/architect/</code>. Then add the <code>@architectStyles</code> and <code>@architectScripts</code> Blade directives to your layout:</p>

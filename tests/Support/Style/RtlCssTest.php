@@ -16,8 +16,12 @@ class RtlCssTest extends TestCase
         foreach ([
             'margin-inline-start: -0.5rem',
             'border-inline-end: none',
+            'border-inline-end: 1px solid var(--arch-color-border)',
             'border-inline-start: 4px solid',
+            'border-inline-start: 2px solid var(--arch-color-border)',
+            'border-inline-start: 1px solid var(--arch-color-border)',
             'margin-inline-start: 0.125rem',
+            'margin-inline-start: -0.125rem',
             'text-align: end',
             'inset-inline-end: 0.375rem',
             'padding-inline: 0.625rem 0.25rem',
@@ -37,6 +41,9 @@ class RtlCssTest extends TestCase
             ':dir(rtl) .arch-toggle__switch[data-on="true"] .arch-toggle__thumb { transform: translateX(-1rem); }',
             ':dir(rtl) .arch-directional-icon { transform: scaleX(-1); }',
             ':dir(rtl) .arch-treeview__item[aria-expanded="false"] > .arch-treeview__row .arch-treeview__toggle i { transform: rotate(180deg); }',
+            '@keyframes arch-progress-slide { 0% { margin-inline-start: -40%; } 100% { margin-inline-start: 100%; } }',
+            '.arch-calendar__day:first-child { border-inline-start: 0; }',
+            '.arch-toggle-buttons__item:last-child { border-inline-end: none; }',
         ] as $rule) {
             $this->assertStringContainsString($rule, $css, $rule);
         }
@@ -99,6 +106,9 @@ class RtlCssTest extends TestCase
             __DIR__.'/../../../resources/views/toolbar/partials/dropdown-submenu.blade.php',
             __DIR__.'/../../../resources/views/toolbar/partials/separator.blade.php',
             __DIR__.'/../../../resources/views/forms/fields/display.blade.php',
+            __DIR__.'/../../../resources/views/forms/partials/otp-segmented.blade.php',
+            __DIR__.'/../../../resources/views/forms/fields/sortable-list.blade.php',
+            __DIR__.'/../../../resources/views/forms/fields/ranking.blade.php',
             __DIR__.'/../../../resources/views/components/field-wrapper.blade.php',
             __DIR__.'/../../../resources/views/supersearch/engine.blade.php',
             __DIR__.'/../../../resources/views/supersearch/partials/result.blade.php',
@@ -113,6 +123,46 @@ class RtlCssTest extends TestCase
                 $view,
                 $path,
             );
+        }
+    }
+
+    public function test_calendar_and_form_inline_styles_use_logical_properties(): void
+    {
+        foreach ([
+            __DIR__.'/../../../resources/views/interactive/calendar.blade.php',
+            __DIR__.'/../../../resources/views/forms/partials/otp-segmented.blade.php',
+            __DIR__.'/../../../resources/views/forms/fields/sortable-list.blade.php',
+            __DIR__.'/../../../resources/views/forms/fields/ranking.blade.php',
+        ] as $path) {
+            $view = file_get_contents($path);
+            $this->assertIsString($view);
+            $this->assertDoesNotMatchRegularExpression(
+                '/(?:margin|padding)-(?:left|right)|(?:^|;)\s*(?:left|right)\s*:/',
+                $view,
+                $path,
+            );
+        }
+    }
+
+    public function test_shared_component_styles_follow_logical_direction(): void
+    {
+        $css = file_get_contents(__DIR__.'/../../../resources/css/architect.css');
+        $this->assertIsString($css);
+
+        foreach ([
+            '/\.arch-th, \.arch-table th \{[^}]*@apply [^}]*text-start/',
+            '/\.arch-toggle-buttons__item \{[^}]*border-inline-end:/',
+            '/\.arch-combobox-trigger \{[^}]*text-start/',
+            '/\.arch-dropdown-item \{[^}]*text-start/',
+            '/\.arch-module-tabs__context-item \{[^}]*text-start/',
+            '/\.arch-dial-knob__pointer \{[^}]*inset-inline-start: 50%;[^}]*margin-inline-start:/',
+            '/\.arch-query-builder__rows \{[^}]*ps-3; border-inline-start:/',
+            '/\.arch-alert \{[^}]*border-inline-start:/',
+            '/\.arch-calendar__day \{[^}]*border-inline-start:/',
+            '/\.arch-calendar__colhead \{[^}]*border-inline-start:/',
+            '/\.arch-calendar__col \{[^}]*border-inline-start:/',
+        ] as $rule) {
+            $this->assertMatchesRegularExpression($rule, $css, $rule);
         }
     }
 }

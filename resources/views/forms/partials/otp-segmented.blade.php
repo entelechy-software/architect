@@ -17,7 +17,7 @@
                wire:ignore
                id="{{ $i === 0 ? 'field-'.$field->getName() : 'field-'.$field->getName().'-digit-'.$i }}"
                class="arch-input arch-input--otp-digit"
-               style="width:2.75rem;flex:none;padding-left:0;padding-right:0;text-align:center"
+               style="width:2.75rem;flex:none;padding-inline:0;text-align:center"
                inputmode="numeric"
                autocomplete="{{ $i === 0 ? 'one-time-code' : 'off' }}"
                pattern="\d"

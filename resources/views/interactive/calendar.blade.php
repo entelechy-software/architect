@@ -129,7 +129,7 @@
                                     class="arch-calendar__event arch-calendar__event--timed"
                                     wire:key="arch-cal-event-{{ $column['date'] }}-{{ $event['id'] }}"
                                     @if ($eventColor($event['color'])) data-color="{{ $eventColor($event['color']) }}" @endif
-                                    style="top: {{ $event['top'] }}%; height: {{ $event['height'] }}%; left: calc({{ $event['lane'] }} / {{ $event['lanes'] }} * 100%); width: calc(100% / {{ $event['lanes'] }}); {{ $eventStyle($event['color']) }}"
+                                    style="top: {{ $event['top'] }}%; height: {{ $event['height'] }}%; inset-inline-start: calc({{ $event['lane'] }} / {{ $event['lanes'] }} * 100%); width: calc(100% / {{ $event['lanes'] }}); {{ $eventStyle($event['color']) }}"
                                     data-event-id="{{ $event['id'] }}"
                                     aria-label="{{ $event['title'] }}, {{ $event['range'] }}"
                                     wire:click.stop="selectEvent('{{ $event['id'] }}')">
