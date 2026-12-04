@@ -100,7 +100,8 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-styling', 'section' => 'animations'])->assertOk()->assertSee(['reduced motion', 'audit is not complete', 'drag-reorder', 'breadcrumb menu transitions', 'enclosing theme overrides', 'table form-panel transitions']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-styling', 'section' => 'dark-mode'])->assertOk()->assertSee(['Dark Mode', 'nearest explicit marker', 'enclosing named theme']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-styling', 'section' => 'customisation'])->assertOk()->assertSee(['data-arch-density', 'spacing-only']);
-        ArchitectServer::tool(ArchitectFeaturesTool::class, ['area' => 'interactive'])->assertOk()->assertSee('directionAwareKeyboard');
+        ArchitectServer::tool(ArchitectFeaturesTool::class, ['area' => 'interactive'])->assertOk()->assertSee(['directionAwareKeyboard', 'architect-treeview']);
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-treeview', 'section' => 'accessibility'])->assertOk()->assertSee(['Right opens', 'polite live region', 'translated count of currently visible nodes']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee('Keyboard instructions and move announcements use Laravel translations');
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['aria-describedby', 'other form controls']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['architect.date_picker_locale', 'DatePickerLocale::SUPPORTED']);

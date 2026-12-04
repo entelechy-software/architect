@@ -315,6 +315,7 @@ class TreeviewTest extends InteractiveTestCase
     public function test_an_empty_tree_says_so(): void
     {
         $this->assertStringContainsString('Nothing to show.', (string) $this->tree());
+        $this->assertStringContainsString('role="status" aria-live="polite"', (string) $this->tree());
         $this->assertStringNotContainsString('Expand all', (string) $this->tree()->controls());
     }
 

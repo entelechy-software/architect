@@ -10,7 +10,7 @@
         name: @js($tree->getName()),
         serverSelect: @js($tree->hasSelectHandler()),
         onSelect: (id) => $wire.select(id),
-        messages: @js(['count' => __(':count items'), 'empty' => __('Nothing to show.')]),
+        messages: @js(['count' => __(':count visible nodes'), 'empty' => __('Nothing to show.')]),
      })">
     @if ($tree->hasControls() && $nodes !== [])
         <div class="arch-treeview__controls">

@@ -59,6 +59,10 @@
 <p>Shared direction-aware styling includes callout accents, split-button edges, toggle movement, grouped-avatar overlap, field feedback, theme spacing helpers and selected data-display alignment. Tables, stats, navigators, toolbar menus and search, calendar controls and events, tree views, explorer data and popover alignment now use logical spacing, text alignment and offsets; for popovers, <code>top</code>/<code>bottom</code> <code>-start</code>/<code>-end</code> placements and arrow offsets follow the trigger's computed direction. Directional arrows marked <code>arch-directional-icon</code> mirror in RTL. The import-history and popover docs pages include live direction demonstrations. Explicit physical slide-over positions and the named physical left/right navigator positions remain physical. This is incremental coverage, not a package-wide RTL guarantee; audit remaining third-party overlays, mixed-direction content and scoped overrides before assuming full support.</p>
 <p>Native slide-over body and footer content are inside the dialog and participate in native focus containment. Update any published slide-over view override to include the corrected panel markup.</p>
 </section>
+<section id="treeview-accessibility">
+<h2>Tree view announcements</h2>
+<p>Interactive tree views keep their visible-node count and empty-state announcements in a polite live region. Pass Laravel-translated <code>count</code> and <code>empty</code> messages from the Blade view; the count updates when expansion changes visibility. For the builder API and its scoping guarantees, read <code>architect-treeview</code>.</p>
+</section>
 <div class="page-badge">Getting Started</div>
 <h1>How Rendering Works</h1>
 <p class="lead">One reference table answering the question every new contributor eventually has to reverse-engineer: for a given subsystem, what static method does my definition class need, what interface must it implement, and what tag actually renders it?</p>

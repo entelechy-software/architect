@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tree Views — Architect</title>
+<link rel="stylesheet" href="../_assets/docs.css">
+</head>
+<body>
+<main>
+<div class="page-badge">Interactive components</div>
+<h1>Tree Views</h1>
+<p class="lead">Browse self-referencing Eloquent records with keyboard navigation, scoped selection and accessible tree semantics.</p>
+
+<section id="overview">
+<h2>Build a tree</h2>
+<pre><code>use Entelechy\Architect\Architect;
+
+{{ Architect::treeview(Category::class)
+    ->parentColumn('parent_id')
+    ->label('name')
+    ->scoped(fn ($query) => $query->where('account_id', $accountId))
+    ->selected($categoryId)
+    ->controls()
+    ->ariaLabel('Product categories')
+    ->onSelect(fn ($category) => redirect()->route('categories.show', $category)) }}</code></pre>
+<p><code>Architect::treeview(Model::class)</code> returns an immutable <code>TreeviewBuilder</code>. Each builder method returns a copy. Use <code>architect_describe_class</code> to inspect the installed method signatures.</p>
+</section>
+
+<section id="configuration">
+<h2>Configuration and data boundaries</h2>
+<ul>
+<li><code>parentColumn()</code> selects the self-reference column; it defaults to <code>parent_id</code>. Root nodes have a null parent.</li>
+<li><code>label()</code>, <code>icon()</code> and <code>badge()</code> accept attribute names or closures. Labels are escaped in the rendered view.</li>
+<li><code>scoped()</code> limits which records are loaded. Every scope is applied to the tree query and re-applied when a node is selected.</li>
+<li><code>orderBy()</code> controls sibling order; the default is the model primary key in ascending order.</li>
+<li><code>expandedByDefault()</code> opens every branch. <code>selected()</code> selects a node and opens its ancestors. <code>maxDepth()</code> limits rendered depth to 1–50 levels.</li>
+<li><code>controls()</code> adds Expand all and Collapse all actions. <code>name()</code> identifies the emitted <code>architect:treeview:select</code> event when a page has multiple trees.</li>
+</ul>
+<p>Records in scope are loaded in one query and arranged in memory; this is not lazy-loading. Scope large hierarchies. A parent outside the scope becomes a root. Cycles have no root and are omitted. A selection not found inside the scope never reaches the callback.</p>
+</section>
+
+<section id="accessibility">
+<h2>Keyboard and accessible output</h2>
+<p>The rendered tree has one Tab stop, labelled tree items, level and sibling-position metadata, selected state and expanded state on branches. Up and Down move through visible items; Right opens a branch or moves to its first child; Left closes a branch or moves to its parent; Home and End move to the first and last visible item. Enter and Space select; type-ahead searches visible labels.</p>
+<p>A polite live region announces the translated count of currently visible nodes when expansion changes visibility. An empty tree announces the translated empty-state message. The Blade view supplies these strings through Laravel translations; do not hard-code a replacement English announcement.</p>
+<p>Expanding, collapsing and keyboard movement happen in the browser. The server is contacted only for selection when <code>onSelect()</code> is configured. The docs-site tree-view topic has a live builder example; <code>architect-rendering</code> documents the live-region behavior.</p>
+</section>
+</main>
+</body>
+</html>

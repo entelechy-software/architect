@@ -127,6 +127,28 @@ test('refresh hides the rows under closed branches', () => {
     assert.deepEqual(hiddenFlags(tree), [false, true, true, true, false]);
 });
 
+test('refresh announces the translated count of visible nodes', () => {
+    const { c, tree } = mount({ messages: { count: ':count visible nodes' } });
+
+    assert.equal(c.$refs.status.textContent, '2 visible nodes');
+    c.setExpanded(tree.rows[0], true);
+    assert.equal(c.$refs.status.textContent, '4 visible nodes');
+    c.setExpanded(tree.rows[1], true);
+    assert.equal(c.$refs.status.textContent, '5 visible nodes');
+    c.collapseAll();
+    assert.equal(c.$refs.status.textContent, '2 visible nodes');
+});
+
+test('an empty tree announces the translated empty message', () => {
+    const status = { textContent: '' };
+    const c = architectTreeview({ messages: { empty: 'Nothing to show.' } });
+    c.$refs = { tree: null, status };
+
+    c.init();
+
+    assert.equal(status.textContent, 'Nothing to show.');
+});
+
 test('expanding and collapsing a branch shows and hides its rows', () => {
     const { c, tree } = mount();
 

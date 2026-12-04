@@ -111,11 +111,19 @@ export function architectTreeview({ name = null, serverSelect = false, onSelect 
 
         init() {
             this.tree = this.$refs.tree ?? null;
-            if (!this.tree) return;
+            if (!this.tree) {
+                this.announce(messages.empty);
+                return;
+            }
 
             this.tree.addEventListener('click', (event) => this.onClick(event));
             this.tree.addEventListener('keydown', (event) => this.onKey(event));
             this.refresh();
+        },
+
+        announce(message) {
+            if (typeof message !== 'string' || !this.$refs.status || this.$refs.status.textContent === message) return;
+            this.$refs.status.textContent = message;
         },
 
         destroy() {
@@ -139,6 +147,11 @@ export function architectTreeview({ name = null, serverSelect = false, onSelect 
             const { rows, levels, expanded } = this.state();
             const visible = architectTreeVisibility(levels, expanded);
             rows.forEach((row, i) => { row.hidden = !visible[i]; });
+            this.announce(rows.length === 0
+                ? messages.empty
+                : typeof messages.count === 'string'
+                    ? fill(messages.count, { count: visible.filter(Boolean).length })
+                    : null);
 
             const current = rows.find((row) => row.tabIndex === 0);
             if (!current || current.hidden) {
