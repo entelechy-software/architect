@@ -43,7 +43,7 @@
 <section id="accessibility">
 <h2>Keyboard and accessible output</h2>
 <p>The rendered tree has one Tab stop, labelled tree items, level and sibling-position metadata, selected state and expanded state on branches. Up and Down move through visible items; Right opens a branch or moves to its first child; Left closes a branch or moves to its parent; Home and End move to the first and last visible item. Enter and Space select; type-ahead searches visible labels.</p>
-<p>A polite live region announces the translated count of currently visible nodes when expansion changes visibility. An empty tree announces the translated empty-state message. The Blade view supplies these strings through Laravel translations; do not hard-code a replacement English announcement.</p>
+<p>A polite live region announces the translated count of currently visible nodes when expansion changes visibility. An empty tree announces the translated empty-state message. The package keys are <code>architect::architect.treeview_visible_count</code> and <code>architect::architect.treeview_empty</code>; override them in the host application's <code>lang/vendor/architect/{locale}/architect.php</code> file rather than hard-coding English announcements.</p>
 <p>Expanding, collapsing and keyboard movement happen in the browser. The server is contacted only for selection when <code>onSelect()</code> is configured. The docs-site tree-view topic has a live builder example; <code>architect-rendering</code> documents the live-region behavior.</p>
 </section>
 </main>

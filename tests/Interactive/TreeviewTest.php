@@ -320,6 +320,24 @@ class TreeviewTest extends InteractiveTestCase
         $this->assertStringNotContainsString('Expand all', (string) $this->tree()->controls());
     }
 
+    public function test_live_region_messages_allow_host_translation_overrides(): void
+    {
+        $this->categories();
+        app('translator')->setLoaded([
+            'architect' => ['architect' => ['test' => [
+                'treeview_visible_count' => ':count currently visible',
+                'treeview_empty' => 'This tree has no entries.',
+            ]]],
+        ]);
+        app()->setLocale('test');
+
+        $this->assertStringContainsString(':count currently visible', (string) $this->tree());
+        $this->assertStringContainsString(
+            'This tree has no entries.',
+            (string) $this->tree()->scoped(fn (Builder $query) => $query->where('name', 'missing')),
+        );
+    }
+
     public function test_labels_are_escaped(): void
     {
         $this->item('<script>alert(1)</script>');
