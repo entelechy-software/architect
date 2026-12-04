@@ -2,6 +2,8 @@
 
 return [
     'empty_state' => 'No records found.',
+    'treeview_visible_count' => ':count visible nodes',
+    'treeview_empty' => 'Nothing to show.',
     'loading' => 'Loading…',
     'dialog' => 'Dialog',
     'search_placeholder' => 'Search…',

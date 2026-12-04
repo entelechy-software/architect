@@ -10,7 +10,10 @@
         name: @js($tree->getName()),
         serverSelect: @js($tree->hasSelectHandler()),
         onSelect: (id) => $wire.select(id),
-        messages: @js(['count' => __(':count visible nodes'), 'empty' => __('Nothing to show.')]),
+        messages: @js([
+            'count' => __('architect::architect.treeview_visible_count'),
+            'empty' => __('architect::architect.treeview_empty'),
+        ]),
      })">
     @if ($tree->hasControls() && $nodes !== [])
         <div class="arch-treeview__controls">
@@ -19,7 +22,7 @@
         </div>
     @endif
     @if ($nodes === [])
-        <p class="arch-treeview__empty">{{ __('Nothing to show.') }}</p>
+        <p class="arch-treeview__empty">{{ __('architect::architect.treeview_empty') }}</p>
     @else
         <ul class="arch-treeview__list" role="tree" aria-label="{{ $tree->getAriaLabel() }}" x-ref="tree">
             @foreach ($nodes as $node)

@@ -293,6 +293,7 @@ class TreeviewTest extends InteractiveTestCase
         $this->assertSame(1, substr_count($html, 'tabindex="0"'), 'one row is reachable with Tab');
         $this->assertStringContainsString('wire:ignore', $html);
         $this->assertStringContainsString('architectTreeview', $html);
+        $this->assertStringContainsString(':count visible nodes', $html);
     }
 
     public function test_a_selected_node_is_the_tab_stop(): void
