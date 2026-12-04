@@ -21,7 +21,7 @@
         ->values()
         ->map(fn ($s, $i) => [
             'key'         => $s->key ?? "section-{$i}",
-            'title'       => $s->title ?? __('Section :number', ['number' => $i + 1]),
+            'title'       => $s->title ?? __('architect::architect.stats_section_number', ['number' => $i + 1]),
             'defaultSpan' => $definition->sectionSpans[$i] ?? 12,
         ])
         ->all();
@@ -62,13 +62,13 @@
                 {{-- Granularity toggle --}}
                 @if ($hasChart)
                     <div class="flex items-center gap-1 ms-auto">
-                        <span class="text-xs text-gray-500 dark:text-gray-400 me-1">{{ __('Period:') }}</span>
-                        @foreach (['H' => 'Hourly', 'D' => 'Daily', 'M' => 'Monthly', 'A' => 'Annually'] as $gKey => $label)
+                        <span class="text-xs text-gray-500 dark:text-gray-400 me-1">{{ __('architect::architect.stats_period') }}</span>
+                        @foreach (['H' => 'stats_hourly', 'D' => 'stats_daily', 'M' => 'stats_monthly', 'A' => 'stats_annually'] as $gKey => $label)
                             <button
                                 type="button"
                                 wire:click="updateGranularity('{{ $gKey }}')"
                                 class="arch-btn arch-btn-xs {{ $granularity === $gKey ? 'arch-btn-secondary' : 'arch-btn-outline-secondary' }}"
-                            >{{ __($label) }}</button>
+                            >{{ __('architect::architect.'.$label) }}</button>
                         @endforeach
                     </div>
                 @endif
@@ -82,8 +82,8 @@
                         class="arch-btn arch-btn-outline-secondary arch-btn-sm {{ $hasChart ? '' : 'ms-auto' }}"
                     >
                         <i class="fas fa-file-excel me-1.5"></i>
-                        <span wire:loading.remove wire:target="export">{{ __('Export') }}</span>
-                        <span wire:loading wire:target="export">{{ __('Exporting…') }}</span>
+                        <span wire:loading.remove wire:target="export">{{ __('architect::architect.stats_export') }}</span>
+                        <span wire:loading wire:target="export">{{ __('architect::architect.stats_exporting') }}</span>
                     </button>
                 @endif
 
@@ -93,7 +93,7 @@
                     @click="toggleEdit()"
                     class="arch-btn arch-btn-outline-secondary arch-btn-sm {{ !$hasChart && !$definition->exportEnabled ? 'ms-auto' : '' }}"
                 >
-                    <i class="fas fa-sliders-h me-1.5"></i>{{ __('Customise') }}
+                    <i class="fas fa-sliders-h me-1.5"></i>{{ __('architect::architect.stats_customise') }}
                 </button>
 
             </div>
@@ -108,7 +108,7 @@
                         @click="open = !open"
                         class="arch-btn arch-btn-outline-secondary arch-btn-sm"
                     >
-                        <i class="fas fa-bookmark me-1.5"></i>{{ __('Presets') }}
+                        <i class="fas fa-bookmark me-1.5"></i>{{ __('architect::architect.stats_presets') }}
                         <i class="fas fa-chevron-down ms-1.5 text-[10px]"></i>
                     </button>
                     <div
@@ -124,7 +124,7 @@
                                     type="text"
                                     x-model="newPresetName"
                                     @keydown.enter.prevent="savePreset(); open = false"
-                                    placeholder="{{ __('Name this layout…') }}"
+                                    placeholder="{{ __('architect::architect.stats_name_layout') }}"
                                     class="arch-input arch-input-sm flex-1 text-xs"
                                 />
                                 <button
@@ -132,12 +132,12 @@
                                     @click="savePreset(); open = false"
                                     :disabled="!newPresetName.trim()"
                                     class="arch-btn arch-btn-secondary arch-btn-sm"
-                                >{{ __('Save') }}</button>
+                                >{{ __('architect::architect.stats_save') }}</button>
                             </div>
                         </div>
                         {{-- Saved presets --}}
                         <template x-if="presets.length === 0">
-                            <p class="px-3 py-2 text-xs text-gray-400 dark:text-gray-500">{{ __('No saved presets') }}</p>
+                            <p class="px-3 py-2 text-xs text-gray-400 dark:text-gray-500">{{ __('architect::architect.stats_no_saved_presets') }}</p>
                         </template>
                         <template x-for="preset in presets" :key="preset.name">
                             <div class="flex items-center justify-between px-3 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-700/50 group">
@@ -151,7 +151,7 @@
                                     type="button"
                                     @click.stop="deletePreset(preset.name)"
                                     class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 transition-opacity ms-2"
-                                    title="{{ __('Delete preset') }}"
+                                    title="{{ __('architect::architect.stats_delete_preset') }}"
                                 >
                                     <i class="fas fa-times text-[10px]"></i>
                                 </button>
@@ -167,7 +167,7 @@
                         @click="open = !open"
                         class="arch-btn arch-btn-outline-secondary arch-btn-sm"
                     >
-                        <i class="fas fa-eye me-1.5"></i>{{ __('Configure') }}
+                        <i class="fas fa-eye me-1.5"></i>{{ __('architect::architect.stats_configure') }}
                         <i class="fas fa-chevron-down ms-1.5 text-[10px]"></i>
                     </button>
                     <div
@@ -176,7 +176,7 @@
                         x-transition
                         class="absolute end-0 top-full mt-1 z-30 min-w-[220px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-2"
                     >
-                        <p class="px-3 pb-1 text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide">{{ __('Sections') }}</p>
+                        <p class="px-3 pb-1 text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide">{{ __('architect::architect.stats_sections') }}</p>
                         <template x-for="s in sortedSections" :key="s.key">
                             <label class="flex items-center gap-3 px-3 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer select-none">
                                 <input
@@ -201,7 +201,7 @@
                     @click="reset()"
                     class="arch-btn arch-btn-outline-secondary arch-btn-sm"
                 >
-                    <i class="fas fa-undo me-1.5"></i>{{ __('Reset') }}
+                    <i class="fas fa-undo me-1.5"></i>{{ __('architect::architect.stats_reset') }}
                 </button>
 
                 {{-- Done --}}
@@ -210,7 +210,7 @@
                     @click="toggleEdit()"
                     class="arch-btn arch-btn-secondary arch-btn-sm ms-auto"
                 >
-                    <i class="fas fa-check me-1.5"></i>{{ __('Done') }}
+                    <i class="fas fa-check me-1.5"></i>{{ __('architect::architect.stats_done') }}
                 </button>
 
             </div>
@@ -223,19 +223,19 @@
         class="arch-card text-center py-12"
     >
         <i class="fas fa-eye-slash text-3xl text-gray-300 dark:text-gray-600 mb-3"></i>
-        <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">{{ __("You've hidden all sections.") }}</p>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">{{ __('architect::architect.stats_hidden_all_sections') }}</p>
         <button
             type="button"
             @click="reset()"
             class="arch-btn arch-btn-outline-secondary arch-btn-sm"
         >
-            <i class="fas fa-undo me-1.5"></i>{{ __('Reset layout') }}
+            <i class="fas fa-undo me-1.5"></i>{{ __('architect::architect.stats_reset_layout') }}
         </button>
     </div>
 
     {{-- ── Sections grid ─────────────────────────────────────────────────── --}}
     @if (! $hasError && $definition->sections === [])
-        <x-architect::empty-state :title="__('No sections configured for this dashboard.')" />
+        <x-architect::empty-state :title="__('architect::architect.stats_no_sections_configured')" />
     @endif
     <div
         x-ref="sectionsContainer"
@@ -298,7 +298,7 @@
                         {{-- Drag handle --}}
                         <span
                             class="dash-drag-handle cursor-grab px-2 py-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 border-e border-gray-200 dark:border-gray-600"
-                            title="{{ __('Drag to reorder') }}"
+                            title="{{ __('architect::architect.stats_drag_to_reorder') }}"
                             @mousedown="handleMouseDown()"
                         >
                             <i class="fas fa-grip-vertical text-xs"></i>
@@ -311,10 +311,10 @@
                                 @click.stop="stepSpan('{{ $sectionKey }}', -1)"
                                 :disabled="atSpanMin('{{ $sectionKey }}')"
                                 class="px-1.5 py-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
-                                title="{{ __('Narrower') }}"
+                                title="{{ __('architect::architect.stats_narrower') }}"
                             ><i class="fas fa-chevron-left arch-directional-icon text-[9px]"></i></button>
                             <span class="flex flex-col items-center select-none px-1">
-                                <span class="text-[8px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 leading-none">{{ __('W') }}</span>
+                                <span class="text-[8px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 leading-none">{{ __('architect::architect.stats_width_short') }}</span>
                                 <span class="text-[10px] font-medium text-gray-600 dark:text-gray-300 leading-none mt-0.5 min-w-[1.75rem] text-center" x-text="getSpanLabel('{{ $sectionKey }}')"></span>
                             </span>
                             <button
@@ -322,7 +322,7 @@
                                 @click.stop="stepSpan('{{ $sectionKey }}', 1)"
                                 :disabled="atSpanMax('{{ $sectionKey }}')"
                                 class="px-1.5 py-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
-                                title="{{ __('Wider') }}"
+                                title="{{ __('architect::architect.stats_wider') }}"
                             ><i class="fas fa-chevron-right arch-directional-icon text-[9px]"></i></button>
                         </div>
 
@@ -333,10 +333,10 @@
                                 @click.stop="stepHeight('{{ $sectionKey }}', -1)"
                                 :disabled="atHeightMin('{{ $sectionKey }}')"
                                 class="px-1.5 py-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
-                                title="{{ __('Shorter') }}"
+                                title="{{ __('architect::architect.stats_shorter') }}"
                             ><i class="fas fa-chevron-up text-[9px]"></i></button>
                             <span class="flex flex-col items-center select-none px-1">
-                                <span class="text-[8px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 leading-none">{{ __('H') }}</span>
+                                <span class="text-[8px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 leading-none">{{ __('architect::architect.stats_height_short') }}</span>
                                 <span class="text-[10px] font-medium text-gray-600 dark:text-gray-300 leading-none mt-0.5 min-w-[1.75rem] text-center" x-text="getHeightLabel('{{ $sectionKey }}')"></span>
                             </span>
                             <button
@@ -344,7 +344,7 @@
                                 @click.stop="stepHeight('{{ $sectionKey }}', 1)"
                                 :disabled="atHeightMax('{{ $sectionKey }}')"
                                 class="px-1.5 py-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
-                                title="{{ __('Taller') }}"
+                                title="{{ __('architect::architect.stats_taller') }}"
                             ><i class="fas fa-chevron-down text-[9px]"></i></button>
                         </div>
 
@@ -355,7 +355,7 @@
                         type="button"
                         @click.stop="setFullscreen('{{ $sectionKey }}')"
                         class="px-2 py-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
-                        title="{{ __('Expand to full screen') }}"
+                        title="{{ __('architect::architect.stats_expand_fullscreen') }}"
                     >
                         <i class="fas fa-expand text-xs"></i>
                     </button>
@@ -371,7 +371,7 @@
                         @click="closeFullscreen()"
                         class="arch-btn arch-btn-outline-secondary arch-btn-sm"
                     >
-                        <i class="fas fa-compress me-1.5"></i>{{ __('Close fullscreen') }}
+                        <i class="fas fa-compress me-1.5"></i>{{ __('architect::architect.stats_close_fullscreen') }}
                     </button>
                 </div>
 

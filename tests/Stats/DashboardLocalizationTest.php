@@ -17,19 +17,17 @@ class DashboardLocalizationTest extends TestCase
 {
     public function test_dashboard_interface_and_date_label_can_be_translated(): void
     {
-        app('translator')->setLoaded([
-            '*' => ['*' => ['test' => [
-                'Date range:' => 'Dates:',
-                'Select date range…' => 'Choose dates…',
-                'Customise' => 'Arrange',
-                'Presets' => 'Layouts',
-                'Name this layout…' => 'Name layout…',
-                'No saved presets' => 'No layouts saved',
-                'Reset layout' => 'Restore layout',
-                'No data for selected period.' => 'No matching data.',
-                'Category' => 'Group',
-            ]]],
-        ]);
+        app('translator')->addLines([
+            'architect.stats_date_range' => 'Dates:',
+            'architect.stats_select_date_range' => 'Choose dates…',
+            'architect.stats_customise' => 'Arrange',
+            'architect.stats_presets' => 'Layouts',
+            'architect.stats_name_layout' => 'Name layout…',
+            'architect.stats_no_saved_presets' => 'No layouts saved',
+            'architect.stats_reset_layout' => 'Restore layout',
+            'architect.stats_no_data_period' => 'No matching data.',
+            'architect.stats_category' => 'Group',
+        ], 'test', 'architect');
         app()->setLocale('test');
 
         $dashboard = Livewire::test(DashboardEngine::class, ['definitionClass' => LocalizedDashboardDefinition::class]);

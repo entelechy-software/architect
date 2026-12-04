@@ -123,7 +123,7 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['Color picker text inputs now have a matching field label', 'unsaved example color']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-supersearch', 'section' => 'overview'])->assertOk()->assertSee(['Laravel translations', 'Livewire requests']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-toolbar', 'section' => 'overview'])->assertOk()->assertSee(['keyboard reachable', 'Laravel translations']);
-        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-stats', 'section' => 'overview'])->assertOk()->assertSee(['Laravel translations', 'architect.date_picker_locale']);
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-stats', 'section' => 'overview'])->assertOk()->assertSee(['architect::architect.stats_date_range', 'architect::architect.stats_no_data_period', 'architect.date_picker_locale']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-stats', 'section' => 'overview'])->assertOk()->assertSee('selected local calendar dates');
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'loading-labels'])->assertOk()->assertSee(['aria-label', 'architect::architect.loading']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-navigation', 'section' => 'breadcrumb-keyboard'])->assertOk()->assertSee(['Escape', 'Open :title menu']);

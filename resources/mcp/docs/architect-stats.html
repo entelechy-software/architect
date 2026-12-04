@@ -30,7 +30,7 @@
 
 <section id="overview">
 <h2>Overview</h2>
-<p>Dashboard controls, empty table and crosstab text, and default section titles use Laravel translations; application-provided content is unchanged. The date-range input has an associated label. Set <code>architect.date_picker_locale</code> to a supported Flatpickr identifier to localize its calendar; date formatting remains unchanged. Update published dashboard, date-filter and table/crosstab views and republish JavaScript after upgrading.</p>
+<p>Dashboard controls, granularity labels, empty table/crosstab text and default section titles use package language keys such as <code>architect::architect.stats_date_range</code> and <code>architect::architect.stats_no_data_period</code>. Override them in the host's <code>lang/vendor/architect/{locale}/architect.php</code>; set the application locale on every request, including Livewire requests. Application-provided titles and data are unchanged. The date-range input has an associated label. Set <code>architect.date_picker_locale</code> to a supported Flatpickr identifier to localize its calendar; date formatting remains unchanged. Update published dashboard, date-filter and table/crosstab views and republish JavaScript after upgrading.</p>
 <p>Dashboard date ranges use the selected local calendar dates rather than converting midnight to UTC; saved range values remain <code>Y-m-d</code>. Update published date-filter overrides after upgrading.</p>
 <p>The stats subsystem is built around two classes:</p>
 <ul>

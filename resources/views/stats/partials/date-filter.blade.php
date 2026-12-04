@@ -25,11 +25,11 @@
     }"
     class="flex items-center gap-2"
 >
-    <span class="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ __('Date range:') }}</span>
+    <span class="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ __('architect::architect.stats_date_range') }}</span>
     <input
         x-ref="dateInput"
         type="text"
-        placeholder="{{ __('Select date range…') }}"
+        placeholder="{{ __('architect::architect.stats_select_date_range') }}"
         class="arch-input arch-input-sm w-56"
         readonly
     />

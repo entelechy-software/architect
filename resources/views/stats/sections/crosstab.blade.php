@@ -10,7 +10,7 @@
                   }
 --}}
 @php
-    $rowLabel = $data['rowLabel'] ?? __('Category');
+    $rowLabel = $data['rowLabel'] ?? __('architect::architect.stats_category');
     $columns  = $data['columns'] ?? [];
     $rows     = $data['rows']    ?? [];
 @endphp
@@ -23,7 +23,7 @@
     @endif
     <div class="arch-card-body p-0">
         @if (empty($rows))
-            <p class="text-sm text-gray-400 dark:text-gray-500 px-4 py-3">{{ __('No data for selected period.') }}</p>
+            <p class="text-sm text-gray-400 dark:text-gray-500 px-4 py-3">{{ __('architect::architect.stats_no_data_period') }}</p>
         @else
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-start">
