@@ -174,12 +174,13 @@
 <p>Skeletons, spinner loaders and animated button indicators stop under reduced motion even when an enclosing theme overrides animation tokens; their loading indicators remain visible. Republish CSS after upgrading.</p>
 <p>CSS motion on elements and pseudo-elements carrying an Architect class is reduced to near-zero duration and delay under <code>prefers-reduced-motion</code>. This covers loading indicators, popover and progress effects, row enter, save flash and shake effects, dropdown and breadcrumb menu transitions, and table form-panel transitions. Metric-card count-up and drag-reorder animations in sortable lists, interactive boards and the form board field also react to preference changes; republish CSS and JavaScript. JavaScript and third-party effects need separate handling, so the package-wide motion audit is not complete.</p>
 
-<h3>Always-on animations</h3>
+<h3>Animation effects</h3>
+<p>These effects run when enabled by their component configuration and when reduced motion is not requested. Reduced motion is a separate user preference and takes precedence over visual motion.</p>
 <table>
 <thead><tr><th>Animation</th><th>Trigger</th></tr></thead>
 <tbody>
 <tr><td>Button press micro-interaction</td><td><code>:active</code> scale(0.95) on <code>.arch-button</code> elements within a table</td></tr>
-<tr><td>Panel transitions</td><td>Slide-over uses a spring curve; modal uses a gentle bounce open</td></tr>
+<tr><td>Panel transitions</td><td>When enabled, slide-over uses a spring curve and modal uses a gentle bounce open</td></tr>
 <tr><td>Row enter</td><td>New <code>&lt;tr&gt;</code> elements fade in with a 2 px slide (page change, filter, create)</td></tr>
 <tr><td>Row pending-delete highlight</td><td>Row dims to danger colour while the delete confirmation modal is open</td></tr>
 <tr><td>Row pending-archive highlight</td><td>Row dims to warning colour while the archive confirmation modal is open</td></tr>
@@ -194,7 +195,7 @@
     ->animatePanels(false)  // slide-over / modal open & close
     ->animateErrors(false)  // validation error banner shake
     ->animateButtons(false) // button press scale micro-interaction</code></pre>
-<p>All four methods accept a boolean and default to <code>true</code>. Pass <code>false</code> to disable the corresponding animation group on that table instance only.</p>
+<p>All four methods accept a boolean and default to <code>true</code>. Pass <code>false</code> to disable the corresponding animation group on that table instance only. The global reduced-motion preference is honored independently. The package-wide motion audit is incomplete, especially for third-party and remaining JavaScript effects.</p>
 
 <h3>Per-card control (MetricCard)</h3>
 <pre><code>MetricCard::make('Revenue')
