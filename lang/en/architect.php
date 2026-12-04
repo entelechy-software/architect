@@ -158,4 +158,5 @@ return [
     'stats_category' => 'Category',
     'stats_date_range' => 'Date range:',
     'stats_select_date_range' => 'Select date range…',
+    'split_button_more_actions' => 'More actions for :label',
 ];

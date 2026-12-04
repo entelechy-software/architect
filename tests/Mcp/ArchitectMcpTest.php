@@ -129,6 +129,7 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-navigation', 'section' => 'breadcrumb-keyboard'])->assertOk()->assertSee(['Escape', 'Open :title menu']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'pagination-labels'])->assertOk()->assertSee(['Rows per page:', 'Pagination']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'pagination-labels'])->assertOk()->assertSee('Showing :from–:to of :total');
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'split-button-accessibility'])->assertOk()->assertSee(['architect::architect.split_button_more_actions', 'expanded state']);
         ArchitectServer::tool(ArchitectFeaturesTool::class, ['area' => 'styling'])->assertOk()->assertSee('focus entry');
         ArchitectServer::tool(ArchitectComponentsTool::class, ['filter' => 'architect-engine'])->assertOk()->assertSee('definitionClass');
         ArchitectServer::resource(ArchitectOverviewResource::class)->assertOk()->assertSee('tenancy');

@@ -51,6 +51,10 @@
 <h2>Pagination accessibility</h2>
 <p>The standalone pagination component gives its per-page selector an accessible name and translates its navigation label using Laravel JSON keys <code>Rows per page:</code> and <code>Pagination navigation</code>. Translate the complete key <code>Showing :from–:to of :total</code> to reorder the summary; without it, the existing <code>Showing</code> and <code>of</code> translations remain in use. Numbers retain their existing formatting. It preserves the existing Livewire pagination actions. Update published pagination view overrides after upgrading.</p>
 </section>
+<section id="split-button-accessibility">
+<h2>Split-button disclosure</h2>
+<p>The split-button's secondary action toggle has a contextual accessible name translated with <code>architect::architect.split_button_more_actions</code> (the <code>:label</code> placeholder is the primary action label) and exposes its expanded state. Keep published split-button view overrides synchronized with the package view.</p>
+</section>
 <section id="standalone-modal">
 <h2>Standalone modal backdrop</h2>
 <p><code>&lt;x-architect::modal name="example"&gt;</code> opens and closes with the <code>architect:modal:open:example</code> and <code>architect:modal:close:example</code> window events. Clicking outside its panel dismisses it by default; pass <code>:dismissable="false"</code> to prevent outside dismissal and provide an explicit close action. Published view overrides must be updated separately.</p>
