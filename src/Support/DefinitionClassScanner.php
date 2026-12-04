@@ -47,6 +47,11 @@ final class DefinitionClassScanner
                     continue;
                 }
 
+                $reflection = new \ReflectionMethod($fqcn, $method);
+                if (! $reflection->isPublic() || ! $reflection->isStatic()) {
+                    continue;
+                }
+
                 $classes[] = $fqcn;
             }
         }

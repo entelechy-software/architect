@@ -19,7 +19,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
  * Per-record questions (`canOnRecord`) always go to the inner resolver, so `inner` can be the Laravel Gate resolver and
  * your policies keep deciding about individual records while roles decide about nodes.
  */
-final class RolePermissionResolver implements PermissionResolver
+final class RolePermissionResolver implements PermissionResolver, RoleAwarePermissionResolver
 {
     private ?PermissionResolver $inner = null;
 

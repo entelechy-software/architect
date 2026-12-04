@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Tests\Support\Doctor;
 
 use Entelechy\Architect\Support\Doctor\DefinitionInterfaceAuditor;
+use Entelechy\Architect\Tests\Fixtures\Discovery\SampleDiscoveryInstanceBuilder;
 use Entelechy\Architect\Tests\Fixtures\Discovery\SampleDiscoveryLegacyBuildDefinition;
 use Entelechy\Architect\Tests\TestCase;
 
@@ -38,5 +39,14 @@ class DefinitionInterfaceAuditorTest extends TestCase
         $findingsText = implode("\n", $findings);
 
         $this->assertStringNotContainsString('SampleDiscoveryTableDefinition', $findingsText);
+    }
+
+    public function test_does_not_flag_an_instance_builder_method_as_a_definition_factory(): void
+    {
+        config()->set('architect.doctor.discovery.paths', [__DIR__.'/../../Fixtures/Discovery']);
+
+        $findings = implode("\n", (new DefinitionInterfaceAuditor)->findings());
+
+        $this->assertStringNotContainsString(SampleDiscoveryInstanceBuilder::class, $findings);
     }
 }

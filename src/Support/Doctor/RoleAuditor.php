@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Support\Doctor;
 
 use Entelechy\Architect\Access\Roles\Role;
+use Entelechy\Architect\Access\Roles\RoleAwarePermissionResolver;
 use Entelechy\Architect\Access\Roles\RolePermissionResolver;
 use Entelechy\Architect\Access\Roles\RoleRegistry;
 
@@ -49,7 +50,10 @@ final class RoleAuditor
 
         $resolver = config('architect.permissions.resolver');
 
-        if (! $roles->isEmpty() && $resolver !== RolePermissionResolver::class) {
+        $roleAware = $resolver === RolePermissionResolver::class
+            || (is_string($resolver) && is_a($resolver, RoleAwarePermissionResolver::class, true));
+
+        if (! $roles->isEmpty() && ! $roleAware) {
             $problems[] = 'Roles are defined but architect.permissions.resolver is not '.RolePermissionResolver::class.', so they do not control any permission node. (They still answer Architect::roles()->can() and, with architect.roles.gate on, the Gate.)';
         }
 

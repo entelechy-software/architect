@@ -65,6 +65,7 @@ ARCHITECT_MCP_ENABLED=true php artisan mcp:start architect</code></pre>
 <section id="discovery">
 <h2>Discovery and scaffolds</h2>
 <p>Definitions are discovered under <code>app/</code> by default. Configure <code>architect.mcp.definition_paths</code> to search other directories; when empty, the doctor discovery paths are used if configured. Discovery relies on autoloadable classes implementing the relevant <code>Provides*Definition</code> contract.</p>
+<p>The doctor checks for public static <code>definition()</code> and legacy <code>build()</code> factories; ordinary instance methods named <code>build()</code> are not definition factories. A custom resolver that enforces configured Architect roles can implement <code>Entelechy\Architect\Access\Roles\RoleAwarePermissionResolver</code> so the roles audit recognizes that integration.</p>
 <p>Generators accept one to 40 uniquely named snake_case fields of type <code>text</code>, <code>textarea</code>, <code>integer</code>, <code>decimal</code>, <code>date</code>, <code>datetime</code>, <code>checkbox</code>, or <code>select</code>. Select fields require an <code>options</code> object mapping values to labels. The form scaffold deliberately throws on save until persistence is implemented. Review all generated code, validation, authorisation, tenancy, migrations and routing before use. The default permission resolver is allow-all.</p>
 </section>
 <section id="security">

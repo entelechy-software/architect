@@ -91,6 +91,7 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectFeaturesTool::class, ['area' => 'nope'])->assertHasErrors();
         ArchitectServer::tool(ArchitectDescribeClassTool::class, ['class' => TableBuilder::class])->assertOk()->assertSee(['column(', 'permissions(']);
         ArchitectServer::tool(ArchitectDescribeClassTool::class, ['class' => \DateTime::class])->assertHasErrors();
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-mcp', 'section' => 'discovery'])->assertOk()->assertSee(['public static', 'ordinary instance methods', 'RoleAwarePermissionResolver']);
         ArchitectServer::tool(ArchitectListFieldsTool::class, ['filter' => 'currency'])->assertOk()->assertSee('currency');
         ArchitectServer::tool(ArchitectListFieldsTool::class, ['maturity' => 'unknown'])->assertHasErrors();
         ArchitectServer::tool(ArchitectDocsTool::class, ['query' => 'TableBuilder'])->assertOk()->assertSee('architect-tables');

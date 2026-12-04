@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Tests\Access;
 
 use Entelechy\Architect\Access\Roles\Role;
+use Entelechy\Architect\Access\Roles\RoleAwarePermissionResolver;
 use Entelechy\Architect\Access\Roles\RoleGate;
 use Entelechy\Architect\Access\Roles\RolePermissionResolver;
 use Entelechy\Architect\Access\Roles\RoleRegistry;
@@ -363,6 +364,14 @@ class RolesTest extends AccessTestCase
         $this->assertSame([], (new RoleAuditor)->findings());
     }
 
+    public function test_the_doctor_accepts_a_custom_role_aware_resolver(): void
+    {
+        $this->roles($this->billing());
+        config(['architect.permissions.resolver' => RoleAwareTestResolver::class]);
+
+        $this->assertSame([], (new RoleAuditor)->findings());
+    }
+
     public function test_the_doctor_warns_about_a_resolver_that_names_itself_as_inner(): void
     {
         $this->roles($this->billing());
@@ -382,5 +391,18 @@ final class DenyAll implements PermissionResolver
     public function canOnRecord(?Authenticatable $user, string $action, mixed $record): bool
     {
         return false;
+    }
+}
+
+final class RoleAwareTestResolver implements PermissionResolver, RoleAwarePermissionResolver
+{
+    public function can(?Authenticatable $user, string $node): bool
+    {
+        return app(RoleRegistry::class)->can($user, $node);
+    }
+
+    public function canOnRecord(?Authenticatable $user, string $action, mixed $record): bool
+    {
+        return true;
     }
 }
