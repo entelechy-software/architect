@@ -453,7 +453,7 @@
                               && ! $headerActionUsesLegacyIcon;
                           $headerActionWireClick = $headerAction->getWireClick();
                           $headerActionAnimation = $headerAction->getAnimation();
-                          $headerActionAnimClass = ($headerActionAnimation && $headerActionAnimation !== 'loading')
+                          $headerActionAnimClass = (config('architect.animations', true) && $headerActionAnimation && $headerActionAnimation !== 'loading')
                               ? 'arch-btn--anim-' . $headerActionAnimation
                               : '';
                     @endphp
@@ -1323,7 +1323,7 @@
                                         @php
                                             $rowActionAnimation = $rowAction->getAnimation();
                                             // spin/pulse: CSS class applied statically; loading: class added at runtime by wire:loading
-                                            $rowActionAnimClass = ($rowActionAnimation && $rowActionAnimation !== 'loading')
+                                            $rowActionAnimClass = (config('architect.animations', true) && $rowActionAnimation && $rowActionAnimation !== 'loading')
                                                 ? 'arch-btn--anim-' . $rowActionAnimation
                                                 : '';
                                             $rowId = (int) ($row['id'] ?? 0);

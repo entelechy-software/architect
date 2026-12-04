@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Tests\Table;
 
 use Entelechy\Architect\Table\AbstractEloquentDataModel;
+use Entelechy\Architect\Table\Actions\HeaderAction;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Column;
+use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 use Entelechy\Architect\Table\Livewire\Engine;
 use Entelechy\Architect\Table\Livewire\FormPanel;
 use Entelechy\Architect\Table\TableBuilder;
@@ -15,7 +17,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
-use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 
 class RowActionViewTest extends TestCase
 {
@@ -61,6 +62,18 @@ class RowActionViewTest extends TestCase
                 ['label' => 'Name', 'value' => 'Ada'],
             ]);
     }
+
+    public function test_global_animation_setting_controls_decorative_header_action_animations(): void
+    {
+        config(['architect.animations' => true]);
+        $animated = Livewire::test(Engine::class, ['definitionClass' => ActionAnimationTableDefinition::class])->html();
+        $this->assertStringContainsString('arch-btn--anim-pulse', $animated);
+
+        config(['architect.animations' => false]);
+        $static = Livewire::test(Engine::class, ['definitionClass' => ActionAnimationTableDefinition::class])->html();
+        $this->assertStringNotContainsString('arch-btn--anim-pulse', $static);
+        $this->assertStringContainsString('wire:loading.class="arch-btn--loading"', $static);
+    }
 }
 
 final class ViewWidgetModel extends Model
@@ -94,6 +107,26 @@ final class ViewWidgetTableDefinition implements ProvidesTableDefinition
             ->column(Column::make('name')->label('Name')->type('text')->sortable())
             ->column(Column::make('internal_ref')->label('Internal Ref')->hideOnIndex())
             ->viewable()
+            ->build();
+    }
+}
+
+final class ActionAnimationTableDefinition implements ProvidesTableDefinition
+{
+    public static function definition(): ArchitectTableDefinition
+    {
+        return TableBuilder::make()
+            ->title('Action Animation Widgets')
+            ->model(ViewWidgetDataModel::class)
+            ->permissions(
+                read: 'view-widgets.read',
+                create: 'view-widgets.create',
+                modify: 'view-widgets.modify',
+                remove: 'view-widgets.remove',
+            )
+            ->column(Column::make('name')->label('Name')->type('text'))
+            ->headerAction(HeaderAction::make('pulse')->label('Pulse')->animation('pulse'))
+            ->headerAction(HeaderAction::make('refresh')->label('Refresh')->wireClick('refresh')->animation('loading'))
             ->build();
     }
 }
