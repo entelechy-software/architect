@@ -27,7 +27,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
  */
 final class NavigationSearchSet
 {
-    private string $groupLabel = 'Navigation';
+    private ?string $groupLabel = null;
 
     /** Lower numbers appear first. */
     private int $priority = 100;
@@ -143,7 +143,7 @@ final class NavigationSearchSet
 
     public function getGroupLabel(): string
     {
-        return $this->groupLabel;
+        return $this->groupLabel ?? __('architect::architect.supersearch_navigation_group');
     }
 
     public function getPriority(): int

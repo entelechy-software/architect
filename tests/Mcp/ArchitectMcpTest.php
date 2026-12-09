@@ -15,18 +15,22 @@ use Entelechy\Architect\Mcp\Resources\ArchitectOverviewResource;
 use Entelechy\Architect\Mcp\Support\ComponentCatalogue;
 use Entelechy\Architect\Mcp\Support\DefinitionFinder;
 use Entelechy\Architect\Mcp\Support\DocsLibrary;
+use Entelechy\Architect\Mcp\Support\ExampleCatalogue;
 use Entelechy\Architect\Mcp\Support\FeatureCatalogue;
 use Entelechy\Architect\Mcp\Support\Introspector;
+use Entelechy\Architect\Mcp\Support\StyleCatalogue;
 use Entelechy\Architect\Mcp\Tools\ArchitectComponentsTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectDescribeClassTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectDocsTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectDoctorTool;
+use Entelechy\Architect\Mcp\Tools\ArchitectExamplesTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectFeaturesTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectGenerateFormTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectInspectDefinitionTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectListFieldsTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectListModulesTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectScaffoldTableTool;
+use Entelechy\Architect\Mcp\Tools\ArchitectStylesTool;
 use Entelechy\Architect\Table\Livewire\FormPanel;
 use Entelechy\Architect\Table\TableBuilder;
 use Entelechy\Architect\Tests\TestCase;
@@ -106,7 +110,7 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectFeaturesTool::class, ['area' => 'interactive'])->assertOk()->assertSee(['directionAwareKeyboard', 'architect-treeview']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-treeview', 'section' => 'accessibility'])->assertOk()->assertSee(['Right opens', 'polite live region', 'architect::architect.treeview_visible_count', 'architect::architect.treeview_empty']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee('Keyboard instructions and move announcements use Laravel translations');
-        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['aria-describedby', 'other form controls']);
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['aria-describedby', 'role="alert"', 'assistive-technology verification']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['architect.date_picker_locale', 'DatePickerLocale::SUPPORTED']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['Text autocomplete exposes a combobox', 'Enter without an active suggestion']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee('datetime picker');
@@ -130,9 +134,12 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-navigation', 'section' => 'breadcrumb-keyboard'])->assertOk()->assertSee(['Escape', 'Open :title menu']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'pagination-labels'])->assertOk()->assertSee(['Rows per page:', 'Pagination']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'pagination-labels'])->assertOk()->assertSee('Showing :from–:to of :total');
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'package-localization'])->assertOk()->assertSee(['lang/{locale}.json', 'lang/vendor/architect/{locale}/architect.php', 'ships English source copy only']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-rendering', 'section' => 'split-button-accessibility'])->assertOk()->assertSee(['architect::architect.split_button_more_actions', 'expanded state']);
         ArchitectServer::tool(ArchitectFeaturesTool::class, ['area' => 'styling'])->assertOk()->assertSee('focus entry');
         ArchitectServer::tool(ArchitectComponentsTool::class, ['filter' => 'architect-engine'])->assertOk()->assertSee('definitionClass');
+        ArchitectServer::tool(ArchitectComponentsTool::class, ['filter' => 'navigator-layout'])->assertOk()->assertSee('navigator-layout');
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-navigation', 'section' => 'link-navigator'])->assertOk()->assertSee(['navigator-layout', 'physical sides']);
         ArchitectServer::resource(ArchitectOverviewResource::class)->assertOk()->assertSee('tenancy');
         ArchitectServer::prompt(ArchitectImplementationPrompt::class, ['goal' => 'Build a form'])->assertOk()->assertSee('Build a form');
         ArchitectServer::tool(ArchitectDoctorTool::class)->assertOk()->assertSee('checks');
@@ -149,6 +156,60 @@ class ArchitectMcpTest extends TestCase
             $this->assertSame($control->fieldClass(), $item['class']);
             $this->assertSame($control->maturity()->value, $item['maturity']);
         }
+    }
+
+    public function test_style_discovery_protocol_and_documented_hook_sources(): void
+    {
+        ArchitectServer::tool(ArchitectStylesTool::class, ['kind' => 'tokens', 'filter' => 'font-family-mono'])
+            ->assertOk()->assertSee(['Cascadia Code', 'source_sha256']);
+        ArchitectServer::tool(ArchitectStylesTool::class, ['kind' => 'hooks', 'filter' => 'density'])
+            ->assertOk()->assertSee(['compact', 'standard']);
+        ArchitectServer::tool(ArchitectStylesTool::class, ['kind' => 'unknown'])->assertHasErrors();
+
+        $css = file_get_contents(dirname(__DIR__, 2).'/resources/css/architect.css');
+        $docs = new DocsLibrary;
+        foreach ((new StyleCatalogue)->discover('hooks')['hooks'] as $hook) {
+            self::assertStringContainsString($hook['selector'], $css);
+            [$page, $section] = explode('#', $hook['docs']);
+            $text = $docs->markdown($page, $section);
+            self::assertNotNull($text, $hook['docs']);
+            self::assertStringContainsString(trim($hook['selector'], '.[]'), $text);
+        }
+
+        $this->app->instance(StyleCatalogue::class, new StyleCatalogue('/missing-architect-stylesheet'));
+        ArchitectServer::tool(ArchitectStylesTool::class, ['kind' => 'tokens'])->assertHasErrors(['unavailable']);
+    }
+
+    public function test_example_discovery_returns_runnable_packaged_blade(): void
+    {
+        ArchitectServer::tool(ArchitectExamplesTool::class, ['filter' => 'radio'])
+            ->assertOk()->assertSee('single-choice')->assertDontSee('workspace-layout');
+        ArchitectServer::tool(ArchitectExamplesTool::class, ['id' => 'single-choice'])
+            ->assertOk()->assertSee(['choice-rail', 'source_sha256']);
+        ArchitectServer::tool(ArchitectExamplesTool::class, ['id' => '../.env'])->assertHasErrors();
+        ArchitectServer::tool(ArchitectExamplesTool::class, ['id' => 'single-choice', 'filter' => 'radio'])->assertHasErrors();
+
+        $catalogue = new ExampleCatalogue;
+        $expected = [
+            'workspace-layout' => ['arch-cell-matrix', 'Open tasks: 4'],
+            'single-choice' => ['name="architect-example-view"', 'value="overview"', 'checked'],
+            'disclosure-group' => ['name="architect-example-disclosure"', 'Workspace summary content.'],
+        ];
+        foreach ($catalogue->index() as $item) {
+            $example = $catalogue->find($item['id']);
+            self::assertNotNull($example);
+            self::assertArrayHasKey($item['id'], $expected);
+            $rendered = Blade::render($example['blade']);
+            $included = view('architect::examples.'.$item['id'])->render();
+            foreach ($expected[$item['id']] as $text) {
+                self::assertStringContainsString($text, $rendered);
+                self::assertStringContainsString($text, $included);
+            }
+        }
+        self::assertCount(count($expected), $catalogue->index());
+
+        $this->app->instance(ExampleCatalogue::class, new ExampleCatalogue('/missing-architect-examples'));
+        ArchitectServer::tool(ArchitectExamplesTool::class, ['id' => 'single-choice'])->assertHasErrors(['unavailable']);
     }
 
     public function test_components_match_provider_registration_and_mount_signatures(): void

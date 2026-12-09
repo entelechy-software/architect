@@ -15,6 +15,11 @@ class CreateAction extends Action
 {
     protected string $label = 'Create';
 
+    public function getLabel(): string
+    {
+        return $this->label === 'Create' ? __('architect::architect.action_create') : parent::getLabel();
+    }
+
     protected string $color = 'primary';
 
     protected ?string $formClass = null;

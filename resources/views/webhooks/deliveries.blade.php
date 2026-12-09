@@ -1,5 +1,6 @@
 @php
     $colors = ['delivered' => 'success', 'failed' => 'danger', 'pending' => 'warning'];
+    $statuses = ['delivered' => __('Delivered'), 'failed' => __('Failed'), 'pending' => __('Waiting')];
 @endphp
 <div class="arch-webhooks" data-arch-webhooks @if ($poll) wire:poll.{{ $poll }}s @endif>
     @if ($message)
@@ -21,16 +22,16 @@
             @foreach ($deliveries as $delivery)
                 <li class="arch-webhooks__item" wire:key="delivery-{{ $delivery->id }}" data-delivery-id="{{ $delivery->id }}" data-delivery-status="{{ $delivery->status }}">
                     <div class="arch-webhooks__head">
-                        <span class="arch-badge" data-variant="soft" data-color="{{ $colors[$delivery->status] ?? 'gray' }}">{{ __(ucfirst($delivery->status)) }}</span>
+                        <span class="arch-badge" data-variant="soft" data-color="{{ $colors[$delivery->status] ?? 'gray' }}">{{ $statuses[$delivery->status] ?? ucfirst($delivery->status) }}</span>
                         <code class="arch-webhooks__event">{{ $delivery->event }}</code>
                         <span class="arch-webhooks__meta">{{ __('to :name (:host)', ['name' => $delivery->endpoint_name, 'host' => $delivery->host]) }}</span>
                         <span class="arch-webhooks__meta">
                             @if ($delivery->response_status) {{ $delivery->response_status }} &middot; @endif
-                            {{ trans_choice(':count attempt|:count attempts', $delivery->attempts) }} &middot; {{ $delivery->created_at->diffForHumans() }}
+                            {{ trans_choice(':count attempt|:count attempts', $delivery->attempts) }} &middot; {{ $delivery->created_at->locale(\Entelechy\Architect\Support\LocaleFormatter::locale())->diffForHumans() }}
                         </span>
                     </div>
                     @if ($delivery->error)
-                        <p class="arch-webhooks__error" data-delivery-error>{{ $delivery->error }}@if ($delivery->next_retry_at && $delivery->status === 'pending') {{ __('Trying again :when.', ['when' => $delivery->next_retry_at->diffForHumans()]) }}@endif</p>
+                        <p class="arch-webhooks__error" data-delivery-error>{{ $delivery->error }}@if ($delivery->next_retry_at && $delivery->status === 'pending') {{ __('Trying again :when.', ['when' => $delivery->next_retry_at->locale(\Entelechy\Architect\Support\LocaleFormatter::locale())->diffForHumans()]) }}@endif</p>
                     @endif
                     <div class="arch-webhooks__actions">
                         <button type="button" class="arch-button" data-size="sm" data-variant="outline" data-color="primary" wire:click="show({{ $delivery->id }})" data-webhook-action="show">{{ $open === $delivery->id ? __('Hide payload') : __('Show payload') }}</button>

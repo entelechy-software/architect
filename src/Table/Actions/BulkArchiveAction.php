@@ -42,7 +42,7 @@ final class BulkArchiveAction implements ArchitectBulkAction
 
     public function getLabel(): string
     {
-        return 'Archive';
+        return __('architect::architect.bulk_archive_label');
     }
 
     /** @phpstan-ignore-next-line return.unusedType -- nullable per interface contract */
@@ -59,7 +59,7 @@ final class BulkArchiveAction implements ArchitectBulkAction
     /** @phpstan-ignore-next-line return.unusedType -- nullable per interface contract */
     public function confirm(): ?string
     {
-        return 'Archive all selected records? They can be restored later.';
+        return __('architect::architect.bulk_archive_confirm');
     }
 
     public function requiresReason(): bool
@@ -97,7 +97,7 @@ final class BulkArchiveAction implements ArchitectBulkAction
 
         return [
             'success' => true,
-            'message' => "Archived {$count} record(s).",
+            'message' => __('architect::architect.bulk_archive_success', ['count' => $count]),
             'count' => $count,
         ];
     }

@@ -12,10 +12,10 @@
                 <div class="arch-builder__block-header">
                     <span class="arch-badge" data-color="primary" data-variant="soft" x-text="row.__type"></span>
                     <span class="arch-repeater__row-actions">
-                        <button type="button" class="arch-repeater__action" data-action="up" aria-label="{{ __('Move up') }}" title="{{ __('Move up') }}" :disabled="!canMove(index, -1)" @click="move(index, -1)">&#8593;</button>
-                        <button type="button" class="arch-repeater__action" data-action="down" aria-label="{{ __('Move down') }}" title="{{ __('Move down') }}" :disabled="!canMove(index, 1)" @click="move(index, 1)">&#8595;</button>
-                        <button type="button" class="arch-repeater__action" data-action="duplicate" :disabled="!canDuplicate()" @click="duplicate(index)">{{ __('Duplicate') }}</button>
-                        <button type="button" class="arch-repeater__action arch-repeater__remove" data-action="remove" @click="remove(index)">{{ __('Remove') }}</button>
+                        <button type="button" class="arch-repeater__action" data-action="up" aria-label="{{ __('architect::architect.forms_move_up') }}" title="{{ __('architect::architect.forms_move_up') }}" :disabled="!canMove(index, -1)" @click="move(index, -1)">&#8593;</button>
+                        <button type="button" class="arch-repeater__action" data-action="down" aria-label="{{ __('architect::architect.forms_move_down') }}" title="{{ __('architect::architect.forms_move_down') }}" :disabled="!canMove(index, 1)" @click="move(index, 1)">&#8595;</button>
+                        <button type="button" class="arch-repeater__action" data-action="duplicate" :disabled="!canDuplicate()" @click="duplicate(index)">{{ __('architect::architect.forms_duplicate') }}</button>
+                        <button type="button" class="arch-repeater__action arch-repeater__remove" data-action="remove" @click="remove(index)">{{ __('architect::architect.forms_remove') }}</button>
                     </span>
                 </div>
 
@@ -33,7 +33,7 @@
             @foreach ($field->getBlocks() as $block)
                 <button type="button" class="arch-button" data-variant="outline" data-color="primary" data-size="sm"
                         @click="add({ __type: @js($block->getName()) })">
-                    {{ __('Add') }} {{ $block->getLabel() }}
+                    {{ __('architect::architect.forms_add') }} {{ $block->getLabel() }}
                 </button>
             @endforeach
         </div>

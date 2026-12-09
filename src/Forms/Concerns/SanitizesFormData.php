@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Concerns;
 
 use Entelechy\Architect\Forms\Contracts\ArchitectField;
+use Entelechy\Architect\Forms\Contracts\LocksSubmittedValue;
 use Entelechy\Architect\Forms\Contracts\StructureItem;
 use Entelechy\Architect\Forms\FieldAccess;
 use Entelechy\Architect\Forms\Fields\Builder;
@@ -25,7 +26,7 @@ use Entelechy\Architect\Forms\Support\HtmlSanitizer;
  * - Conditionally hidden fields (->hidden() evaluates true): the submitted
  *   value is dropped entirely. A hidden field's data is not meaningful in
  *   that state.
- * - Conditionally disabled fields: the submitted value is reverted to whatever
+ * - Conditionally disabled and read-only fields: the submitted value is reverted to whatever
  *   the field held immediately after mount (from fill()/defaults), not simply
  *   dropped — these are typically legitimate persisted values the field
  *   just shouldn't have been editable for this state.
@@ -75,7 +76,7 @@ trait SanitizesFormData
                 continue;
             }
 
-            if ($field->isDisabled($get)) {
+            if ($field->isDisabled($get) || (method_exists($field, 'isReadOnly') && $field->isReadOnly($get))) {
                 foreach ($owned as $key) {
                     if (array_key_exists($key, $originalFormData)) {
                         $formData[$key] = $originalFormData[$key];
@@ -85,6 +86,11 @@ trait SanitizesFormData
                 }
 
                 continue;
+            }
+
+            // Individually locked options (disabled tree nodes or transfer items) keep their mounted state.
+            if ($field instanceof LocksSubmittedValue && array_key_exists($name, $formData)) {
+                $formData[$name] = $field->lockSubmittedValue($formData[$name], $originalFormData[$name] ?? null, $get);
             }
 
             // The editor's HTML is rendered back as markup, but the browser can send any string

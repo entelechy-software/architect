@@ -206,7 +206,9 @@ final class Popover implements Htmlable
 
     public function getTriggerLabel(): string
     {
-        return $this->triggerLabel ?? ($this->triggerType === 'icon' ? __('More information') : __('Details'));
+        return $this->triggerLabel ?? ($this->triggerType === 'icon'
+            ? __('architect::architect.popover_more_information')
+            : __('architect::architect.popover_details'));
     }
 
     /** The Font Awesome classes for an icon trigger; a bare name such as 'circle-info' becomes 'fas fa-circle-info'. */

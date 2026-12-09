@@ -39,6 +39,6 @@
     @endif
 
     @error($errorKey)
-        <div id="field-{{ $field->getName() }}-error" class="arch-field__error">{{ $message }}</div>
+        <div id="field-{{ $field->getName() }}-error" class="arch-field__error" role="alert">{{ $message }}</div>
     @enderror
 </div>

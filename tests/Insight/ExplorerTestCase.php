@@ -21,6 +21,26 @@ abstract class ExplorerTestCase extends TestCase
     {
         parent::setUp();
 
+        app('translator')->addLines([
+            'architect.explorer_filter_limit' => 'At most :count filters.',
+            'architect.explorer_measure_required' => 'Pick a summary and, for sums and averages, a number column.',
+            'architect.explorer_filter_column_required' => 'Pick a column to filter.',
+            'architect.explorer_filter_operator' => 'Pick how to compare :column.',
+            'architect.explorer_filter_value_required' => 'Enter a value.',
+            'architect.explorer_filter_value_invalid' => 'That value is too long or not valid text.',
+            'architect.explorer_filter_number_required' => 'Enter a number.',
+            'architect.explorer_filter_date_format' => 'Enter a date as year-month-day.',
+            'architect.explorer_total_all' => 'All',
+            'architect.explorer_measure_count' => 'Count',
+            'architect.explorer_measure_sum' => 'Sum of :column',
+            'architect.explorer_measure_average' => 'Average of :column',
+            'architect.explorer_measure_lowest' => 'Lowest :column',
+            'architect.explorer_measure_highest' => 'Highest :column',
+            'architect.explorer_value_empty' => '(empty)',
+            'architect.explorer_value_yes' => 'Yes',
+            'architect.explorer_value_no' => 'No',
+        ], 'en', 'architect');
+
         Schema::create('explorer_companies', function ($table): void {
             $table->id();
             $table->string('name');

@@ -347,6 +347,10 @@ class SortableTest extends InteractiveTestCase
 
     public function test_the_livewire_component_refuses_a_stale_order_and_tells_the_user(): void
     {
+        app('translator')->addLines([
+            'architect.interactive_list_refreshed' => 'The list changed, so it was refreshed. Try again.',
+        ], 'en', 'architect');
+
         [$a, $b] = $this->four();
 
         Livewire::test(SortableList::class, ['payload' => $this->sortable()->toPayload()])

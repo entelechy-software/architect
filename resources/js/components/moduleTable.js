@@ -94,6 +94,7 @@ export function registerModuleTable(Alpine) {
     * @param {string[]} [options.customFormReturnQueryKeys=[]] - Query keys that trigger one-time refresh when present.
     * @param {boolean} [options.customFormPostMessageEnabled=false] - Enables postMessage-based refresh hook.
      * @param {string|null} [options.supersearchHookId=null] - Livewire component ID to broadcast hook-unmounted on destroy.
+     * @param {object} options.messages - Localized UI messages from the engine view.
      *
      * @returns {object} Alpine data object.
      */
@@ -700,10 +701,10 @@ export function registerModuleTable(Alpine) {
                     window.Swal.fire({
                         target: offcanvasEl,
                         icon:   'warning',
-                        text:   'Maximum of 10 bookmarked filters reached. Delete one first.',
+                        text:   options.messages.bookmarkLimit,
                     });
                 } else {
-                    alert('Maximum of 10 bookmarked filters reached. Delete one first.');
+                    alert(options.messages.bookmarkLimit);
                 }
                 return;
             }
@@ -734,24 +735,24 @@ export function registerModuleTable(Alpine) {
             if (window.Swal) {
                 window.Swal.fire({
                     target:           offcanvasEl,
-                    title:            'Name this bookmark',
+                    title:            options.messages.bookmarkTitle,
                     input:            'text',
-                    inputPlaceholder: 'e.g. Current members only',
+                    inputPlaceholder: options.messages.bookmarkPlaceholder,
                     inputAttributes:  { maxlength: '50', autocomplete: 'off' },
                     showCancelButton: true,
                     confirmButtonColor: '#2c7be5',
                     cancelButtonColor:  '#6c757d',
-                    confirmButtonText:  'Bookmark',
-                    cancelButtonText:   'Cancel',
+                    confirmButtonText:  options.messages.bookmarkButton,
+                    cancelButtonText:   options.messages.cancelButton,
                     reverseButtons:     true,
                     inputValidator: (value) => {
-                        if (!value || !value.trim()) return 'Please enter a name.';
+                        if (!value || !value.trim()) return options.messages.bookmarkNameRequired;
                     },
                 }).then((result) => {
                     if (result.isConfirmed) doSave(result.value);
                 });
             } else {
-                doSave(window.prompt('Name this bookmark:'));
+                doSave(window.prompt(options.messages.bookmarkPrompt));
             }
         },
 
@@ -806,7 +807,11 @@ export function registerModuleTable(Alpine) {
             const currentFilters = JSON.stringify(this.$wire.filters);
 
             // Rebuild the native <select> option list.
-            selectEl.innerHTML = '<option value="">Apply a bookmarked filter…</option>';
+            selectEl.innerHTML = '';
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = options.messages.applyBookmark;
+            selectEl.appendChild(placeholder);
 
             let activeIdx = -1;
             this.bookmarkedFilters.forEach((sf, idx) => {
@@ -1081,8 +1086,13 @@ export function registerModuleTable(Alpine) {
                     if (s && s[instanceKey]) {
                         delete s[instanceKey];
                     }
+                    clearInterval(this._arTick);
+                    clearInterval(this._arManualTick);
                 });
             }
+            const listenLivewire = (event, handler) => {
+                this.$el._x_cleanups.push(Livewire.on(event, handler));
+            };
 
             // ── 3. Filter slide-over: blur on close ──────────────────── //
 
@@ -1138,6 +1148,10 @@ export function registerModuleTable(Alpine) {
                 this.$wire.$watch('filters', (val) => { this.persistFilters(val); });
             }
 
+            if (options.toolbarBound) {
+                this.$wire.call('announceToolbarState');
+            }
+
             // ── 4b. Hidden columns (database driver only; localStorage is
             // already hydrated synchronously at property-definition time) ── //
 
@@ -1191,11 +1205,13 @@ export function registerModuleTable(Alpine) {
                 // Re-initialise the Lookup bookmark picker each time the
                 // filter slide-over opens. architect:filters-opened replaces the
                 // older panel-open event.
-                document.addEventListener('architect:filters-opened', (e) => {
+                const onFiltersOpened = (e) => {
                     if (e.detail.instanceKey === this._instanceKey) {
                         this.initBookmarkedFiltersPicker();
                     }
-                });
+                };
+                document.addEventListener('architect:filters-opened', onFiltersOpened);
+                this.$el._x_cleanups.push(() => document.removeEventListener('architect:filters-opened', onFiltersOpened));
 
                 // Also rebuild when the bookmark list itself changes (e.g.
                 // after adding or deleting a bookmark) and the panel is open.
@@ -1218,7 +1234,7 @@ export function registerModuleTable(Alpine) {
             // dispatches a browser event. We imperatively reset every native
             // input inside the filter offcanvas because the panel lives inside
             // `wire:ignore` + `x-teleport`, which breaks Alpine's reactivity.
-            Livewire.on('module-table:filters-cleared', ({ instanceKey }) => {
+            listenLivewire('module-table:filters-cleared', ({ instanceKey }) => {
                 if (instanceKey !== this._instanceKey) return;
 
                 const panel = document.getElementById('arch-filter-panel-' + instanceKey);
@@ -1252,10 +1268,10 @@ export function registerModuleTable(Alpine) {
             // the component itself handles them without requiring a parent.
             //
             // row-action:audit — opens the Architect audit trail for the record.
-            Livewire.on('row-action:audit', ({ id }) => {
+            listenLivewire('row-action:audit', ({ id }) => {
                 window.architectToast.info(
-                    'Audit trail viewer is not yet available for this record.',
-                    'Audit Trail',
+                    options.messages.auditUnavailable,
+                    options.messages.auditTitle,
                     { timeOut: 4000 }
                 );
             });
@@ -1263,10 +1279,10 @@ export function registerModuleTable(Alpine) {
             // row-action:view — opens the record detail view.  When the model
             // implements HasViewAll, Engine dispatches module-table:open-view
             // instead; this handler catches the fallback case.
-            Livewire.on('row-action:view', ({ id }) => {
+            listenLivewire('row-action:view', ({ id }) => {
                 window.architectToast.info(
-                    'View panel is not yet available for this record.',
-                    'View Record',
+                    options.messages.viewUnavailable,
+                    options.messages.viewTitle,
                     { timeOut: 3000 }
                 );
             });
@@ -1284,37 +1300,37 @@ export function registerModuleTable(Alpine) {
             // architect:export — bulk "Export selected" (distinct from the
             // toolbar's whole-table export, which already streams via a
             // real URL).
-            Livewire.on('architect:export', ({ ids }) => {
+            listenLivewire('architect:export', ({ ids }) => {
                 window.architectToast.info(
-                    `Exporting a specific selection (${ids.length} record(s)) is not yet available — use the toolbar Export instead.`,
-                    'Export',
+                    options.messages.exportUnavailable.replaceAll(':count', String(ids.length)),
+                    options.messages.exportTitle,
                     { timeOut: 4000 }
                 );
             });
 
             // architect:copy — bulk "Copy to clipboard".
-            Livewire.on('architect:copy', ({ ids }) => {
+            listenLivewire('architect:copy', ({ ids }) => {
                 window.architectToast.info(
-                    `Copying ${ids.length} record(s) to the clipboard is not yet available.`,
-                    'Copy',
+                    options.messages.copyUnavailable.replaceAll(':count', String(ids.length)),
+                    options.messages.copyTitle,
                     { timeOut: 3000 }
                 );
             });
 
             // architect:bulk-email — bulk "Email".
-            Livewire.on('architect:bulk-email', ({ ids }) => {
+            listenLivewire('architect:bulk-email', ({ ids }) => {
                 window.architectToast.info(
-                    `Composing an email to ${ids.length} recipient(s) is not yet available.`,
-                    'Email',
+                    options.messages.emailUnavailable.replaceAll(':count', String(ids.length)),
+                    options.messages.emailTitle,
                     { timeOut: 3000 }
                 );
             });
 
             // architect:bulk-status — bulk "Change Status".
-            Livewire.on('architect:bulk-status', ({ ids }) => {
+            listenLivewire('architect:bulk-status', ({ ids }) => {
                 window.architectToast.info(
-                    `The status picker for ${ids.length} record(s) is not yet available.`,
-                    'Change Status',
+                    options.messages.statusUnavailable.replaceAll(':count', String(ids.length)),
+                    options.messages.statusTitle,
                     { timeOut: 3000 }
                 );
             });

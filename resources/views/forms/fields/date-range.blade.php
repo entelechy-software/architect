@@ -10,8 +10,8 @@
                x-ref="start"
                id="field-{{ $field->getName() }}"
                class="arch-input"
-               placeholder="{{ __('Start date') }}"
-               aria-label="{{ $field->getLabel() }} - {{ __('Start date') }}"
+               placeholder="{{ __('architect::architect.forms_start_date') }}"
+               aria-label="{{ $field->getLabel() }} - {{ __('architect::architect.forms_start_date') }}"
                @include('architect::forms.partials.field-accessibility', ['field' => $field])
                autocomplete="off" @disabled($field->isDisabled($get))>
         <span class="arch-range-input__separator arch-date-range__separator" aria-hidden="true">&rarr;</span>
@@ -19,8 +19,8 @@
                id="field-{{ $field->getName() }}-end"
                x-ref="end"
                class="arch-input"
-               placeholder="{{ __('End date') }}"
-               aria-label="{{ $field->getLabel() }} - {{ __('End date') }}"
+               placeholder="{{ __('architect::architect.forms_end_date') }}"
+               aria-label="{{ $field->getLabel() }} - {{ __('architect::architect.forms_end_date') }}"
                @include('architect::forms.partials.field-accessibility', ['field' => $field])
                autocomplete="off" @disabled($field->isDisabled($get))>
     </div>

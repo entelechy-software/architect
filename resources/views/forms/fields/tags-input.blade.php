@@ -12,7 +12,7 @@
                     <span class="arch-tags-input__tag-label" x-text="tag"></span>
                     <button type="button"
                             class="arch-tags-input__remove"
-                            :aria-label="@js(__('Remove tag: ')) + tag"
+                            :aria-label="@js(__('architect::architect.forms_remove_tag')) + tag"
                             @click="removeTag(index)">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -25,7 +25,7 @@
                @keydown.enter.prevent="addFromQuery()"
                @keydown.backspace="query === '' && tags.length && removeTag(tags.length - 1)"
                list="tags-suggestions-{{ $field->getName() }}"
-               placeholder="{{ $field->getPlaceholder() ?? __('Add a tag…') }}">
+               placeholder="{{ $field->getPlaceholder() ?? __('architect::architect.forms_add_a_tag') }}">
         <datalist id="tags-suggestions-{{ $field->getName() }}">
             <template x-for="s in suggestions" :key="s">
                 <option :value="s"></option>

@@ -15,8 +15,8 @@ $isDirty    = $definition->guardDirtyNavigation && $this->isDirty();
      @if (! empty($computedDependencies)) x-data="architectComputed({ dependencies: @js($computedDependencies) })" @endif>
 @if ($completed)
     <div class="arch-wizard__completed" role="status">
-        <span class="arch-badge" data-color="success" data-variant="soft">{{ __('Complete') }}</span>
-        <p class="arch-wizard__completed-message">{{ $definition->completedMessage ?? __('Thank you — your submission is complete.') }}</p>
+        <span class="arch-badge" data-color="success" data-variant="soft">{{ __('architect::architect.forms_complete') }}</span>
+        <p class="arch-wizard__completed-message">{{ $definition->completedMessage ?? __('architect::architect.forms_thank_you_your_submission_is_complete') }}</p>
     </div>
 @else
     {{-- Step progress bar --}}
@@ -72,7 +72,7 @@ $isDirty    = $definition->guardDirtyNavigation && $this->isDirty();
     <div class="arch-wizard__footer">
         @if ($definition->cancelRoute && $currentNum === 1)
             <a href="{{ route($definition->cancelRoute) }}" class="arch-button" data-size="md" data-variant="ghost" data-color="secondary">
-                {{ __('Cancel') }}
+                {{ __('architect::architect.cancel_button') }}
             </a>
         @endif
 
@@ -84,9 +84,9 @@ $isDirty    = $definition->guardDirtyNavigation && $this->isDirty();
                 data-variant="ghost"
                 data-color="secondary"
                 wire:click="previousStep"
-                @if ($isDirty) wire:confirm="{{ __('You have unsaved changes on this step. Go back anyway?') }}" @endif
+                @if ($isDirty) wire:confirm="{{ __('architect::architect.forms_you_have_unsaved_changes_on_this_step_go_back_anyway') }}" @endif
             >
-                {{ __('Back') }}
+                {{ __('architect::architect.forms_back') }}
             </button>
         @endif
 
@@ -94,12 +94,12 @@ $isDirty    = $definition->guardDirtyNavigation && $this->isDirty();
 
         @if ($definition->graph->nextStepId($currentStepId, $formData) !== null)
             <button type="button" class="arch-button" data-size="md" data-variant="solid" data-color="primary" wire:click="nextStep">
-                {{ __('Next') }}
+                {{ __('architect::architect.forms_next') }}
             </button>
         @else
             <button type="button" class="arch-button" data-size="md" data-variant="solid" data-color="primary" wire:click="submit" wire:loading.attr="disabled" wire:target="submit">
-                <span wire:loading.remove wire:target="submit">{{ __('Finish') }}</span>
-                <span wire:loading wire:target="submit">{{ __('Saving…') }}</span>
+                <span wire:loading.remove wire:target="submit">{{ __('architect::architect.forms_finish') }}</span>
+                <span wire:loading wire:target="submit">{{ __('architect::architect.forms_saving') }}</span>
             </button>
         @endif
     </div>

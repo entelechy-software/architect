@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "package_version": "fixture-2",
+  "package_reference": "fixture-after",
+  "php_version": "8.3.0",
+  "classes": [
+    {
+      "class": "Entelechy\\Architect\\Fixtures\\Builder",
+      "available": true,
+      "methods": [
+        {"name": "added", "static": false, "deprecated": false},
+        {"name": "toggle", "static": true, "deprecated": false},
+        {"name": "legacy", "static": false, "deprecated": true},
+        {"name": "revived", "static": false, "deprecated": false}
+      ]
+    },
+    {
+      "class": "Entelechy\\Architect\\Fixtures\\Missing",
+      "available": false,
+      "methods": []
+    },
+    {
+      "class": "Entelechy\\Architect\\Fixtures\\Unknown",
+      "available": true,
+      "methods": [
+        {"name": "someMethod", "static": false, "deprecated": false}
+      ]
+    }
+  ]
+}

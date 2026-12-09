@@ -136,7 +136,7 @@ class ExplorerView extends Component
         $state = $this->clean();
 
         if (count($state['filters']) >= ExplorerState::MAX_FILTERS) {
-            $this->addError('draft', __('At most :count filters.', ['count' => ExplorerState::MAX_FILTERS]));
+            $this->addError('draft', __('architect::architect.explorer_filter_limit', ['count' => ExplorerState::MAX_FILTERS]));
 
             return;
         }
@@ -183,7 +183,7 @@ class ExplorerView extends Component
 
         // normalise() drops a measure the lists do not allow, so an unchanged count means it was refused.
         if (count($this->clean()['measures']) === $before) {
-            $this->addError('measure', __('Pick a summary and, for sums and averages, a number column.'));
+            $this->addError('measure', __('architect::architect.explorer_measure_required'));
 
             return;
         }
@@ -227,7 +227,7 @@ class ExplorerView extends Component
         $builder = $this->explorer();
 
         if (! $builder->isExportable()) {
-            throw new AuthorizationException('This explorer does not offer downloads.');
+            throw new AuthorizationException(__('architect::architect.explorer_downloads_unavailable'));
         }
 
         return ExplorerCsv::stream($builder, $this->state, ArchitectUser::current());
@@ -292,7 +292,7 @@ class ExplorerView extends Component
     private function authorizeUse(): void
     {
         if (! $this->explorer()->isPermitted()) {
-            throw new AuthorizationException('You are not allowed to use this explorer.');
+            throw new AuthorizationException(__('architect::architect.explorer_permission_denied'));
         }
     }
 

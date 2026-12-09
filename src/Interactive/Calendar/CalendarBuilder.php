@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use DateTimeInterface;
 use Entelechy\Architect\Interactive\Support\ClosurePayload;
+use Entelechy\Architect\Support\LocaleFormatter;
 use Entelechy\Architect\Support\LiveRefresh;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
@@ -74,7 +75,7 @@ final class CalendarBuilder implements Htmlable
 
     private ?string $name = null;
 
-    private string $ariaLabel = 'Calendar';
+    private string $ariaLabel;
 
     private ?LiveRefresh $liveRefresh = null;
 
@@ -89,6 +90,7 @@ final class CalendarBuilder implements Htmlable
         }
 
         $this->model = $model;
+        $this->ariaLabel = __('architect::architect.calendar_aria_label');
     }
 
     /** @param  class-string<Model>  $model */
@@ -630,7 +632,10 @@ final class CalendarBuilder implements Htmlable
         $hours = [];
 
         for ($h = $this->hoursFrom; $h < $this->hoursTo; $h++) {
-            $hours[] = ['hour' => $h, 'label' => CarbonImmutable::today()->setTime($h, 0)->isoFormat('LT')];
+            $hours[] = [
+                'hour' => $h,
+                'label' => CarbonImmutable::today()->settings(['locale' => LocaleFormatter::locale()])->setTime($h, 0)->isoFormat('LT'),
+            ];
         }
 
         return ['columns' => $columns, 'hours' => $hours, 'gridStart' => $gridStart, 'gridMinutes' => $total];
@@ -722,8 +727,10 @@ final class CalendarBuilder implements Htmlable
             'start' => $start,
             'end' => $end,
             'allDay' => $allDay,
-            'time' => $allDay ? null : $start->isoFormat('LT'),
-            'range' => $allDay ? __('All day') : $start->isoFormat('LT').' – '.$end->isoFormat('LT'),
+            'time' => $allDay ? null : $start->settings(['locale' => LocaleFormatter::locale()])->isoFormat('LT'),
+            'range' => $allDay
+                ? __('architect::architect.calendar_all_day')
+                : $start->settings(['locale' => LocaleFormatter::locale()])->isoFormat('LT').' – '.$end->settings(['locale' => LocaleFormatter::locale()])->isoFormat('LT'),
         ];
     }
 

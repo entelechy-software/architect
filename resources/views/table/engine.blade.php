@@ -62,12 +62,35 @@
         persistenceDriver:       '{{ config('architect.state.mode', 'localStorage') }}',
         cascadeChildren:         {{ $cascadeChildrenJson }},
         definitionMd5:           '{{ md5($definitionClass) }}',
+        toolbarBound:            {{ $definition->toolbarBinding !== null ? 'true' : 'false' }},
         autoRefreshSeconds:      {{ (int) $definition->autoRefreshSeconds }},
         autoRefreshFingerprintOn: @js($definition->autoRefreshFingerprintOn),
         groupingEnabled:         {{ $definition->grouping ? 'true' : 'false' }},
         groupsCollapsedByDefault: {{ $definition->grouping?->collapsedByDefault ? 'true' : 'false' }},
         customFormReturnQueryKeys: @js($customFormReturnQueryKeys),
         customFormPostMessageEnabled: {{ $customFormPostMessageEnabled ? 'true' : 'false' }},
+        messages: @js([
+            'bookmarkLimit' => __('Maximum of 10 bookmarked filters reached. Delete one first.'),
+            'bookmarkTitle' => __('Name this bookmark'),
+            'bookmarkPlaceholder' => __('e.g. Current members only'),
+            'bookmarkButton' => __('Bookmark'),
+            'cancelButton' => __('architect::architect.cancel_button'),
+            'bookmarkNameRequired' => __('Please enter a name.'),
+            'bookmarkPrompt' => __('Name this bookmark:'),
+            'applyBookmark' => __('Apply a bookmarked filter…'),
+            'auditUnavailable' => __('Audit trail viewer is not yet available for this record.'),
+            'auditTitle' => __('Audit Trail'),
+            'viewUnavailable' => __('View panel is not yet available for this record.'),
+            'viewTitle' => __('View Record'),
+            'exportUnavailable' => __('Exporting a specific selection (:count record(s)) is not yet available — use the toolbar Export instead.'),
+            'exportTitle' => __('architect::architect.export_button'),
+            'copyUnavailable' => __('Copying :count record(s) to the clipboard is not yet available.'),
+            'copyTitle' => __('Copy'),
+            'emailUnavailable' => __('Composing an email to :count recipient(s) is not yet available.'),
+            'emailTitle' => __('Email'),
+            'statusUnavailable' => __('The status picker for :count record(s) is not yet available.'),
+            'statusTitle' => __('Change Status'),
+        ]),
         supersearchHookId:       @php
             use Entelechy\Architect\Supersearch\Contracts\HasSupersearchHook;
             echo is_a($definitionClass, HasSupersearchHook::class, true) ? "'" . $this->getId() . "'" : 'null';
@@ -98,8 +121,8 @@
     {{-- Duplicate-instance error banner. Shown by Alpine when the same
          definition class is mounted more than once on the page. --}}
     <div x-show="_duplicateError" x-cloak class="arch-alert arch-alert-danger m-3">
-        <strong>ModuleTable configuration error:</strong>
-        The definition <code>{{ class_basename($definitionClass) }}</code> has already been mounted on this page.
+        <strong>{{ __('ModuleTable configuration error:') }}</strong>
+        {!! str_replace(':definition', '<code>'.e(class_basename($definitionClass)).'</code>', e(__('The definition :definition has already been mounted on this page.'))) !!}
     </div>
 
     @if ($hasError)
@@ -111,7 +134,7 @@
         if (! $definition->suppressAutoAlerts
             && ! $definition->creatable
             && ! $definition->modifiable) {
-            $_allAlerts[] = ['type' => 'info', 'message' => 'This table is view-only.'];
+            $_allAlerts[] = ['type' => 'info', 'message' => __('This table is view-only.')];
         }
     @endphp
     @foreach ($_allAlerts as $_alert)
@@ -125,7 +148,7 @@
     >
         <div class="arch-alert arch-alert-success flex items-center mb-0" role="alert">
             <i class="fas fa-check-circle ms-2"></i>
-            <div>Changes saved successfully</div>
+            <div>{{ __('Changes saved successfully') }}</div>
         </div>
     </div>
     {{-- Error toast for inline editing --}}
@@ -141,10 +164,7 @@
     </div>
 
 <x-architect::table.shell>
-{{-- Navigator (position = top, rendered above the card) --}}
-@if ($definition->navigator && $definition->navigator->position !== 'bottom')
-    <x-architect::static :definition="$definition->navigator" />
-@endif
+<x-architect::navigator-layout :definition="$definition->navigator">
 
 <div class="arch-card">
     {{-- Card header: title only --}}
@@ -157,7 +177,7 @@
     @if (! empty($governanceNotices))
         <div class="arch-card-body border-b border-gray-200 dark:border-white/10" data-governance-notices>
             @foreach ($governanceNotices as $verb => $reason)
-                <div class="arch-alert arch-alert-warning mb-1" role="status" data-governance-verb="{{ $verb }}"><strong>{{ \Illuminate\Support\Str::headline($verb) }} is unavailable.</strong> {{ $reason }}</div>
+                <div class="arch-alert arch-alert-warning mb-1" role="status" data-governance-verb="{{ $verb }}"><strong>{{ __(':action is unavailable.', ['action' => \Illuminate\Support\Str::headline($verb)]) }}</strong> {{ $reason }}</div>
             @endforeach
         </div>
     @endif
@@ -186,7 +206,7 @@
                                 icon="heroicon-m-plus"
                                 @click="$dispatch('architect:open-record', { type: '{{ $customCreate->tabType }}', props: {}, fallback: '{{ $createUrl }}' })"
                             >
-                                New
+                                {{ __('New') }}
                             </x-architect::button>
                         @elseif ($customCreate->mode === 'same-window-page')
                             <x-architect::button
@@ -194,7 +214,7 @@
                                 icon="heroicon-m-plus"
                                 @click="window.location.href='{{ $createUrl }}'"
                             >
-                                New
+                                {{ __('New') }}
                             </x-architect::button>
                         @elseif ($customCreate->mode === 'new-window')
                             <x-architect::button
@@ -210,7 +230,7 @@
                                     window.open(_u.toString(), '_blank', 'noopener');
                                 })()"
                             >
-                                New
+                                {{ __('New') }}
                             </x-architect::button>
                         @else
                             <x-architect::button
@@ -218,12 +238,12 @@
                                 icon="heroicon-m-plus"
                                 @click="$dispatch('architect:open-custom-form', {
                                     definitionClass: '{{ addslashes($definitionClass) }}',
-                                    title: 'New {{ addslashes($definition->title ?? 'Record') }}',
+                                    title: {{ \Illuminate\Support\Js::from(__('New :record', ['record' => $definition->title ?? __('Record')])) }},
                                     customDefinitionClass: '{{ addslashes($customCreate->definitionClass) }}',
                                     customMode: '{{ $customCreate->mode }}'
                                 })"
                             >
-                                New
+                                {{ __('New') }}
                             </x-architect::button>
                         @endif
                     @elseif ($definition->createOpenInTab && $definition->createTabType)
@@ -232,7 +252,7 @@
                             icon="heroicon-m-plus"
                             @click="$dispatch('architect:open-record', { type: '{{ $definition->createTabType }}', props: {}, fallback: '{{ $definition->createUrl ?? '' }}' })"
                         >
-                            New
+                            {{ __('New') }}
                         </x-architect::button>
                     @else
                         <x-architect::button
@@ -240,7 +260,7 @@
                             icon="heroicon-m-plus"
                             @click="$dispatch('architect:open-create', { definitionClass: '{{ addslashes($definitionClass) }}' })"
                         >
-                            New
+                            {{ __('New') }}
                         </x-architect::button>
                     @endif
                 @endif
@@ -252,9 +272,9 @@
                     <input
                         type="search"
                         class="arch-input"
-                        placeholder="Search…"
+                        placeholder="{{ __('Search…') }}"
                         wire:model.live.debounce.300ms="search"
-                        aria-label="Search"
+                        aria-label="{{ __('Search') }}"
                     >
                 </div>
                 @endif
@@ -266,7 +286,7 @@
 
                 {{-- 1. Filters button — shown when there are declared filters OR when the table is archivable. --}}
                 @if (count($definition->filters) > 0 || $definition->archivable)
-                    <div class="flex gap-0.5" role="group" aria-label="Filter controls">
+                    <div class="flex gap-0.5" role="group" aria-label="{{ __('Filter controls') }}">
                         <x-architect::button
                             size="sm"
                             :outlined="empty($filters) && ! $includeArchived"
@@ -288,7 +308,7 @@
                                 icon="heroicon-m-x-mark"
                                 label-sr-only
                                 wire:click="clearFilters"
-                                aria-label="Clear all filters"
+                                aria-label="{{ __('Clear all filters') }}"
                             />
                         @endif
                     </div>
@@ -305,8 +325,8 @@
                     outlined
                     @click="arRefresh()"
                     x-bind:disabled="_arLoading"
-                    aria-label="Refresh table data"
-                    x-bind:title="_arInterval > 0 ? 'Refresh (auto in ' + _arRemaining + 's)' : 'Refresh table data'"
+                    aria-label="{{ __('Refresh table data') }}"
+                    x-bind:title="_arInterval > 0 ? {{ \Illuminate\Support\Js::from(__('Refresh (auto in :time)')) }}.replace(':time', _arRemaining + {{ \Illuminate\Support\Js::from(__('s')) }}) : {{ \Illuminate\Support\Js::from(__('Refresh table data')) }}"
                 >
                     <span x-show="_arInterval > 0 || _arLoading" style="display:none" class="fi-btn-icon-ctn text-gray-500 dark:text-gray-400">
                         <svg width="14" height="14" viewBox="0 0 20 20" class="mt-refresh-spinner ms-1">
@@ -383,7 +403,7 @@
                                         default => 'fa-file',
                                     };
                                     $_exportLabel = match ($format) {
-                                        'print' => 'Print',
+                                        'print' => __('Print'),
                                         default => strtoupper($format),
                                     };
                                 @endphp
@@ -435,7 +455,7 @@
                             <li>
                                 <button class="arch-dropdown-item" @click.stop="resetCols(); colsOpen = false">
                                     <i class="fas fa-undo text-gray-400"></i>
-                                    Reset columns
+                                    {{ __('Reset columns') }}
                                 </button>
                             </li>
                         </ul>
@@ -550,70 +570,152 @@
     </div>{{-- end card-body --}}
 
     @php
+        $mergedCellSpans = [];
+        foreach ($columns as $_column) {
+            if (! $_column->mergesAdjacentRows()) {
+                continue;
+            }
+
+            $_key = $_column->getKey();
+            $_start = null;
+            $_previous = null;
+            $_span = 0;
+
+            foreach ($rows as $_index => $_row) {
+                $_value = $_row[$_key] ?? null;
+                if ($_span > 0 && $_value === $_previous) {
+                    $mergedCellSpans[$_index][$_key] = 0;
+                    $mergedCellSpans[$_start][$_key] = ++$_span;
+                } else {
+                    $_start = $_index;
+                    $_span = 1;
+                    $mergedCellSpans[$_index][$_key] = 1;
+                }
+
+                $_previous = $_value;
+            }
+        }
+        $hasFixedColumns = collect($columns)->contains(static fn ($column): bool => $column->getFixedPosition() !== null);
+
         $tableWrapClass = 'arch-table-wrap mt-table-scroll';
         $tableWrapStyle = '';
-        if ($definition->scrollMode === 'container') {
+        if ($definition->virtualizeRows) {
+            $tableWrapClass .= ' arch-table-wrap--virtualized';
+            $visibleRows = $definition->visibleRows ?? $definition->virtualizedMaxRows;
+            $tableWrapStyle = '--arch-virtual-row-height:'.$definition->virtualizedRowHeight.'px;max-height:calc('.$visibleRows.'*'.$definition->virtualizedRowHeight.'px + 2.75rem)';
+        } elseif ($definition->scrollMode === 'container') {
             $tableWrapClass .= ' arch-table-wrap--container';
             if ($definition->visibleRows !== null) {
                 $tableWrapStyle = 'max-height:calc(' . $definition->visibleRows . '*3.25rem + 2.75rem)';
             }
         }
     @endphp
-    <div class="{{ $tableWrapClass }}"@if($tableWrapStyle) style="{{ $tableWrapStyle }}"@endif>
-        <table class="arch-table arch-table-hover card-table">
+    <div class="{{ $tableWrapClass }}"@if($tableWrapStyle) style="{{ $tableWrapStyle }}"@endif @if ($definition->virtualizeRows) tabindex="0" @endif>
+        <table
+            class="arch-table arch-table-hover card-table"
+            @if ($hasFixedColumns)
+                x-data="architectFixedTableColumns()"
+                x-init="mount($el)"
+            @endif
+        >
             <thead>
-                <tr>
-                    @if ($definition->selectableRows)
-                        @php
-                            $pageIds = array_values(array_map(fn ($r) => (int) ($r['id'] ?? 0), $rows));
-                            $allOnPageSelected = $pageIds !== [] && array_diff($pageIds, $selected) === [];
-                        @endphp
-                        <th class="w-1">
-                            <input
-                                type="checkbox"
-                                class="arch-check-input"
-                                wire:click="setSelection({{ json_encode($pageIds) }}, {{ $allOnPageSelected ? 'false' : 'true' }})"
-                                :checked="{{ json_encode($pageIds) }}.length > 0 && {{ json_encode($pageIds) }}.every(id => ($wire.selected ?? []).includes(id))"
-                                aria-label="Select all visible rows"
-                            >
-                        </th>
-                    @endif
-                    @foreach ($columns as $column)
-                        <th
-                            @class(['cursor-pointer' => $column->isSortable()])
-                            x-show="!isColHidden('{{ $column->getKey() }}')"
-                        >
-                            @if ($column->isSortable())
-                                <button
-                                    type="button"
-                                    class="arch-btn arch-btn-link p-0 no-underline font-bold"
-                                    wire:click="toggleSort('{{ $column->getKey() }}')"
+                @if ($definition->selectableRows)
+                    @php
+                        $pageIds = array_values(array_map(fn ($r) => (int) ($r['id'] ?? 0), $rows));
+                        $allOnPageSelected = $pageIds !== [] && array_diff($pageIds, $selected) === [];
+                    @endphp
+                @endif
+                @if ($hasGroupedHeaders)
+                    <tr class="arch-table-column-groups">
+                        @if ($definition->selectableRows)
+                            <th class="w-1" rowspan="2">
+                                <input
+                                    type="checkbox"
+                                    class="arch-check-input"
+                                    wire:click="setSelection({{ json_encode($pageIds) }}, {{ $allOnPageSelected ? 'false' : 'true' }})"
+                                    :checked="{{ json_encode($pageIds) }}.length > 0 && {{ json_encode($pageIds) }}.every(id => ($wire.selected ?? []).includes(id))"
+                                    aria-label="{{ __('Select all visible rows') }}"
                                 >
-                                    {{ $column->getLabel() }}
-                                    @if ($sortColumn === $column->getKey())
-                                        <i class="fas fa-chevron-{{ $sortDirection === 'asc' ? 'up' : 'down' }} me-1 text-sm"></i>
-                                    @else
-                                        <i class="fas fa-sort me-1 text-sm text-gray-500 dark:text-gray-400"></i>
-                                    @endif
-                                </button>
+                            </th>
+                        @endif
+                        @if ($definition->hierarchyParentKey !== null)
+                            <th class="arch-table-hierarchy-heading" rowspan="2" scope="col">
+                                <span class="sr-only">{{ __('architect::architect.table_hierarchy') }}</span>
+                            </th>
+                        @endif
+                        @foreach ($columnHeaderGroups as $columnHeaderGroup)
+                            @if ($columnHeaderGroup['label'] === null)
+                                @include('architect::table.partials.column-header', ['column' => $columnHeaderGroup['columns'][0], 'rowspan' => 2])
                             @else
-                                {{ $column->getLabel() }}
+                                @php
+                                    $groupColumnKeys = array_map(
+                                        static fn ($column): string => $column->getKey(),
+                                        $columnHeaderGroup['columns'],
+                                    );
+                                    $groupHiddenExpression = implode(' && ', array_map(
+                                        static fn (string $key): string => 'isColHidden('.json_encode($key, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP).')',
+                                        $groupColumnKeys,
+                                    ));
+                                    $groupColumnKeysExpression = '['.implode(',', array_map(
+                                        static fn (string $key): string => json_encode($key, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP),
+                                        $groupColumnKeys,
+                                    )).']';
+                                @endphp
+                                <th
+                                    class="arch-table-column-group-heading"
+                                    colspan="{{ count($columnHeaderGroup['columns']) }}"
+                                    :colspan="{{ $groupColumnKeysExpression }}.filter(key => !isColHidden(key)).length"
+                                    scope="colgroup"
+                                    x-show="!({{ $groupHiddenExpression }})"
+                                >{{ $columnHeaderGroup['label'] }}</th>
                             @endif
-                            @if ($column->getTooltip() !== null)
-                                <i
-                                    class="fas fa-circle-info ms-1 text-xs text-gray-400 dark:text-gray-500 cursor-help"
-                                    title="{{ $column->getTooltip() }}"
-                                ></i>
+                        @endforeach
+                        <th class="w-1 text-end" @if ($hasGroupedHeaders) rowspan="2" @endif></th>
+                    </tr>
+                    <tr class="arch-table-column-header--grouped">
+                        @foreach ($columnHeaderGroups as $columnHeaderGroup)
+                            @if ($columnHeaderGroup['label'] !== null)
+                                @foreach ($columnHeaderGroup['columns'] as $column)
+                                    @include('architect::table.partials.column-header', ['column' => $column])
+                                @endforeach
                             @endif
-                        </th>
-                    @endforeach
-                    <th class="w-1 text-end"></th>
-                </tr>
+                        @endforeach
+                    </tr>
+                @else
+                    <tr>
+                        @if ($definition->selectableRows)
+                            <th class="w-1">
+                                <input
+                                    type="checkbox"
+                                    class="arch-check-input"
+                                    wire:click="setSelection({{ json_encode($pageIds) }}, {{ $allOnPageSelected ? 'false' : 'true' }})"
+                                    :checked="{{ json_encode($pageIds) }}.length > 0 && {{ json_encode($pageIds) }}.every(id => ($wire.selected ?? []).includes(id))"
+                                    aria-label="{{ __('Select all visible rows') }}"
+                                >
+                            </th>
+                        @endif
+                        @if ($definition->hierarchyParentKey !== null)
+                            <th class="arch-table-hierarchy-heading" scope="col">
+                                <span class="sr-only">{{ __('architect::architect.table_hierarchy') }}</span>
+                            </th>
+                        @endif
+                        @foreach ($columns as $column)
+                            @include('architect::table.partials.column-header', ['column' => $column])
+                        @endforeach
+                        <th class="w-1 text-end"></th>
+                    </tr>
+                @endif
             </thead>
             <tbody
                 class="arch-table-body"
                 @if (config('architect.animations', true) && $definition->animateRows) data-arch-anim-rows @endif
-                @if ($definition->rowContextMenu) x-data="architectContextMenu({ name: @js(__('Row actions')), selector: 'tr[data-row-id]', mirror: '.arch-row-actions' })" @endif
+                @if ($definition->virtualizeRows)
+                data-arch-windowed-table
+                x-data="architectVirtualTableRows({ rowHeight: {{ $definition->virtualizedRowHeight }}, overscan: {{ $definition->virtualizedOverscan }}, maxVisibleRows: {{ $definition->virtualizedMaxRows }} })"
+                x-init="mount($el, {{ count($columns) + 1 + ($definition->selectableRows ? 1 : 0) + ($definition->hierarchyParentKey !== null ? 1 : 0) }})"
+                @elseif ($definition->rowContextMenu)
+                x-data="architectContextMenu({ name: @js(__('Row actions')), selector: 'tr[data-row-id]', mirror: '.arch-row-actions' })"
+                @endif
             >
                 {{-- Table-level inline-edit vars ($rowDependentEditKeys, $cascadeChildren,
                      $cascadeChildrenJson, $inlineUnsupportedTypes) are computed at the very
@@ -623,6 +725,8 @@
                 @forelse ($rows as $row)
                     @php
                         $rowId = (int) ($row['id'] ?? 0);
+                        $hierarchyMeta = $hierarchyRows[(string) ($row['id'] ?? '')] ?? null;
+                        $hierarchyCollapsed = in_array((string) ($row['id'] ?? ''), $collapsedHierarchyRows, true);
 
                         // Pre-stringify the row's editable values for row-mode start.
                         // We only seed keys that match an editable column's editKey.
@@ -642,11 +746,12 @@
                             $rowEditValues[$_ek] = $_val;
                         }
                         $rowEditValuesJson = json_encode($rowEditValues, JSON_HEX_APOS | JSON_HEX_QUOT);
+                        $rowIndex = $loop->index;
                     @endphp
                     @if (isset($groupHeaders[$loop->index]))
                         @php $currentGroup = $groupHeaders[$loop->index]; @endphp
                         <tr class="arch-group-row" data-arch-group-header="{{ $currentGroup['key'] }}" wire:key="group-{{ $loop->index }}-{{ md5($currentGroup['key']) }}">
-                            <td colspan="{{ count($columns) + 1 + ($definition->selectableRows ? 1 : 0) }}">
+                            <td colspan="{{ count($columns) + 1 + ($definition->selectableRows ? 1 : 0) + ($definition->hierarchyParentKey !== null ? 1 : 0) }}">
                                 <button type="button"
                                         class="arch-group-toggle"
                                         @click="toggleGroup(@js($currentGroup['key']))"
@@ -663,12 +768,19 @@
                     @endif
                     <tr
                         wire:key="row-{{ $row['id'] ?? $loop->index }}"
+                        @if ($definition->virtualizeRows)
+                        data-arch-windowed-row
+                        data-arch-windowed-key="{{ $row['id'] ?? $loop->index }}"
+                        @endif
+                        @if ($hierarchyMeta !== null)
+                        data-arch-hierarchy-depth="{{ $hierarchyMeta['depth'] }}"
+                        @endif
                         @if ($definition->grouping)
                         data-arch-group="{{ $currentGroup['key'] ?? '' }}"
                         :hidden="isGroupCollapsed(@js($currentGroup['key'] ?? ''))"
                         @endif
                         @if ($definition->rowContextMenu) data-row-id="{{ $rowId }}" @endif
-                        @if (config('architect.animations', true) && $definition->animateRows)
+                        @if (config('architect.animations', true) && $definition->animateRows && ! $definition->virtualizeRows)
                         x-data="{ _flash: false }"
                         @architect:row-saved.window="if ($event.detail.id == {{ $rowId }}) { _flash = true; setTimeout(() => _flash = false, 1400); }"
                         :class="{
@@ -677,7 +789,7 @@
                             'arch-row--archiving': $wire.pendingArchiveId  === {{ $rowId }},
                             'arch-row--saved':     _flash,
                         }"
-                        @else
+                        @elseif (! $definition->virtualizeRows)
                         :class="rowEdit.isActive({{ $rowId }}) ? 'arch-row--editing' : ''"
                         @endif
                     >
@@ -688,11 +800,34 @@
                                     class="arch-check-input"
                                     wire:click="toggleSelect({{ (int) ($row['id'] ?? 0) }})"
                                     :checked="($wire.selected ?? []).includes({{ (int) ($row['id'] ?? 0) }})"
-                                    aria-label="Select row"
+                                    aria-label="{{ __('Select row') }}"
                                 >
                             </td>
                         @endif
+                        @if ($hierarchyMeta !== null)
+                            <td class="arch-table-hierarchy-cell" style="padding-inline-start:calc(0.75rem + {{ $hierarchyMeta['depth'] }}rem)">
+                                @if ($hierarchyMeta['hasChildren'])
+                                    <button
+                                        type="button"
+                                        class="arch-table-hierarchy-toggle"
+                                        wire:click="toggleHierarchyRow(@js($row['id']))"
+                                        aria-expanded="{{ $hierarchyCollapsed ? 'false' : 'true' }}"
+                                        aria-label="{{ __($hierarchyCollapsed ? 'architect::architect.table_expand_children' : 'architect::architect.table_collapse_children') }}"
+                                    >
+                                        <i class="fas fa-chevron-{{ $hierarchyCollapsed ? 'right' : 'down' }}" aria-hidden="true"></i>
+                                    </button>
+                                @else
+                                    <span class="arch-table-hierarchy-spacer" aria-hidden="true"></span>
+                                @endif
+                            </td>
+                        @endif
                         @foreach ($columns as $column)
+                            @php
+                                $rowSpan = $mergedCellSpans[$rowIndex][$column->getKey()] ?? 1;
+                            @endphp
+                            @if ($rowSpan === 0)
+                                @continue
+                            @endif
                             @php
                                 $value = $row[$column->getKey()] ?? '';
                                 $rowId = (int) ($row['id'] ?? 0);
@@ -739,10 +874,20 @@
                                     : '{}';
                             @endphp
                             <td
+                                @if ($rowSpan > 1)
+                                    rowspan="{{ $rowSpan }}"
+                                @endif
+                                @if ($column->getFixedPosition() !== null)
+                                    data-arch-fixed-column="{{ $column->getKey() }}"
+                                @endif
                                 x-show="!isColHidden('{{ $column->getKey() }}')"
+                                @class([
+                                    'arch-table-column--fixed-start' => $column->getFixedPosition() === 'start',
+                                    'arch-table-column--fixed-end' => $column->getFixedPosition() === 'end',
+                                ])
                                 @if ($inlineEligible)
                                     @class(['mt-inline-editable'])
-                                    title="Click to edit"
+                                    title="{{ __('Click to edit') }}"
                                 @endif
                                 @if ($opensRowOnClick)
                                     @click.self='rowEdit.isActive({{ $rowId }}) || rowEdit.start({{ $rowId }}, {!! $rowEditValuesJson !!})'
@@ -793,7 +938,7 @@
                                     @elseif ($column->isBadge())
                                         @php
                                             $badge = $column->getBadgeProfileForValue($value);
-                                            $badgeText = is_bool($value) ? ($value ? 'Yes' : 'No') : $value;
+                                            $badgeText = is_bool($value) ? ($value ? __('Yes') : __('No')) : $value;
                                         @endphp
                                         <span class="arch-badge inline-flex items-center gap-1" data-variant="soft" data-color="{{ $badge['color'] }}" data-size="sm">
                                             @if ($badge['icon'] && $badge['position'] === 'left')
@@ -997,7 +1142,7 @@
                                             <input
                                                 type="text"
                                                 class="mt-inline-edit"
-                                                placeholder="e.g. fas fa-star"
+                                                placeholder="{{ __('e.g. fas fa-star') }}"
                                                 x-model="inlineEdit.value"
                                                 @keydown.enter="inlineEdit.commit($wire)"
                                                 @blur="inlineEdit.commitIfChangedAndActive({{ $rowId }}, '{{ $column->getKey() }}', $wire)"
@@ -1215,7 +1360,7 @@
                                             <input
                                                 type="text"
                                                 class="mt-inline-edit"
-                                                placeholder="e.g. fas fa-star"
+                                                placeholder="{{ __('e.g. fas fa-star') }}"
                                                 x-init="$el.value = rowEdit.values['{{ $editKey }}'] ?? ''"
                                                 @input="rowEdit.setValue('{{ $editKey }}', $event.target.value)"
                                             >
@@ -1277,6 +1422,21 @@
                                 $rowPending = $approvalPending[(int) ($row['id'] ?? 0)] ?? null;
                             @endphp
 
+                            @if ($definition->detailsView !== null)
+                                <button
+                                    type="button"
+                                    id="row-details-toggle-{{ md5($this->definitionClass) }}-{{ $rowId }}"
+                                    class="arch-btn arch-btn-sm arch-btn-outline-secondary"
+                                    wire:click="toggleRowDetails({{ $rowId }})"
+                                    aria-expanded="{{ $this->expandedRowDetailsId === $rowId ? 'true' : 'false' }}"
+                                    @if ($this->expandedRowDetailsId === $rowId)
+                                        aria-controls="row-details-{{ md5($this->definitionClass) }}-{{ $rowId }}"
+                                    @endif
+                                >
+                                    {{ $this->expandedRowDetailsId === $rowId ? __('architect::architect.table_hide_details') : __('architect::architect.table_view_details') }}
+                                </button>
+                            @endif
+
                             {{-- Row-mode Save / Cancel: only visible while a row-edit is open
                                  for THIS row. Replaces the standard action buttons (which
                                  stay rendered but hidden via x-show below) so the user can
@@ -1287,7 +1447,7 @@
                                         type="button"
                                         class="arch-btn arch-btn-sm arch-btn-success"
                                         @click="rowEdit.save($wire)"
-                                        title="Save row"
+                                        title="{{ __('Save row') }}"
                                     >
                                         <i class="fas fa-check"></i>
                                     </button>
@@ -1295,7 +1455,7 @@
                                         type="button"
                                         class="arch-btn arch-btn-sm arch-btn-outline-secondary"
                                         @click="rowEdit.cancel()"
-                                        title="Cancel"
+                                        title="{{ __('architect::architect.cancel_button') }}"
                                     >
                                         <i class="fas fa-times"></i>
                                     </button>
@@ -1529,7 +1689,7 @@
                                             icon="heroicon-m-pencil-square"
                                             color="primary"
                                             @click="$dispatch('architect:open-record', { type: '{{ $customModify->tabType }}', props: { id: {{ $rowId }} }, fallback: '{{ $customModifyUrl }}' })"
-                                            tooltip="Edit"
+                                            tooltip="{{ __('architect::architect.edit_button') }}"
                                         />
                                     @elseif ($customModify->mode === 'same-window-page')
                                         <x-architect::button
@@ -1538,7 +1698,7 @@
                                             icon="heroicon-m-pencil-square"
                                             color="primary"
                                             @click="window.location.href='{{ $customModifyUrl }}'"
-                                            tooltip="Edit"
+                                            tooltip="{{ __('architect::architect.edit_button') }}"
                                         />
                                     @elseif ($customModify->mode === 'new-window')
                                         <x-architect::button
@@ -1555,7 +1715,7 @@
                                                 _u.searchParams.set('architect_table_return_url', _return.toString());
                                                 window.open(_u.toString(), '_blank', 'noopener');
                                             })()"
-                                            tooltip="Edit"
+                                            tooltip="{{ __('architect::architect.edit_button') }}"
                                         />
                                     @else
                                         <x-architect::button
@@ -1565,12 +1725,12 @@
                                             color="primary"
                                             @click="$dispatch('architect:open-custom-form', {
                                                 definitionClass: '{{ addslashes($definitionClass) }}',
-                                                title: 'Edit {{ addslashes($definition->title ?? 'Record') }}',
+                                                title: {{ \Illuminate\Support\Js::from(__('Edit :record', ['record' => $definition->title ?? __('Record')])) }},
                                                 customDefinitionClass: '{{ addslashes($customModify->definitionClass) }}',
                                                 customMode: '{{ $customModify->mode }}',
                                                 recordId: {{ $rowId }}
                                             })"
-                                            tooltip="Edit"
+                                            tooltip="{{ __('architect::architect.edit_button') }}"
                                         />
                                     @endif
                                 @elseif ($definition->modifyOpenInTab && $definition->modifyTabType)
@@ -1583,7 +1743,7 @@
                                         icon="heroicon-m-pencil-square"
                                         color="primary"
                                         @click="$dispatch('architect:open-record', { type: '{{ $definition->modifyTabType }}', props: { id: {{ (int) ($row['id'] ?? 0) }} }, fallback: '{{ $_modifyFallback }}' })"
-                                        tooltip="Edit"
+                                        tooltip="{{ __('architect::architect.edit_button') }}"
                                     />
                                 @else
                                     <x-architect::button
@@ -1592,7 +1752,7 @@
                                         icon="heroicon-m-pencil-square"
                                         color="primary"
                                         @click="$dispatch('architect:open-edit', { definitionClass: '{{ addslashes($definitionClass) }}', id: {{ (int) ($row['id'] ?? 0) }} })"
-                                        tooltip="Edit"
+                                        tooltip="{{ __('architect::architect.edit_button') }}"
                                     />
                                 @endif
                             @endif
@@ -1606,8 +1766,8 @@
                                         color="success"
                                         icon="heroicon-m-arrow-uturn-left"
                                         wire:click="restore({{ (int) ($row['id'] ?? 0) }})"
-                                        wire:confirm="Unarchive this record?"
-                                        tooltip="Unarchive"
+                                        wire:confirm="{{ __('Unarchive this record?') }}"
+                                        tooltip="{{ __('Unarchive') }}"
                                     />
                                 @elseif (! $rowIsArchived && $nodeCan['archive'])
                                     <x-architect::button
@@ -1616,7 +1776,7 @@
                                         color="warning"
                                         icon="heroicon-m-archive-box"
                                         wire:click="confirmArchive({{ (int) ($row['id'] ?? 0) }}, '{{ addslashes($row['name'] ?? $row['title'] ?? '') }}')"
-                                        tooltip="Archive"
+                                        tooltip="{{ __('Archive') }}"
                                     />
                                 @endif
                             @endif
@@ -1629,7 +1789,7 @@
                                     color="danger"
                                     icon="heroicon-m-trash"
                                     wire:click="confirmDelete({{ (int) ($row['id'] ?? 0) }}, '{{ addslashes($row['name'] ?? $row['title'] ?? '') }}')"
-                                    tooltip="Delete permanently"
+                                    tooltip="{{ __('Delete permanently') }}"
                                 />
                             @endif
 
@@ -1641,7 +1801,7 @@
                                     color="danger"
                                     icon="heroicon-m-trash"
                                     wire:click="confirmDelete({{ (int) ($row['id'] ?? 0) }}, '{{ addslashes($row['name'] ?? $row['title'] ?? '') }}')"
-                                    tooltip="Delete permanently"
+                                    tooltip="{{ __('Delete permanently') }}"
                                 />
                             @endif
 
@@ -1654,10 +1814,33 @@
                             </span>{{-- /x-show: standard row actions --}}
                         </td>
                     </tr>
+                    @if ($definition->detailsView !== null && $this->expandedRowDetailsId === $rowId)
+                        <tr
+                            wire:key="row-details-{{ $rowId }}"
+                            @if ($definition->grouping)
+                                data-arch-group="{{ $currentGroup['key'] ?? '' }}"
+                                :hidden="isGroupCollapsed(@js($currentGroup['key'] ?? ''))"
+                            @endif
+                        >
+                            <td colspan="{{ count($columns) + 1 + ($definition->selectableRows ? 1 : 0) + ($definition->hierarchyParentKey !== null ? 1 : 0) }}">
+                                <div
+                                    id="row-details-{{ md5($this->definitionClass) }}-{{ $rowId }}"
+                                    class="arch-table-details"
+                                    role="region"
+                                    aria-labelledby="row-details-toggle-{{ md5($this->definitionClass) }}-{{ $rowId }}"
+                                >
+                                    @include($definition->detailsView, ['row' => $row])
+                                </div>
+                            </td>
+                        </tr>
+                    @endif
                 @empty
                     <tr>
-                        <td colspan="{{ count($columns) + 1 + ($definition->selectableRows ? 1 : 0) }}">
-                            <x-architect::empty-state :title="__('No matching records.')" />
+                        <td colspan="{{ count($columns) + 1 + ($definition->selectableRows ? 1 : 0) + ($definition->hierarchyParentKey !== null ? 1 : 0) }}">
+                            <x-architect::empty-state
+                                :title="$definition->emptyState['title'] ?? __('No matching records.')"
+                                :description="$definition->emptyState['description'] ?? null"
+                            />
                         </td>
                     </tr>
                 @endforelse
@@ -1686,7 +1869,7 @@
                 if ($_cc->isToggleable()) {
                     $_val = $_val ? $_cc->getToggleOnLabel() : $_cc->getToggleOffLabel();
                 } elseif (is_bool($_val)) {
-                    $_val = $_val ? 'Yes' : 'No';
+                    $_val = $_val ? __('Yes') : __('No');
                 } elseif (is_array($_val)) {
                     $_val = implode(', ', $_val);
                 }
@@ -1722,7 +1905,7 @@
                 }"
                 data-copy-payload='{!! $_copyPayloadJson !!}'
             >
-                <span class="arch-badge arch-badge-primary-lt ms-2">{{ count($selected) }} selected</span>
+                <span class="arch-badge arch-badge-primary-lt ms-2">{{ __(':count selected', ['count' => count($selected)]) }}</span>
 
                 @foreach ($definition->bulkActions as $action)
                     @if ($action->requiresReason())
@@ -1774,11 +1957,11 @@
                     @click="copyRows(false)"
                     @disabled($_visibleSelectedCount === 0)
                     title="{{ $_visibleSelectedCount > 0
-                        ? 'Copy ' . $_visibleSelectedCount . ' row' . ($_visibleSelectedCount === 1 ? '' : 's') . ' as tab-separated text'
-                        : 'No selected rows are visible on this page' }}"
+                        ? trans_choice('{1} Copy :count row as tab-separated text|[2,*] Copy :count rows as tab-separated text', $_visibleSelectedCount, ['count' => $_visibleSelectedCount])
+                        : __('No selected rows are visible on this page') }}"
                 >
                     <i class="fas fa-copy ms-1"></i>
-                    <span x-text="_copied === 'd' ? 'Copied!' : 'Copy'">Copy</span>
+                    <span x-text="_copied === 'd' ? {{ \Illuminate\Support\Js::from(__('Copied!')) }} : {{ \Illuminate\Support\Js::from(__('Copy')) }}">{{ __('Copy') }}</span>
                 </button>
                 <button
                     type="button"
@@ -1786,18 +1969,18 @@
                     @click="copyRows(true)"
                     @disabled($_visibleSelectedCount === 0)
                     title="{{ $_visibleSelectedCount > 0
-                        ? 'Copy ' . $_visibleSelectedCount . ' row' . ($_visibleSelectedCount === 1 ? '' : 's') . ' with column headings'
-                        : 'No selected rows are visible on this page' }}"
+                        ? trans_choice('{1} Copy :count row with column headings|[2,*] Copy :count rows with column headings', $_visibleSelectedCount, ['count' => $_visibleSelectedCount])
+                        : __('No selected rows are visible on this page') }}"
                 >
                     <i class="fas fa-table ms-1"></i>
-                    <span x-text="_copied === 'h' ? 'Copied!' : 'Copy (with headings)'">Copy (with headings)</span>
+                    <span x-text="_copied === 'h' ? {{ \Illuminate\Support\Js::from(__('Copied!')) }} : {{ \Illuminate\Support\Js::from(__('Copy (with headings)')) }}">{{ __('Copy (with headings)') }}</span>
                 </button>
 
                 <button
                     type="button"
                     class="arch-btn arch-btn-sm arch-btn-outline-secondary me-2"
                     wire:click="clearSelection"
-                    title="Clear selection"
+                    title="{{ __('Clear selection') }}"
                 >
                     <i class="fas fa-times"></i>
                 </button>
@@ -1828,6 +2011,7 @@
     </div>
     @endif
 </div>
+</x-architect::navigator-layout>
 </x-architect::table.shell>
 
 @if ($bulkMessage)
@@ -1850,15 +2034,15 @@
         <div class="arch-dialog" @keydown.escape.window="$wire.call('cancelArchive')">
             <div class="arch-dialog-header">
                 <h3 class="arch-dialog-title" id="arch-archive-dialog-title">
-                    <i class="fas fa-archive text-amber-500 me-2"></i>Archive record
+                    <i class="fas fa-archive text-amber-500 me-2"></i>{{ __('Archive record') }}
                 </h3>
-                <button type="button" class="arch-btn-close" wire:click="cancelArchive" aria-label="Close"></button>
+                <button type="button" class="arch-btn-close" wire:click="cancelArchive" aria-label="{{ __('architect::architect.close_button') }}"></button>
             </div>
             <div class="arch-dialog-body">
                 @if ($definition->archivablePhraseRequired && $pendingArchiveRequiredPhrase !== null)
                     <div class="mb-4">
                         <p class="text-gray-500 dark:text-gray-400 text-sm mb-2">
-                            Type <strong class="text-gray-700 dark:text-gray-200">{{ $pendingArchiveRequiredPhrase }}</strong> to confirm archiving this record.
+                            {!! str_replace(':phrase', '<strong class="text-gray-700 dark:text-gray-200">'.e($pendingArchiveRequiredPhrase).'</strong>', e(__('Type :phrase to confirm archiving this record.'))) !!}
                         </p>
                         <input
                             type="text"
@@ -1872,7 +2056,7 @@
                 @endif
                 @if ($definition->requiresDeletionReason)
                     <div class="mb-2">
-                        <label class="arch-label" for="module-table-archive-reason">Reason</label>
+                        <label class="arch-label" for="module-table-archive-reason">{{ __('Reason') }}</label>
                         <textarea
                             id="module-table-archive-reason"
                             class="arch-input"
@@ -1886,7 +2070,7 @@
                 @endif
                 @if (!$definition->requiresDeletionReason && !$definition->archivablePhraseRequired)
                     <p class="text-gray-500 dark:text-gray-400 text-sm">
-                        Archive this {{ $definition->title }} entry? It can be restored later.
+                        {{ __('Archive this :title entry? It can be restored later.', ['title' => $definition->title]) }}
                     </p>
                 @endif
                 @if ($archiveError)
@@ -1895,10 +2079,10 @@
             </div>
             <div class="arch-dialog-footer">
                 <button type="button" class="arch-btn arch-btn-secondary arch-btn-sm" wire:click="cancelArchive">
-                    Cancel
+                    {{ __('architect::architect.cancel_button') }}
                 </button>
                 <button type="button" class="arch-btn arch-btn-warning arch-btn-sm" wire:click="submitArchive">
-                    <i class="fas fa-archive"></i>Archive
+                    <i class="fas fa-archive"></i>{{ __('Archive') }}
                 </button>
             </div>
         </div>
@@ -1912,19 +2096,19 @@
         <div class="arch-dialog" @keydown.escape.window="$wire.call('cancelDelete')">
             <div class="arch-dialog-header">
                 <h3 class="arch-dialog-title" id="arch-delete-dialog-title">
-                    <i class="fas fa-trash text-red-500 me-2"></i>Delete record permanently
+                    <i class="fas fa-trash text-red-500 me-2"></i>{{ __('Delete record permanently') }}
                 </h3>
-                <button type="button" class="arch-btn-close" wire:click="cancelDelete" aria-label="Close"></button>
+                <button type="button" class="arch-btn-close" wire:click="cancelDelete" aria-label="{{ __('architect::architect.close_button') }}"></button>
             </div>
             <div class="arch-dialog-body">
                 <div class="arch-alert arch-alert-danger mb-3">
                     <i class="fas fa-exclamation-triangle me-2"></i>
-                    <span><strong>Warning:</strong> This action cannot be undone.</span>
+                    <span><strong>{{ __('Warning:') }}</strong> {{ __('This action cannot be undone.') }}</span>
                 </div>
                 @if ($definition->deletablePhraseRequired && $pendingDeleteRequiredPhrase !== null)
                     <div class="mb-4">
                         <p class="text-gray-500 dark:text-gray-400 text-sm mb-2">
-                            Type <strong class="text-gray-700 dark:text-gray-200">{{ $pendingDeleteRequiredPhrase }}</strong> to confirm permanent deletion.
+                            {!! str_replace(':phrase', '<strong class="text-gray-700 dark:text-gray-200">'.e($pendingDeleteRequiredPhrase).'</strong>', e(__('Type :phrase to confirm permanent deletion.'))) !!}
                         </p>
                         <input
                             type="text"
@@ -1938,7 +2122,7 @@
                 @endif
                 @if ($definition->deletableReasonRequired)
                     <div class="mb-2">
-                        <label class="arch-label" for="module-table-delete-reason">Reason</label>
+                        <label class="arch-label" for="module-table-delete-reason">{{ __('Reason') }}</label>
                         <textarea
                             id="module-table-delete-reason"
                             class="arch-input"
@@ -1952,7 +2136,7 @@
                 @endif
                 @if (!$definition->deletableReasonRequired && !$definition->deletablePhraseRequired)
                     <p class="text-gray-500 dark:text-gray-400 text-sm">
-                        Are you sure you want to permanently delete this {{ $definition->title }} entry?
+                        {{ __('Are you sure you want to permanently delete this :title entry?', ['title' => $definition->title]) }}
                     </p>
                 @endif
                 @if ($deleteError)
@@ -1961,10 +2145,10 @@
             </div>
             <div class="arch-dialog-footer">
                 <button type="button" class="arch-btn arch-btn-secondary arch-btn-sm" wire:click="cancelDelete">
-                    Cancel
+                    {{ __('architect::architect.cancel_button') }}
                 </button>
                 <button type="button" class="arch-btn arch-btn-danger arch-btn-sm" wire:click="submitDelete">
-                    <i class="fas fa-trash"></i>Delete permanently
+                    <i class="fas fa-trash"></i>{{ __('Delete permanently') }}
                 </button>
             </div>
         </div>
@@ -1991,15 +2175,15 @@
                     @if ($pendingAction->icon())
                         <i class="fas fa-{{ $pendingAction->icon() }} me-2"></i>
                     @endif
-                    {{ $pendingAction->getLabel() }} {{ count($selected) }} record(s)
+                    {{ __(':action :count record(s)', ['action' => $pendingAction->getLabel(), 'count' => count($selected)]) }}
                 </h3>
-                <button type="button" class="arch-btn-close" wire:click="cancelPendingBulkAction" aria-label="Close"></button>
+                <button type="button" class="arch-btn-close" wire:click="cancelPendingBulkAction" aria-label="{{ __('architect::architect.close_button') }}"></button>
             </div>
             <div class="arch-dialog-body">
                 @if ($pendingBulkRequiredPhrase !== null)
                     <div class="mb-4">
                         <p class="text-gray-500 dark:text-gray-400 text-sm mb-2">
-                            Type <strong class="text-gray-700 dark:text-gray-200">{{ $pendingBulkRequiredPhrase }}</strong> to confirm this action on {{ count($selected) }} record(s).
+                            {!! str_replace(':phrase', '<strong class="text-gray-700 dark:text-gray-200">'.e($pendingBulkRequiredPhrase).'</strong>', e(__('Type :phrase to confirm this action on :count record(s).', ['count' => count($selected)]))) !!}
                         </p>
                         <input
                             type="text"
@@ -2013,11 +2197,10 @@
                 @endif
                 @if ($pendingAction->requiresReason())
                     <p class="text-gray-500 dark:text-gray-400 text-sm mb-3">
-                        Please record a reason for this action on {{ count($selected) }} record(s).
-                        The reason is preserved for audit purposes.
+                        {{ __('Please record a reason for this action on :count record(s). The reason is preserved for audit purposes.', ['count' => count($selected)]) }}
                     </p>
                     <div class="mb-2">
-                        <label class="arch-label" for="arch-bulk-reason-input">Reason</label>
+                        <label class="arch-label" for="arch-bulk-reason-input">{{ __('Reason') }}</label>
                         <textarea
                             id="arch-bulk-reason-input"
                             class="arch-input"
@@ -2035,13 +2218,13 @@
             </div>
             <div class="arch-dialog-footer">
                 <button type="button" class="arch-btn arch-btn-secondary arch-btn-sm" wire:click="cancelPendingBulkAction">
-                    Cancel
+                    {{ __('architect::architect.cancel_button') }}
                 </button>
                 <button type="button" class="arch-btn arch-btn-{{ $pendingAction->color() }} arch-btn-sm" wire:click="submitPendingBulkAction">
                     @if ($pendingAction->icon())
                         <i class="fas fa-{{ $pendingAction->icon() }}"></i>
                     @endif
-                    {{ $pendingAction->getLabel() }} {{ count($selected) }} record(s)
+                    {{ __(':action :count record(s)', ['action' => $pendingAction->getLabel(), 'count' => count($selected)]) }}
                 </button>
             </div>
         </div>
@@ -2102,13 +2285,13 @@
                 @keydown.escape.window="closeFilters()"
                 role="dialog"
                 aria-modal="true"
-                aria-label="Filters"
+                aria-label="{{ __('Filters') }}"
             >
                 <div class="arch-slide-over-header">
                     <span class="arch-slide-over-title">
-                        <i class="fas fa-filter text-gray-400"></i>Filters
+                        <i class="fas fa-filter text-gray-400"></i>{{ __('Filters') }}
                     </span>
-                    <button type="button" class="arch-btn-close" @click="closeFilters()" aria-label="Close filters"></button>
+                    <button type="button" class="arch-btn-close" @click="closeFilters()" aria-label="{{ __('Close filters') }}"></button>
                 </div>
 
                 <div class="arch-slide-over-body">
@@ -2116,7 +2299,7 @@
                     @if ($definition->filterBookmarkFilters)
                     <div x-show="bookmarkedFilters.length > 0" x-cloak>
                         <div class="mb-3">
-                            <p class="text-gray-500 dark:text-gray-400 text-sm mb-2 uppercase font-semibold mt-bookmark-label">Bookmarked filters</p>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm mb-2 uppercase font-semibold mt-bookmark-label">{{ __('Bookmarked filters') }}</p>
                             <select id="mt-bookmarked-filters-select-{{ md5($definitionClass) }}"
                                 class="arch-select arch-select-sm w-full"
                                 aria-label="{{ __('Bookmarked filters') }}"
@@ -2136,8 +2319,8 @@
                                         x-show="$wire.filters['{{ $filter->name() }}']"
                                         class="arch-btn arch-btn-sm arch-btn-link text-gray-500 dark:text-gray-400 p-0 lh-1"
                                         @click="$wire.call('setFilter', '{{ $filter->name() }}', '')"
-                                        title="Clear this filter"
-                                        aria-label="Clear {{ $filter->getLabel() }} filter"
+                                        title="{{ __('Clear this filter') }}"
+                                        aria-label="{{ __('Clear :filter filter', ['filter' => $filter->getLabel()]) }}"
                                     ><i class="fas fa-times"></i></button>
                                 </div>
                                 @php($renderer = $filter->renderer())
@@ -2166,7 +2349,7 @@
                         <label
                             class="arch-check-label text-sm text-gray-500 dark:text-gray-400"
                             for="mt-filter-persist-{{ md5($definitionClass) }}"
-                        >Remember filters</label>
+                        >{{ __('Remember filters') }}</label>
                     </div>
                     @endif
                     @if ($definition->archivable)
@@ -2181,7 +2364,7 @@
                         <label
                             class="arch-check-label text-sm text-gray-500 dark:text-gray-400"
                             for="mt-include-archived-{{ md5($definitionClass) }}"
-                        >Include archived records</label>
+                        >{{ __('Include archived records') }}</label>
                     </div>
                     @endif
                     <div class="flex gap-2">
@@ -2191,30 +2374,25 @@
                             class="arch-btn arch-btn-outline-success arch-btn-sm"
                             x-show="Object.keys($wire.filters).length > 0"
                             @click="bookmarkCurrentFilter()"
-                            title="Bookmark current filters"
+                            title="{{ __('Bookmark current filters') }}"
                         ><i class="fas fa-bookmark"></i></button>
                         @endif
                         <button
                             type="button"
                             class="arch-btn arch-btn-danger arch-btn-sm flex-1"
                             @click="closeFilters(); Object.keys($wire.filters).length > 0 && $wire.call('clearFilters')"
-                        ><i class="fas fa-times"></i>Clear &amp; Close</button>
+                        ><i class="fas fa-times"></i>{{ __('Clear & Close') }}</button>
                         <button
                             type="button"
                             class="arch-btn arch-btn-secondary arch-btn-sm"
                             @click="closeFilters()"
-                        ><i class="fas fa-check"></i>Done</button>
+                        ><i class="fas fa-check"></i>{{ __('Done') }}</button>
                     </div>
                 </div>
             </div>{{-- /arch-slide-over --}}
           </div>{{-- /x-teleport single root wrapper --}}
         </template>
     </div>
-@endif
-
-{{-- Navigator (position = bottom, rendered after the filter panel) --}}
-@if ($definition->navigator && $definition->navigator->position === 'bottom')
-    <x-architect::static :definition="$definition->navigator" />
 @endif
 
 </div>

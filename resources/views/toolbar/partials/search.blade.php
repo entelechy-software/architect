@@ -37,7 +37,7 @@
             () => ($wire.searchValues?.['{{ $searchKey }}'] ?? ''),
             v  => { {{ $alpineId }}_val = v; }
         );
-        @if ($lsKey)
+        @if ($lsKey && $definition->getBoundTarget() === null)
             const __stored = localStorage.getItem('{{ $lsKey }}');
             if (__stored !== null && __stored !== '') $wire.call('setSearch', '{{ $searchKey }}', __stored);
         @endif

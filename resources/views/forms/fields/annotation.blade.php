@@ -4,8 +4,8 @@
          wire:ignore
          x-data="architectAnnotation({ wireField: @js('formData.'.$field->getName()), imageUrl: @js($field->getImageUrl()) })">
         <div class="arch-annotation__toolbar">
-            <button type="button" class="arch-button" data-size="sm" data-color="primary" :data-variant="mode === 'point' ? 'solid' : 'outline'" @click="mode = 'point'">{{ __('Point') }}</button>
-            <button type="button" class="arch-button" data-size="sm" data-color="primary" :data-variant="mode === 'box' ? 'solid' : 'outline'" @click="mode = 'box'">{{ __('Box') }}</button>
+            <button type="button" class="arch-button" data-size="sm" data-color="primary" :data-variant="mode === 'point' ? 'solid' : 'outline'" @click="mode = 'point'">{{ __('architect::architect.forms_point') }}</button>
+            <button type="button" class="arch-button" data-size="sm" data-color="primary" :data-variant="mode === 'box' ? 'solid' : 'outline'" @click="mode = 'box'">{{ __('architect::architect.forms_box') }}</button>
         </div>
 
         <div class="arch-annotation__canvas"
@@ -28,8 +28,8 @@
             <template x-for="(a, index) in annotations" :key="index">
                 <li class="arch-annotation__list-item">
                     <span class="arch-badge" data-color="primary" data-variant="soft" x-text="a.type"></span>
-                    <input type="text" class="arch-input" placeholder="{{ __('Label') }}" x-model="a.label" @input="commit()">
-                    <button type="button" class="arch-repeater__remove" @click="remove(index)">{{ __('Remove') }}</button>
+                    <input type="text" class="arch-input" placeholder="{{ __('architect::architect.forms_label') }}" x-model="a.label" @input="commit()">
+                    <button type="button" class="arch-repeater__remove" @click="remove(index)">{{ __('architect::architect.forms_remove') }}</button>
                 </li>
             </template>
         </ul>

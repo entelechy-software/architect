@@ -79,11 +79,11 @@
                         class="arch-btn arch-btn-link link-secondary"
                         wire:click="close"
                     >
-                        Cancel
+                        {{ __('Cancel') }}
                     </button>
                     <button type="submit" class="arch-btn arch-btn-primary">
                         <i class="fas fa-save ms-1"></i>
-                        {{ $isCreate ? 'Create' : 'Save changes' }}
+                        {{ $isCreate ? __('Create') : __('Save changes') }}
                     </button>
                 </div>
             </form>
@@ -140,7 +140,7 @@
                             <div class="arch-panel__header-copy">
                                 <h2 class="arch-panel__title" id="module-table-panel-title">{{ $panelTitle }}</h2>
                             </div>
-                            <button type="button" class="arch-panel__close" aria-label="Close" wire:click="close">
+                            <button type="button" class="arch-panel__close" aria-label="{{ __('architect::architect.close_button') }}" wire:click="close">
                                 <span aria-hidden="true">&times;</span>
                             </button>
                         </div>
@@ -188,13 +188,13 @@
                             'arch-panel__footer--split' => $panelState === 'create' || $panelState === 'edit',
                         ])>
                             @if ($panelState === 'create' || $panelState === 'edit')
-                                <button type="button" class="arch-btn arch-btn-link link-secondary" wire:click="close">Cancel</button>
+                                <button type="button" class="arch-btn arch-btn-link link-secondary" wire:click="close">{{ __('architect::architect.cancel_button') }}</button>
                                 <button type="submit" class="arch-btn arch-btn-primary">
                                     <i class="fas fa-save ms-1"></i>
-                                    {{ $isCreate ? 'Create' : 'Save changes' }}
+                                    {{ $isCreate ? __('architect::architect.action_create') : __('architect::architect.table_save_changes') }}
                                 </button>
                             @elseif ($panelState === 'view')
-                                <button type="button" class="arch-btn arch-btn-link link-secondary" wire:click="close">Close</button>
+                                <button type="button" class="arch-btn arch-btn-link link-secondary" wire:click="close">{{ __('architect::architect.close_button') }}</button>
                             @endif
                             {{-- custom state: partial manages its own footer actions --}}
                         </div>
@@ -259,7 +259,7 @@
                     <button
                         type="button"
                         class="arch-panel__close"
-                        aria-label="Close"
+                        aria-label="{{ __('Close') }}"
                         wire:click="close"
                     >
                         <span aria-hidden="true">&times;</span>
@@ -306,13 +306,13 @@
 
                 <div class="arch-panel__footer">
                     @if ($panelState === 'create' || $panelState === 'edit')
-                        <button type="button" class="arch-btn arch-btn-link link-secondary" wire:click="close">Cancel</button>
+                        <button type="button" class="arch-btn arch-btn-link link-secondary" wire:click="close">{{ __('Cancel') }}</button>
                         <button type="submit" class="arch-btn arch-btn-primary">
                             <i class="fas fa-save ms-1"></i>
-                            {{ $isCreate ? 'Create' : 'Save changes' }}
+                            {{ $isCreate ? __('Create') : __('Save changes') }}
                         </button>
                     @elseif ($panelState === 'view')
-                        <button type="button" class="arch-btn arch-btn-link link-secondary" wire:click="close">Close</button>
+                        <button type="button" class="arch-btn arch-btn-link link-secondary" wire:click="close">{{ __('Close') }}</button>
                     @endif
                     {{-- custom state: partial manages its own footer actions --}}
                 </div>

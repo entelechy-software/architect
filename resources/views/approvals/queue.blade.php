@@ -1,6 +1,17 @@
 @php
     /** @var \Entelechy\Architect\Table\ArchitectTableDefinition $definition */
-    $verbs = ['create' => 'New record', 'update' => 'Change', 'delete' => 'Delete', 'archive' => 'Archive', 'restore' => 'Restore'];
+    $verbs = [
+        'create' => __('New record'),
+        'update' => __('Change'),
+        'delete' => __('Delete'),
+        'archive' => __('Archive'),
+        'restore' => __('Restore'),
+    ];
+    $statuses = [
+        'approved' => __('Approved'),
+        'rejected' => __('Rejected'),
+        'cancelled' => __('Cancelled'),
+    ];
 @endphp
 <div class="arch-approvals {{ ($message || $error || $pending->isNotEmpty() || $recent->isNotEmpty()) ? 'arch-approvals--filled' : '' }}" data-arch-approvals="{{ md5($definitionClass) }}">
     @if ($message)
@@ -18,9 +29,9 @@
                     @php $request = $item['request']; @endphp
                     <li class="arch-approvals__item" wire:key="approval-{{ $request->id }}" data-approval-id="{{ $request->id }}" data-approval-kind="{{ $request->action }}">
                         <div class="arch-approvals__head">
-                            <span class="arch-badge" data-variant="outline" data-color="primary">{{ __($verbs[$request->action] ?? $request->action) }}</span>
+                            <span class="arch-badge" data-variant="outline" data-color="primary">{{ $verbs[$request->action] ?? $request->action }}</span>
                             <strong>{{ $request->record_label ?? __('Record') }}</strong>
-                            <span class="arch-approvals__meta">{{ __('asked by :who, :when', ['who' => $request->requested_by_label ?? __('someone'), 'when' => $request->created_at->diffForHumans()]) }}</span>
+                            <span class="arch-approvals__meta">{{ __('asked by :who, :when', ['who' => $request->requested_by_label ?? __('someone'), 'when' => $request->created_at->locale(\Entelechy\Architect\Support\LocaleFormatter::locale())->diffForHumans()]) }}</span>
                         </div>
 
                         @if ($request->reason)
@@ -77,9 +88,9 @@
             <ul class="arch-approvals__list arch-approvals__list--recent">
                 @foreach ($recent as $request)
                     <li class="arch-approvals__item" wire:key="decided-{{ $request->id }}" data-approval-status="{{ $request->status }}">
-                        <span class="arch-badge" data-variant="soft" data-color="{{ ['approved' => 'success', 'rejected' => 'danger', 'cancelled' => 'gray'][$request->status] ?? 'gray' }}">{{ __(ucfirst($request->status)) }}</span>
-                        {{ __($verbs[$request->action] ?? $request->action) }}: <strong>{{ $request->record_label ?? __('Record') }}</strong>
-                        <span class="arch-approvals__meta">{{ __('asked by :who; :status by :by, :when', ['who' => $request->requested_by_label ?? __('someone'), 'status' => $request->status, 'by' => $request->decided_by_label ?? __('someone'), 'when' => $request->decided_at?->diffForHumans()]) }}</span>
+                        <span class="arch-badge" data-variant="soft" data-color="{{ ['approved' => 'success', 'rejected' => 'danger', 'cancelled' => 'gray'][$request->status] ?? 'gray' }}">{{ $statuses[$request->status] ?? ucfirst($request->status) }}</span>
+                        {{ $verbs[$request->action] ?? $request->action }}: <strong>{{ $request->record_label ?? __('Record') }}</strong>
+                        <span class="arch-approvals__meta">{{ __('asked by :who; :status by :by, :when', ['who' => $request->requested_by_label ?? __('someone'), 'status' => $statuses[$request->status] ?? ucfirst($request->status), 'by' => $request->decided_by_label ?? __('someone'), 'when' => $request->decided_at?->locale(\Entelechy\Architect\Support\LocaleFormatter::locale())->diffForHumans()]) }}</span>
                         @if ($request->decision_note)<span class="arch-approvals__note">&ldquo;{{ $request->decision_note }}&rdquo;</span>@endif
                     </li>
                 @endforeach

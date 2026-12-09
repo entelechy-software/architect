@@ -9,7 +9,7 @@
         <input type="text"
                class="arch-input"
                x-ref="search"
-               placeholder="{{ __('Search…') }}"
+               placeholder="{{ __('architect::architect.search_placeholder') }}"
                x-on:input="onInput($event.target.value)"
                x-on:keydown.backspace="onBackspace()">
         <div class="arch-search-with-filters__chips" x-ref="chips"></div>

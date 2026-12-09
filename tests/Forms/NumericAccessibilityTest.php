@@ -34,12 +34,10 @@ class NumericAccessibilityTest extends TestCase
 
     public function test_stepper_button_labels_can_be_translated(): void
     {
-        app('translator')->setLoaded([
-            '*' => ['*' => ['test' => [
-                'Decrease :label' => 'Less :label',
-                'Increase :label' => 'More :label',
-            ]]],
-        ]);
+        app('translator')->addLines([
+            'architect.forms_decrease_label' => 'Less :label',
+            'architect.forms_increase_label' => 'More :label',
+        ], 'test', 'architect');
         app()->setLocale('test');
 
         Livewire::test(FormEngine::class, ['definitionClass' => NumericAccessibilityDefinition::class])

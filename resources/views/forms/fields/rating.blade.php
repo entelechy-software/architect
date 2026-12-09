@@ -8,7 +8,7 @@
                        name="formData.{{ $field->getName() }}"
                        value="{{ $value }}"
                        wire:model="formData.{{ $field->getName() }}"
-                       aria-label="{{ $value }} {{ __('out of') }} {{ $field->getMax() }}"
+                       aria-label="{{ $value }} {{ __('architect::architect.forms_out_of') }} {{ $field->getMax() }}"
                        class="arch-rating__input">
                 <span aria-hidden="true">&#9733;</span>
             </label>

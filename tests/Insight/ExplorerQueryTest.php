@@ -449,6 +449,27 @@ class ExplorerQueryTest extends ExplorerTestCase
         $this->assertNull($result->totals);
     }
 
+    public function test_summary_numbers_follow_the_application_locale(): void
+    {
+        app()->setLocale('fr');
+        ExplorerOrder::create(['status' => 'paid', 'total' => 12345.6, 'quantity' => 1]);
+
+        $result = $this->explore($this->summaryState(['measures' => [['fn' => 'sum', 'column' => 'total']]]));
+
+        $this->assertSame("13\u{202F}241,1", $result->rows[0][0]);
+    }
+
+    public function test_summary_numbers_use_the_fallback_locale_when_active_locale_is_not_icu_supported(): void
+    {
+        config(['app.fallback_locale' => 'fr']);
+        app()->setLocale('docs-example');
+        ExplorerOrder::create(['status' => 'paid', 'total' => 12345.6, 'quantity' => 1]);
+
+        $result = $this->explore($this->summaryState(['measures' => [['fn' => 'sum', 'column' => 'total']]]));
+
+        $this->assertSame("13\u{202F}241,1", $result->rows[0][0]);
+    }
+
     public function test_a_summary_respects_filters(): void
     {
         $result = $this->explore($this->summaryState([

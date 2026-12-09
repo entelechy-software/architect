@@ -63,7 +63,10 @@ class ToggleTest extends TestCase
         $this->assertTrue(Validator::make(['x' => false], ['x' => $optional])->passes());
         $custom = Toggle::make('x')->rules('prohibited')->getRules();
         $this->assertFalse(Validator::make(['x' => true], ['x' => $custom])->passes());
-        app('translator')->setLoaded(['*' => ['*' => ['test' => ['On' => 'Enabled', 'Off' => 'Disabled']]]]);
+        app('translator')->addLines([
+            'architect.form_toggle_on' => 'Enabled',
+            'architect.form_toggle_off' => 'Disabled',
+        ], 'test', 'architect');
         app()->setLocale('test');
         $this->assertSame('Enabled', Toggle::make('x')->getOnLabel());
         $this->assertSame('Disabled', Toggle::make('x')->getOffLabel());

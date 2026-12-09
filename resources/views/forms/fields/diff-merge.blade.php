@@ -3,9 +3,9 @@
     <table class="arch-diff-merge">
         <thead>
             <tr>
-                <th>{{ __('Field') }}</th>
-                <th>{{ __('Current') }}</th>
-                <th>{{ __('Incoming') }}</th>
+                <th>{{ __('architect::architect.forms_field') }}</th>
+                <th>{{ __('architect::architect.forms_current') }}</th>
+                <th>{{ __('architect::architect.forms_incoming') }}</th>
             </tr>
         </thead>
         <tbody>

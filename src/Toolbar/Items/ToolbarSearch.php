@@ -235,7 +235,7 @@ final class ToolbarSearch implements ToolbarItem
 
     public function getLabel(): string
     {
-        return $this->label ?? __('Search');
+        return $this->label ?? __('architect::architect.toolbar_search');
     }
 
     public function getPlaceholder(): ?string

@@ -35,9 +35,9 @@
                 ? __($summaryKey)
                 : __('Showing').' :from–:to '.__('of').' :total';
             $summaryNumbers = [
-                ':from' => number_format($paginator->firstItem()),
-                ':to' => number_format($paginator->lastItem()),
-                ':total' => number_format($paginator->total()),
+                ':from' => \Illuminate\Support\Number::format($paginator->firstItem(), locale: \Entelechy\Architect\Support\LocaleFormatter::locale()),
+                ':to' => \Illuminate\Support\Number::format($paginator->lastItem(), locale: \Entelechy\Architect\Support\LocaleFormatter::locale()),
+                ':total' => \Illuminate\Support\Number::format($paginator->total(), locale: \Entelechy\Architect\Support\LocaleFormatter::locale()),
             ];
             $summaryParts = preg_split('/(:total|:from|:to)(?![a-zA-Z0-9_])/', $summaryTemplate, -1, PREG_SPLIT_DELIM_CAPTURE);
         @endphp

@@ -50,13 +50,13 @@
             if (is_array($value)) {
                 $display = $value['txt'] ?? ($value['val'] ?? json_encode($value));
             } elseif (is_bool($value)) {
-                $display = $value ? 'Yes' : 'No';
+                $display = $value ? __('Yes') : __('No');
             }
         @endphp
         <div class="arch-input bg-gray-50 dark:bg-gray-900/40 text-gray-600 dark:text-gray-300">
             {{ $display === null || $display === '' ? '—' : $display }}
         </div>
-        <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">Read-only for your permission level</div>
+        <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('Read-only for your permission level') }}</div>
 
     @elseif ($type === 'hidden')
         <input type="hidden" wire:model="form.{{ $editKey }}">
@@ -67,7 +67,7 @@
                 class="arch-input"
                 wire:model="form.{{ $editKey }}"
                 rows="4"
-                placeholder="Enter {{ strtolower($column->getLabel()) }}"
+                placeholder="{{ __('Enter :label', ['label' => strtolower($column->getLabel())]) }}"
             ></textarea>
         </x-architect::input-wrapper>
         @error('form.'.$editKey)
@@ -81,7 +81,7 @@
             class="arch-select"
             wire:model="form.{{ $editKey }}"
         >
-            <option value="">Select {{ strtolower($column->getLabel()) }}...</option>
+            <option value="">{{ __('Select :label...', ['label' => strtolower($column->getLabel())]) }}</option>
             @if ($column->getOptions())
                 @foreach ($column->getOptions() as $optValue => $optLabel)
                     <option value="{{ $optValue }}">{{ $optLabel }}</option>
@@ -98,7 +98,7 @@
     @php
         $lookupBaseSource = $column->getSource()
             ?? \Entelechy\Architect\Table\Http\LookupController::urlFor($definitionClass, $column->key());
-        $lookupPlaceholder = 'Select ' . strtolower($column->getLabel()) . '...';
+        $lookupPlaceholder = __('Select :label...', ['label' => strtolower($column->getLabel())]);
         $lookupCurrent = is_array($value) ? ($value['val'] ?? null) : $value;
         $lookupCurrentText = is_array($value)
             ? (string) ($value['txt'] ?? '')
@@ -247,7 +247,6 @@
             type="date"
             class="arch-input"
             wire:model="form.{{ $editKey }}"
-            placeholder="dd/mm/yyyy"
         >
     </x-architect::input-wrapper>
     @error('form.'.$editKey)
@@ -287,7 +286,7 @@
             type="number"
             class="arch-input"
             wire:model="form.{{ $editKey }}"
-            placeholder="Enter {{ strtolower($column->getLabel()) }}"
+            placeholder="{{ __('Enter :label', ['label' => strtolower($column->getLabel())]) }}"
         >
     </x-architect::input-wrapper>
     @error('form.'.$editKey)
@@ -301,7 +300,7 @@
             type="color"
             class="arch-input"
             wire:model="form.{{ $editKey }}"
-            title="Choose {{ strtolower($column->getLabel()) }}"
+            title="{{ __('Choose :label', ['label' => strtolower($column->getLabel())]) }}"
         >
     </x-architect::input-wrapper>
     @error('form.'.$editKey)
@@ -315,10 +314,10 @@
             class="arch-input"
             wire:model="form.{{ $editKey }}"
             rows="8"
-            placeholder="Enter {{ strtolower($column->getLabel()) }}"
+            placeholder="{{ __('Enter :label', ['label' => strtolower($column->getLabel())]) }}"
         ></textarea>
     </x-architect::input-wrapper>
-    <div class="fi-fo-hint text-sm text-gray-500 dark:text-gray-400">Rich text editor (basic mode)</div>
+    <div class="fi-fo-hint text-sm text-gray-500 dark:text-gray-400">{{ __('Rich text editor (basic mode)') }}</div>
     @error('form.'.$editKey)
         <div class="text-sm text-red-600 dark:text-red-400">{{ $message }}</div>
     @enderror
@@ -333,7 +332,7 @@
             @if (str_starts_with(\Illuminate\Support\Facades\Storage::disk($column->getDisk())->mimeType($_currentUpload) ?? '', 'image/'))
                 <img src="{{ \Illuminate\Support\Facades\Storage::disk($column->getDisk())->url($_currentUpload) }}" alt="" class="h-12 w-12 rounded object-cover border border-gray-200 dark:border-gray-700">
             @endif
-            <a href="{{ \Illuminate\Support\Facades\Storage::disk($column->getDisk())->url($_currentUpload) }}" target="_blank" class="text-xs text-blue-600 hover:underline dark:text-blue-400">View current file</a>
+            <a href="{{ \Illuminate\Support\Facades\Storage::disk($column->getDisk())->url($_currentUpload) }}" target="_blank" class="text-xs text-blue-600 hover:underline dark:text-blue-400">{{ __('View current file') }}</a>
         </div>
     @endif
     <x-architect::input-wrapper :valid="! $errors->has('form.' . $editKey)">
@@ -416,7 +415,7 @@
         class="grid grid-cols-12 gap-2"
     >
         <div class="col-span-5">
-            <label class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Available</label>
+            <label class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">{{ __('Available') }}</label>
             <ul class="flex flex-col border border-gray-200 dark:border-gray-700 rounded divide-y divide-gray-100 dark:divide-gray-700" style="max-height: 240px; overflow-y: auto;">
                 <template x-for="opt in available.filter(o => !isSelected(o.id))" :key="opt.id">
                     <li class="px-2 py-1 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
@@ -425,10 +424,10 @@
             </ul>
         </div>
         <div class="col-span-2 flex flex-col justify-center items-center gap-1">
-            <x-architect::button size="sm" color="gray" outlined class="w-full" @click="addAll()" title="Add all">
+            <x-architect::button size="sm" color="gray" outlined class="w-full" @click="addAll()" :title="__('Add all')">
                 <i class="fas fa-angle-double-right arch-directional-icon"></i>
             </x-architect::button>
-            <x-architect::button size="sm" color="gray" outlined class="w-full" @click="removeAll()" title="Remove all">
+            <x-architect::button size="sm" color="gray" outlined class="w-full" :title="__('Remove all')">
                 <i class="fas fa-angle-double-left arch-directional-icon"></i>
             </x-architect::button>
         </div>
@@ -455,7 +454,7 @@
                 type="text"
                 class="arch-input"
                 wire:model="form.{{ $editKey }}"
-                placeholder="Enter {{ strtolower($column->getLabel()) }}"
+                placeholder="{{ __('Enter :label', ['label' => strtolower($column->getLabel())]) }}"
             >
         </x-architect::input-wrapper>
         @error('form.'.$editKey)

@@ -17,6 +17,9 @@
     },
     "require": {
         "php": "^8.3",
+        "ext-intl": "*",
+        "ext-xmlwriter": "*",
+        "bacon/bacon-qr-code": "^3.1",
         "illuminate/support": "^13.0",
         "livewire/livewire": "^4.3",
         "maatwebsite/excel": "^3.1"

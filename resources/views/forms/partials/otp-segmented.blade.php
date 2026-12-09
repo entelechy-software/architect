@@ -22,7 +22,7 @@
                autocomplete="{{ $i === 0 ? 'one-time-code' : 'off' }}"
                pattern="\d"
                data-otp-index="{{ $i }}"
-               aria-label="{{ __('Digit :number of :total', ['number' => $i + 1, 'total' => $field->getLength()]) }}"
+               aria-label="{{ __('architect::architect.forms_digit_number_of_total', ['number' => $i + 1, 'total' => $field->getLength()]) }}"
                aria-required="{{ $field->isRequired() ? 'true' : 'false' }}">
     @endfor
 </div>

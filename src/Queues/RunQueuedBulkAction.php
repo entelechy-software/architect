@@ -59,7 +59,7 @@ final class RunQueuedBulkAction implements ShouldQueue
             // Expected: they may no longer do this, or are gone. Nothing to retry.
             QueueProgress::report($this->progressKey, $asked, fn ($p) => $p->label($label)->fail($e->getMessage()));
         } catch (\Throwable $e) {
-            QueueProgress::report($this->progressKey, $asked, fn ($p) => $p->label($label)->fail('It could not be completed.'));
+            QueueProgress::report($this->progressKey, $asked, fn ($p) => $p->label($label)->fail(__('architect::architect.queued_bulk_failed')));
 
             throw $e;
         }
@@ -71,7 +71,7 @@ final class RunQueuedBulkAction implements ShouldQueue
         $class = $this->definitionClass;
 
         if (! class_exists($class) || ! is_subclass_of($class, ProvidesTableDefinition::class)) {
-            throw new QueuedWorkException('The table this was for no longer exists.');
+            throw new QueuedWorkException(__('architect::architect.queued_bulk_table_missing'));
         }
 
         $definition = $class::definition();
@@ -85,15 +85,18 @@ final class RunQueuedBulkAction implements ShouldQueue
         }
 
         if ($action === null) {
-            throw new QueuedWorkException("The bulk action '{$this->key}' no longer exists on this table.");
+            throw new QueuedWorkException(__('architect::architect.queued_bulk_action_missing', ['action' => $this->key]));
         }
 
-        $label = $action->getLabel().': '.($definition->title ?? 'records');
+        $label = __('architect::architect.queued_bulk_label', [
+            'action' => $action->getLabel(),
+            'table' => $definition->title ?? __('architect::architect.queued_bulk_records'),
+        ]);
         $gate = app(PermissionGate::class);
         $dataModel = app($definition->dataModelClass);
 
         if (! $gate->userCan($user, $action->permissionNode() ?? $gate->bulkNode($definition, $this->key))) {
-            throw new AuthorizationException('You can no longer do this.');
+            throw new AuthorizationException(__('architect::architect.queued_bulk_permission_lost'));
         }
 
         $ids = $this->ids;
@@ -146,7 +149,9 @@ final class RunQueuedBulkAction implements ShouldQueue
             QueueProgress::report($this->progressKey, $user, fn ($p) => $p->label($label)->update($done, max($total, 1)));
         }
 
-        $message = "{$done} of ".count($this->ids).' records done'.($skipped > 0 ? ", {$skipped} skipped (no longer allowed)" : '').'.';
+        $message = $skipped > 0
+            ? __('architect::architect.queued_bulk_done_with_skips', ['done' => $done, 'total' => count($this->ids), 'skipped' => $skipped])
+            : __('architect::architect.queued_bulk_done', ['done' => $done, 'total' => count($this->ids)]);
         QueueProgress::report($this->progressKey, $user, fn ($p) => $p->label($label)->complete($message));
 
         return $label;

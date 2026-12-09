@@ -41,6 +41,20 @@ final class QueuedWorkTest extends AccessTestCase
     {
         parent::setUp();
 
+        app('translator')->addLines([
+            'architect.queued_bulk_done' => ':done of :total records done.',
+            'architect.queued_bulk_done_with_skips' => ':done of :total records done, :skipped skipped (no longer allowed).',
+            'architect.queued_bulk_failed' => 'It could not be completed.',
+            'architect.queued_bulk_table_missing' => 'The table this was for no longer exists.',
+            'architect.queued_bulk_action_missing' => "The bulk action ':action' no longer exists on this table.",
+            'architect.queued_bulk_label' => ':action: :table',
+            'architect.queued_bulk_records' => 'records',
+            'architect.queued_bulk_permission_lost' => 'You can no longer do this.',
+            'architect.table_bulk_sign_in_required' => 'Sign in to run this on this many records: it is done in the background.',
+            'architect.bulk_archive_label' => 'Archive',
+            'architect.bulk_archive_success' => 'Archived :count record(s).',
+        ], 'en', 'architect');
+
         Schema::create('gov_orders', function ($table): void {
             $table->id();
             $table->string('name');

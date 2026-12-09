@@ -85,6 +85,7 @@
             @endforeach
         </div>
     @else
+        <div class="arch-calendar__scroll">
         <div class="arch-calendar__grid" style="--arch-cal-cols: {{ count($layout['columns']) }}; --arch-cal-hours: {{ count($layout['hours']) }};" x-ref="grid">
             <div class="arch-calendar__head">
                 <div class="arch-calendar__corner"></div>
@@ -140,6 +141,7 @@
                     </div>
                 @endforeach
             </div>
+        </div>
         </div>
     @endif
 </div>

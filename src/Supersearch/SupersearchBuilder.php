@@ -123,7 +123,7 @@ final class SupersearchBuilder
     {
         return new ArchitectSupersearchDefinition(
             key: $this->key,
-            placeholder: $this->placeholder ?? __('Search or jump to…'),
+            placeholder: $this->placeholder ?? __('architect::architect.supersearch_default_placeholder'),
             shortcut: $this->shortcut,
             searchSets: $this->searchSets,
             permission: $this->permission,

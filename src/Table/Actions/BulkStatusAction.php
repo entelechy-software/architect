@@ -56,7 +56,7 @@ final class BulkStatusAction implements ArchitectBulkAction
 
     public function getLabel(): string
     {
-        return 'Change Status';
+        return __('architect::architect.bulk_status_label');
     }
 
     /** @phpstan-ignore-next-line return.unusedType -- nullable per interface contract */
@@ -104,7 +104,7 @@ final class BulkStatusAction implements ArchitectBulkAction
         // The engine intercepts 'status' and dispatches architect:bulk-status.
         return [
             'success' => true,
-            'message' => 'Status picker opened for '.count($selectedIds).' record(s).',
+            'message' => __('architect::architect.bulk_status_picker_opened', ['count' => count($selectedIds)]),
             'count' => count($selectedIds),
         ];
     }

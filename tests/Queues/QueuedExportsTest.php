@@ -46,6 +46,12 @@ final class QueuedExportsTest extends AccessTestCase
     {
         parent::setUp();
 
+        app('translator')->addLines([
+            'architect.export_progress_label' => 'Exporting :title',
+            'architect.export_progress_data' => 'data',
+            'architect.table_export_preparing' => 'Your export of :count rows is being prepared. You will be told when it is ready to download.',
+        ], 'en', 'architect');
+
         Schema::create('gov_orders', function ($table): void {
             $table->id();
             $table->string('name');

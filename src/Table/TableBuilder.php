@@ -30,6 +30,7 @@ use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
 use Entelechy\Architect\Table\Contracts\ArchitectField;
 use Entelechy\Architect\Table\Contracts\ArchitectFilter;
 use Entelechy\Architect\Table\Contracts\ArchitectRowAction;
+use Entelechy\Architect\Table\Filters\SelectFilter;
 use Entelechy\Architect\Table\Grouping\TableGrouping;
 use Entelechy\Architect\Table\Import\ImportDefinition;
 use Entelechy\Architect\Webhooks\TableWebhook;
@@ -69,7 +70,7 @@ final class TableBuilder
 
     private bool $breadcrumbAutoIncludeHome = true;
 
-    private string $breadcrumbAutoHomeTitle = 'Home';
+    private string $breadcrumbAutoHomeTitle;
 
     private string $breadcrumbAutoHomeUrl = '/';
 
@@ -137,6 +138,9 @@ final class TableBuilder
 
     /** @var array<string, mixed> */
     private array $defaultFilters = [];
+
+    /** @var array{toolbar: string, mapping: array<string, string>}|null */
+    private ?array $toolbarBinding = null;
 
     private bool $archivable = false;
 
@@ -271,6 +275,29 @@ final class TableBuilder
     /** Whether paginate() was explicitly configured. */
     private bool $isPaginated = false;
 
+    private bool $virtualizeRows = false;
+
+    private int $virtualizedRowHeight = 48;
+
+    private int $virtualizedOverscan = 8;
+
+    private int $virtualizedMaxRows = 40;
+
+    /** @var array{title: ?string, description: ?string}|null */
+    private ?array $emptyState = null;
+
+    /** @var list<string> */
+    private array $columnOrder = [];
+
+    private ?string $detailsView = null;
+
+    private ?string $hierarchyParentKey = null;
+
+    private function __construct()
+    {
+        $this->breadcrumbAutoHomeTitle = __('architect::architect.breadcrumb_home');
+    }
+
     public static function make(): self
     {
         return new self;
@@ -335,10 +362,12 @@ final class TableBuilder
     public function breadcrumbsAutomatic(
         bool $enabled = true,
         bool $includeHome = true,
-        string $homeTitle = 'Home',
+        ?string $homeTitle = null,
         string $homeUrl = '/',
         bool $includeCurrent = true,
     ): self {
+        $homeTitle ??= __('architect::architect.breadcrumb_home');
+
         if (trim($homeTitle) === '') {
             throw new \InvalidArgumentException('breadcrumbsAutomatic homeTitle must be a non-empty string.');
         }
@@ -698,6 +727,31 @@ final class TableBuilder
         return $this;
     }
 
+    /**
+     * Put the listed columns first in the requested order; unlisted columns
+     * keep their declaration order. Unknown keys fail when the definition is built.
+     *
+     * @param  array<mixed>  $keys
+     */
+    public function columnOrder(array $keys): self
+    {
+        $normalizedKeys = [];
+        foreach ($keys as $key) {
+            if (! is_string($key) || trim($key) === '') {
+                throw new \InvalidArgumentException('columnOrder() keys must be non-empty strings.');
+            }
+            $normalizedKeys[] = $key;
+        }
+        if (count($normalizedKeys) !== count(array_unique($normalizedKeys, SORT_STRING))) {
+            throw new \InvalidArgumentException('columnOrder() keys must be unique.');
+        }
+
+        $clone = clone $this;
+        $clone->columnOrder = $normalizedKeys;
+
+        return $clone;
+    }
+
     public function field(ArchitectField $field): self
     {
         $this->fields[] = $field;
@@ -730,6 +784,35 @@ final class TableBuilder
     {
         $clone = clone $this;
         $clone->defaultFilters = $values;
+
+        return $clone;
+    }
+
+    /**
+     * Bind a toolbar's search and radio controls to this table's search and select filters.
+     *
+     * @param  array<array-key, mixed>  $mapping  e.g. ['search.query' => 'search', 'radio.status' => 'filter.status']
+     */
+    public function toolbarBinding(string $toolbarKey, array $mapping): self
+    {
+        if (trim($toolbarKey) === '' || $mapping === []) {
+            throw new \InvalidArgumentException('TableBuilder: toolbar binding needs a key and mapped targets.');
+        }
+        $validated = [];
+        foreach ($mapping as $source => $target) {
+            if (! is_string($source) || ! is_string($target)
+                || ! ((str_starts_with($source, 'search.') && strlen($source) > 7 && $target === 'search')
+                    || (str_starts_with($source, 'radio.') && strlen($source) > 6 && str_starts_with($target, 'filter.') && strlen($target) > 7))) {
+                throw new \InvalidArgumentException('TableBuilder: unsupported toolbar binding mapping.');
+            }
+            $validated[$source] = $target;
+        }
+        if (count(array_unique($validated)) !== count($validated)) {
+            throw new \InvalidArgumentException('TableBuilder: toolbar binding targets must be distinct.');
+        }
+
+        $clone = clone $this;
+        $clone->toolbarBinding = ['toolbar' => $toolbarKey, 'mapping' => $validated];
 
         return $clone;
     }
@@ -1467,6 +1550,77 @@ final class TableBuilder
     }
 
     /**
+     * Keep only the current viewport's rows attached to the table body.
+     *
+     * Virtual rows are read-only and page-local. Existing row markup is retained
+     * while it leaves the viewport, so permission-filtered values, selection,
+     * filters, sorting, pagination, exports and live refresh keep their normal
+     * server-side behavior.
+     */
+    public function virtualizeRows(int $rowHeight = 48, int $overscan = 8, int $maxRows = 40): self
+    {
+        if ($rowHeight < 24 || $rowHeight > 512) {
+            throw new \InvalidArgumentException("virtualizeRows() row height must be between 24 and 512 pixels, got {$rowHeight}.");
+        }
+        if ($overscan < 0 || $overscan > 8) {
+            throw new \InvalidArgumentException("virtualizeRows() overscan must be between 0 and 8 rows per side, got {$overscan}.");
+        }
+        if ($maxRows < 1 || $maxRows > 40) {
+            throw new \InvalidArgumentException("virtualizeRows() maxRows must be between 1 and 40, got {$maxRows}.");
+        }
+
+        $clone = clone $this;
+        $clone->virtualizeRows = true;
+        $clone->virtualizedRowHeight = $rowHeight;
+        $clone->virtualizedOverscan = $overscan;
+        $clone->virtualizedMaxRows = $maxRows;
+
+        return $clone;
+    }
+
+    public function emptyState(?string $title = null, ?string $description = null): self
+    {
+        $clone = clone $this;
+        $clone->emptyState = [
+            'title' => $title === null || trim($title) === '' ? null : trim($title),
+            'description' => $description === null || trim($description) === '' ? null : trim($description),
+        ];
+
+        return $clone;
+    }
+
+    /**
+     * Add an expandable row panel rendered from a host Blade view.
+     * The view receives the current row as `$row`.
+     */
+    public function detailsView(string $view): self
+    {
+        if (trim($view) === '') {
+            throw new \InvalidArgumentException('detailsView() requires a non-empty Blade view name.');
+        }
+
+        $clone = clone $this;
+        $clone->detailsView = trim($view);
+
+        return $clone;
+    }
+
+    /**
+     * Display parent/child rows from the current page as a collapsible hierarchy.
+     */
+    public function hierarchicalRows(string $parentKey = 'parent_id'): self
+    {
+        if (trim($parentKey) === '' || $parentKey === 'id') {
+            throw new \InvalidArgumentException("hierarchicalRows() requires a non-empty parent key other than 'id'.");
+        }
+
+        $clone = clone $this;
+        $clone->hierarchyParentKey = trim($parentKey);
+
+        return $clone;
+    }
+
+    /**
      * Control row-level animations: enter transition, save flash, and
      * pending-delete / pending-archive state highlights.
      *
@@ -1544,6 +1698,10 @@ final class TableBuilder
             throw new \LogicException('TableBuilder: liveRefresh() replaces autoRefresh(); use one or the other.');
         }
 
+        if ($this->virtualizeRows) {
+            $this->assertVirtualizedRowsCompatible();
+        }
+
         if ($this->formMode === 'wizard') {
             if ($this->creatable && $this->customCreateForm === null) {
                 throw new \LogicException("TableBuilder: formMode('wizard') requires customForm(for: 'create', ...) when create flow is enabled.");
@@ -1576,6 +1734,17 @@ final class TableBuilder
         }
 
         $this->assertUniqueFilterNames($allFilters);
+        foreach ($this->toolbarBinding['mapping'] ?? [] as $target) {
+            if (! str_starts_with($target, 'filter.')) {
+                continue;
+            }
+            $filterName = substr($target, 7);
+            $matches = array_filter($allFilters, static fn (ArchitectFilter $filter): bool => $filter->name() === $filterName);
+            $filter = reset($matches);
+            if (! $filter instanceof SelectFilter) {
+                throw new \LogicException("TableBuilder: toolbar filter '{$filterName}' must be a declared select filter.");
+            }
+        }
 
         // Auto-add row actions for clonable and auditable features
         $rowActions = $this->rowActions;
@@ -1619,6 +1788,24 @@ final class TableBuilder
         if (! $this->hideId && ! $hasIdColumn) {
             array_unshift($columns, Column::make('id')->label('ID')->sortable('asc'));
         }
+
+        if ($this->columnOrder !== []) {
+            $known = array_map(static fn (Column $column): string => $column->getKey(), $columns);
+            $unknown = array_values(array_diff($this->columnOrder, $known));
+            if ($unknown !== []) {
+                throw new \LogicException('TableBuilder: columnOrder() contains unknown column keys: '.implode(', ', $unknown).'.');
+            }
+
+            $positions = array_flip($this->columnOrder);
+            usort($columns, static fn (Column $left, Column $right): int => (
+                ($positions[$left->getKey()] ?? PHP_INT_MAX) <=> ($positions[$right->getKey()] ?? PHP_INT_MAX)
+            ));
+        }
+
+        $this->assertHeaderGroupsContiguous($columns);
+        $this->assertFixedColumnsCompatible($columns);
+        $this->assertHierarchicalRowsCompatible();
+        $this->assertMergedColumnsCompatible($columns);
 
         // Validate import definition column references against the
         // table's actual columns. Doing this here gives a boot-time
@@ -1714,7 +1901,148 @@ final class TableBuilder
             bulkQueue: $this->bulkQueue,
             importQueue: $this->importQueue,
             webhooks: array_map(fn (TableWebhook $hook): TableWebhook => $hook->secrets !== [] ? $hook : new TableWebhook($hook->url, $hook->events, $this->webhookSecrets, $hook->headers, $hook->only, $hook->except, $hook->name), $this->webhooks),
+            virtualizeRows: $this->virtualizeRows,
+            virtualizedRowHeight: $this->virtualizedRowHeight,
+            virtualizedOverscan: $this->virtualizedOverscan,
+            virtualizedMaxRows: $this->virtualizedMaxRows,
+            emptyState: $this->emptyState,
+            columnOrder: $this->columnOrder,
+            detailsView: $this->detailsView,
+            hierarchyParentKey: $this->hierarchyParentKey,
+            toolbarBinding: $this->toolbarBinding,
         );
+    }
+
+    private function assertVirtualizedRowsCompatible(): void
+    {
+        if (! $this->isPaginated) {
+            throw new \LogicException('TableBuilder: virtualizeRows() requires paginate() so the virtual window is bounded to one page.');
+        }
+
+        if ($this->modifiable) {
+            throw new \LogicException('TableBuilder: virtualizeRows() requires modifiable(false); inline edits need variable-height rows.');
+        }
+
+        if ($this->grouping !== null) {
+            throw new \LogicException('TableBuilder: virtualizeRows() cannot be combined with groupBy(); collapsed groups do not have a fixed row height.');
+        }
+
+        if ($this->detailsView !== null) {
+            throw new \LogicException('TableBuilder: virtualizeRows() cannot be combined with detailsView(); expanded rows have variable height.');
+        }
+
+        if (
+            $this->rowActions !== []
+            || $this->customRowActions !== []
+            || $this->clonable
+            || $this->auditable
+            || $this->viewable
+            || $this->archivable
+            || $this->deletable
+            || $this->rowContextMenu
+        ) {
+            throw new \LogicException('TableBuilder: virtualizeRows() supports read-only rows without row actions, archive/delete controls or row context menus.');
+        }
+    }
+
+    /**
+     * @param  list<Column>  $columns
+     */
+    private function assertHeaderGroupsContiguous(array $columns): void
+    {
+        $closedGroups = [];
+        $activeGroup = null;
+
+        foreach ($columns as $column) {
+            $group = $column->getHeaderGroup();
+            if ($group === $activeGroup) {
+                continue;
+            }
+
+            if ($activeGroup !== null) {
+                $closedGroups[$activeGroup] = true;
+            }
+            if ($group !== null && isset($closedGroups[$group])) {
+                throw new \LogicException("TableBuilder: headerGroup('{$group}') columns must be adjacent after column ordering.");
+            }
+
+            $activeGroup = $group;
+        }
+    }
+
+    /**
+     * @param  list<Column>  $columns
+     */
+    private function assertFixedColumnsCompatible(array $columns): void
+    {
+        $fixedPositions = ['start' => [], 'end' => []];
+
+        foreach ($columns as $index => $column) {
+            $position = $column->getFixedPosition();
+            if ($position === null) {
+                continue;
+            }
+
+            if ($column->getHeaderGroup() !== null) {
+                throw new \LogicException('TableBuilder: fixed columns cannot use headerGroup(); grouped header cells span multiple columns.');
+            }
+
+            $fixedPositions[$position][] = $index;
+        }
+
+        foreach ($fixedPositions as $position => $indexes) {
+            if (count($indexes) > 1 && $indexes !== range($indexes[0], $indexes[0] + count($indexes) - 1)) {
+                throw new \LogicException("TableBuilder: fixed('{$position}') columns must be adjacent after column ordering.");
+            }
+        }
+
+        if (
+            $fixedPositions['start'] !== []
+            && $fixedPositions['end'] !== []
+            && $fixedPositions['start'][0] > $fixedPositions['end'][0]
+        ) {
+            throw new \LogicException("TableBuilder: fixed('start') must appear before fixed('end') after column ordering.");
+        }
+    }
+
+    private function assertHierarchicalRowsCompatible(): void
+    {
+        if ($this->hierarchyParentKey === null) {
+            return;
+        }
+
+        if ($this->grouping !== null) {
+            throw new \LogicException('TableBuilder: hierarchicalRows() cannot be combined with groupBy().');
+        }
+
+        if ($this->virtualizeRows) {
+            throw new \LogicException('TableBuilder: hierarchicalRows() cannot be combined with virtualizeRows().');
+        }
+    }
+
+    /**
+     * @param  list<Column>  $columns
+     */
+    private function assertMergedColumnsCompatible(array $columns): void
+    {
+        $mergedColumns = array_values(array_filter(
+            $columns,
+            static fn (Column $column): bool => $column->mergesAdjacentRows(),
+        ));
+
+        if ($mergedColumns === []) {
+            return;
+        }
+
+        if ($this->virtualizeRows || $this->detailsView !== null || $this->hierarchyParentKey !== null || $this->grouping !== null) {
+            throw new \LogicException('TableBuilder: mergeAdjacent() cannot be combined with row virtualization, detailsView(), hierarchicalRows() or groupBy().');
+        }
+
+        foreach ($mergedColumns as $column) {
+            if ($column->isEditable() || $column->isToggleable()) {
+                throw new \LogicException("TableBuilder: mergeAdjacent() requires a read-only display column; [{$column->getKey()}] is interactive.");
+            }
+        }
     }
 
     private function assertCustomFormDefinitionCompatibility(CustomForm $customForm, string $for): void

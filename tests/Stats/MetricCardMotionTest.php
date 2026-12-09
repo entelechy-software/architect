@@ -33,4 +33,19 @@ class MetricCardMotionTest extends TestCase
         $item = ['card' => MetricCard::make('Config'), 'value' => 42, 'live' => false];
         $this->assertStringNotContainsString('architectCountUp(', view('architect::stats.partials.metric-card', compact('item'))->render());
     }
+
+    public function test_trend_direction_is_textual_and_the_arrow_is_decorative(): void
+    {
+        foreach ([
+            [2.5, '+2.5% vs prior period'],
+            [-2.5, '-2.5% vs prior period'],
+        ] as [$trend, $expected]) {
+            $html = view('architect::stats.partials.metric-card', [
+                'item' => ['card' => MetricCard::make('Revenue')->trend($trend), 'value' => 42, 'live' => false],
+            ])->render();
+
+            $this->assertStringContainsString($expected, $html);
+            $this->assertStringContainsString('aria-hidden="true"', $html);
+        }
+    }
 }

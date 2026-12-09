@@ -11,6 +11,15 @@ use Orchestra\Testbench\TestCase as OrchestraTestCase;
 
 abstract class TestCase extends OrchestraTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        app()->setLocale('en');
+        // addLines marks a group as loaded, so load package defaults before test overrides.
+        __('architect::architect.empty_state');
+    }
+
     /** @param Application $app */
     protected function getPackageProviders($app): array
     {

@@ -59,7 +59,7 @@ final class TreeviewBuilder implements Htmlable
 
     private ?string $name = null;
 
-    private string $ariaLabel = 'Tree';
+    private string $ariaLabel;
 
     /** @var class-string<Model> */
     private readonly string $model;
@@ -72,6 +72,7 @@ final class TreeviewBuilder implements Htmlable
         }
 
         $this->model = $model;
+        $this->ariaLabel = __('architect::architect.treeview_aria_label');
     }
 
     /** @param  class-string<Model>  $model */

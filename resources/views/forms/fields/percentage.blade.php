@@ -1,8 +1,8 @@
 @php /** @var \Entelechy\Architect\Forms\Fields\PercentageField $field */ @endphp
 <x-architect::field-wrapper :field="$field">
     <div x-data="architectNumericBounds({
-        minMessage: @js(__('Minimum value is :min.', ['min' => $field->getMin()])),
-        maxMessage: @js(__('Maximum value is :max.', ['max' => $field->getMax()])),
+        minMessage: @js(__('architect::architect.forms_minimum_value_is_min', ['min' => $field->getMin()])),
+        maxMessage: @js(__('architect::architect.forms_maximum_value_is_max', ['max' => $field->getMax()])),
     })">
         <div class="arch-input-group">
             <input type="number"

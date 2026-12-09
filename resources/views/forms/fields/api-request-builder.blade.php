@@ -6,7 +6,7 @@
                 <option value="{{ $method }}">{{ $method }}</option>
             @endforeach
         </select>
-        <input type="text" class="arch-input" placeholder="{{ __('URL') }}" wire:model="formData.{{ $field->getName() }}.url">
-        <textarea class="arch-input arch-input--code" rows="3" placeholder="{{ __('Body (JSON)') }}" wire:model="formData.{{ $field->getName() }}.body"></textarea>
+        <input type="text" class="arch-input" placeholder="{{ __('architect::architect.forms_url') }}" wire:model="formData.{{ $field->getName() }}.url">
+        <textarea class="arch-input arch-input--code" rows="3" placeholder="{{ __('architect::architect.forms_body_json') }}" wire:model="formData.{{ $field->getName() }}.body"></textarea>
     </div>
 </x-architect::field-wrapper>

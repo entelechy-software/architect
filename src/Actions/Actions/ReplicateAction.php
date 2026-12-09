@@ -11,6 +11,11 @@ class ReplicateAction extends Action
 {
     protected string $label = 'Duplicate';
 
+    public function getLabel(): string
+    {
+        return $this->label === 'Duplicate' ? __('architect::architect.action_duplicate') : parent::getLabel();
+    }
+
     protected string $color = 'secondary';
 
     /** @param array<string, mixed> $data */

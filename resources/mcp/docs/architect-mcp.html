@@ -27,6 +27,40 @@
 <div class="page-badge">Tooling</div>
 <h1>MCP Server</h1>
 <p class="lead">An optional local MCP server helps agents discover the installed Architect API, documentation, controls and application definitions.</p>
+<section id="offline-cli">
+<h2>Offline command-line discovery</h2>
+<p>Laravel MCP and an enabled MCP server are not required. This read-only command emits JSON with the installed Composer version (or null when unavailable); bundled documentation may lag the source. Docs require PHP DOM. Doctor reuses the normal checks and may inspect the host database.</p>
+<pre><code>php artisan architect:discover components --filter=navigator
+php artisan architect:discover fields --maturity=stable --filter=currency
+php artisan architect:discover features --filter=tables
+php artisan architect:discover class --class='Entelechy\Architect\Table\TableBuilder'
+php artisan architect:discover docs --query=toolbar
+php artisan architect:discover docs --page=architect-navigation --section=link-navigator
+php artisan architect:discover tokens --filter=focus-ring
+php artisan architect:discover hooks --filter=density
+php artisan architect:discover examples --filter=radio
+php artisan architect:discover examples --example=single-choice
+php artisan architect:discover doctor</code></pre>
+<p>Token results contain source <code>:root</code> declarations only, not computed values or tokens defined elsewhere. Hooks are selected documented examples, not an exhaustive selector inventory or stability guarantee. Results include a schema version and source stylesheet SHA-256; missing or unsupported source fails explicitly.</p>
+<p>Invalid options return a non-zero exit code; doctor also fails when checks report findings. See <code>php artisan architect:discover --help</code>.</p>
+</section>
+<section id="examples">
+<h2>Runnable examples</h2>
+<p>The small example catalogue returns the packaged Blade source, requirements, host-integration notes and a source hash without executing it. Copy the returned source into a host Blade view using Architect assets, or include the installed example view:</p>
+<pre><code>@include('architect::examples.single-choice')</code></pre>
+<p>The choice is a native radio group, not a saved setting: add your own form handling, server validation and persistence. Give groups unique names and translate sample copy. Published view overrides may differ from the package source returned by discovery. These examples do not cover every feature.</p>
+</section>
+<section id="api-snapshots">
+<h2>Read-only API upgrade inventory</h2>
+<p>Capture the same selected class names before and after an upgrade, saving each JSON output yourself. Compare them offline without changing either file:</p>
+<pre><code>php artisan architect:api-snapshot --class='Entelechy\Architect\Table\TableBuilder' &gt; before.json
+# Upgrade in the host, then capture the same class names:
+php artisan architect:api-snapshot --class='Entelechy\Architect\Table\TableBuilder' &gt; after.json
+php artisan architect:api-compare before.json after.json</code></pre>
+<p>Repeat <code>--class</code> for up to 100 classes. Snapshots record the Composer version, reference when available, PHP version, and public package-declared non-magic method names, static flags and <code>@deprecated</code> docblocks, including methods inherited from package classes. Schema 2 additionally records the declaring class, reflected parameter names, types, reference, variadic, optional and default-presence flags, and return type and reference flag. Classes that cannot be autoloaded are marked unavailable rather than treated as removed.</p>
+<p>Both snapshots must use identical class names and schema versions. For an existing schema 1 baseline, capture the current inventory with <code>--schema=1</code> or MCP <code>schema_version: 1</code>; schema 1 compares method names and flags only. Review all reported changes manually; a difference is not necessarily a breaking change. Reflection type strings may differ across PHP versions.</p>
+<p>Default values and expressions, constructors, inherited framework methods, behavior, usage, attribute-based deprecations and migration suggestions are not compared; no changes detected is not a compatibility guarantee. Default expressions are not evaluated. Capture requires PHP doc comments to be available. Composer references do not identify uncommitted source changes, and supplied snapshots are not independently authenticated. Class autoloading can execute host autoloaders. Commands do not write files; shell redirection above is an explicit host action.</p>
+</section>
 <section id="setup">
 <h2>Setup</h2>
 <p>Install <code>laravel/mcp</code> 0.8.2 in the host Laravel application. PHP's DOM extension is needed for documentation search.</p>
@@ -34,6 +68,7 @@
 php artisan config:clear
 ARCHITECT_MCP_ENABLED=true php artisan mcp:start architect</code></pre>
 <p>The package registers the <code>architect</code> stdio server only when enabled. It does not expose a web endpoint. Do not cache configuration with MCP disabled if enabling it via the process environment.</p>
+<p>Stdio requests are newline-framed and limited to 16 MiB per encoded JSON-RPC message. Larger requests receive an error; CLI snapshot files remain subject to the separate 4 MiB per-file limit.</p>
 <p>Example VS Code workspace <code>.vscode/mcp.json</code> (use the Laravel application's directory as <code>cwd</code>):</p>
 <pre><code>{
   "servers": {
@@ -54,6 +89,9 @@ ARCHITECT_MCP_ENABLED=true php artisan mcp:start architect</code></pre>
 <li><code>architect_describe_class</code>: actual public method signatures for any shipped Architect class.</li>
 <li><code>architect_docs</code>: index, search and read sections of the packaged static documentation.</li>
 <li><code>architect_list_components</code>: Livewire aliases, mount signatures and Blade components.</li>
+<li><code>architect_styles</code>: source root tokens or selected documented hooks; supply <code>kind</code> as <code>tokens</code> or <code>hooks</code> and optionally <code>filter</code>.</li>
+<li><code>architect_examples</code>: list or search examples with <code>filter</code>, or read source with <code>id</code>; discovery never executes the example.</li>
+<li><code>architect_api_snapshot</code>: capture selected class methods; <code>architect_api_compare</code> compares two supplied snapshot JSON strings without reading or writing files.</li>
 <li><code>architect_list_fields</code>: registered form controls with maturity and metadata.</li>
 <li><code>architect_list_modules</code>: discover host classes implementing the provider contracts.</li>
 <li><code>architect_inspect_definition</code>: inspect a provider's type and factory; <code>evaluate: true</code> calls it and shows public configuration.</li>

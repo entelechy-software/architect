@@ -11,6 +11,21 @@ A Laravel package for building data-rich admin interfaces with tables, forms, na
 - PHP 8.3+
 - Laravel 13
 - Livewire 4.3+
+- PHP Intl extension (`ext-intl`) for locale-aware display numbers
+
+## Localization
+
+Package UI messages use Laravel JSON translation keys and the namespaced
+`architect::architect.*` catalogue. Set the application's locale and fallback
+locale, then add literal-message translations or overrides to
+`lang/{locale}.json`; namespaced overrides belong in
+`lang/vendor/architect/{locale}/architect.php`. Package-owned display numbers
+use ICU through `ext-intl`, and Carbon date/time labels use the active
+application locale. Machine-readable values and storage formats are unchanged.
+
+Architect currently ships English source copy, not independently reviewed
+non-English locale packs. Applications supporting other locales must provide
+and review those translations, including host-defined labels and content.
 
 ## Installation
 
@@ -153,13 +168,37 @@ Full documentation is available at the [Architect website](https://github.com/en
 
 ## Local MCP server
 
+For offline discovery without Laravel MCP, `php artisan architect:discover components --filter=navigator`
+outputs JSON. The `features`, `fields`, `class`, `docs`, `tokens`, `hooks`, `examples`, and
+`doctor` kinds are also available; run `php artisan architect:discover --help`
+for options. Token results are source `:root` declarations, not computed theme
+values; hooks are a selected, non-exhaustive catalogue. Docs search needs PHP
+DOM. The doctor may inspect the host database.
+
+Find runnable Blade samples with `php artisan architect:discover examples --filter=radio`
+and retrieve one with `php artisan architect:discover examples --example=single-choice`.
+The catalogue is deliberately limited; adapt names, translations, validation and
+persistence to the host. Discovery returns source without executing it.
+
+For a read-only upgrade inventory, capture the same selected class names before
+and after an upgrade with `php artisan architect:api-snapshot --class='Entelechy\Architect\Table\TableBuilder'`,
+save the JSON output yourself, and compare the files using
+`php artisan architect:api-compare before.json after.json`. Schema 2 also
+compares reflected parameter and return types, parameter names and flags, and
+the declaring class. Default values and constructors are not compared, and
+default expressions are not evaluated. For an older schema 1 baseline, capture
+the current snapshot with `--schema=1`; different schemas cannot be compared.
+The report is not a compatibility guarantee or usage scan. Classes are
+autoloaded, and unavailable classes remain explicitly unknown. Review all
+changes manually; neither command modifies the application.
+
 Install `laravel/mcp:^0.8.2` in the host Laravel application (for example
 `composer require --dev "laravel/mcp:^0.8.2"`). Enable the local stdio server
 with `ARCHITECT_MCP_ENABLED=true php artisan mcp:start architect`; clear any
 cached Laravel configuration first. PHP's DOM extension is needed for searching
 the packaged documentation snapshot.
 
-The server exposes feature and API discovery, registered controls, components,
+The server exposes feature, API, style and example discovery, registered controls, components,
 application definition inspection, documentation search, diagnostics and
 non-writing form/table scaffolds, plus an overview resource and implementation
 prompt. See [the MCP guide](resources/mcp/docs/architect-mcp.html) for setup,

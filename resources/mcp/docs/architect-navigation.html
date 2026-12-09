@@ -32,6 +32,10 @@
 <h1>Navigation</h1>
 <p class="lead">Tab bars, pills, sidebars, steppers, and Livewire workspace tabs. All driven from the same fluent NavigatorBuilder.</p>
 
+<section id="guide-path">
+<h2>Guide path</h2>
+<p><code>&lt;x-architect::guide-path name="members" label="Show guide" :steps="$steps" /&gt;</code> starts a non-modal, keyboard-operable walkthrough. Each step is an array containing a target element ID, title and description, plus optional placement (<code>top</code>, <code>bottom</code>, <code>start</code>, <code>end</code>). IDs and guide names must be unique. Pass <code>:overlay="false"</code> to disable visual dimming. Missing or hidden targets produce a message while retaining navigation; the host must open collapsed sections itself. Escape skips and restores focus. With JavaScript disabled, an ordered list of descriptions and target links replaces the guide button. The host can persist completion using the <code>architect:guide-path:finish</code> or <code>architect:guide-path:skip</code> events, whose detail contains the guide name. There is no built-in show-once persistence. Republish CSS and JavaScript after upgrading.</p>
+</section>
 <section id="navigator-types">
 <h2>Navigator Types</h2>
 <table>
@@ -65,8 +69,11 @@ $nav = Architect::tabs()
 
 // In a table definition:
 $this->navigator($nav);</code></pre>
-<p>Render a navigator directly in Blade with the <code>definition-renderer</code> component, which dispatches to the correct partial based on <code>$definition-&gt;type</code>:</p>
-<pre><code>&lt;x-architect::definition-renderer :definition="$nav" /&gt;</code></pre>
+<p>Render a navigator directly in Blade with <code>static</code>. To arrange it around content, use <code>navigator-layout</code>; tables do this automatically for their configured navigator. Left and right are physical sides in LTR and RTL, and side layouts wrap on narrow screens. The static component alone cannot reposition host content. Workspace tabs need <code>definition-class</code> rather than only a built definition. Republish Architect CSS after upgrading.</p>
+<pre><code>&lt;x-architect::static :definition="$nav" /&gt;
+&lt;x-architect::navigator-layout :definition="$nav"&gt;
+    &lt;main&gt;Page content&lt;/main&gt;
+&lt;/x-architect::navigator-layout&gt;</code></pre>
 
 <h3>NavigatorBuilder API</h3>
 <table>
@@ -74,7 +81,7 @@ $this->navigator($nav);</code></pre>
 <tbody>
 <tr><td><code>type(string)</code></td><td>Override navigator style: <code>'tabs'|'pills'|'buttons'|'stepper'|'sidebar'|'dropdown'</code>.</td></tr>
 <tr><td><code>style(string)</code></td><td>Alternate style variant (e.g. <code>'page'</code> for page-level tabs with border-bottom).</td></tr>
-<tr><td><code>position(string)</code></td><td><code>'top'|'left'|'right'</code>.</td></tr>
+<tr><td><code>position(string)</code></td><td><code>'top'|'bottom'|'left'|'right'</code>; used by navigator-layout and tables.</td></tr>
 <tr><td><code>align(string)</code></td><td><code>'start'|'center'|'end'</code>.</td></tr>
 <tr><td><code>tab(Tab)</code></td><td>Add a Tab item.</td></tr>
 <tr><td><code>button(NavButton)</code></td><td>Add a NavButton item.</td></tr>

@@ -2,7 +2,7 @@
 <x-architect::field-wrapper :field="$field">
     <div x-data="architectNumericBounds({
         decimals: {{ $field->getDecimals() }},
-        precisionMessage: @js(__('Use at most :places decimal places.', ['places' => $field->getDecimals()])),
+        precisionMessage: @js(__('architect::architect.forms_use_at_most_places_decimal_places', ['places' => $field->getDecimals()])),
     })">
         <input type="number"
                id="field-{{ $field->getName() }}"

@@ -33,11 +33,22 @@ class TextAccessibilityTest extends TestCase
 
     public function test_autocomplete_list_name_is_translatable(): void
     {
-        app('translator')->setLoaded(['*' => ['*' => ['test' => ['Suggestions for :label' => 'Choices for :label']]]]);
+        app('translator')->addLines([
+            'architect.forms_suggestions_for_label' => 'Choices <for> :label',
+        ], 'test', 'architect');
         app()->setLocale('test');
 
         Livewire::test(FormEngine::class, ['definitionClass' => TextAccessibilityFormDefinition::class])
-            ->assertSee('aria-label="Choices for Lookup"', false);
+            ->assertSee('aria-label="Choices &lt;for&gt; Lookup"', false);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        app('translator')->addLines([
+            'architect.forms_suggestions_for_label' => 'Suggestions for :label',
+        ], 'en', 'architect');
     }
 
     private function checkControls(string $html, bool $invalid): void

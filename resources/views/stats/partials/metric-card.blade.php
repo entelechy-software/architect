@@ -64,8 +64,8 @@
                     $trendAbs   = abs($trend);
                 @endphp
                 <p class="text-xs mt-0.5 {{ $trendClass }}">
-                    <i class="fas {{ $trendIcon }} text-[10px]"></i>
-                    {{ number_format($trendAbs, 1) }}% vs prior period
+                    <i class="fas {{ $trendIcon }} text-[10px]" aria-hidden="true"></i>
+                    {{ $trendUp ? '+' : '-' }}{{ \Illuminate\Support\Number::format($trendAbs, 1, locale: \Entelechy\Architect\Support\LocaleFormatter::locale()) }}% {{ __('vs prior period') }}
                 </p>
             @endif
         </div>

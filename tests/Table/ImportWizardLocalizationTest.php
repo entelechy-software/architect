@@ -8,6 +8,7 @@ use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Column;
 use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 use Entelechy\Architect\Table\Import\ImportProcessor;
+use Entelechy\Architect\Table\Import\Models\ImportBatch;
 use Entelechy\Architect\Table\Livewire\ImportWizard;
 use Entelechy\Architect\Table\TableBuilder;
 use Entelechy\Architect\Tests\TestCase;
@@ -56,6 +57,51 @@ class ImportWizardLocalizationTest extends TestCase
         $result = app(ImportProcessor::class)->parse('', ['name' => 'Name'], 10);
 
         $this->assertSame(['The uploaded file has no rows.'], $result['globalErrors']);
+    }
+
+    public function test_history_timestamps_follow_the_current_locale(): void
+    {
+        app()->setLocale('fr');
+        ImportBatch::forceCreate([
+            'tenant_identifier' => '',
+            'user_id' => 1,
+            'definition_class' => LocalizedImportDefinition::class,
+            'filename' => 'members.csv',
+            'total_rows' => 3,
+            'imported_rows' => 3,
+            'failed_rows' => 0,
+            'status' => 'reversed',
+            'created_at' => '2026-03-05 13:06:00',
+            'reversed_at' => '2026-03-06 17:45:00',
+        ]);
+
+        Livewire::test(ImportWizard::class, ['definitionClass' => LocalizedImportDefinition::class])
+            ->call('showHistory')
+            ->assertSet('batches.0.created_at', '05/03/2026 13:06')
+            ->assertSet('batches.0.reversed_at', '06/03/2026 17:45');
+    }
+
+    public function test_history_timestamps_use_the_fallback_locale_when_active_locale_is_not_icu_supported(): void
+    {
+        config(['app.fallback_locale' => 'fr']);
+        app()->setLocale('docs-example');
+        ImportBatch::forceCreate([
+            'tenant_identifier' => '',
+            'user_id' => 1,
+            'definition_class' => LocalizedImportDefinition::class,
+            'filename' => 'members.csv',
+            'total_rows' => 3,
+            'imported_rows' => 3,
+            'failed_rows' => 0,
+            'status' => 'reversed',
+            'created_at' => '2026-03-05 13:06:00',
+            'reversed_at' => '2026-03-06 17:45:00',
+        ]);
+
+        Livewire::test(ImportWizard::class, ['definitionClass' => LocalizedImportDefinition::class])
+            ->call('showHistory')
+            ->assertSet('batches.0.created_at', '05/03/2026 13:06')
+            ->assertSet('batches.0.reversed_at', '06/03/2026 17:45');
     }
 
     public function test_english_import_copy_remains_available(): void

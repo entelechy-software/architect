@@ -88,6 +88,10 @@ class PopoverTest extends TestCase
 
     public function test_the_icon_trigger_has_an_accessible_name(): void
     {
+        app('translator')->addLines([
+            'architect.popover_more_information' => 'More information',
+        ], 'en', 'architect');
+
         $default = Popover::make('a')->trigger('icon')->render();
         $custom = Popover::make('a')->trigger('icon', label: 'Field help')->render();
 

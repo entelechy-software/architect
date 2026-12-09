@@ -63,7 +63,7 @@ final class KanbanBuilder implements Htmlable
 
     private ?LiveRefresh $liveRefresh = null;
 
-    private string $ariaLabel = 'Board';
+    private string $ariaLabel;
 
     private bool $directionAwareKeyboard = false;
 
@@ -78,6 +78,7 @@ final class KanbanBuilder implements Htmlable
         }
 
         $this->model = $model;
+        $this->ariaLabel = __('architect::architect.kanban_aria_label');
     }
 
     /** @param  class-string<Model>  $model */

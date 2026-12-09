@@ -18,12 +18,12 @@
 
     <div class="arch-form__actions">
         <button type="submit" class="arch-button" data-variant="solid" data-color="primary" data-size="md" wire:loading.attr="disabled" wire:target="submit">
-            <span wire:loading.remove wire:target="submit">{{ __('Save') }}</span>
-            <span wire:loading wire:target="submit">{{ __('Savingâ¦') }}</span>
+            <span wire:loading.remove wire:target="submit">{{ __('architect::architect.save_button') }}</span>
+            <span wire:loading wire:target="submit">{{ __('architect::architect.forms_saving') }}</span>
         </button>
 
         @if ($justSaved)
-            <span class="arch-badge" data-color="success" data-variant="soft">{{ __('Saved') }}</span>
+            <span class="arch-badge" data-color="success" data-variant="soft">{{ __('architect::architect.forms_saved') }}</span>
         @endif
     </div>
 </form>

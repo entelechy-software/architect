@@ -17,8 +17,8 @@
         class="arch-input arch-input-sm"
         x-effect="$el.value = ($wire.filters['{{ $filter->name() }}']?.from ?? '')"
         @change="update()"
-        placeholder="From"
-        aria-label="{{ $filter->getLabel() }} from"
+        placeholder="{{ __('From') }}"
+        aria-label="{{ __('From :label', ['label' => $filter->getLabel()]) }}"
     >
     <input
         type="date"
@@ -26,7 +26,7 @@
         class="arch-input arch-input-sm"
         x-effect="$el.value = ($wire.filters['{{ $filter->name() }}']?.to ?? '')"
         @change="update()"
-        placeholder="To"
-        aria-label="{{ $filter->getLabel() }} to"
+        placeholder="{{ __('To') }}"
+        aria-label="{{ __('To :label', ['label' => $filter->getLabel()]) }}"
     >
 </div>

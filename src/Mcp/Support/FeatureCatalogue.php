@@ -17,6 +17,7 @@ use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\WizardBuilder;
 use Entelechy\Architect\Insight\Explorer\ExplorerBuilder;
 use Entelechy\Architect\Interactive\Calendar\CalendarBuilder;
+use Entelechy\Architect\Interactive\WindowedFeed;
 use Entelechy\Architect\Interactive\Kanban\KanbanBuilder;
 use Entelechy\Architect\Interactive\Sortable\SortableBuilder;
 use Entelechy\Architect\Interactive\Treeview\TreeviewBuilder;
@@ -26,6 +27,8 @@ use Entelechy\Architect\Notifications\NotificationBuilder;
 use Entelechy\Architect\Notifications\ProgressBuilder;
 use Entelechy\Architect\Panels\Contracts\ProvidesDashboardDefinition;
 use Entelechy\Architect\Panels\DashboardBuilder;
+use Entelechy\Architect\Panels\Panels\ImageCarouselPanel;
+use Entelechy\Architect\Panels\Panels\SceneReelPanel;
 use Entelechy\Architect\Queues\QueueManager;
 use Entelechy\Architect\Stats\Contracts\ProvidesStatDefinition;
 use Entelechy\Architect\Stats\StatBuilder;
@@ -69,7 +72,7 @@ final class FeatureCatalogue
         return [
             'tables' => [
                 'title' => 'CRUD tables',
-                'summary' => 'Data tables with sorting, search, filters, inline/slide-over/modal create & edit forms, row and bulk actions, archive/restore, export, CSV import, grouping, live refresh, approvals, queued work and webhooks.',
+                'summary' => 'Data tables with sorting, search, filters, configurable column order, grouped headers, merged adjacent body cells, multiple fixed columns per edge and page-local hierarchical rows, expandable nested detail views, virtualized read-only pages, configurable empty states, inline/slide-over/modal create & edit forms, row and bulk actions, archive/restore, export, CSV import, grouping, live refresh, approvals, queued work and webhooks.',
                 'namespaces' => ['Table'],
                 'docs' => ['architect-tables'],
                 'entry_points' => ['make', 'table'],
@@ -182,12 +185,12 @@ final class FeatureCatalogue
             ],
             'panels' => [
                 'title' => 'Dashboards and panels',
-                'summary' => 'DashboardBuilder composes chart, stats, embedded table, image carousel and quick-form panels.',
+                'summary' => 'DashboardBuilder composes chart, stats, embedded table, image carousel, arbitrary-content SceneReel and quick-form panels.',
                 'namespaces' => ['Panels'],
                 'docs' => ['architect-panels'],
                 'entry_points' => ['dashboard'],
                 'builders' => [DashboardBuilder::class],
-                'key_classes' => [],
+                'key_classes' => [ImageCarouselPanel::class, SceneReelPanel::class],
                 'definition_contract' => ProvidesDashboardDefinition::class,
                 'commands' => [],
                 'config' => [],
@@ -208,17 +211,18 @@ final class FeatureCatalogue
             ],
             'interactive' => [
                 'title' => 'Interactive views and explorer',
-                'summary' => 'Sortable lists, kanban boards, tree views, calendars and a data explorer.',
+                'summary' => 'Sortable lists, kanban boards, tree views, calendars, windowed feeds and a data explorer.',
                 'namespaces' => ['Interactive', 'Insight'],
-                'docs' => ['architect-treeview'],
+                'docs' => ['architect-treeview', 'architect-windowed-feed'],
                 'entry_points' => ['sortable', 'kanban', 'treeview', 'calendar', 'explorer'],
                 'builders' => [SortableBuilder::class, KanbanBuilder::class, TreeviewBuilder::class, CalendarBuilder::class, ExplorerBuilder::class],
-                'key_classes' => [],
+                'key_classes' => [WindowedFeed::class],
                 'definition_contract' => null,
                 'commands' => [],
                 'config' => [],
                 'notes' => [
-                    'Each takes the Eloquent model class as its argument (Architect::kanban(Task::class)).',
+                    'WindowedFeed::make(...) renders a stable-keyed virtual feed; see architect-windowed-feed.',
+                    'Model-backed builders such as KanbanBuilder take an Eloquent model class argument (for example Architect::kanban(Task::class)); WindowedFeed takes an item snapshot and stable-key resolver.',
                     'Render with ->render() / {!! $builder !!} in Blade; the builder serialises itself into the Livewire component\'s payload.',
                     'KanbanBuilder::directionAwareKeyboard() opts into visual horizontal Alt+arrow moves in RTL; KanbanBoardField offers the same option. Defaults preserve column-order movement. Republish JavaScript and update published board views.',
                 ],
@@ -322,6 +326,7 @@ final class FeatureCatalogue
             'architect-actions' => 'Actions',
             'architect-panels' => 'Panels',
             'architect-treeview' => 'Tree views',
+            'architect-windowed-feed' => 'Windowed feeds',
             'architect-notifications' => 'Notifications',
             'architect-storage-contracts' => 'Storage contracts',
             'architect-multi-tenancy' => 'Multi-tenancy',

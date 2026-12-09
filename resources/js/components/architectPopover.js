@@ -83,7 +83,7 @@ const supportsPopover = () => typeof HTMLElement !== 'undefined' && typeof HTMLE
  * @param {boolean} options.dismissEscape
  * @param {number}  options.offset
  */
-export function architectPopover({ id, name, placement = 'bottom', openOn = 'click', dismissOutside = true, dismissEscape = true, offset = 8 }) {
+export function architectPopover({ id, name, placement = 'bottom', openOn = 'click', dismissOutside = true, dismissEscape = true, offset = 8, tooltip = false }) {
     return {
         open: false,
         anchor: null,
@@ -93,6 +93,7 @@ export function architectPopover({ id, name, placement = 'bottom', openOn = 'cli
         frame: null,
         listeners: [],
         docListeners: [],
+        pointerWasOpen: null,
 
         init() {
             this.panel = this.$refs.panel;
@@ -112,11 +113,22 @@ export function architectPopover({ id, name, placement = 'bottom', openOn = 'cli
                 this.anchor.setAttribute('role', 'button');
             }
 
-            this.anchor.setAttribute('aria-haspopup', 'dialog');
-            this.anchor.setAttribute('aria-expanded', 'false');
-            this.anchor.setAttribute('aria-controls', id);
+            if (tooltip) {
+                const descriptions = (this.anchor.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+                if (!descriptions.includes(id)) descriptions.push(id);
+                this.anchor.setAttribute('aria-describedby', descriptions.join(' '));
+                this.listen(this.anchor, 'pointerdown', () => { this.pointerWasOpen = this.open; });
+            } else {
+                this.anchor.setAttribute('aria-haspopup', 'dialog');
+                this.anchor.setAttribute('aria-expanded', 'false');
+                this.anchor.setAttribute('aria-controls', id);
+            }
 
-            this.listen(this.anchor, 'click', () => this.toggle());
+            this.listen(this.anchor, 'click', () => {
+                const openedOnFocus = tooltip && this.pointerWasOpen === false && this.open;
+                this.pointerWasOpen = null;
+                if (!openedOnFocus) this.toggle();
+            });
             this.listen(this.anchor, 'keydown', (event) => {
                 if (this.anchor.matches('button, a[href], input, select, textarea')) return;
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -132,7 +144,8 @@ export function architectPopover({ id, name, placement = 'bottom', openOn = 'cli
                 this.listen(this.panel, 'pointerleave', () => this.scheduleHide());
                 this.listen(this.anchor, 'focus', () => this.show(false));
                 this.listen(this.root(), 'focusout', (event) => {
-                    if (!this.root().contains(event.relatedTarget) && !this.panel.contains(event.relatedTarget)) this.hide();
+                    if (!this.root().contains(event.relatedTarget) && !this.panel.contains(event.relatedTarget)
+                        && !(tooltip && (this.anchor.matches(':hover') || this.panel.matches(':hover')))) this.hide();
                 });
             }
         },
@@ -153,7 +166,10 @@ export function architectPopover({ id, name, placement = 'bottom', openOn = 'cli
 
         scheduleHide() {
             clearTimeout(this.hoverTimer);
-            this.hoverTimer = setTimeout(() => this.hide(), 180);
+            this.hoverTimer = setTimeout(() => {
+                if (tooltip && (document.activeElement === this.anchor || this.anchor.matches(':hover') || this.panel.matches(':hover'))) return;
+                this.hide();
+            }, 180);
         },
 
         toggle() {
@@ -173,7 +189,7 @@ export function architectPopover({ id, name, placement = 'bottom', openOn = 'cli
             else this.panel.hidden = false;
 
             this.open = true;
-            this.anchor.setAttribute('aria-expanded', 'true');
+            if (!tooltip) this.anchor.setAttribute('aria-expanded', 'true');
             this.position();
             this.watch();
 
@@ -196,7 +212,7 @@ export function architectPopover({ id, name, placement = 'bottom', openOn = 'cli
             }
 
             this.open = false;
-            this.anchor.setAttribute('aria-expanded', 'false');
+            if (!tooltip) this.anchor.setAttribute('aria-expanded', 'false');
             this.unwatch();
 
             if (returnFocus) this.anchor.focus({ preventScroll: true });

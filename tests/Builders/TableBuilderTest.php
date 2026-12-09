@@ -137,6 +137,154 @@ class TableBuilderTest extends TestCase
         $this->assertInstanceOf(TableBuilder::class, TableBuilder::make());
     }
 
+    public function test_column_order_places_requested_columns_first_and_preserves_the_rest(): void
+    {
+        $definition = TableBuilder::make()
+            ->title('Widgets')
+            ->model(StubArchitectDataModel::class)
+            ->permissions(read: 'widgets.read', create: 'widgets.create', modify: 'widgets.modify', remove: 'widgets.remove')
+            ->hideId()
+            ->column(Column::make('name'))
+            ->column(Column::make('status'))
+            ->column(Column::make('created_at'))
+            ->columnOrder(['created_at', 'name'])
+            ->build();
+
+        $this->assertSame(['created_at', 'name', 'status'], array_map(
+            static fn (Column $column): string => $column->getKey(),
+            $definition->columns,
+        ));
+        $this->assertSame(['created_at', 'name'], $definition->columnOrder);
+    }
+
+    public function test_column_order_rejects_duplicate_and_unknown_keys(): void
+    {
+        try {
+            TableBuilder::make()->columnOrder(['name', 'name']);
+            $this->fail('Duplicate column-order keys must be rejected.');
+        } catch (\InvalidArgumentException $exception) {
+            $this->assertStringContainsString('unique', $exception->getMessage());
+        }
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('unknown column keys');
+        TableBuilder::make()
+            ->title('Widgets')
+            ->model(StubArchitectDataModel::class)
+            ->permissions(read: 'widgets.read', create: 'widgets.create', modify: 'widgets.modify', remove: 'widgets.remove')
+            ->hideId()
+            ->column(Column::make('name'))
+            ->columnOrder(['missing'])
+            ->build();
+    }
+
+    public function test_fixed_columns_support_adjacent_columns_at_each_logical_edge(): void
+    {
+        $definition = TableBuilder::make()
+            ->title('Widgets')
+            ->model(StubArchitectDataModel::class)
+            ->permissions(read: 'widgets.read', create: 'widgets.create', modify: 'widgets.modify', remove: 'widgets.remove')
+            ->hideId()
+            ->column(Column::make('name')->fixed('start'))
+            ->column(Column::make('status')->fixed('start'))
+            ->column(Column::make('category'))
+            ->column(Column::make('created_at')->fixed('end'))
+            ->column(Column::make('updated_at')->fixed('end'))
+            ->build();
+
+        $this->assertSame(
+            ['start', 'start', null, 'end', 'end'],
+            array_map(static fn (Column $column): ?string => $column->getFixedPosition(), $definition->columns),
+        );
+    }
+
+    public function test_fixed_columns_reject_overlaps_and_grouped_headers(): void
+    {
+        $base = static fn (): TableBuilder => TableBuilder::make()
+            ->title('Widgets')
+            ->model(StubArchitectDataModel::class)
+            ->permissions(read: 'widgets.read', create: 'widgets.create', modify: 'widgets.modify', remove: 'widgets.remove')
+            ->hideId();
+
+        try {
+            $base()
+                ->column(Column::make('name')->fixed('start'))
+                ->column(Column::make('status'))
+                ->column(Column::make('category')->fixed('start'))
+                ->build();
+            $this->fail('Non-adjacent fixed columns at one edge must be rejected.');
+        } catch (\LogicException $exception) {
+            $this->assertStringContainsString('columns must be adjacent', $exception->getMessage());
+        }
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('cannot use headerGroup()');
+        $base()
+            ->column(Column::make('name')->fixed('start')->headerGroup('Details'))
+            ->build();
+    }
+
+    public function test_fixed_start_column_must_precede_fixed_end_column(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage("fixed('start') must appear before fixed('end')");
+
+        TableBuilder::make()
+            ->title('Widgets')
+            ->model(StubArchitectDataModel::class)
+            ->permissions(read: 'widgets.read', create: 'widgets.create', modify: 'widgets.modify', remove: 'widgets.remove')
+            ->hideId()
+            ->column(Column::make('name')->fixed('end'))
+            ->column(Column::make('status')->fixed('start'))
+            ->build();
+    }
+
+    public function test_hierarchical_rows_configures_a_non_id_parent_key(): void
+    {
+        $definition = TableBuilder::make()
+            ->title('Widgets')
+            ->model(StubArchitectDataModel::class)
+            ->permissions(read: 'widgets.read', create: 'widgets.create', modify: 'widgets.modify', remove: 'widgets.remove')
+            ->hideId()
+            ->column(Column::make('name'))
+            ->hierarchicalRows('parent_key')
+            ->build();
+
+        $this->assertSame('parent_key', $definition->hierarchyParentKey);
+
+        foreach (['', 'id'] as $invalidKey) {
+            try {
+                TableBuilder::make()->hierarchicalRows($invalidKey);
+                $this->fail('Invalid hierarchy parent keys must be rejected.');
+            } catch (\InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function test_column_order_rejects_non_string_keys(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        TableBuilder::make()->columnOrder(['name', null]);
+    }
+
+    public function test_column_header_groups_must_remain_adjacent_after_column_ordering(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('columns must be adjacent');
+
+        TableBuilder::make()
+            ->title('Widgets')
+            ->model(StubArchitectDataModel::class)
+            ->permissions(read: 'widgets.read', create: 'widgets.create', modify: 'widgets.modify', remove: 'widgets.remove')
+            ->hideId()
+            ->column(Column::make('name')->headerGroup('Identity'))
+            ->column(Column::make('status')->headerGroup('Identity'))
+            ->column(Column::make('created_at')->headerGroup('History'))
+            ->columnOrder(['name', 'created_at', 'status'])
+            ->build();
+    }
+
     public function test_custom_row_action_is_stored_on_definition(): void
     {
         $customAction = new StubArchitectRowAction;

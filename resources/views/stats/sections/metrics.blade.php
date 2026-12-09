@@ -50,7 +50,7 @@
                             }"
                         >
                             @include('architect::stats.partials.metric-card', ['item' => $item])
-                            <div class="arch-card-drag-handle" @mousedown.stop="handleCardMouseDown()" title="Drag to reorder">
+                            <div class="arch-card-drag-handle" @mousedown.stop="handleCardMouseDown()" title="{{ __('Drag to reorder') }}">
                                 <i class="fas fa-grip-vertical"></i>
                             </div>
                         </div>
@@ -80,7 +80,7 @@
                     }"
                 >
                     @include('architect::stats.partials.metric-card', ['item' => $item])
-                    <div class="arch-card-drag-handle" @mousedown.stop="handleCardMouseDown()" title="Drag to reorder">
+                    <div class="arch-card-drag-handle" @mousedown.stop="handleCardMouseDown()" title="{{ __('Drag to reorder') }}">
                         <i class="fas fa-grip-vertical"></i>
                     </div>
                 </div>

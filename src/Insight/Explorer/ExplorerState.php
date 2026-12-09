@@ -183,14 +183,14 @@ final class ExplorerState
         $op = $candidate['op'] ?? null;
 
         if (! is_string($column) || $column === '' || ! isset($builder->getFilters()[$column])) {
-            return [null, __('Pick a column to filter.')];
+            return [null, __('architect::architect.explorer_filter_column_required')];
         }
 
         $field = $builder->schema()->field($column);
         $operators = self::operatorsFor($field->type);
 
         if (! is_string($op) || ! isset($operators[$op])) {
-            return [null, __('Pick how to compare :column.', ['column' => $builder->labelFor($column)])];
+            return [null, __('architect::architect.explorer_filter_operator', ['column' => $builder->labelFor($column)])];
         }
 
         $value = null;
@@ -219,22 +219,22 @@ final class ExplorerState
     private static function coerce(mixed $input, string $type): array
     {
         if (! is_string($input) && ! is_int($input) && ! is_float($input)) {
-            return [null, __('Enter a value.')];
+            return [null, __('architect::architect.explorer_filter_value_required')];
         }
 
         $text = trim((string) $input);
 
         if ($text === '') {
-            return [null, __('Enter a value.')];
+            return [null, __('architect::architect.explorer_filter_value_required')];
         }
 
         if (mb_strlen($text) > self::MAX_TEXT || ! mb_check_encoding($text, 'UTF-8') || str_contains($text, "\0")) {
-            return [null, __('That value is too long or not valid text.')];
+            return [null, __('architect::architect.explorer_filter_value_invalid')];
         }
 
         if ($type === ExplorerField::NUMBER) {
             if (! is_numeric($text) || ! is_finite((float) $text) || abs((float) $text) > 1.0e15) {
-                return [null, __('Enter a number.')];
+                return [null, __('architect::architect.explorer_filter_number_required')];
             }
 
             return [0 + $text, null];
@@ -248,7 +248,7 @@ final class ExplorerState
             }
 
             if (! $date instanceof CarbonImmutable || $date->format('Y-m-d') !== $text) {
-                return [null, __('Enter a date as year-month-day.')];
+                return [null, __('architect::architect.explorer_filter_date_format')];
             }
 
             return [$text, null];

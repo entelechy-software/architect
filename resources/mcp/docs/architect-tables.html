@@ -170,6 +170,37 @@ TableBuilder::make()->column(
 );</code></pre>
 <p><strong>Dependencies &amp; data flow:</strong> see the full <a href="#columns">Column API</a> section for every column-level method (badges, redaction, mode-specific permissions, remote lookups, etc.).</p>
 
+<h4 id="m-columnOrder"><code>columnOrder(array $keys)</code></h4>
+<p>Moves the listed columns to the front in the requested order. Unlisted columns preserve their declaration order. Unknown keys throw <code>LogicException</code> during <code>build()</code>; non-string, duplicate or empty keys throw <code>InvalidArgumentException</code>.</p>
+<pre><code class="language-php">TableBuilder::make()
+    ->column(Column::make('name'))
+    ->column(Column::make('status'))
+    ->column(Column::make('created_at'))
+    ->columnOrder(['created_at', 'name'])
+    ->build();</code></pre>
+<p>Columns may opt into an accessible grouped header with <code>Column::headerGroup(string $label)</code>. Same-label columns must remain adjacent after ordering; hidden columns update the visible group span.</p>
+<pre><code class="language-php">TableBuilder::make()
+    ->column(Column::make('first_name')->headerGroup('Contact'))
+    ->column(Column::make('email')->headerGroup('Contact'))
+    ->build();</code></pre>
+<p>Pin adjacent columns to either logical edge during horizontal scrolling with <code>Column::fixed('start')</code> or <code>Column::fixed('end')</code>. Multiple columns per edge are supported when they remain adjacent after ordering. Fixed columns cannot belong to a grouped header, and the start-pinned group must precede the end-pinned group.</p>
+
+<h4 id="m-detailsView"><code>detailsView(string $view)</code></h4>
+<p>Renders one expandable detail row at a time using a host Blade view that receives the current row as <code>$row</code>. The view may compose nested displays such as another table; the host view remains responsible for authorizing related data it loads. Search, filters, sorting and pagination close the current detail row. Variable-height details are rejected with <code>virtualizeRows()</code>.</p>
+<pre><code class="language-php">TableBuilder::make()
+    ->column(Column::make('name'))
+    ->detailsView('tables.record-details')
+    ->build();</code></pre>
+
+<h4 id="m-hierarchicalRows"><code>hierarchicalRows(string $parentKey = 'parent_id')</code></h4>
+<p>Builds a collapsible tree from the rows on the current page, using each row's scalar <code>id</code> and the configured parent-ID key. A parent not present on the current page is treated as absent, leaving that row at the root. Collapsed descendants are omitted from the rendered page; paging, search, filters and sorting reset disclosure state. Hierarchies cannot be combined with <code>groupBy()</code> or <code>virtualizeRows()</code>.</p>
+<pre><code class="language-php">TableBuilder::make()
+    ->column(Column::make('name'))
+    ->hierarchicalRows('parent_id')
+    ->paginate(100)
+    ->readOnly()
+    ->build();</code></pre>
+
 <h4 id="m-field"><code>field(ArchitectField $field)</code></h4>
 <div class="callout callout-warning">
   <strong>Does not add a form input.</strong> The default TableBuilder create/edit panel (<code>form-panel.blade.php</code>) loops <em>only</em> over <code>Column</code> definitions that have <code>-&gt;type()</code> set — it never reads the array populated by <code>field()</code>.
@@ -771,12 +802,32 @@ public function permissionNode(): ?string
 // Warning: do not use on large datasets — no LIMIT is applied to the query.
 TableBuilder::make()->...->build()</code></pre>
 
+<h3>Virtualized read-only rows</h3>
+<p><code>virtualizeRows()</code> keeps only the viewport, overscan and any focused row attached to the DOM. It is an opt-in client-side rendering optimization for the current server-fetched page; it does not change the query, server HTML payload or pagination boundary.</p>
+<pre><code>TableBuilder::make()
+    ->model(RecordsDataModel::class)
+    ->column(Column::make('name')->label('Name'))
+    ->modifiable(false)
+    ->paginate(100)
+    ->virtualizeRows(rowHeight: 48, overscan: 8, maxRows: 40)
+    ->build();</code></pre>
+<p>Virtual rows require pagination and <code>modifiable(false)</code>. Grouping, inline editing, row actions, context menus, archive/delete, cloning, auditing and view actions are rejected because their current markup or height behavior conflicts with a fixed-height window. Search, filters, sorting, page-local selection, exports and live refresh retain their server-side behavior.</p>
+<p>Expandable details are configured with <code>detailsView(string $view)</code>; this is incompatible with fixed-height row virtualization.</p>
+<p>Configure a text-only empty state with <code>emptyState(?string $title = null, ?string $description = null)</code>. Both values are escaped; omitted title uses the package default.</p>
+<pre><code>->emptyState('No records match this view', 'Try clearing one or more filters.')</code></pre>
+
 <h3>Scroll override</h3>
 <p>Call <code>scroll()</code> explicitly to override the default mode derived from whether <code>paginate()</code> was called.</p>
 <pre><code class="language-php">->paginate(50)            // container scroll, no height cap
 ->paginate(50, 15)        // container scroll, 15 rows visible
 ->paginate(50)->scroll('page')   // page scroll instead
 ->paginate(50)->scroll('static') // disable scroll entirely</code></pre>
+</section>
+
+<section id="advanced-table-boundaries">
+<h2>Advanced table boundaries</h2>
+<p>Hierarchical table rows are available through <code>hierarchicalRows(string $parentKey = 'parent_id')</code>; relationships are evaluated within the current page, and grouping and row virtualization are rejected. Nested detail views can be composed through <code>detailsView(string $view)</code>. Body cells can merge consecutive equal values with <code>Column::mergeAdjacent()</code>; merging is page-local, read-only and incompatible with grouping, hierarchy, expandable details and row virtualization. Grouped column headers are available through <code>Column::headerGroup(string $label)</code>; groups must remain adjacent after <code>columnOrder(array $keys)</code>. Fixed columns are available through <code>Column::fixed('start'|'end')</code>; multiple adjacent columns per edge are supported, but fixed columns cannot belong to a header group.</p>
+<p>A fixed 10,000-record, eight-column consumer fixture is available at the test-site route <code>/large-data-table-demo</code>.</p>
 </section>
 
 <section id="columns">
@@ -819,6 +870,9 @@ Column::make('email')
 <tr><td><code>redactUnless(string $node)</code></td><td>Permission node that bypasses redaction entirely — holders see the real value as normal.</td></tr>
 <tr><td><code>revealable(?string $node = null)</code></td><td>Offer a click-to-reveal button in the index table, gated by <code>$node</code> (defaults to the <code>redactUnless()</code> node). Never available in exports.</td></tr>
 <tr><td><code>tooltip(string $text)</code></td><td>Hover-only help text shown next to the column header (native <code>title</code> attribute, no JS tooltip library). Use when header space can't spare a second line.</td></tr>
+<tr><td><code>headerGroup(string $label)</code></td><td>Place this column in an accessible grouped header. Columns with the same label must remain adjacent after <code>columnOrder()</code>; hidden columns update the visible group span.</td></tr>
+<tr><td><code>fixed('start'|'end')</code></td><td>Pin adjacent columns to a logical table edge during horizontal scrolling; offsets track widths, visibility and direction. Multiple fixed columns per edge are supported, but fixed columns cannot use <code>headerGroup()</code>.</td></tr>
+<tr><td><code>mergeAdjacent()</code></td><td>Merge consecutive equal values into a page-local body cell with <code>rowspan</code>. Requires a read-only display column and cannot combine with grouping, hierarchy, expandable details or row virtualization.</td></tr>
 </tbody>
 </table>
 
@@ -1007,7 +1061,7 @@ public function index(): View
 <li><strong>Forms</strong> — table create/modify flows can stay inline, open the built-in panel form, or delegate to a full Forms Core definition via <code>customForm()</code>, including wizard-mode flows. See <a href="architect-forms.html">Forms</a>.</li>
 <li><strong>Form Controls</strong> — every create/modify form field ultimately uses the same control library documented in <a href="architect-form-controls.html">Form Controls</a>.</li>
 <li><strong>Navigation</strong> — <code>navigator()</code> attaches Architect tabs directly above a table, and table pages also participate in automatic breadcrumb generation. See <a href="architect-navigation.html">Navigation</a>.</li>
-<li><strong>Toolbar</strong> — custom toolbars can bind to a table instance via <code>ToolbarBuilder::bind()</code> to drive local table actions and filters. See <a href="architect-toolbar.html">Toolbar</a>.</li>
+<li><strong>Toolbar</strong> — <code>ToolbarBuilder::bind()</code> identifies a target in change events, but the host must handle and validate them; the table does not consume them automatically. See <a href="architect-toolbar.html">Toolbar</a>.</li>
 <li><strong>Panels</strong> — tables can also be embedded into dashboards through <code>EmbeddedTablePanel</code> when a full page is too heavy. See <a href="architect-panels.html">Panels</a>.</li>
 </ul>
 </section>

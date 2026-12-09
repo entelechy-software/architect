@@ -26,7 +26,7 @@
                 :aria-expanded="open"
                 aria-haspopup="listbox">
             <span class="arch-combobox__value" x-show="hasValue" x-text="selectedLabel"></span>
-            <span class="arch-combobox__placeholder" x-show="!hasValue">{{ $field->getPlaceholder() ?? __('— Select —') }}</span>
+            <span class="arch-combobox__placeholder" x-show="!hasValue">{{ $field->getPlaceholder() ?? __('architect::architect.forms_select_placeholder') }}</span>
             <span class="arch-combobox__chevron"></span>
             <span class="arch-combobox__clear" x-show="hasValue" @click.stop="clear()">&times;</span>
         </button>
@@ -39,11 +39,11 @@
                    class="arch-combobox__search"
                    x-model="query"
                    @input="onQueryInput()"
-                   placeholder="{{ __('Search…') }}"
+                   placeholder="{{ __('architect::architect.search_placeholder') }}"
                    autocomplete="off">
 
             <ul class="arch-combobox__options">
-                <li class="arch-combobox__loading" x-show="loading">{{ __('Loading…') }}</li>
+                <li class="arch-combobox__loading" x-show="loading">{{ __('architect::architect.loading') }}</li>
                 <template x-for="opt in options" :key="opt.id">
                     <li class="arch-combobox__option"
                         :class="{ selected: isSelected(opt.id) }"
@@ -53,7 +53,7 @@
                     </li>
                 </template>
                 <li class="arch-combobox__empty" x-show="!loading && options.length === 0 && query">
-                    {{ __('No results found.') }}
+                    {{ __('architect::architect.forms_no_results_found') }}
                 </li>
             </ul>
         </div>

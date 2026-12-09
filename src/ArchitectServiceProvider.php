@@ -13,6 +13,9 @@ use Entelechy\Architect\Access\Governance\GovernanceRegistry;
 use Entelechy\Architect\Access\Roles\RoleGate;
 use Entelechy\Architect\Access\Roles\RoleRegistry;
 use Entelechy\Architect\Actions\Livewire\ActionEngine;
+use Entelechy\Architect\Console\Commands\ArchitectApiCompareCommand;
+use Entelechy\Architect\Console\Commands\ArchitectApiSnapshotCommand;
+use Entelechy\Architect\Console\Commands\ArchitectDiscoverCommand;
 use Entelechy\Architect\Console\Commands\ArchitectDoctorCommand;
 use Entelechy\Architect\Console\Commands\ArchitectExportsPruneCommand;
 use Entelechy\Architect\Console\Commands\ArchitectFormsAuditKeysCommand;
@@ -72,12 +75,14 @@ use Entelechy\Architect\Forms\Fields\KeyValue;
 use Entelechy\Architect\Forms\Fields\LookupField;
 use Entelechy\Architect\Forms\Fields\MatrixInputField;
 use Entelechy\Architect\Forms\Fields\MentionEditorField;
+use Entelechy\Architect\Forms\Fields\MentionTextField;
 use Entelechy\Architect\Forms\Fields\MultiSelectField;
 use Entelechy\Architect\Forms\Fields\NaturalLanguageDateField;
 use Entelechy\Architect\Forms\Fields\NodeGraphEditorField;
 use Entelechy\Architect\Forms\Fields\NumericStepperField;
 use Entelechy\Architect\Forms\Fields\OtpField;
 use Entelechy\Architect\Forms\Fields\PasswordStrengthField;
+use Entelechy\Architect\Forms\Fields\PathChoiceField;
 use Entelechy\Architect\Forms\Fields\PercentageField;
 use Entelechy\Architect\Forms\Fields\PermissionMatrixField;
 use Entelechy\Architect\Forms\Fields\QueryBuilderField;
@@ -97,11 +102,14 @@ use Entelechy\Architect\Forms\Fields\SelectField;
 use Entelechy\Architect\Forms\Fields\SignaturePadField;
 use Entelechy\Architect\Forms\Fields\Slider;
 use Entelechy\Architect\Forms\Fields\SortableListField;
+use Entelechy\Architect\Forms\Fields\SuggestTextField;
 use Entelechy\Architect\Forms\Fields\TagsInput;
 use Entelechy\Architect\Forms\Fields\TemplateEditorField;
 use Entelechy\Architect\Forms\Fields\TextareaField;
 use Entelechy\Architect\Forms\Fields\TextField;
 use Entelechy\Architect\Forms\Fields\TimelineEditorField;
+use Entelechy\Architect\Forms\Fields\TimeOfDayField;
+use Entelechy\Architect\Forms\Fields\TimeSpanField;
 use Entelechy\Architect\Forms\Fields\TimezoneField;
 use Entelechy\Architect\Forms\Fields\Toggle;
 use Entelechy\Architect\Forms\Fields\ToggleButtons;
@@ -242,6 +250,7 @@ class ArchitectServiceProvider extends ServiceProvider
 
         // Translations
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'architect');
+        $this->loadJsonTranslationsFrom(__DIR__.'/../lang');
 
         // Migrations (package-owned tables — architect_import_batches, etc.)
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
@@ -304,6 +313,9 @@ class ArchitectServiceProvider extends ServiceProvider
                 ArchitectInitCommand::class,
                 ArchitectSetupStatusCommand::class,
                 ArchitectDoctorCommand::class,
+                ArchitectDiscoverCommand::class,
+                ArchitectApiSnapshotCommand::class,
+                ArchitectApiCompareCommand::class,
                 ArchitectStorageInitCommand::class,
                 ArchitectStorageDiscoverCommand::class,
                 ArchitectStorageSweepCommand::class,
@@ -361,6 +373,7 @@ class ArchitectServiceProvider extends ServiceProvider
         // Wave A — native & common, already shipped.
         $registry
             ->register('text', TextField::class, 'Text & Structured Text', 'string', 'Single-line text input.', Maturity::Stable)
+            ->register('suggest-text', SuggestTextField::class, 'Text & Structured Text', 'string', 'Free text with local or remote suggestions.', Maturity::Beta)
             ->register('textarea', TextareaField::class, 'Text & Structured Text', 'string', 'Multi-line text input.', Maturity::Stable)
             ->register('rich-editor', RichEditor::class, 'Text & Structured Text', 'string', 'WYSIWYG editor (TipTap-based).', Maturity::Stable)
             ->register('select', SelectField::class, 'Choice & Selection', 'string', 'Static or dynamic options select.', Maturity::Stable)
@@ -397,7 +410,8 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('otp', OtpField::class, 'Formatted & Validated Text', 'string', 'Fixed-length numeric OTP/PIN input.', Maturity::Stable)
             ->register('rating', RatingField::class, 'Visual & Spatial', 'integer', 'Star/numeric rating input.', Maturity::Stable)
             ->register('multi-select', MultiSelectField::class, 'Choice & Selection', 'array', 'Multi-value select with chip display.', Maturity::Stable)
-            ->register('tree-select', TreeSelectField::class, 'Choice & Selection', 'string', 'Dropdown with hierarchical options.', Maturity::Stable)
+            ->register('tree-select', TreeSelectField::class, 'Choice & Selection', 'string', 'Accessible hierarchical tree; one key, or several with multiple().', Maturity::Stable)
+            ->register('path-choice', PathChoiceField::class, 'Choice & Selection', 'array', 'Multi-level path picker with lazy levels.', Maturity::Beta)
             ->register('cascading-select', CascadingSelectField::class, 'Choice & Selection', 'string', 'Select whose options depend on another field.', Maturity::Stable)
             ->register('dual-listbox', DualListboxField::class, 'Choice & Selection', 'array', 'Transfer-list selection.', Maturity::Stable)
             ->register('hierarchical-checkbox-tree', HierarchicalCheckboxTreeField::class, 'Choice & Selection', 'array', 'Tree of checkboxes with partial selection.', Maturity::Stable)
@@ -406,6 +420,8 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('button-group', ButtonGroupField::class, 'Choice & Selection', 'string', 'Single-select button group.', Maturity::Stable)
             ->register('yes-no-unknown', YesNoUnknownField::class, 'Choice & Selection', 'string', 'Tri-state yes/no/unknown control.', Maturity::Stable)
             ->register('datetime-range', DateTimeRangeField::class, 'Date & Time', 'array', 'Start/end date+time range input.', Maturity::Stable)
+            ->register('time-of-day', TimeOfDayField::class, 'Date & Time', 'string', 'Date-free time of day.', Maturity::Beta)
+            ->register('time-span', TimeSpanField::class, 'Date & Time', 'array', 'Date-free start/end clock times.', Maturity::Beta)
             ->register('duration', DurationField::class, 'Date & Time', 'integer', 'Duration input in minutes.', Maturity::Stable)
             ->register('timezone', TimezoneField::class, 'Date & Time', 'string', 'Searchable IANA timezone picker.', Maturity::Stable)
             ->register('recurrence-builder', RecurrenceBuilderField::class, 'Date & Time', 'array', 'Structured recurrence rule builder.', Maturity::Stable)
@@ -425,6 +441,7 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('timeline-editor', TimelineEditorField::class, 'Visual & Spatial', 'array', 'Timeline editor for labelled segments.', Maturity::Stable)
             ->register('image-comparison-slider', ImageComparisonSliderField::class, 'Visual & Spatial', 'decimal', 'Draggable divider comparing two images.', Maturity::Stable)
             ->register('mention-editor', MentionEditorField::class, 'Text & Structured Text', 'string', 'Rich text editor supporting @mentions.', Maturity::Stable)
+            ->register('mention-text', MentionTextField::class, 'Text & Structured Text', 'string', 'Multiline text with validated mentions for configurable triggers.', Maturity::Beta)
             ->register('template-editor', TemplateEditorField::class, 'Text & Structured Text', 'string', 'Text editor with {{ variable }} placeholders.', Maturity::Stable)
             ->register('block-editor', BlockEditor::class, 'Structural', 'array', 'Full page/layout builder (extends Builder).', Maturity::Stable)
             ->register('diff-merge', DiffMergeField::class, 'Structural', 'array', 'Presents two versions for per-field merge selection.', Maturity::Stable)

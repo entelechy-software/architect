@@ -32,6 +32,11 @@
                   x-init="$el.querySelectorAll('[tabindex]:not([data-keep-focusable])').forEach(e => { e.tabIndex = -1; e.setAttribute('aria-disabled', 'true') })">
             @include($item->getViewName(), array_merge(['field' => $item, 'get' => $get], $__viewData))
         </fieldset>
+    @elseif ($item instanceof \Entelechy\Architect\Forms\Fields\Field && $item->isReadOnly($get))
+        {{-- Text values stay focusable and readable; other controls are disabled. The server reverts any change. --}}
+        <div data-readonly="true" {!! $__clipboard !!} x-data="architectReadOnly">
+            @include($item->getViewName(), array_merge(['field' => $item, 'get' => $get], $__viewData))
+        </div>
     @else
         <div {!! $__clipboard !!}>
             @include($item->getViewName(), array_merge(['field' => $item, 'get' => $get], $__viewData))

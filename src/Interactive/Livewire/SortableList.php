@@ -42,13 +42,13 @@ class SortableList extends Component
             $saved = $sortable->reorder($ids);
         } catch (AuthorizationException) {
             $this->dispatch('architect:unauthorized');
-            $this->toast(__('You are not allowed to reorder this list.'), 'error');
+            $this->toast(__('architect::architect.interactive_reorder_forbidden'), 'error');
 
             return false;
         }
 
         if (! $saved) {
-            $this->toast(__('The list changed, so it was refreshed. Try again.'), 'warning');
+            $this->toast(__('architect::architect.interactive_list_refreshed'), 'warning');
 
             return false;
         }

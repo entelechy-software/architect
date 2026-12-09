@@ -51,7 +51,7 @@ final class FormSearchSet
         }
 
         return NavigationSearchSet::make()
-            ->groupLabel('Forms')
+            ->groupLabel(__('architect::architect.supersearch_forms_group'))
             ->add(
                 key: $definitionClass,
                 label: $definition->supersearchLabel,

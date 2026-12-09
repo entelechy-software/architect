@@ -14,9 +14,9 @@ class ChoicePlaceholderLocalizationTest extends TestCase
     public function test_default_placeholder_is_translatable_and_custom_values_are_preserved(): void
     {
         view()->share('errors', new ViewErrorBag);
-        app('translator')->setLoaded([
-            '*' => ['*' => ['test' => ['— Select —' => '— Choisir —']]],
-        ]);
+        app('translator')->addLines([
+            'architect.forms_select_placeholder' => '— Choisir —',
+        ], 'test', 'architect');
         app()->setLocale('test');
 
         foreach ([SelectField::class, LookupField::class] as $class) {
@@ -31,6 +31,9 @@ class ChoicePlaceholderLocalizationTest extends TestCase
     public function test_english_placeholder_is_unchanged(): void
     {
         view()->share('errors', new ViewErrorBag);
+        app('translator')->addLines([
+            'architect.forms_select_placeholder' => '— Select —',
+        ], 'en', 'architect');
         $field = SelectField::make('choice');
         $html = view($field->getViewName(), ['field' => $field, 'get' => fn () => null, 'errors' => new ViewErrorBag])->render();
         $this->assertStringContainsString('— Select —', $html);

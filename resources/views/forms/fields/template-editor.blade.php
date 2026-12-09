@@ -2,7 +2,11 @@
 <x-architect::field-wrapper :field="$field">
     <div class="arch-template-editor"
          wire:ignore
-         x-data="architectTemplateEditor({ wireField: @js('formData.'.$field->getName()), availableVariables: @js($field->getAvailableVariables()) })">
+         x-data="architectTemplateEditor({
+            wireField: @js('formData.'.$field->getName()),
+            availableVariables: @js($field->getAvailableVariables()),
+            labels: @js(['preview' => __('architect::architect.forms_preview')]),
+         })">
         @if ($field->getAvailableVariables() !== [])
             <div class="arch-template-editor__variables">
                 @foreach ($field->getAvailableVariables() as $variable)

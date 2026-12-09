@@ -100,7 +100,7 @@ class ModuleTabsManager extends Component
 
         if ($navDef->permission !== null
             && ! app(PermissionResolver::class)->can(ArchitectUser::current(), $navDef->permission)) {
-            throw new AuthorizationException('You do not have permission to view this workspace.');
+            throw new AuthorizationException(__('architect::architect.navigator_workspace_permission_denied'));
         }
 
         return $navDef->workspaceDefinition;
@@ -123,7 +123,7 @@ class ModuleTabsManager extends Component
             ]);
         } catch (\Throwable $e) {
             $this->hasError = true;
-            $this->errorMessage = 'An error occurred while loading this workspace. Please try again.';
+            $this->errorMessage = __('architect::architect.navigator_workspace_load_error');
             report($e);
 
             return view('architect::navigator.module-tabs-manager', [

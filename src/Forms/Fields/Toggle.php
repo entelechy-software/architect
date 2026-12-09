@@ -31,12 +31,12 @@ class Toggle extends Field
 
     public function getOnLabel(): string
     {
-        return $this->onLabel ?? __('On');
+        return $this->onLabel ?? __('architect::architect.form_toggle_on');
     }
 
     public function getOffLabel(): string
     {
-        return $this->offLabel ?? __('Off');
+        return $this->offLabel ?? __('architect::architect.form_toggle_off');
     }
 
     public function getViewName(): string

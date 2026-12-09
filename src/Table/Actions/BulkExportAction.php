@@ -50,7 +50,7 @@ final class BulkExportAction implements ArchitectBulkAction
 
     public function getLabel(): string
     {
-        return 'Export';
+        return __('architect::architect.bulk_export_label');
     }
 
     /** @phpstan-ignore-next-line return.unusedType -- nullable per interface contract */
@@ -98,7 +98,7 @@ final class BulkExportAction implements ArchitectBulkAction
         // therefore reports back metadata only.
         return [
             'success' => true,
-            'message' => 'Export started',
+            'message' => __('architect::architect.bulk_export_started'),
             'count' => count($selectedIds),
         ];
     }

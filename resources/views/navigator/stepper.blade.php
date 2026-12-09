@@ -110,7 +110,7 @@
                 @endphp
                 <li class="{{ $liClass }}"
                     @if ($isLocked)
-                        title="Complete previous steps before continuing"
+                        title="{{ __('Complete previous steps before continuing') }}"
                     @endif
                 >
                     @if ($item->getHref() && ! $isDisabled && ! $isLocked)

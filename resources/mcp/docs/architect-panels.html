@@ -117,22 +117,48 @@ ChartPanel::make('signup-trend')
 
 <section id="image-carousel-panel">
 <h2>ImageCarouselPanel</h2>
+<p>Use this image-specific panel for image galleries. For arbitrary Blade content, use <code>SceneReelPanel</code>.</p>
 <pre><code>use Entelechy\Architect\Panels\Panels\ImageCarouselPanel;
 
-ImageCarouselPanel::make('gallery')
-    ->span(6)
-    ->images(fn() => Photo::recent(10)->pluck('url')->all())
-    ->captions(fn() => Photo::recent(10)->pluck('caption')->all())
-    ->autoplay(5000);</code></pre>
+ImageCarouselPanel::make()
+    ->title('Gallery')
+    ->images([
+        ['src' => '/img/hero.jpg', 'caption' => 'Welcome', 'href' => '/news/1'],
+    ])
+    ->autoAdvance(5)
+    ->showDots();</code></pre>
 <table>
 <thead><tr><th>Method</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td><code>images(array|Closure)</code></td><td>Array of image URLs.</td></tr>
-<tr><td><code>captions(array|Closure)</code></td><td>Optional captions (same index as images).</td></tr>
-<tr><td><code>autoplay(int $ms)</code></td><td>Auto-advance interval in milliseconds. <code>0</code> = no autoplay.</td></tr>
-<tr><td><code>span(int)</code></td><td>Grid columns to span.</td></tr>
+<tr><td><code>images(array)</code></td><td>List of <code>src</code> entries with optional <code>caption</code> and <code>href</code>.</td></tr>
+<tr><td><code>autoAdvance(int $seconds)</code></td><td>Optional interval in seconds; omit it for manual-only navigation.</td></tr>
+<tr><td><code>showDots(bool $show = true)</code></td><td>Show or hide slide-position controls.</td></tr>
 </tbody>
 </table>
+</section>
+
+<section id="scene-reel-panel">
+<h2>SceneReelPanel</h2>
+<p>Render arbitrary server-provided slide content, not only images. Plain strings are escaped; views and <code>Htmlable</code> output are trusted HTML and must be safe to render.</p>
+<pre><code>use Entelechy\Architect\Panels\Panels\SceneReelPanel;
+
+SceneReelPanel::make()
+    ->title('Featured stories')
+    ->slides([
+        view('stories.featured', ['story' => $story]),
+        '&lt;p&gt;Plain text is escaped.&lt;/p&gt;',
+    ])
+    ->autoAdvance(6000)
+    ->pauseOnHover()
+    ->loading(false)
+    ->error(null);</code></pre>
+<ul>
+<li><code>slides(array)</code> accepts strings, views, <code>Htmlable</code> content and zero-argument closures returning one of those types.</li>
+<li><code>autoAdvance(?int $milliseconds)</code> opts into rotation; accepted interval is 1,000–120,000 ms. Manual previous/next controls are always available for multiple slides.</li>
+<li><code>pauseOnHover(bool)</code> pauses rotation while the reel is hovered or contains keyboard focus. A pause/resume button is also rendered when rotation is enabled.</li>
+<li><code>loading(bool)</code>, <code>error(?string)</code> and <code>emptyMessage(string)</code> expose explicit loading, failure and empty states.</li>
+<li>Automatic rotation is disabled when the browser requests reduced motion. The existing <code>ImageCarouselPanel</code> remains available for image-only galleries.</li>
+</ul>
 </section>
 
 <section id="quick-form-panel">

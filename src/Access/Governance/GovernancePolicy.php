@@ -7,6 +7,7 @@ namespace Entelechy\Architect\Access\Governance;
 use Carbon\CarbonImmutable;
 use Closure;
 use Entelechy\Architect\Access\Roles\Role;
+use Entelechy\Architect\Support\LocaleFormatter;
 use InvalidArgumentException;
 
 /**
@@ -304,17 +305,23 @@ final class GovernancePolicy
             $now = $context->now()->setTimezone($this->timezone ?? config('app.timezone', 'UTC'));
 
             if ($this->days !== null && ! in_array($now->dayOfWeekIso, $this->days, true)) {
-                return $this->message ?? 'This is not allowed on '.$now->format('l').'s.';
+                return $this->message ?? __('architect::architect.governance_not_allowed_day', [
+                    'day' => $now->settings(['locale' => LocaleFormatter::locale()])->isoFormat('dddd'),
+                ]);
             }
 
             if ($this->hours !== null && ! $this->withinHours($now)) {
-                return $this->message ?? sprintf('This is only allowed between %s and %s (%s).', $this->clock($this->hours[0]), $this->clock($this->hours[1]), $now->getTimezone()->getName());
+                return $this->message ?? __('architect::architect.governance_allowed_hours', [
+                    'start' => $this->clock($this->hours[0]),
+                    'end' => $this->clock($this->hours[1]),
+                    'timezone' => $now->getTimezone()->getName(),
+                ]);
             }
         }
 
         foreach ($this->requiresConsent as $consent) {
             if (! $context->hasConsent($consent)) {
-                return $this->message ?? "This needs your consent to '{$consent}' first.";
+                return $this->message ?? __('architect::architect.governance_consent_required', ['consent' => $consent]);
             }
         }
 
@@ -327,7 +334,7 @@ final class GovernancePolicy
             }
 
             if ($verdict === false) {
-                return $this->message ?? "This is blocked by the policy '{$this->label}'.";
+                return $this->message ?? __('architect::architect.governance_policy_blocked', ['policy' => $this->label]);
             }
         }
 

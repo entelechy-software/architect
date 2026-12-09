@@ -17,7 +17,6 @@ class SupersearchLocalizationTest extends TestCase
     {
         app('translator')->setLoaded([
             '*' => ['*' => ['test' => [
-                'Search or jump to…' => "Find 'anything'…",
                 'Search' => 'Find',
                 'Close (Esc)' => 'Dismiss (Esc)',
                 'Navigate' => 'Move',
@@ -31,6 +30,9 @@ class SupersearchLocalizationTest extends TestCase
                 'Try different keywords or check your spelling.' => 'Try another query.',
             ]]],
         ]);
+        app('translator')->addLines([
+            'architect.supersearch_default_placeholder' => "Find 'anything'…",
+        ], 'test', 'architect');
         app()->setLocale('test');
 
         $this->assertSame("Find 'anything'…", SupersearchBuilder::make()->build()->placeholder);
@@ -51,6 +53,9 @@ class SupersearchLocalizationTest extends TestCase
 
     public function test_english_defaults_remain_unchanged(): void
     {
+        app('translator')->addLines([
+            'architect.supersearch_default_placeholder' => 'Search or jump to…',
+        ], 'en', 'architect');
         $this->assertSame('Search or jump to…', SupersearchBuilder::make()->build()->placeholder);
         Livewire::test(SupersearchEngine::class, ['definitionClass' => LocalizedSearchDefinition::class])
             ->assertSee('aria-label="Search"', false)

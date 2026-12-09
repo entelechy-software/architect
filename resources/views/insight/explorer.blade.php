@@ -186,7 +186,7 @@
                 @endif
             @endif
             @if ($result->truncated)
-                <span class="arch-explorer__notice">{{ __('Only the first :max are reachable; narrow the filters to see the rest.', ['max' => number_format($builder->getMaxRows())]) }}</span>
+                <span class="arch-explorer__notice">{{ __('Only the first :max are reachable; narrow the filters to see the rest.', ['max' => \Illuminate\Support\Number::format($builder->getMaxRows(), locale: \Entelechy\Architect\Support\LocaleFormatter::locale())]) }}</span>
             @endif
         </div>
 

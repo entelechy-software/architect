@@ -14,6 +14,11 @@ class ViewAction extends Action
 {
     protected string $label = 'View';
 
+    public function getLabel(): string
+    {
+        return $this->label === 'View' ? __('architect::architect.action_view') : parent::getLabel();
+    }
+
     protected string $color = 'secondary';
 
     protected ?string $contentClass = null;

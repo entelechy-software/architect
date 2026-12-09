@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $definition->title ?? 'Table' }} - Print View</title>
+    <title>{{ $definition->title ?? __('Table') }} - {{ __('Print View') }}</title>
     <style>
         @media print {
             @page {
@@ -94,7 +94,10 @@
             <h1>{{ $definition->title }}</h1>
         @endif
         <div class="print-date">
-            Generated: {{ now()->format('d M Y, H:i') }} by {{ auth('admin')->user()?->name ?? 'Unknown User' }}
+            {{ __('Generated: :date by :user', [
+                'date' => now()->locale(\Entelechy\Architect\Support\LocaleFormatter::locale())->isoFormat('LLL'),
+                'user' => auth('admin')->user()?->name ?? __('Unknown User'),
+            ]) }}
         </div>
     </div>
 

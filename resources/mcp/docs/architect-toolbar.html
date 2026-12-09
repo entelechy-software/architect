@@ -73,13 +73,14 @@ class MembersToolbarDefinition
 <tr><td><code>key(string)</code></td><td>Unique key for the toolbar (used for Livewire event scoping).</td></tr>
 <tr><td><code>item(ToolbarItem)</code></td><td>Add an item to the left side.</td></tr>
 <tr><td><code>right(ToolbarItem)</code></td><td>Add an item pinned to the right side.</td></tr>
-<tr><td><code>bind(string $targetKey)</code></td><td>Bind this toolbar to a table or other component by key. Sends toolbar events to the bound component.</td></tr>
+<tr><td><code>bind(string $targetKey)</code></td><td>Targets change events. Tables can opt in with explicit <code>toolbarBinding()</code> mappings; other targets must handle events themselves.</td></tr>
 <tr><td><code>size(string)</code></td><td>Toolbar height: <code>'sm'|'md'</code> (default) <code>|'lg'</code>.</td></tr>
 <tr><td><code>bordered(bool)</code></td><td>Add a border below the toolbar.</td></tr>
 <tr><td><code>sticky(bool)</code></td><td>Stick the toolbar to the top of the viewport on scroll.</td></tr>
 <tr><td><code>build()</code></td><td>Returns <code>ArchitectToolbarDefinition</code>.</td></tr>
 </tbody>
 </table>
+<p><code>ToolbarBadge::make('count')-&gt;live(fn ($app) =&gt; 42, every: 30)</code> resolves its string or numeric value on every toolbar render. The shortest live interval (1–86400 seconds) polls the whole toolbar, so slower badges also refresh on other renders. Livewire throttles background-tab polling. Failures use the toolbar error state. Republish or update overridden toolbar engine views to include the poll directive.</p>
 </section>
 
 <section id="toolbar-items">
@@ -145,7 +146,7 @@ ToolbarDropdown::make('actions')
 <h2>Integration with the rest of Architect</h2>
 <p>Toolbar is the local command surface that sits on top of the package's larger engines:</p>
 <ul>
-<li><strong>Tables</strong> — the clearest integration point is <code>ToolbarBuilder::bind()</code>, which lets a toolbar drive a specific table instance's actions and filters. See <a href="architect-tables.html">CRUD Tables</a>.</li>
+<li><strong>Tables</strong> — bind to the table definition class and configure the table with <code>toolbarBinding('toolbar-key', ['search.query' =&gt; 'search', 'radio.status' =&gt; 'filter.status'])</code>. Radio targets must be declared select filters with matching option values. The table's initial state wins; subsequent changes synchronize both ways, including when a table mounts later. Use distinct toolbar keys and table definition classes per pair. On pages with multiple tables, pass <code>:embedded="true"</code> to each table to prevent shared URL parameters from colliding. When nesting tables under a Livewire parent, pass <code>:scope="[]"</code> if no scope is needed, and stable child keys when conditionally mounting siblings. Other engines require host event handlers. See <a href="architect-tables.html">CRUD Tables</a>.</li>
 <li><strong>Navigation</strong> — toolbars commonly sit above tab sets and workspaces, giving each pane a context-sensitive action strip. See <a href="architect-navigation.html">Navigation</a>.</li>
 <li><strong>Forms</strong> — toolbar buttons and dropdown actions are a natural place to launch create/edit flows, draft actions, or wizard-entry points. See <a href="architect-forms.html">Forms</a>.</li>
 <li><strong>Actions</strong> — many toolbar items are simply a compact launch surface for ActionEngine-driven operations such as create, archive, export, or confirmable destructive actions. See <a href="architect-actions.html">Actions</a>.</li>

@@ -64,13 +64,13 @@ class WebhookDeliveries extends Component
         $delivery = $this->query()->find($id);
 
         if ($delivery === null) {
-            $this->message = 'That delivery no longer exists.';
+            $this->message = __('architect::architect.webhook_delivery_missing');
 
             return;
         }
 
         app(WebhookManager::class)->redeliver($delivery);
-        $this->message = 'Queued to be sent again.';
+        $this->message = __('architect::architect.webhook_redelivery_queued');
     }
 
     public function render(): View

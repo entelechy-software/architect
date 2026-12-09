@@ -40,6 +40,13 @@ final class GovernanceTest extends AccessTestCase
     {
         parent::setUp();
 
+        app('translator')->addLines([
+            'architect.governance_not_allowed_day' => 'This is not allowed on :day.',
+            'architect.governance_allowed_hours' => 'This is only allowed between :start and :end (:timezone).',
+            'architect.governance_consent_required' => "This needs your consent to ':consent' first.",
+            'architect.governance_policy_blocked' => "This is blocked by the policy ':policy'.",
+        ], 'en', 'architect');
+
         Schema::create('gov_orders', function ($table): void {
             $table->id();
             $table->string('name');

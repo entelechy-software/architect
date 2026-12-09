@@ -12,7 +12,7 @@
                 <option value="{{ $type }}">{{ $type }}</option>
             @endforeach
         </select>
-        <input type="text" class="arch-input" x-ref="search" placeholder="{{ __('Search…') }}" x-on:input="onSearchInput($event.target.value)">
+        <input type="text" class="arch-input" x-ref="search" placeholder="{{ __('architect::architect.search_placeholder') }}" x-on:input="onSearchInput($event.target.value)">
         <div class="arch-relationship-picker__results" x-ref="results"></div>
     </div>
 </x-architect::field-wrapper>

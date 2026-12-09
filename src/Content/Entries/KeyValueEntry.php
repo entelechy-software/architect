@@ -12,9 +12,9 @@ namespace Entelechy\Architect\Content\Entries;
  */
 class KeyValueEntry extends Entry
 {
-    protected string $keyLabel = 'Key';
+    protected ?string $keyLabel = null;
 
-    protected string $valueLabel = 'Value';
+    protected ?string $valueLabel = null;
 
     public function keyLabel(string $label): static
     {
@@ -34,12 +34,12 @@ class KeyValueEntry extends Entry
 
     public function getKeyLabel(): string
     {
-        return $this->keyLabel;
+        return $this->keyLabel ?? __('architect::architect.key_value_key_label');
     }
 
     public function getValueLabel(): string
     {
-        return $this->valueLabel;
+        return $this->valueLabel ?? __('architect::architect.key_value_value_label');
     }
 
     public function getViewName(): string

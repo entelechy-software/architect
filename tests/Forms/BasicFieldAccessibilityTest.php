@@ -69,7 +69,11 @@ class BasicFieldAccessibilityTest extends TestCase
             $this->assertSame($invalid ? 'true' : '', $control->getAttribute('aria-invalid'));
             $this->assertSame('true', $control->getAttribute('aria-required'));
             foreach (explode(' ', $expected) as $id) {
-                $this->assertNotNull($document->getElementById($id));
+                $description = $document->getElementById($id);
+                $this->assertNotNull($description);
+                if ($invalid && str_ends_with($id, '-error')) {
+                    $this->assertSame('alert', $description->getAttribute('role'));
+                }
             }
         }
         $xpath = new DOMXPath($document);

@@ -36,9 +36,9 @@ class ChoiceGroupAccessibilityTest extends TestCase
 
     public function test_checkbox_search_label_is_translatable(): void
     {
-        app('translator')->setLoaded([
-            '*' => ['*' => ['test' => ['Search :label' => 'Find :label']]],
-        ]);
+        app('translator')->addLines([
+            'architect.forms_search_label' => 'Find :label',
+        ], 'test', 'architect');
         app()->setLocale('test');
 
         Livewire::test(FormEngine::class, ['definitionClass' => ChoiceGroupAccessibilityDefinition::class])
@@ -50,6 +50,11 @@ class ChoiceGroupAccessibilityTest extends TestCase
         app('translator')->setLoaded([
             '*' => ['*' => ['test' => ['Yes' => 'Affirmative', 'No' => 'Negative', 'Not known' => 'Uncertain']]],
         ]);
+        app('translator')->addLines([
+            'architect.form_yes' => 'Affirmative',
+            'architect.form_no' => 'Negative',
+            'architect.form_not_known' => 'Uncertain',
+        ], 'test', 'architect');
         app()->setLocale('test');
 
         $default = YesNoUnknownField::make('status');
@@ -80,7 +85,11 @@ class ChoiceGroupAccessibilityTest extends TestCase
             $this->assertSame($invalid ? 'true' : null, $group->attributes?->getNamedItem('aria-invalid')?->nodeValue);
             $this->assertSame($role === 'radiogroup' ? 'true' : null, $group->attributes?->getNamedItem('aria-required')?->nodeValue);
             foreach (explode(' ', $expected) as $id) {
-                $this->assertNotNull($document->getElementById($id));
+                $description = $document->getElementById($id);
+                $this->assertNotNull($description);
+                if ($invalid && str_ends_with($id, '-error')) {
+                    $this->assertSame('alert', $description->getAttribute('role'));
+                }
             }
         }
         $this->assertSame(1, $xpath->query("//input[@aria-label='Search Topics']")->length);

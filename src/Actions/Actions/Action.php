@@ -181,12 +181,16 @@ abstract class Action implements ArchitectAction
 
     public function getConfirmationTitle(): string
     {
-        return $this->confirmationTitle;
+        return $this->confirmationTitle === 'Are you sure?'
+            ? __('architect::architect.action_confirmation_title')
+            : $this->confirmationTitle;
     }
 
     public function getConfirmationMessage(): string
     {
-        return $this->confirmationMessage;
+        return $this->confirmationMessage === 'This action cannot be undone.'
+            ? __('architect::architect.action_confirmation_message')
+            : $this->confirmationMessage;
     }
 
     public function canRun(mixed $record): bool

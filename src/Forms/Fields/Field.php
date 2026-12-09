@@ -55,6 +55,8 @@ abstract class Field implements ArchitectField
 
     protected bool|Closure $disabled = false;
 
+    protected bool|Closure $readOnly = false;
+
     protected ?string $permission = null;
 
     protected ?ConsentRequirement $consent = null;
@@ -192,7 +194,7 @@ abstract class Field implements ArchitectField
         }
 
         $popover = Popover::make('field-'.preg_replace('/[^A-Za-z0-9_-]/', '-', $this->name).'-help')
-            ->trigger('icon', label: __('Help: :label', ['label' => $this->getLabel()]))
+            ->trigger('icon', label: __('architect::architect.form_help_label', ['label' => $this->getLabel()]))
             ->placement('top')
             ->content($this->popoverContent);
 
@@ -279,6 +281,19 @@ abstract class Field implements ArchitectField
     {
         $clone = clone $this;
         $clone->hidden = is_bool($condition) ? ! $condition : static fn (Closure $get) => ! $condition($get);
+
+        return $clone;
+    }
+
+    /**
+     * Show the field's value without allowing it to change. Unlike disabled(), text-like controls stay focusable
+     * so their value can be read and copied. The server is authoritative: a read-only field is not validated and
+     * any submitted value is reverted to the value it held when the form was mounted.
+     */
+    public function readOnly(bool|Closure $condition = true): static
+    {
+        $clone = clone $this;
+        $clone->readOnly = $condition;
 
         return $clone;
     }
@@ -590,6 +605,18 @@ abstract class Field implements ArchitectField
         }
 
         return (bool) ($this->hidden)($get);
+    }
+
+    /**
+     * @param  Closure(string): mixed  $get  Resolver that returns the current form value for a given field name.
+     */
+    public function isReadOnly(Closure $get): bool
+    {
+        if (is_bool($this->readOnly)) {
+            return $this->readOnly;
+        }
+
+        return (bool) ($this->readOnly)($get);
     }
 
     /**

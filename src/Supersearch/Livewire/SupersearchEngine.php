@@ -165,7 +165,7 @@ class SupersearchEngine extends Component
             $def = $this->definition();
 
             if ($def->permission !== null && ! $resolver->can($user, $def->permission)) {
-                throw new AuthorizationException(__('You do not have permission to use search.'));
+                throw new AuthorizationException(__('architect::architect.supersearch_permission_denied'));
             }
 
             // Build the set of active context keys from currently-mounted hooks.
@@ -273,7 +273,7 @@ class SupersearchEngine extends Component
             $this->dispatch('architect:unauthorized');
         } catch (\Throwable $e) {
             $this->hasError = true;
-            $this->errorMessage = __('An error occurred while searching. Please try again.');
+            $this->errorMessage = __('architect::architect.supersearch_error');
             $this->results = [];
             report($e);
         } finally {

@@ -15,7 +15,7 @@
 
 @php $wrapInCard = $wrapInCard ?? true; @endphp
 <x-architect::navigator.shell :wrap="$wrapInCard" :position-class="$wrapInCard ? 'mb-3' : ''">
-    <div class="module-navigator module-navigator--toolbar flex flex-wrap items-center gap-2" role="toolbar" aria-label="Navigation toolbar">
+    <div class="module-navigator module-navigator--toolbar flex flex-wrap items-center gap-2" role="toolbar" aria-label="{{ __('Navigation toolbar') }}">
         @foreach ($definition->items as $item)
             @if ($item instanceof NavSeparator)
                 <span class="mx-1 h-6 border-l border-gray-200 dark:border-gray-700" aria-hidden="true"></span>

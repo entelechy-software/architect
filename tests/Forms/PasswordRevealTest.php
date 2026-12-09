@@ -92,15 +92,13 @@ class PasswordRevealTest extends TestCase
 
     public function test_strength_labels_are_translated_and_serialized_safely(): void
     {
-        app('translator')->setLoaded([
-            '*' => ['*' => ['test' => [
-                'Very weak' => "It's weak",
-                'Weak' => 'Below average',
-                'Fair' => 'Moderate',
-                'Strong' => 'Good',
-                'Very strong' => 'Excellent',
-            ]]],
-        ]);
+        app('translator')->addLines([
+            'architect.forms_very_weak' => "It's weak",
+            'architect.forms_weak' => 'Below average',
+            'architect.forms_fair' => 'Moderate',
+            'architect.forms_strong' => 'Good',
+            'architect.forms_very_strong' => 'Excellent',
+        ], 'test', 'architect');
         app()->setLocale('test');
 
         $html = $this->html(PasswordStrengthField::make('p'));

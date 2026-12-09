@@ -28,6 +28,12 @@ final class Column implements HasVisibleWhen
     /** Hover text shown next to the column header label. Native `title` attribute — no JS tooltip library. */
     private ?string $tooltip = null;
 
+    private ?string $headerGroup = null;
+
+    private ?string $fixedPosition = null;
+
+    private bool $mergeAdjacentRows = false;
+
     private bool $searchable = false;
 
     private bool $sortable = false;
@@ -162,10 +168,10 @@ final class Column implements HasVisibleWhen
     private ?string $togglePermission = null;
 
     /** Label shown on the 'on' (value=1) side of the toggle. */
-    private string $toggleOnLabel = 'On';
+    private string $toggleOnLabel;
 
     /** Label shown on the 'off' (value=0) side of the toggle. */
-    private string $toggleOffLabel = 'Off';
+    private string $toggleOffLabel;
 
     /**
      * Hint value shown to the user as guidance.
@@ -239,6 +245,8 @@ final class Column implements HasVisibleWhen
     private function __construct(private readonly string $key)
     {
         $this->label = ucwords(str_replace(['_', '-'], ' ', $key));
+        $this->toggleOnLabel = __('architect::architect.table_toggle_on');
+        $this->toggleOffLabel = __('architect::architect.table_toggle_off');
     }
 
     public static function make(string $key): self
@@ -259,6 +267,44 @@ final class Column implements HasVisibleWhen
     {
         $clone = clone $this;
         $clone->tooltip = $text;
+
+        return $clone;
+    }
+
+    public function headerGroup(string $label): self
+    {
+        if (trim($label) === '') {
+            throw new \InvalidArgumentException('headerGroup() requires a non-empty label.');
+        }
+
+        $clone = clone $this;
+        $clone->headerGroup = trim($label);
+
+        return $clone;
+    }
+
+    /**
+     * Keep this column pinned to one logical edge while its table scrolls horizontally.
+     */
+    public function fixed(string $position): self
+    {
+        if (! in_array($position, ['start', 'end'], true)) {
+            throw new \InvalidArgumentException("fixed() position must be 'start' or 'end'.");
+        }
+
+        $clone = clone $this;
+        $clone->fixedPosition = $position;
+
+        return $clone;
+    }
+
+    /**
+     * Merge consecutive body cells with the same value using a page-local rowspan.
+     */
+    public function mergeAdjacent(): self
+    {
+        $clone = clone $this;
+        $clone->mergeAdjacentRows = true;
 
         return $clone;
     }
@@ -667,14 +713,14 @@ final class Column implements HasVisibleWhen
      */
     public function toggleable(
         ?string $permission = null,
-        string $onLabel = 'On',
-        string $offLabel = 'Off',
+        ?string $onLabel = null,
+        ?string $offLabel = null,
     ): self {
         $clone = clone $this;
         $clone->toggleable = true;
         $clone->togglePermission = $permission;
-        $clone->toggleOnLabel = $onLabel;
-        $clone->toggleOffLabel = $offLabel;
+        $clone->toggleOnLabel = $onLabel ?? __('architect::architect.table_toggle_on');
+        $clone->toggleOffLabel = $offLabel ?? __('architect::architect.table_toggle_off');
 
         return $clone;
     }
@@ -768,6 +814,21 @@ final class Column implements HasVisibleWhen
     public function getTooltip(): ?string
     {
         return $this->tooltip;
+    }
+
+    public function getHeaderGroup(): ?string
+    {
+        return $this->headerGroup;
+    }
+
+    public function getFixedPosition(): ?string
+    {
+        return $this->fixedPosition;
+    }
+
+    public function mergesAdjacentRows(): bool
+    {
+        return $this->mergeAdjacentRows;
     }
 
     public function getVisibleTo(): ?string

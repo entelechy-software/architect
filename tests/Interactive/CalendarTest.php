@@ -94,7 +94,35 @@ class CalendarTest extends TestCase
             } catch (InvalidArgumentException) {
                 $this->addToAssertionCount(1);
             }
+
         }
+    }
+
+    public function test_event_time_labels_use_the_application_locale_without_changing_event_dates(): void
+    {
+        app()->setLocale('fr');
+        $this->event('Call', '2026-11-26 13:15:00', '2026-11-26 14:30:00');
+
+        $event = $this->calendar()->endColumn('ends_at')->layout('day', CarbonImmutable::parse('2026-11-26'))['columns'][0]['timed'][0];
+
+        $this->assertSame('13:15', $event['time']);
+        $this->assertSame('13:15 – 14:30', $event['range']);
+        $this->assertSame('2026-11-26 13:15:00', $event['start']->format('Y-m-d H:i:s'));
+        $this->assertSame('2026-11-26 14:30:00', $event['end']->format('Y-m-d H:i:s'));
+    }
+
+    public function test_event_time_labels_use_the_fallback_locale_when_active_locale_is_not_icu_supported(): void
+    {
+        config(['app.fallback_locale' => 'fr']);
+        app()->setLocale('docs-example');
+        $this->event('Call', '2026-11-26 13:15:00', '2026-11-26 14:30:00');
+
+        $event = $this->calendar()->endColumn('ends_at')->layout('day', CarbonImmutable::parse('2026-11-26'))['columns'][0]['timed'][0];
+
+        $this->assertSame('13:15', $event['time']);
+        $this->assertSame('13:15 – 14:30', $event['range']);
+        $this->assertSame('2026-11-26 13:15:00', $event['start']->format('Y-m-d H:i:s'));
+        $this->assertSame('2026-11-26 14:30:00', $event['end']->format('Y-m-d H:i:s'));
     }
 
     public function test_a_calendar_needs_a_date_column(): void

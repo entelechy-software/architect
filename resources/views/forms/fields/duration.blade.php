@@ -7,5 +7,5 @@
            min="0"
            @if ($field->getMaxMinutes() !== null) max="{{ $field->getMaxMinutes() }}" @endif
            wire:model="formData.{{ $field->getName() }}">
-    <span id="field-{{ $field->getName() }}-unit" class="arch-input-group__suffix">{{ __('minutes') }}</span>
+    <span id="field-{{ $field->getName() }}-unit" class="arch-input-group__suffix">{{ __('architect::architect.forms_minutes') }}</span>
 </x-architect::field-wrapper>

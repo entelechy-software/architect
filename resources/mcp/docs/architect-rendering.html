@@ -43,13 +43,62 @@
 </nav>
 
 <main>
+<section id="decision-bubble">
+<h2>Decision bubble</h2>
+<p><code>&lt;x-architect::decision-bubble name="archive" label="Archive" title="Confirm archive" message="Archive this record?" confirm-label="Archive" action="requestArchive" /&gt;</code> displays a non-modal, anchored confirmation. Names must be unique; labels, title, message and errors are host-supplied and translated. Without <code>action</code>, confirmation emits the bubbling <code>architect:decision:confirm</code> event. An optional <code>action</code> is a no-argument method on the surrounding Livewire component; do not execute the same action again from the event listener.</p>
+<p>The host owns authorization and execution: route the request through the existing ActionEngine or an equivalent server-side authorization check, and do not treat confirmation as authorization. <code>:pending</code> disables controls and displays a status; <code>:error</code> exposes an alert. With an <code>action</code>, Livewire loading also disables controls. Keep the bubble open on failure; after success dispatch <code>architect:popover:close:{name}</code> to close it and restore focus. The host must clear pending on every success, rejection, network failure or exception. Existing ActionEngine confirmation dialogs are unchanged, so actions already requiring confirmation retain their normal confirmation. Alpine and current Architect assets are required.</p>
+</section>
+<section id="media-viewer">
+<h2>Media viewer</h2>
+<p><code>&lt;x-architect::media-viewer label="Gallery" :images="$images" /&gt;</code> opens one or more images from thumbnail buttons in a native modal dialog. Each image requires a non-empty <code>src</code> and meaningful <code>alt</code>; optional <code>thumbnail</code> and <code>caption</code> strings customise presentation. Set <code>size</code> to <code>compact</code>, <code>standard</code> (default), or <code>wide</code>; <code>:show-captions="false"</code> hides captions. The host supplies and translates the gallery label, alternative text and captions. Empty or malformed image lists throw.</p>
+<p>Grouped viewers provide previous/next buttons and direction-aware arrow keys; Escape closes the native dialog and returns focus according to browser behavior. Loading and failures are announced using package translations. The viewer requires Alpine and native <code>dialog.showModal()</code>; verify the host's supported browser and assistive-technology matrix. The existing picture and carousel APIs are unchanged. Republish Architect CSS after upgrading.</p>
+</section>
+<section id="hint-bubble">
+<h2>Hint bubble</h2>
+<p><code>&lt;x-architect::hint-bubble name="time-help" label="Time help" description="Times use your local zone." /&gt;</code> attaches a plain-text description to a named button with <code>aria-describedby</code>. Supply a unique name, translated label and description; choose any supported popover <code>placement</code>. Hints open on hover or focus, and toggle on click or touch; Escape and outside presses dismiss them. The tooltip is non-interactive: use <code>popover</code> for links, forms or rich content.</p>
+<p>The component reuses Architect's viewport-aware popover positioning and requires Alpine plus the current Architect JavaScript and CSS. Native top-layer popovers avoid clipping where supported; fallback positioning cannot escape every clipping ancestor. Test browser and assistive-technology combinations used by the host; existing native titles and popovers remain unchanged.</p>
+</section>
+<section id="status-pill">
+<h2>Status pill</h2>
+<p><code>&lt;x-architect::status-pill label="Active" color="success" /&gt;</code> displays a standalone label using the existing badge colors, variants and sizes. Set <code>:selectable="true"</code> for a toggle button (optionally <code>:selected="true"</code>) and <code>:dismissible="true"</code> for a separate remove button. <code>:disabled="true"</code> disables interactive buttons. Invalid options throw; existing badges and tag inputs are unchanged.</p>
+<p>Interactive pills require Alpine. Selection is local UI state and emits a bubbling <code>architect:status-pill-select</code> event with <code>detail.selected</code>. Dismissal emits <code>architect:status-pill-dismiss</code> but does not remove or persist anything: the host must handle the event, restore focus appropriately, and update its authoritative state after any server operation. The remove button's name uses <code>architect::architect.status_pill_remove</code>; the host provides and translates the label. Republish Architect CSS after upgrading.</p>
+</section>
+<section id="quick-dock">
+<h2>Quick dock</h2>
+<p><code>&lt;x-architect::quick-dock label="Workspace actions" start-target="workspace" start-label="Return to workspace"&gt;</code> positions host-supplied links and buttons at the viewport's logical end. Use <code>placement="start"</code> for the other side and <code>&lt;x-architect::quick-dock-group label="Editing"&gt;</code> for named action groups. The optional return link uses a host-provided element ID; ensure that element exists and can receive focus as appropriate. Labels are supplied and translated by the host. Invalid placements, labels or target IDs throw.</p>
+<p>The dock respects the viewport safe-area insets, limits its height and scrolls when necessary. It sits below Architect overlays; hosts must account for other fixed UI, avoid obscuring important content and test their own responsive layouts. The native return link uses the browser's normal anchor and focus behavior; no animation is imposed. Republish Architect CSS after upgrading.</p>
+</section>
+<section id="choice-rail">
+<h2>Choice rail</h2>
+<p><code>&lt;x-architect::choice-rail label="View" name="view" :options="['overview' =&gt; 'Overview', 'activity' =&gt; 'Activity']" value="overview" /&gt;</code> renders a native radio group outside the form engine. The label and name are required; options map values to non-empty host-translated labels. Use <code>:disabled-options="['activity']"</code>, <code>:disabled="true"</code>, <code>:loading="true"</code>, or <code>:required="true"</code> as needed. Loading disables the group and shows the translated loading status. Invalid options, selected values or disabled values throw. Use a distinct name per group in a form.</p>
+<p>Native radios provide keyboard interaction and submit their selected string value; disabled controls are not submitted. Optional <code>wire:model</code> attributes are forwarded to each radio, with Livewire owning the bound value; omit <code>value</code> when binding. The host must validate submitted values and authorise actions on the server. Existing form-engine controls are unchanged. Republish Architect CSS after upgrading.</p>
+</section>
+<section id="reveal-group">
+<h2>Reveal group</h2>
+<p>Use <code>&lt;x-architect::reveal-group&gt;</code> with <code>reveal-item</code> children for arbitrary Blade content. Each item requires a host-supplied <code>title</code>; <code>:open="true"</code> opens it initially and <code>:disabled="true"</code> renders a disabled heading without its content. Independent opening is the default. For exclusive opening, set <code>:exclusive="true"</code> and a non-empty <code>name</code> unique across the document; native named <code>details</code> elements close one another. Different or nested groups must use different names. Invalid options throw.</p>
+<p>Native <code>details</code>/<code>summary</code> provide keyboard operation without JavaScript. Exclusive behavior requires browser support for named details; unsupported browsers render independently. Disabled content is not a security or authorization boundary: Blade evaluates the slot before the item is rendered. Existing collapsible form sections are unchanged. Republish Architect CSS after upgrading.</p>
+</section>
+<section id="measure-ring">
+<h2>Circular progress</h2>
+<p><code>&lt;x-architect::measure-ring label="Import" :value="25" :max="100" /&gt;</code> displays a named circular progress indicator without changing the existing linear progress component. Use <code>variant="dashboard"</code> for a partial arc, and <code>color</code> of <code>primary</code>, <code>success</code>, <code>warning</code> or <code>danger</code>. A null value is indeterminate: it has no <code>aria-valuenow</code> or percentage. Zero and complete are determinate. Values must be finite and between zero and a positive finite maximum; invalid inputs throw. The optional visible percentage uses the application locale; disable it with <code>:show-value="false"</code>.</p>
+<p>The indeterminate arc is static, including under reduced motion. Provide a host-translated label and keep progress updates in a persistent component; verify announcements with the browser and assistive technologies used by the host. Republish Architect CSS after upgrading.</p>
+</section>
+<section id="outcome-panel">
+<h2>Outcome panel</h2>
+<p><code>&lt;x-architect::outcome-panel type="success" title="Saved"&gt;</code> displays host-supplied outcome content using the existing direction-aware callout styles. Supported types are <code>info</code>, <code>success</code>, <code>warning</code> and <code>danger</code>; use the default slot for details and the optional <code>action</code> slot for next steps. HTTP-style outcomes can use host-supplied titles and content. Types and <code>announce</code> values are validated.</p>
+<p>Static content has no live role by default. Set <code>announce="polite"</code> for a status or <code>announce="assertive"</code> for an urgent alert. Actions are outside the live region. Announcement of dynamically inserted content varies across browser and assistive-technology combinations; test the host workflow and use a persistent live region where needed.</p>
+</section>
 <section id="loading-labels">
 <h2>Loading indicator labels</h2>
 <p>Standalone <code>&lt;x-architect::loader&gt;</code> and <code>&lt;x-architect::skeleton&gt;</code> render status roles with translatable accessible labels. The loader uses the Laravel JSON translation key <code>Loading</code>; the skeleton uses <code>architect::architect.loading</code>. Pass <code>aria-label</code> to either for a contextual label. Update published component view overrides after upgrading.</p>
 </section>
 <section id="pagination-labels">
 <h2>Pagination accessibility</h2>
-<p>The standalone pagination component gives its per-page selector an accessible name and translates its navigation label using Laravel JSON keys <code>Rows per page:</code> and <code>Pagination navigation</code>. Translate the complete key <code>Showing :from–:to of :total</code> to reorder the summary; without it, the existing <code>Showing</code> and <code>of</code> translations remain in use. Numbers retain their existing formatting. It preserves the existing Livewire pagination actions. Update published pagination view overrides after upgrading.</p>
+<p>The standalone pagination component gives its per-page selector an accessible name and translates its navigation label using Laravel JSON keys <code>Rows per page:</code> and <code>Pagination navigation</code>. Translate the complete key <code>Showing :from–:to of :total</code> to reorder the summary; without it, the existing <code>Showing</code> and <code>of</code> translations remain in use. Display numbers follow the active application locale through PHP Intl; machine-readable values and storage formats are unchanged. It preserves the existing Livewire pagination actions. Update published pagination view overrides after upgrading.</p>
+</section>
+<section id="package-localization">
+<h2>Package UI translations</h2>
+<p>Architect registers its English JSON catalogue for literal Laravel translation strings and provides namespaced <code>architect::architect.*</code> keys. Host applications can translate or override literal messages in <code>lang/{locale}.json</code> and namespaced keys in <code>lang/vendor/architect/{locale}/architect.php</code>. Laravel's active and fallback locales control lookup. Localized display numbers use PHP Intl (<code>ext-intl</code>); Carbon date/time display uses the active locale. Labels and content supplied by the host remain the host's responsibility. Architect ships English source copy only, not independently reviewed non-English locale packs; provide and review translations for each supported application locale.</p>
 </section>
 <section id="split-button-accessibility">
 <h2>Split-button disclosure</h2>

@@ -31,7 +31,7 @@ final class BulkEmailAction implements ArchitectBulkAction
 
     public function getLabel(): string
     {
-        return 'Email';
+        return __('architect::architect.bulk_email_label');
     }
 
     /** @phpstan-ignore-next-line return.unusedType -- nullable per interface contract */
@@ -79,7 +79,7 @@ final class BulkEmailAction implements ArchitectBulkAction
         // The engine intercepts 'email' and dispatches architect:bulk-email.
         return [
             'success' => true,
-            'message' => 'Email compose opened for '.count($selectedIds).' recipient(s).',
+            'message' => __('architect::architect.bulk_email_started', ['count' => count($selectedIds)]),
             'count' => count($selectedIds),
         ];
     }

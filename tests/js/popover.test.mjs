@@ -167,6 +167,23 @@ test('clicking the trigger toggles the popover', () => {
     assert.equal(component.open, false);
 });
 
+test('tooltip mode describes its trigger without dialog state and keeps a focus-opened touch hint open', () => {
+    const { component, trigger } = setup({ tooltip: true, openOn: 'hover' });
+    assert.equal(trigger.getAttribute('aria-describedby'), 'p1');
+    assert.equal(trigger.getAttribute('aria-haspopup'), null);
+    assert.equal(trigger.getAttribute('aria-expanded'), null);
+
+    trigger.dispatchEvent(new Event('pointerdown'));
+    trigger.dispatchEvent(new Event('focus'));
+    trigger.dispatchEvent(new Event('click'));
+    assert.equal(component.open, true);
+
+    trigger.dispatchEvent(new Event('pointerdown'));
+    trigger.dispatchEvent(new Event('click'));
+    assert.equal(component.open, false);
+    component.destroy();
+});
+
 test('Escape closes it and stops the event reaching anything else', () => {
     const { component } = setup();
     component.show(true);

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Fields;
 
+use Entelechy\Architect\Forms\Validation\ColorValue;
+
 /**
  * Hex/RGB/HSL color picker popover.
  */
@@ -24,6 +26,10 @@ class ColorPicker extends Field
     /** @param  string  $format  hex|rgb|hsl */
     public function format(string $format): static
     {
+        if (! in_array($format, ColorValue::FORMATS, true)) {
+            throw new \InvalidArgumentException('Colour format must be hex, rgb or hsl.');
+        }
+
         $clone = clone $this;
         $clone->format = $format;
 
@@ -49,6 +55,7 @@ class ColorPicker extends Field
     {
         $rules = parent::getRules();
         $rules[] = 'string';
+        $rules[] = new ColorValue($this->format, $this->withAlpha);
 
         return $rules;
     }

@@ -15,7 +15,7 @@
     class="btn-group{{ $item->getSize() === 'sm' ? ' btn-group-sm' : '' }}"
     role="group"
     aria-label="{{ $item->getKey() }}"
-    @if ($lsKey)
+    @if ($lsKey && $definition->getBoundTarget() === null)
         x-init="
             const __stored = localStorage.getItem('{{ $lsKey }}');
             if (__stored !== null) $wire.call('setRadio', '{{ $item->getKey() }}', __stored);

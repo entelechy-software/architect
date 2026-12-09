@@ -42,17 +42,17 @@ class KanbanBoard extends Component
             $moved = $kanban->move($id, $column, $index);
         } catch (AuthorizationException) {
             $this->dispatch('architect:unauthorized');
-            $this->toast(__('You are not allowed to move cards here.'), 'error');
+            $this->toast(__('architect::architect.kanban_move_forbidden'), 'error');
 
             return false;
         } catch (ValidationException $e) {
-            $this->toast((string) (collect($e->errors())->flatten()->first() ?? __('The card could not be moved.')), 'error');
+            $this->toast((string) (collect($e->errors())->flatten()->first() ?? __('architect::architect.kanban_move_failed')), 'error');
 
             return false;
         }
 
         if (! $moved) {
-            $this->toast(__('The card could not be moved. The board was refreshed.'), 'warning');
+            $this->toast(__('architect::architect.kanban_board_refreshed'), 'warning');
 
             return false;
         }

@@ -5,7 +5,7 @@
     @change="$wire.call('setFilter', '{{ $filter->name() }}', $event.target.value)"
     aria-label="{{ $filter->getLabel() }}"
 >
-    <option value="">All</option>
+    <option value="">{{ __('All') }}</option>
     @foreach ($filter->getOptions() as $value => $label)
         <option value="{{ $value }}">{{ $label }}</option>
     @endforeach

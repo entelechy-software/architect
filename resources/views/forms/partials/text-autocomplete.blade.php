@@ -20,5 +20,5 @@
            @include('architect::forms.partials.field-accessibility', ['field' => $field])
            @if ($field->getPlaceholder() !== null) placeholder="{{ $field->getPlaceholder() }}" @endif>
     <div id="field-{{ $field->getName() }}-suggestions" class="arch-autocomplete__suggestions" role="listbox"
-         aria-label="{{ __('Suggestions for :label', ['label' => $field->getLabel()]) }}" x-ref="suggestions" wire:ignore></div>
+         aria-label="{{ __('architect::architect.forms_suggestions_for_label', ['label' => $field->getLabel()]) }}" x-ref="suggestions" wire:ignore></div>
 </div>

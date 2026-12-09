@@ -15,6 +15,7 @@ class ToolbarSearchAccessibilityTest extends TestCase
 {
     public function test_search_and_clear_have_accessible_names_and_clear_is_keyboard_reachable(): void
     {
+        app('translator')->addLines(['architect.toolbar_search' => 'Search'], 'en', 'architect');
         $html = Livewire::test(ToolbarEngine::class, ['definitionClass' => SearchToolbarDefinition::class])->html();
         $document = new \DOMDocument;
         $previous = libxml_use_internal_errors(true);
@@ -45,6 +46,7 @@ class ToolbarSearchAccessibilityTest extends TestCase
                 'No results found.' => 'No matches.',
             ]]],
         ]);
+        app('translator')->addLines(['architect.toolbar_search' => 'Find'], 'test', 'architect');
         app()->setLocale('test');
 
         $search = Livewire::test(ToolbarEngine::class, ['definitionClass' => SearchToolbarDefinition::class]);

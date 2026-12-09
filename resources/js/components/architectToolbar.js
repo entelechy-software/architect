@@ -14,12 +14,26 @@
  * @param {{ toolbarKey: string, persistKeys: Record<string, string>, urlPersistKeys: Record<string, string> }} config
  */
 export function registerArchitectToolbar(Alpine) {
-    Alpine.data('architectToolbar', ({ toolbarKey, persistKeys, urlPersistKeys }) => ({
+    Alpine.data('architectToolbar', ({ toolbarKey, boundTarget, persistKeys, urlPersistKeys }) => ({
         toolbarKey,
         persistKeys,
         urlPersistKeys,
+        _listeners: [],
+        _destroyed: false,
 
-        init() {
+        destroy() {
+            this._destroyed = true;
+            for (const [name, handler] of this._listeners) {
+                window.removeEventListener(name, handler);
+            }
+            this._listeners = [];
+        },
+
+        async init() {
+            const listen = (name, handler) => {
+                window.addEventListener(name, handler);
+                this._listeners.push([name, handler]);
+            };
             // Ensure the global store namespace exists.
             if (!Alpine.store('architectToolbar')) {
                 Alpine.store('architectToolbar', {});
@@ -58,35 +72,13 @@ export function registerArchitectToolbar(Alpine) {
                 return urlState;
             };
 
-            // ── Init: push localStorage state first, then URL (URL wins) ─────
-
-            const storedState = {};
-            for (const [compoundKey, lsKey] of Object.entries(persistKeys)) {
-                const raw = localStorage.getItem(lsKey);
-                if (raw !== null) {
-                    if (compoundKey.startsWith('toggle.') || compoundKey.startsWith('checkbox.')) {
-                        storedState[compoundKey] = raw === 'true';
-                    } else {
-                        storedState[compoundKey] = raw;
-                    }
-                }
-            }
-            if (Object.keys(storedState).length > 0) {
-                this.$wire.call('loadFromLocalStorage', storedState);
-            }
-
-            const urlState = readUrlParams();
-            if (Object.keys(urlState).length > 0) {
-                this.$wire.call('loadFromUrl', urlState);
-            }
-
             // ── Browser back/forward: re-apply URL params ─────────────────────
-            window.addEventListener('popstate', () => {
+            listen('popstate', () => {
                 this.$wire.call('loadFromUrl', readUrlParams());
             });
 
             // ── radio-changed (ToolbarRadioGroup + DropdownRadioGroup) ────────
-            window.addEventListener('architect:toolbar:radio-changed', (e) => {
+            listen('architect:toolbar:radio-changed', (e) => {
                 if (e.detail?.toolbarKey !== toolbarKey) return;
                 const itemKey = e.detail.itemKey;
                 // itemKey may be plain key (ToolbarRadioGroup) or compound key
@@ -107,7 +99,7 @@ export function registerArchitectToolbar(Alpine) {
             });
 
             // ── toggle-changed ────────────────────────────────────────────────
-            window.addEventListener('architect:toolbar:toggle-changed', (e) => {
+            listen('architect:toolbar:toggle-changed', (e) => {
                 if (e.detail?.toolbarKey !== toolbarKey) return;
                 const compoundKey = e.detail.dropdownKey
                     ? e.detail.dropdownKey + '.' + e.detail.itemKey
@@ -126,7 +118,7 @@ export function registerArchitectToolbar(Alpine) {
             });
 
             // ── checkbox-changed ──────────────────────────────────────────────
-            window.addEventListener('architect:toolbar:checkbox-changed', (e) => {
+            listen('architect:toolbar:checkbox-changed', (e) => {
                 if (e.detail?.toolbarKey !== toolbarKey) return;
                 const compoundKey = e.detail.dropdownKey
                     ? e.detail.dropdownKey + '.' + e.detail.itemKey
@@ -145,7 +137,7 @@ export function registerArchitectToolbar(Alpine) {
             });
 
             // ── text-changed ──────────────────────────────────────────────────
-            window.addEventListener('architect:toolbar:text-changed', (e) => {
+            listen('architect:toolbar:text-changed', (e) => {
                 if (e.detail?.toolbarKey !== toolbarKey) return;
                 const compoundKey = e.detail.dropdownKey
                     ? e.detail.dropdownKey + '.' + e.detail.itemKey
@@ -164,7 +156,7 @@ export function registerArchitectToolbar(Alpine) {
             });
 
             // ── search-changed ────────────────────────────────────────────────
-            window.addEventListener('architect:toolbar:search-changed', (e) => {
+            listen('architect:toolbar:search-changed', (e) => {
                 if (e.detail?.toolbarKey !== toolbarKey) return;
                 const itemKey = e.detail.itemKey;
                 const lsKey = persistKeys['search.' + itemKey];
@@ -179,6 +171,29 @@ export function registerArchitectToolbar(Alpine) {
                     },
                 };
             });
+
+            // Restore local values, then URL values, before requesting table state.
+            const storedState = {};
+            for (const [compoundKey, lsKey] of Object.entries(persistKeys)) {
+                const raw = localStorage.getItem(lsKey);
+                if (raw !== null) {
+                    if (compoundKey.startsWith('toggle.') || compoundKey.startsWith('checkbox.')) {
+                        storedState[compoundKey] = raw === 'true';
+                    } else {
+                        storedState[compoundKey] = raw;
+                    }
+                }
+            }
+            if (Object.keys(storedState).length > 0) {
+                await this.$wire.call('loadFromLocalStorage', storedState);
+            }
+            if (this._destroyed) return;
+            const urlState = readUrlParams();
+            if (Object.keys(urlState).length > 0) {
+                await this.$wire.call('loadFromUrl', urlState);
+            }
+            if (this._destroyed) return;
+            if (boundTarget) await this.$wire.call('requestBoundState');
         },
     }));
 }

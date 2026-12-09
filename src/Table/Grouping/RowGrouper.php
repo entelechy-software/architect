@@ -85,7 +85,7 @@ final class RowGrouper
         }
 
         if ($key === '') {
-            return (string) __('No value');
+            return (string) __('architect::architect.table_group_no_value');
         }
 
         return $optionLabels[$key] ?? $key;

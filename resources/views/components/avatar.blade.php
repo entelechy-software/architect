@@ -17,13 +17,15 @@
         ->implode('');
 @endphp
 
-<span class="arch-avatar"
-      data-size="{{ $size }}"
-      {{ $attributes }}>
+<span {{ $attributes->merge([
+    'class' => 'arch-avatar',
+    'data-size' => $size,
+] + ($name !== '' ? ['role' => 'img', 'aria-label' => $name] : [])) }}>
     @if($src)
-        <img class="arch-avatar__img" src="{{ $src }}" alt="{{ $name }}">
+        <img class="arch-avatar__img" src="{{ $src }}" alt="" aria-hidden="true">
     @else
         <span class="arch-avatar__initials"
+              aria-hidden="true"
               style="background-color: hsl({{ $hue }}, 60%, 45%);">
             {{ $initials ?: '?' }}
         </span>

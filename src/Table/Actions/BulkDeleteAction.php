@@ -61,7 +61,7 @@ final class BulkDeleteAction implements ArchitectBulkAction
 
     public function getLabel(): string
     {
-        return 'Delete';
+        return __('architect::architect.bulk_delete_label');
     }
 
     /** @phpstan-ignore-next-line return.unusedType -- nullable per interface contract */
@@ -78,7 +78,7 @@ final class BulkDeleteAction implements ArchitectBulkAction
     /** @phpstan-ignore-next-line return.unusedType -- nullable per interface contract */
     public function confirm(): ?string
     {
-        return 'Permanently delete all selected records? This cannot be undone.';
+        return __('architect::architect.bulk_delete_confirm');
     }
 
     public function requiresReason(): bool
@@ -116,7 +116,7 @@ final class BulkDeleteAction implements ArchitectBulkAction
 
         return [
             'success' => true,
-            'message' => "Deleted {$count} record(s) permanently.",
+            'message' => __('architect::architect.bulk_delete_success', ['count' => $count]),
             'count' => $count,
         ];
     }

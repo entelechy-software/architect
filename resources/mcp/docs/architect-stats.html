@@ -37,7 +37,7 @@
   <li><code>StatBuilder</code> — fluent configuration API</li>
   <li><code>ArchitectStatDefinition</code> — immutable value object returned by <code>StatBuilder::build()</code> and consumed by <code>DashboardEngine</code></li>
 </ul>
-<p>Definition classes are plain classes exposing a static <code>definition(): ArchitectStatDefinition</code> method — there is nothing to extend or instantiate. Define cards, series, and sections inside it using <code>StatBuilder</code>.</p>
+<p>Definition classes are plain classes exposing a static <code>definition(): ArchitectStatDefinition</code> method — there is nothing to extend or instantiate. Define cards, series, and sections inside it using <code>StatBuilder</code>. Top-level <code>metrics</code>, <code>chart</code>, <code>table</code>, and <code>crosstab</code> definitions use the same Livewire tag. Standalone stats include date and chart controls when needed; layout editing and export are dashboard-only.</p>
 </section>
 
 <section id="quick-example">
@@ -51,6 +51,7 @@ class MemberStatsDefinition
     public static function definition(): ArchitectStatDefinition
     {
         return StatBuilder::make()
+            ->type('metrics')
             ->title('Member Dashboard')
             ->columns(3)
             ->cards([
@@ -66,7 +67,7 @@ class MemberStatsDefinition
 
                 MetricCard::make('New Signups')
                     ->icon('fas fa-user-plus')
-                    ->value(fn($range) => Member::whereBetween('created_at', [$range->from, $range->to])->count())
+                    ->value(fn(\Entelechy\Architect\Stats\DateRange $range) => Member::whereBetween('created_at', [$range->from, $range->to])->count())
                     ->trend(12.4),
             ])
             ->build();
@@ -87,14 +88,14 @@ class MemberStatsDefinition
 <tr><td><code>key(string)</code></td><td>Unique identifier used for caching and URL state.</td></tr>
 <tr><td><code>pageTitle(string)</code></td><td>Browser / page title.</td></tr>
 <tr><td><code>breadcrumbs(array)</code></td><td>Breadcrumb items for the page header.</td></tr>
-<tr><td><code>type(string)</code></td><td>Visual type: <code>'cards'</code> (default), <code>'chart'</code>, <code>'mixed'</code>.</td></tr>
+<tr><td><code>type(string)</code></td><td>Type: <code>'dashboard'</code> (default), <code>'metrics'</code>, <code>'chart'</code>, <code>'table'</code>, or <code>'crosstab'</code>.</td></tr>
 <tr><td><code>style(string)</code></td><td>Layout style variant.</td></tr>
-<tr><td><code>card(bool)</code></td><td>Wrap the entire stats block in a card container.</td></tr>
+<tr><td><code>card(bool)</code></td><td>Wrap a titled metrics grid in a card. Chart, table and crosstab sections use their own card presentation.</td></tr>
 <tr><td><code>columns(int)</code></td><td>Number of grid columns for metric cards (default: 4).</td></tr>
-<tr><td><code>layout(string)</code></td><td>Grid layout variant: <code>'equal'</code> (default) or <code>'hero'</code> (first card spans 2 columns).</td></tr>
-<tr><td><code>defaultGranularity(string)</code></td><td>Default date-range granularity for date pickers: <code>'day'|'week'|'month'|'quarter'|'year'</code>.</td></tr>
+<tr><td><code>layout(string)</code></td><td>Metrics layout: <code>'inline'</code> (default) or <code>'stacked'</code>.</td></tr>
+<tr><td><code>defaultGranularity(string)</code></td><td>Chart granularity: <code>'H'</code>, <code>'D'</code> (default), <code>'M'</code> or <code>'A'</code>.</td></tr>
 <tr><td><code>poll(int $seconds)</code></td><td>Auto-refresh the stats every N seconds.</td></tr>
-<tr><td><code>export()</code></td><td>Enable CSV export of the displayed metrics.</td></tr>
+<tr><td><code>export()</code></td><td>Enable the dashboard XLSX export control.</td></tr>
 <tr><td><code>scrollable(int $maxHeightPx)</code></td><td>Make the stats container vertically scrollable with a max height.</td></tr>
 <tr><td><code>cards(array|Closure)</code></td><td>Provide <code>MetricCard[]</code> directly or as a lazy closure.</td></tr>
 <tr><td><code>series(Closure)</code></td><td>Chart series data provider. Closure receives a <code>DateRange</code> and returns <code>Series[]</code>.</td></tr>
@@ -121,7 +122,7 @@ MetricCard::make('Revenue This Month')
 <tr><td><code>MetricCard::make(string $label)</code></td><td>Static factory. Label shown below the value.</td></tr>
 <tr><td><code>icon(string)</code></td><td>Icon class (Font Awesome or Heroicons prefix).</td></tr>
 <tr><td><code>value(Closure)</code></td><td>Value resolver. Receives an optional <code>DateRange</code> argument if the user selects a date range. Return a number or string.</td></tr>
-<tr><td><code>trend(float)</code></td><td>Trend percentage (positive = up/green, negative = down/red).</td></tr>
+<tr><td><code>trend(float)</code></td><td>Trend percentage (positive = up/green, negative = down/red). The signed percentage conveys direction in text; the arrow is decorative.</td></tr>
 <tr><td><code>live(Closure, int $every)</code></td><td>Override the value with a live-polling closure that runs every N seconds independently of the date range selector.</td></tr>
 <tr><td><code>countUp(bool)</code></td><td>Animate the displayed value counting up from 0 on first render. Only applies to static (non-live) numeric values. Default: <code>true</code>. Pass <code>false</code> to render instantly. Reduced motion shows the final value immediately, even when enabled during a count. Republish JavaScript and update any published metric-card view override.</td></tr>
 </tbody>

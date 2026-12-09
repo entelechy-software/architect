@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Fields;
 
 use Closure;
+use Entelechy\Architect\Forms\Validation\NumericStep;
 
 /**
  * Range slider for numeric input.
@@ -82,6 +83,7 @@ class Slider extends Field
         $rules[] = 'numeric';
         $rules[] = "min:{$this->min}";
         $rules[] = "max:{$this->max}";
+        $rules[] = new NumericStep($this->step, $this->min);
 
         return $rules;
     }

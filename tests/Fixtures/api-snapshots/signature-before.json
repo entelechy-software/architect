@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "package_version": "fixture-signature-1",
+  "package_reference": null,
+  "php_version": "8.3.0",
+  "classes": [
+    {
+      "class": "Entelechy\\Architect\\Fixtures\\Builder",
+      "available": true,
+      "methods": [
+        {
+          "name": "configure",
+          "static": false,
+          "deprecated": false,
+          "signature": {
+            "declared_in": "Entelechy\\Architect\\Fixtures\\Builder",
+            "parameters": [
+              {"name": "name", "type": "string", "by_reference": false, "variadic": false, "optional": false, "has_default": false},
+              {"name": "enabled", "type": "bool", "by_reference": false, "variadic": false, "optional": true, "has_default": true}
+            ],
+            "return_type": "self",
+            "returns_reference": false
+          }
+        }
+      ]
+    }
+  ]
+}

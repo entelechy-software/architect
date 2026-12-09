@@ -8,18 +8,15 @@
     round-trip, so this component needs no per-subsystem name.
 
     Dispatcher component — resolves the correct partial based on
-    $definition->type and wraps it in a position-aware container.
+    $definition->type. Use navigator-layout to position it around content.
 
     For workspace-tabs type, renders ModuleTabsManager (Livewire) directly.
     The definition-class attribute is required for workspace-tabs so the
     class name can be forwarded to ModuleTabsManager (which must not
     receive callables as serializable Livewire state).
 
-    Accepted positions:
-      top    — rendered above the content; bottom border only
-      bottom — rendered below the content; top border only
-      left   — rendered in a flex column beside the content
-      right  — rendered in a flex column beside the content
+    Position also selects visual wrapper styling; this renderer alone does not
+    arrange the navigator relative to the host's content.
 
     Props:
       $definition       ArchitectNavigatorDefinition (optional if definitionClass given)

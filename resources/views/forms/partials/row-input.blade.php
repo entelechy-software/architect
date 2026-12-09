@@ -38,8 +38,32 @@
     $isYesNo   = $subField instanceof Fields\YesNoUnknownField;
     $isSelect  = $subField instanceof Fields\SelectField || $subField instanceof Fields\Radio
         || $subField instanceof Fields\ButtonGroupField || $subField instanceof Fields\SegmentedControlField
-        || $isYesNo || ($subField instanceof Fields\ToggleButtons && ! $subField->isMultiple());
-    $isMulti   = $subField instanceof Fields\MultiSelectField || ($subField instanceof Fields\ToggleButtons && $subField->isMultiple());
+        || $isYesNo || ($subField instanceof Fields\ToggleButtons && ! $subField->isMultiple()) || $subField instanceof Fields\TreeSelectField;
+    $isMulti   = $subField instanceof Fields\MultiSelectField || ($subField instanceof Fields\ToggleButtons && $subField->isMultiple())
+        || $subField instanceof Fields\DualListboxField;
+    $isSuggest = $subField instanceof Fields\SuggestTextField;
+    $isMention = $subField instanceof Fields\MentionTextField;
+    // Rows have no room for a full tree or column picker; a single tree value is offered as a flat select.
+    if (($subField instanceof Fields\TreeSelectField && $subField->isMultiple()) || $subField instanceof Fields\PathChoiceField) {
+        throw new \InvalidArgumentException(class_basename($subField)." '{$name}' cannot be used inside repeater or builder rows; use a top-level field or a single-value TreeSelectField.");
+    }
+    if ($subField instanceof Fields\TreeSelectField) {
+        $options = [];
+        $flatten = function (array $nodes, int $depth = 0) use (&$flatten, &$options, $subField): void {
+            foreach ($nodes as $node) {
+                $children = is_array($node['children'] ?? null) ? $node['children'] : [];
+                if (($node['disabled'] ?? false) === true) {
+                    continue;
+                }
+                if ($children === [] || $subField->areBranchesSelectable()) {
+                    $options[(string) $node['key']] = str_repeat('— ', $depth).$node['label'];
+                }
+                $flatten($children, $depth + 1);
+            }
+        };
+        $flatten($subField->getTree($noClosure));
+    }
+    $rowBinding = 'x-modelable="value" x-model="'.e($model).'"';
     $isChecks  = $subField instanceof Fields\CheckboxList;
     $isZone    = $subField instanceof Fields\TimezoneField;
     $isTags    = $subField instanceof Fields\TagsInput;
@@ -119,6 +143,15 @@
             {{ $subField->getAddButtonLabel() }}
         </button>
     </div>
+@elseif ($isSuggest || $isMention)
+    <div class="arch-repeater__sub-field" {!! $clip !!}>
+        <span class="arch-field__label">{{ $label }}@if ($required)<span class="arch-field__required">*</span>@endif</span>
+        @if ($isSuggest)
+            @include('architect::forms.partials.suggest-text-control', ['field' => $subField, 'get' => $noClosure, 'controlId' => null, 'valueBinding' => 'null', 'rowBinding' => $rowBinding])
+        @else
+            @include('architect::forms.partials.mention-text-control', ['field' => $subField, 'controlId' => null, 'valueBinding' => 'null', 'rowBinding' => $rowBinding, 'display' => ''])
+        @endif
+    </div>
 @elseif ($isBoolean)
     <label class="arch-checkbox" {!! $clip !!}>
         <input type="checkbox" class="arch-checkbox__input" x-model="{{ $model }}">
@@ -139,7 +172,7 @@
         <span class="arch-field__label">{{ $label }}@if ($required)<span class="arch-field__required">*</span>@endif</span>
         @if ($isSelect)
             <select class="arch-input" x-model="{{ $model }}" @if ($required) aria-required="true" @endif>
-                <option value="">{{ __('— Select —') }}</option>
+                <option value="">{{ __('architect::architect.forms_select_placeholder') }}</option>
                 @foreach ($options as $optionValue => $optionLabel)
                     <option value="{{ $optionValue }}">{{ $optionLabel }}</option>
                 @endforeach
@@ -152,13 +185,13 @@
             </select>
         @elseif ($isZone)
             <select class="arch-input" x-model="{{ $model }}" @if ($required) aria-required="true" @endif>
-                <option value="">{{ __('— Select —') }}</option>
+                <option value="">{{ __('architect::architect.forms_select_placeholder') }}</option>
                 @foreach ($subField->getTimezones() as $zone)
                     <option value="{{ $zone }}">{{ $zone }}</option>
                 @endforeach
             </select>
         @elseif ($isTags)
-            <input type="text" class="arch-input" placeholder="{{ __('Comma-separated') }}"
+            <input type="text" class="arch-input" placeholder="{{ __('architect::architect.forms_comma_separated') }}"
                    :value="({{ $model }} ?? []).join(', ')"
                    @change="{{ $model }} = $event.target.value.split(',').map((t) => t.trim()).filter(Boolean)">
         @elseif ($isColor)

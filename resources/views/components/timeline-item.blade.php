@@ -6,14 +6,15 @@
     'isLast' => false,
 ])
 
-<div class="arch-timeline-item"
-     data-color="{{ $color }}"
-     @if ($isLast) data-last="true" @endif
-     {{ $attributes }}>
-    <div class="arch-timeline-item__indicator">
+<div {{ $attributes->merge([
+    'class' => 'arch-timeline-item',
+    'role' => 'listitem',
+    'data-color' => $color,
+] + ($isLast ? ['data-last' => 'true'] : [])) }}>
+    <div class="arch-timeline-item__indicator" aria-hidden="true">
         @if ($icon)<x-architect::icon :name="$icon" size="sm" />@endif
     </div>
-    <div class="arch-timeline-item__connector"></div>
+    <div class="arch-timeline-item__connector" aria-hidden="true"></div>
     <div class="arch-timeline-item__content">
         <p class="arch-timeline-item__title">{{ $title }}</p>
         <time class="arch-timeline-item__timestamp">{{ $timestamp }}</time>

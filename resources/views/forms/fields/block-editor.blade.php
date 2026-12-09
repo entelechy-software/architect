@@ -17,7 +17,7 @@
                 <div class="arch-block-editor__section-header">
                     <span class="arch-block-editor__handle">::</span>
                     <span class="arch-badge" data-color="primary" data-variant="soft" x-text="row.__type"></span>
-                    <button type="button" class="arch-repeater__remove" @click="remove(index)">{{ __('Remove') }}</button>
+                    <button type="button" class="arch-repeater__remove" @click="remove(index)">{{ __('architect::architect.forms_remove') }}</button>
                 </div>
 
                 @foreach ($field->getBlocks() as $block)
@@ -34,7 +34,7 @@
             @foreach ($field->getBlocks() as $block)
                 <button type="button" class="arch-button" data-variant="outline" data-color="primary" data-size="sm"
                         @click="add({ __type: @js($block->getName()) })">
-                    {{ __('Add') }} {{ $block->getLabel() }}
+                    {{ __('architect::architect.forms_add') }} {{ $block->getLabel() }}
                 </button>
             @endforeach
         </div>

@@ -28,6 +28,14 @@
 <h1>Content / Entries</h1>
 <p class="lead">Read-only detail panels for displaying structured record data, with 8 entry types and a clean two-column default layout.</p>
 
+<section id="fact-sheet">
+<h2>Standalone fact sheet</h2>
+<p>Use <code>fact-sheet</code> and <code>fact-sheet-item</code> for a semantic description list without a content engine. Each item requires a non-empty host-supplied label and accepts arbitrary Blade content. Columns and spans are integers from 1 to 12; <code>medium</code> applies from 640px and <code>large</code> from 1024px. Item spans are capped to the active column count, so narrow layouts do not create extra columns. Choose <code>plain</code> (default) or <code>bordered</code>; gap tokens match the composition primitives. Source order remains reading order. Republish Architect CSS after upgrading.</p>
+<pre><code>&lt;x-architect::fact-sheet :medium="2" variant="bordered"&gt;
+    &lt;x-architect::fact-sheet-item label="Status"&gt;Active&lt;/x-architect::fact-sheet-item&gt;
+    &lt;x-architect::fact-sheet-item label="Notes" :span="2"&gt;Review the account.&lt;/x-architect::fact-sheet-item&gt;
+&lt;/x-architect::fact-sheet&gt;</code></pre>
+</section>
 <section id="overview">
 <h2>Overview</h2>
 <p>The Content subsystem renders information about a record. Unlike forms (which accept input), content panels are display-only. Use them in "view" modals, record detail pages, and review screens.</p>

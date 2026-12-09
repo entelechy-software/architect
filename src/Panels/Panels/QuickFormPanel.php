@@ -28,7 +28,7 @@ class QuickFormPanel implements Panel
 
     protected ?Closure $saveUsing = null;
 
-    protected string $successMessage = 'Saved successfully.';
+    protected string $successMessage;
 
     protected ?string $onSavedDispatchEvent = null;
 
@@ -39,7 +39,10 @@ class QuickFormPanel implements Panel
 
     protected ?Closure $onSaveFailure = null;
 
-    final public function __construct() {}
+    final public function __construct()
+    {
+        $this->successMessage = __('architect::architect.quick_form_saved');
+    }
 
     public static function make(): static
     {

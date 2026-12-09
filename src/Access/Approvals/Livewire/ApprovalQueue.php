@@ -55,7 +55,7 @@ class ApprovalQueue extends Component
 
     public function approve(int $id): void
     {
-        $this->decide(fn (ApprovalRequest $request) => app(ApprovalService::class)->approve($request, ArchitectUser::current(), null), 'Approved, and applied.', $id);
+        $this->decide(fn (ApprovalRequest $request) => app(ApprovalService::class)->approve($request, ArchitectUser::current(), null), __('architect::architect.approval_approved_and_applied'), $id);
     }
 
     public function startReject(int $id): void
@@ -80,12 +80,12 @@ class ApprovalQueue extends Component
             return;
         }
 
-        $this->decide(fn (ApprovalRequest $request) => app(ApprovalService::class)->reject($request, ArchitectUser::current(), $this->note), 'Rejected.', $id);
+        $this->decide(fn (ApprovalRequest $request) => app(ApprovalService::class)->reject($request, ArchitectUser::current(), $this->note), __('architect::architect.approval_rejected'), $id);
     }
 
     public function cancel(int $id): void
     {
-        $this->decide(fn (ApprovalRequest $request) => app(ApprovalService::class)->cancel($request, ArchitectUser::current()), 'Request cancelled.', $id);
+        $this->decide(fn (ApprovalRequest $request) => app(ApprovalService::class)->cancel($request, ArchitectUser::current()), __('architect::architect.approval_request_cancelled'), $id);
     }
 
     /** @param  callable(ApprovalRequest): mixed  $act */
@@ -99,7 +99,7 @@ class ApprovalQueue extends Component
         $request = ApprovalRequest::query()->where('definition_class', $this->definitionClass)->find($id);
 
         if ($request === null) {
-            $this->error = 'That request no longer exists.';
+            $this->error = __('architect::architect.approval_request_missing');
 
             return;
         }

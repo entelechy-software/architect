@@ -67,10 +67,10 @@ class Wave2FieldIntegrationTest extends TestCase
 
     public function test_board_field_renders_translated_keyboard_messages(): void
     {
-        app('translator')->setLoaded(['*' => ['*' => ['board-test' => [
-            'Press Alt and an arrow key to move this card between columns or within its column.' => 'Translated instruction',
-            ':item moved to :column, position :position of :total' => 'Translated :item :column :position :total',
-        ]]]]);
+        app('translator')->addLines([
+            'architect.forms_press_alt_and_an_arrow_key_to_move_this_card_between_columns_or_within_its_column' => 'Translated instruction',
+            'architect.forms_item_moved_to_column_position_position_of_total' => 'Translated :item :column :position :total',
+        ], 'board-test', 'architect');
         app()->setLocale('board-test');
 
         Livewire::test(FormEngine::class, ['definitionClass' => KanbanBoardFormDefinition::class])

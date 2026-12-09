@@ -28,6 +28,7 @@ class RepeaterRowActionsTest extends TestCase
         parent::setUp();
 
         Config::set('app.key', 'base64:'.base64_encode(random_bytes(32)));
+        app('translator')->addLines(['architect.repeater_add_item' => 'Add item'], 'en', 'architect');
     }
 
     private function html(object $field): string

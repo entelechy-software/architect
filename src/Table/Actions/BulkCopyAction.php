@@ -54,7 +54,7 @@ final class BulkCopyAction implements ArchitectBulkAction
 
     public function getLabel(): string
     {
-        return 'Copy';
+        return __('architect::architect.bulk_copy_label');
     }
 
     /** @phpstan-ignore-next-line return.unusedType -- nullable per interface contract */
@@ -103,7 +103,7 @@ final class BulkCopyAction implements ArchitectBulkAction
         // The engine intercepts 'copy' and dispatches architect:copy instead.
         return [
             'success' => true,
-            'message' => 'Copied '.count($selectedIds).' record(s) to clipboard.',
+            'message' => __('architect::architect.bulk_copy_success', ['count' => count($selectedIds)]),
             'count' => count($selectedIds),
         ];
     }

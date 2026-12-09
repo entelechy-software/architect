@@ -30,6 +30,7 @@ use Entelechy\Architect\Table\Export\CsvStreamExporter;
 use Entelechy\Architect\Table\Export\ExcelExporter;
 use Entelechy\Architect\Table\Export\ExportRowIterator;
 use Entelechy\Architect\Table\Export\HtmlExporter;
+use Entelechy\Architect\Table\Filters\SelectFilter;
 use Entelechy\Architect\Table\Grouping\RowGrouper;
 use Entelechy\Architect\Table\Permissions\FieldVisibilityFilter;
 use Entelechy\Architect\Table\Permissions\PermissionGate;
@@ -47,9 +48,9 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Reactive;
-use Livewire\Attributes\Url;
 use Livewire\Component;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -108,27 +109,33 @@ class Engine extends Component
      */
     public bool $embedded = false;
 
-    #[Url(as: 'q')]
+    #[TableUrl(as: 'q')]
     public string $search = '';
 
     /**
      * @var array<string, mixed>
      */
-    #[Url(as: 'f')]
+    #[TableUrl(as: 'f')]
     public array $filters = [];
 
-    #[Url(as: 'sort')]
+    #[TableUrl(as: 'sort')]
     public ?string $sortColumn = null;
 
-    #[Url(as: 'dir')]
+    #[TableUrl(as: 'dir')]
     public string $sortDirection = 'asc';
 
-    #[Url(as: 'page')]
+    #[TableUrl(as: 'page')]
     public int $page = 1;
 
     public int $perPage = 25;
 
-    #[Url(as: 'archived')]
+    public ?int $expandedRowDetailsId = null;
+
+    /** @var list<string> */
+    #[Locked]
+    public array $collapsedHierarchyRows = [];
+
+    #[TableUrl(as: 'archived')]
     public bool $includeArchived = false;
 
     /**
@@ -337,6 +344,7 @@ class Engine extends Component
 
     public function toggleSort(string $column): void
     {
+        $this->resetRowDisclosureState();
         if ($this->sortColumn === $column) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
@@ -348,16 +356,19 @@ class Engine extends Component
 
     public function setFilter(string $name, mixed $value): void
     {
+        $this->resetRowDisclosureState();
         if ($value === null || $value === '' || $value === []) {
             unset($this->filters[$name]);
         } else {
             $this->filters[$name] = $value;
         }
         $this->page = 1;
+        $this->syncBoundToolbar();
     }
 
     public function clearFilters(): void
     {
+        $this->resetRowDisclosureState();
         $this->filters = [];
         $this->search = '';
         $this->page = 1;
@@ -367,17 +378,60 @@ class Engine extends Component
         // x-effect reactivity on $wire.filters is not reliable there;
         // an explicit event is the safe alternative.
         $this->dispatch('architect:filters-cleared', instanceKey: md5($this->definitionClass));
+        $this->syncBoundToolbar();
     }
 
     public function toggleArchived(): void
     {
+        $this->resetRowDisclosureState();
         $this->includeArchived = ! $this->includeArchived;
         $this->page = 1;
     }
 
     public function gotoPage(int $page): void
     {
+        $this->resetRowDisclosureState();
         $this->page = max(1, $page);
+    }
+
+    public function toggleRowDetails(int $rowId): void
+    {
+        if ($this->definition()->detailsView === null) {
+            throw new \LogicException('Table row details were toggled without a detailsView() definition.');
+        }
+        if ($rowId < 1) {
+            throw new \InvalidArgumentException('Row details require a positive record ID.');
+        }
+
+        $this->expandedRowDetailsId = $this->expandedRowDetailsId === $rowId ? null : $rowId;
+    }
+
+    public function toggleHierarchyRow(int|string $rowId): void
+    {
+        if ($this->definition()->hierarchyParentKey === null) {
+            throw new \LogicException('Hierarchical rows were toggled without hierarchicalRows() being configured.');
+        }
+        $rowKey = trim((string) $rowId);
+        if ($rowKey === '') {
+            throw new \InvalidArgumentException('Hierarchical rows require a non-empty record ID.');
+        }
+
+        if (in_array($rowKey, $this->collapsedHierarchyRows, true)) {
+            $this->collapsedHierarchyRows = array_values(array_filter(
+                $this->collapsedHierarchyRows,
+                static fn (string $collapsedId): bool => $collapsedId !== $rowKey,
+            ));
+        } elseif (count($this->collapsedHierarchyRows) < 500) {
+            $this->collapsedHierarchyRows[] = $rowKey;
+        }
+
+        $this->expandedRowDetailsId = null;
+    }
+
+    private function resetRowDisclosureState(): void
+    {
+        $this->expandedRowDetailsId = null;
+        $this->collapsedHierarchyRows = [];
     }
 
     /**
@@ -446,11 +500,21 @@ class Engine extends Component
 
         $this->perPage = $perPage;
         $this->page = 1;
+        $this->resetRowDisclosureState();
     }
 
     public function updatedSearch(): void
     {
         $this->page = 1;
+        $this->resetRowDisclosureState();
+        $this->syncBoundToolbar();
+    }
+
+    public function updatedFilters(): void
+    {
+        $this->page = 1;
+        $this->resetRowDisclosureState();
+        $this->syncBoundToolbar();
     }
 
     /**
@@ -460,6 +524,7 @@ class Engine extends Component
     public function updatedPerPage(): void
     {
         $this->page = 1;
+        $this->resetRowDisclosureState();
     }
 
     /**
@@ -508,14 +573,14 @@ class Engine extends Component
 
         if ($this->pendingArchiveRequiredPhrase !== null) {
             if ($this->archivePhraseInput !== $this->pendingArchiveRequiredPhrase) {
-                $this->archiveError = 'Please type the exact phrase to confirm.';
+                $this->archiveError = __('architect::architect.table_confirm_phrase_required');
 
                 return;
             }
         }
 
         if ($def->requiresDeletionReason && trim($this->archiveReason) === '') {
-            $this->archiveError = 'A reason is required to archive this record.';
+            $this->archiveError = __('architect::architect.table_archive_reason_required');
 
             return;
         }
@@ -543,7 +608,7 @@ class Engine extends Component
         $reason = $reason !== null ? trim($reason) : null;
 
         if ($def->requiresDeletionReason && ($reason === null || $reason === '')) {
-            $this->archiveError = 'A reason is required to archive this record.';
+            $this->archiveError = __('architect::architect.table_archive_reason_required');
 
             return;
         }
@@ -674,14 +739,14 @@ class Engine extends Component
 
         if ($this->pendingBulkRequiredPhrase !== null) {
             if ($this->bulkPhraseInput !== $this->pendingBulkRequiredPhrase) {
-                $this->bulkActionError = 'Please type the exact phrase to confirm.';
+                $this->bulkActionError = __('architect::architect.table_confirm_phrase_required');
 
                 return;
             }
         }
 
         if ($action->requiresReason() && $reason === '') {
-            $this->bulkActionError = 'A reason is required to proceed.';
+            $this->bulkActionError = __('architect::architect.table_bulk_reason_required');
 
             return;
         }
@@ -723,14 +788,14 @@ class Engine extends Component
 
         if ($this->pendingDeleteRequiredPhrase !== null) {
             if ($this->deletePhraseInput !== $this->pendingDeleteRequiredPhrase) {
-                $this->deleteError = 'Please type the exact phrase to confirm.';
+                $this->deleteError = __('architect::architect.table_confirm_phrase_required');
 
                 return;
             }
         }
 
         if ($def->deletableReasonRequired && trim($this->deleteReason) === '') {
-            $this->deleteError = 'A reason is required to delete this record.';
+            $this->deleteError = __('architect::architect.table_delete_reason_required');
 
             return;
         }
@@ -757,7 +822,7 @@ class Engine extends Component
         $reason = $reason !== null ? trim($reason) : null;
 
         if ($def->deletableReasonRequired && ($reason === null || $reason === '')) {
-            $this->deleteError = 'A reason is required to delete this record.';
+            $this->deleteError = __('architect::architect.table_delete_reason_required');
 
             return;
         }
@@ -809,21 +874,21 @@ class Engine extends Component
         $column = $def->column($columnKey);
 
         if ($column === null) {
-            $this->dispatch('inline-edit:error', message: 'Column not found.');
+            $this->dispatch('inline-edit:error', message: __('architect::architect.inline_edit_column_not_found'));
 
             return;
         }
 
         // Column-level opt-out.
         if ($column->getModifyInline() === false) {
-            $this->dispatch('inline-edit:error', message: 'Column is not inline-editable.');
+            $this->dispatch('inline-edit:error', message: __('architect::architect.inline_edit_column_not_editable'));
 
             return;
         }
 
         // Column-level visibility/editability permission checks for modify mode.
         if (! $this->canModifyColumnInline($column)) {
-            $this->dispatch('inline-edit:error', message: 'You do not have permission to edit this column.');
+            $this->dispatch('inline-edit:error', message: __('architect::architect.inline_edit_permission_denied'));
 
             return;
         }
@@ -852,7 +917,7 @@ class Engine extends Component
         );
 
         if ($this->heldForApproval('update', $rowId, [$column->getEditKey() => $value])) {
-            $this->dispatch('inline-edit:error', message: $this->rowActionMessage ?? $this->rowActionError ?? 'Held for approval.');
+            $this->dispatch('inline-edit:error', message: $this->rowActionMessage ?? $this->rowActionError ?? __('architect::architect.held_for_approval'));
 
             return;
         }
@@ -932,7 +997,7 @@ class Engine extends Component
         );
 
         if ($this->heldForApproval('update', $rowId, $coerced)) {
-            $this->dispatch('row-edit:errors', rowId: $rowId, errors: ['_approval' => [$this->rowActionMessage ?? $this->rowActionError ?? 'Held for approval.']]);
+            $this->dispatch('row-edit:errors', rowId: $rowId, errors: ['_approval' => [$this->rowActionMessage ?? $this->rowActionError ?? __('architect::architect.held_for_approval')]]);
 
             return;
         }
@@ -1068,7 +1133,7 @@ class Engine extends Component
         }
 
         if ($this->selected === []) {
-            $this->bulkError = 'Select at least one row first.';
+            $this->bulkError = __('architect::architect.table_bulk_select_rows');
 
             return;
         }
@@ -1094,7 +1159,7 @@ class Engine extends Component
 
         if ($key === 'export') {
             $this->dispatch('architect:export', ids: $this->selected, definitionClass: $this->definitionClass);
-            $this->bulkMessage = 'Export started for '.count($this->selected).' record(s).';
+            $this->bulkMessage = __('architect::architect.table_export_started', ['count' => count($this->selected)]);
 
             return;
         }
@@ -1198,7 +1263,7 @@ class Engine extends Component
                 }
 
                 $this->bulkError = null;
-                $this->bulkMessage = "Your export of {$rows} rows is being prepared. You will be told when it is ready to download.";
+                $this->bulkMessage = __('architect::architect.table_export_preparing', ['count' => $rows]);
 
                 return null;
             }
@@ -1428,7 +1493,7 @@ class Engine extends Component
         if ($action->getKey() === 'clone') {
             if ($def->approval?->covers('create') === true) {
                 $this->rowActionMessage = null;
-                $this->rowActionError = 'This table holds new records for approval, so a record cannot be cloned. Create it from the form instead.';
+                $this->rowActionError = __('architect::architect.table_clone_approval_blocked');
 
                 return;
             }
@@ -1437,7 +1502,7 @@ class Engine extends Component
             if ($dataModel instanceof AbstractEloquentDataModel) {
                 $copyId = $dataModel->duplicate($id, $def->clonableExcept);
                 $this->announce('created', $copyId);
-                $this->rowActionMessage = 'Record cloned successfully.';
+                $this->rowActionMessage = __('architect::architect.table_clone_success');
                 $this->rowActionError = null;
 
                 return;
@@ -1616,6 +1681,99 @@ class Engine extends Component
         $this->setFilter($name, $value);
     }
 
+    #[On('architect:toolbar:request-state')]
+    public function requestToolbarState(string $toolbarKey, string $boundTarget): void
+    {
+        $binding = $this->definition()->toolbarBinding;
+        if ($binding === null || $toolbarKey !== $binding['toolbar'] || ! $this->matchesToolbarTarget($boundTarget)) {
+            $this->skipRender();
+
+            return;
+        }
+        $this->syncBoundToolbar();
+    }
+
+    public function announceToolbarState(): void
+    {
+        $this->syncBoundToolbar();
+    }
+
+    /** @param array<string, mixed> $payload */
+    #[On('architect:toolbar:bound-changed')]
+    public function receiveToolbarState(array $payload): void
+    {
+        $definition = $this->definition();
+        $binding = $definition->toolbarBinding;
+        if ($binding === null || ($payload['toolbarKey'] ?? null) !== $binding['toolbar']
+            || ! is_string($payload['boundTarget'] ?? null) || ! $this->matchesToolbarTarget($payload['boundTarget'])) {
+            $this->skipRender();
+
+            return;
+        }
+        app(PermissionGate::class)->assertCanRead($this->currentUser(), $definition);
+        $state = $payload['state'] ?? null;
+        if (! is_array($state)) {
+            throw new \InvalidArgumentException('Invalid bound toolbar state.');
+        }
+        $changes = [];
+        foreach ($binding['mapping'] as $source => $target) {
+            [$type, $key] = explode('.', $source, 2);
+            $bucket = $type === 'search' ? 'searchValues' : 'radioValues';
+            $values = $state[$bucket] ?? null;
+            if (! is_array($values) || ! array_key_exists($key, $values) || ! is_string($values[$key])) {
+                throw new \InvalidArgumentException("Invalid bound toolbar value for '{$source}'.");
+            }
+            $value = $values[$key];
+            if (strlen($value) > 4096) {
+                throw new \InvalidArgumentException("Bound toolbar value for '{$source}' is too long.");
+            }
+            if ($type === 'radio' && $value !== '') {
+                $filter = $definition->filtersByName()[substr($target, 7)] ?? null;
+                if (! $filter instanceof SelectFilter
+                    || ! in_array($value, array_map('strval', array_keys($filter->getOptions())), true)) {
+                    throw new \InvalidArgumentException("Invalid bound toolbar option for '{$target}'.");
+                }
+            }
+            $changes[$target] = $value;
+        }
+        foreach ($changes as $target => $value) {
+            if ($target === 'search') {
+                $this->search = $value;
+            } elseif ($value === '') {
+                unset($this->filters[substr($target, 7)]);
+            } else {
+                $this->filters[substr($target, 7)] = $value;
+            }
+        }
+        $this->page = 1;
+        $this->resetRowDisclosureState();
+        $this->syncBoundToolbar();
+    }
+
+    private function matchesToolbarTarget(string $target): bool
+    {
+        return $target === $this->definitionClass || $target === md5($this->definitionClass);
+    }
+
+    private function syncBoundToolbar(): void
+    {
+        $definition = $this->definition();
+        $binding = $definition->toolbarBinding;
+        if ($binding === null) {
+            return;
+        }
+        app(PermissionGate::class)->assertCanRead($this->currentUser(), $definition);
+        $state = [];
+        foreach ($binding['mapping'] as $source => $target) {
+            $value = $target === 'search' ? $this->search : ($this->filters[substr($target, 7)] ?? '');
+            if (! is_string($value) && ! is_int($value)) {
+                throw new \UnexpectedValueException("Table value for '{$target}' cannot be represented by a toolbar control.");
+            }
+            $state[$source] = (string) $value;
+        }
+        $this->dispatch('architect:toolbar:receive-state', toolbarKey: $binding['toolbar'], state: $state);
+    }
+
     public function render(): View
     {
         $def = $this->definition();
@@ -1624,6 +1782,8 @@ class Engine extends Component
         $this->isLoading = true;
         $this->hasError = false;
         $this->errorMessage = '';
+
+        $hierarchyParents = [];
 
         try {
             // Re-assert read on every render — defence in depth in case
@@ -1644,9 +1804,16 @@ class Engine extends Component
 
             $redaction = app(RedactionFilter::class);
             $rows = array_map(
-                fn (mixed $row): array => $this->applyRevealedOverrides(
-                    $redaction->redactRow($user, $columns, $visibility->stripRowUsingAllowed($this->ensureArray($row), $allowedFlip))
-                ),
+                function (mixed $row) use ($def, $user, $columns, $visibility, $allowedFlip, $redaction, &$hierarchyParents): array {
+                    $rawRow = $this->ensureArray($row);
+                    if ($def->hierarchyParentKey !== null && isset($rawRow['id'])) {
+                        $hierarchyParents[(string) $rawRow['id']] = $rawRow[$def->hierarchyParentKey] ?? null;
+                    }
+
+                    return $this->applyRevealedOverrides(
+                        $redaction->redactRow($user, $columns, $visibility->stripRowUsingAllowed($rawRow, $allowedFlip))
+                    );
+                },
                 $paginator->items()
             );
 
@@ -1668,7 +1835,7 @@ class Engine extends Component
             }
         } catch (AuthorizationException $e) {
             $this->hasError = true;
-            $this->errorMessage = 'You do not have permission to view this table.';
+            $this->errorMessage = __('architect::architect.table_permission_denied_view');
             $this->dispatch('architect:unauthorized');
             $columns = [];
             $rows = [];
@@ -1676,7 +1843,7 @@ class Engine extends Component
             $paginator = new LengthAwarePaginator([], 0, $this->perPage, $this->page);
         } catch (\Throwable $e) {
             $this->hasError = true;
-            $this->errorMessage = 'An error occurred while loading this table. Please try again.';
+            $this->errorMessage = __('architect::architect.table_load_error');
             report($e);
             $columns = [];
             $rows = [];
@@ -1684,6 +1851,11 @@ class Engine extends Component
             $paginator = new LengthAwarePaginator([], 0, $this->perPage, $this->page);
         } finally {
             $this->isLoading = false;
+        }
+
+        $hierarchyRows = [];
+        if ($def->hierarchyParentKey !== null && ! $this->hasError) {
+            [$rows, $hierarchyRows] = $this->buildHierarchicalRows(array_values($rows), $hierarchyParents);
         }
 
         // Share definition with layout so pageTitle and breadcrumbs are available.
@@ -1698,10 +1870,18 @@ class Engine extends Component
         }
 
         [$rows, $groupHeaders] = $this->groupRows($def, $columns, array_values($rows));
+        $columnHeaderGroups = $this->columnHeaderGroups($columns);
+        $hasGroupedHeaders = count(array_filter(
+            $columnHeaderGroups,
+            static fn (array $group): bool => $group['label'] !== null,
+        )) > 0;
 
         return view('architect::table.engine', [
             'definition' => $def,
             'columns' => $columns,
+            'columnHeaderGroups' => $columnHeaderGroups,
+            'hasGroupedHeaders' => $hasGroupedHeaders,
+            'hierarchyRows' => $hierarchyRows,
             'rows' => $rows,
             'groupHeaders' => $groupHeaders,
             'policyAbilities' => $policyAbilities,
@@ -1719,6 +1899,103 @@ class Engine extends Component
             'total' => $paginator->total(),
             'embedded' => $this->embedded,
         ]);
+    }
+
+    /**
+     * @param  list<Column>  $columns
+     * @return list<array{label: string|null, columns: list<Column>}>
+     */
+    private function columnHeaderGroups(array $columns): array
+    {
+        $groups = [];
+
+        foreach ($columns as $column) {
+            $label = $column->getHeaderGroup();
+            $lastIndex = count($groups) - 1;
+            if ($label !== null && isset($groups[$lastIndex]) && $groups[$lastIndex]['label'] === $label) {
+                $groups[$lastIndex]['columns'][] = $column;
+
+                continue;
+            }
+
+            $groups[] = ['label' => $label, 'columns' => [$column]];
+        }
+
+        return $groups;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @param  array<string, mixed>  $parentIds
+     * @return array{0: list<array<string, mixed>>, 1: array<string, array{depth: int, hasChildren: bool}>}
+     */
+    private function buildHierarchicalRows(array $rows, array $parentIds): array
+    {
+        $indexesById = [];
+        $idsByIndex = [];
+
+        foreach ($rows as $index => $row) {
+            if (! isset($row['id']) || ! is_scalar($row['id']) || (string) $row['id'] === '') {
+                throw new \LogicException('TableBuilder: hierarchicalRows() requires every current-page row to have a scalar, non-empty id.');
+            }
+
+            $id = (string) $row['id'];
+            $lookupKey = 'row:'.$id;
+            if (isset($indexesById[$lookupKey])) {
+                throw new \LogicException('TableBuilder: hierarchicalRows() requires unique row ids on the current page.');
+            }
+
+            $indexesById[$lookupKey] = $index;
+            $idsByIndex[$index] = $id;
+        }
+
+        $children = [];
+        $roots = [];
+        foreach ($rows as $index => $row) {
+            $id = $idsByIndex[$index];
+            $parentId = $parentIds[$id] ?? null;
+            $parentLookupKey = is_scalar($parentId) && (string) $parentId !== '' ? 'row:'.$parentId : null;
+
+            if ($parentLookupKey !== null && $parentLookupKey !== 'row:'.$id && isset($indexesById[$parentLookupKey])) {
+                $children[$parentLookupKey][] = $index;
+            } else {
+                $roots[] = $index;
+            }
+        }
+
+        $collapsedIds = array_fill_keys($this->collapsedHierarchyRows, true);
+        $orderedRows = [];
+        $hierarchyRows = [];
+        $visited = [];
+
+        $visit = function (int $index, int $depth, bool $hiddenByAncestor = false) use (&$visit, &$orderedRows, &$hierarchyRows, &$visited, $rows, $idsByIndex, $children, $collapsedIds): void {
+            $id = $idsByIndex[$index];
+            $lookupKey = 'row:'.$id;
+            if (isset($visited[$lookupKey])) {
+                return;
+            }
+
+            $visited[$lookupKey] = true;
+            $rowChildren = $children[$lookupKey] ?? [];
+            if (! $hiddenByAncestor) {
+                $hierarchyRows[$id] = ['depth' => $depth, 'hasChildren' => $rowChildren !== []];
+                $orderedRows[] = $rows[$index];
+            }
+
+            foreach ($rowChildren as $childIndex) {
+                $visit($childIndex, $depth + 1, $hiddenByAncestor || isset($collapsedIds[$id]));
+            }
+        };
+
+        foreach ($roots as $index) {
+            $visit($index, 0);
+        }
+
+        foreach (array_keys($rows) as $index) {
+            $visit($index, 0);
+        }
+
+        return [$orderedRows, $hierarchyRows];
     }
 
     /**
@@ -1834,7 +2111,7 @@ class Engine extends Component
         $user = $this->currentUser();
 
         if ($user === null) {
-            return ['success' => false, 'message' => 'Sign in to run this on this many records: it is done in the background.'];
+            return ['success' => false, 'message' => __('architect::architect.table_bulk_sign_in_required')];
         }
 
         $manager = app(QueueManager::class);
@@ -1877,7 +2154,7 @@ class Engine extends Component
         }
 
         $this->rowActionError = null;
-        $this->rowActionMessage = 'Sent for approval: it will take effect once someone approves it.';
+        $this->rowActionMessage = __('architect::architect.table_approval_sent');
         $this->dispatch('architect:approvals-changed', instanceKey: md5($this->definitionClass));
 
         return true;

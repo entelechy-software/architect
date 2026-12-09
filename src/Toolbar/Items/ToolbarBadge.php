@@ -11,9 +11,8 @@ use Illuminate\Contracts\Container\Container;
 /**
  * A read-only reactive pill/counter that displays a value or label.
  *
- * The badge value is provided server-side. For dynamic values, the
- * owning Livewire component should re-render or use a wire:poll to
- * update the toolbar definition.
+ * The badge label is provided server-side. Live values are resolved on
+ * every toolbar render; the shortest live interval polls the whole toolbar.
  *
  * Example:
  *   ToolbarBadge::make('case-count')
@@ -22,14 +21,7 @@ use Illuminate\Contracts\Container\Container;
  *       ->position('left')
  *
  * ->live(fn (Container $app): int => ..., every: 30) marks the badge as
- * self-refreshing — same convention as Stats\Elements\MetricCard::live().
- *
- * KNOWN GAP (tracked, not yet wired): unlike MetricCard::live() — which
- * DashboardEngine now resolves on every render — ToolbarEngine does NOT
- * currently call getLiveCallable() anywhere, and Toolbar has no ->poll()
- * mechanism to trigger periodic re-renders. This stores the intent so a
- * host app's own Blade override or a future engine update can wire the
- * refresh. See ARCHITECT_IMPROVEMENT_PLAN.md Phase 2 Feature Matrix.
+ * self-refreshing.
  */
 final class ToolbarBadge implements ToolbarItem
 {
@@ -102,6 +94,10 @@ final class ToolbarBadge implements ToolbarItem
      */
     public function live(Closure $callable, int $every = 30): self
     {
+        if ($every < 1 || $every > 86400) {
+            throw new \InvalidArgumentException('Toolbar badge refresh interval must be between 1 and 86400 seconds.');
+        }
+
         $clone = clone $this;
         $clone->liveCallable = $callable;
         $clone->liveEvery = $every;

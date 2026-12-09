@@ -19,7 +19,7 @@ class Repeater extends Field
 
     private ?int $maxItems = null;
 
-    private string $addButtonLabel = 'Add item';
+    private ?string $addButtonLabel = null;
 
     private bool $reorderable = true;
 
@@ -142,7 +142,7 @@ class Repeater extends Field
 
     public function getAddButtonLabel(): string
     {
-        return $this->addButtonLabel;
+        return $this->addButtonLabel ?? __('architect::architect.repeater_add_item');
     }
 
     public function getViewName(): string

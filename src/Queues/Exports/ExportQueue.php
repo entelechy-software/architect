@@ -237,7 +237,7 @@ final class ExportQueue
 
     private function label(ArchitectTableDefinition $definition): string
     {
-        return 'Exporting '.($definition->title ?? 'data');
+        return __('architect::architect.export_progress_label', ['title' => $definition->title ?? __('architect::architect.export_progress_data')]);
     }
 
     /** Tells the person by Laravel notification, when the table asks for it and their user model can be notified. */

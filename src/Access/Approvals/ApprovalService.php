@@ -114,7 +114,7 @@ final class ApprovalService
         $current = $recordId !== null ? RowPolicy::find($dataModel->modelClass(), $recordId) : null;
 
         if ($recordId !== null && $current === null) {
-            throw new ApprovalException('That record no longer exists.');
+            throw new ApprovalException(__('architect::architect.approval_record_missing'));
         }
 
         if (! $this->needsApproval($approval, $dataModel, $user, $action, $current, $changes, $definitionClass)) {
@@ -122,7 +122,7 @@ final class ApprovalService
         }
 
         if ($recordId !== null && $this->pendingFor($definitionClass, $recordId) !== null) {
-            throw new ApprovalException('This record already has a change waiting for approval. It can be changed again once that is decided.');
+            throw new ApprovalException(__('architect::architect.approval_change_already_pending'));
         }
 
         return $this->store($definitionClass, $dataModel, $user, $action, $current, $changes, $reason);
@@ -169,7 +169,7 @@ final class ApprovalService
         try {
             $payload = $changes === [] ? null : json_decode(json_encode($changes, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
-            throw new ApprovalException('These values cannot be held for approval.');
+            throw new ApprovalException(__('architect::architect.approval_values_cannot_be_held'));
         }
 
         $updated = $current?->getAttribute('updated_at');
@@ -204,25 +204,25 @@ final class ApprovalService
         $definition = $this->definitionFor($request);
 
         if ($definition === null || $definition->approval === null) {
-            return 'This table no longer asks for approval. Cancel the request.';
+            return __('architect::architect.approval_table_no_longer_requires_approval');
         }
 
         if ($user === null) {
-            return 'Sign in to approve.';
+            return __('architect::architect.approval_sign_in_to_approve');
         }
 
         if (! app(PermissionGate::class)->userCan($user, $definition->approval->approverPermission)) {
-            return 'You are not an approver for this table.';
+            return __('architect::architect.approval_not_approver');
         }
 
         if (! $definition->approval->selfApproval && $request->requested_by === $this->identity($user)) {
-            return 'You asked for this change, so someone else has to approve it.';
+            return __('architect::architect.approval_self_approval_not_allowed');
         }
 
         $record = $this->recordOf($request, $definition);
 
         if ($request->record_id !== null && $request->action !== 'create' && $record === null) {
-            return 'The record no longer exists.';
+            return __('architect::architect.approval_record_unavailable');
         }
 
         $registry = app(GovernanceRegistry::class);
@@ -242,7 +242,7 @@ final class ApprovalService
                 $response = $authorizer->inspect($user, 'approve', $record);
 
                 if ($response->denied()) {
-                    return $response->message() ?: 'The table policy does not let you approve this.';
+                    return $response->message() ?: __('architect::architect.approval_policy_denied');
                 }
             }
         }
@@ -263,7 +263,7 @@ final class ApprovalService
             throw new ApprovalException($why);
         }
 
-        $definition = $this->definitionFor($request) ?? throw new ApprovalException('This table no longer exists.');
+        $definition = $this->definitionFor($request) ?? throw new ApprovalException(__('architect::architect.approval_table_missing'));
         $dataModel = app($definition->dataModelClass);
 
         $this->guardUnchanged($request, $dataModel);
@@ -279,7 +279,7 @@ final class ApprovalService
             ]);
 
             if ($claimed !== 1) {
-                throw new ApprovalException('This request has already been decided.');
+                throw new ApprovalException(__('architect::architect.approval_request_already_decided'));
             }
 
             $this->applying = true;
@@ -305,11 +305,11 @@ final class ApprovalService
         $definition = $this->definitionFor($request);
 
         if ($user === null || ($definition?->approval !== null && ! app(PermissionGate::class)->userCan($user, $definition->approval->approverPermission))) {
-            throw new ApprovalException('You are not an approver for this table.');
+            throw new ApprovalException(__('architect::architect.approval_not_approver'));
         }
 
         if ($definition?->approval?->rejectionNeedsReason === true && $this->clean($note) === null) {
-            throw new ApprovalException('Say why it is being rejected, so the person who asked knows.');
+            throw new ApprovalException(__('architect::architect.approval_rejection_reason_required'));
         }
 
         return $this->close($request, ApprovalRequest::REJECTED, $user, $note, new ApprovalRejected($request));
@@ -323,7 +323,7 @@ final class ApprovalService
     public function cancel(ApprovalRequest $request, ?Authenticatable $user): ApprovalRequest
     {
         if ($request->requested_by !== $this->identity($user)) {
-            throw new ApprovalException('Only the person who asked can cancel this request.');
+            throw new ApprovalException(__('architect::architect.approval_cancel_requester_only'));
         }
 
         return $this->close($request, ApprovalRequest::CANCELLED, $user, null, new ApprovalCancelled($request));
@@ -341,7 +341,7 @@ final class ApprovalService
         ]);
 
         if ($claimed !== 1) {
-            throw new ApprovalException('This request has already been decided.');
+            throw new ApprovalException(__('architect::architect.approval_request_already_decided'));
         }
 
         $request->refresh();
@@ -363,13 +363,13 @@ final class ApprovalService
         $record = RowPolicy::find($dataModel->modelClass(), (int) $request->record_id);
 
         if ($record === null) {
-            throw new ApprovalException('The record no longer exists. Reject this request.');
+            throw new ApprovalException(__('architect::architect.approval_record_missing_reject'));
         }
 
         $now = $record->getAttribute('updated_at');
 
         if ($request->record_version !== null && $now !== null && (string) $now !== $request->record_version) {
-            throw new ApprovalException('The record has changed since this was asked. Reject it, and ask again against the new version.');
+            throw new ApprovalException(__('architect::architect.approval_record_changed'));
         }
     }
 
@@ -394,7 +394,7 @@ final class ApprovalService
             'delete' => $dataModel->delete($id, $request->reason),
             'archive' => $dataModel->archive($id, $request->reason),
             'restore' => $dataModel->restore($id),
-            default => throw new ApprovalException("Cannot apply a '{$request->action}' request."),
+            default => throw new ApprovalException(__('architect::architect.approval_action_not_applicable', ['action' => $request->action])),
         };
 
         if ($definition !== null) {

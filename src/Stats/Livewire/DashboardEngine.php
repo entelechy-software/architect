@@ -25,7 +25,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- * Livewire engine for Dashboard definition classes.
+ * Livewire engine for dashboard and standalone stat definition classes.
  *
  * Route wiring:
  *   Route::get('/advice/statistics', DashboardEngine::class)
@@ -33,8 +33,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  *       ->name('advice.statistics');
  *
  * Definition class contract:
- *   Must have a public static definition(): ArchitectStatDefinition method
- *   where the definition was built with type('dashboard').
+ *   Must have a public static definition(): ArchitectStatDefinition method.
  */
 #[Layout('layouts.app')]
 class DashboardEngine extends Component
@@ -105,11 +104,15 @@ class DashboardEngine extends Component
         try {
             if ($definition->permission !== null
                 && ! app(PermissionResolver::class)->can(ArchitectUser::current(), $definition->permission)) {
-                throw new AuthorizationException('You do not have permission to view this dashboard.');
+                throw new AuthorizationException(__('architect::architect.stats_dashboard_permission_denied'));
+            }
+            if (! in_array($definition->type, ['dashboard', 'metrics', 'chart', 'table', 'crosstab'], true)) {
+                throw new \InvalidArgumentException('Unsupported stat type: '.$definition->type);
             }
 
             // Resolve each section's data
-            $resolvedSections = $this->resolveSections($definition->sections, $range);
+            $sections = $definition->type === 'dashboard' ? $definition->sections : [$definition];
+            $resolvedSections = $this->resolveSections($sections, $range);
         } catch (AuthorizationException $e) {
             $this->hasError = true;
             $this->errorMessage = $e->getMessage();
@@ -117,7 +120,7 @@ class DashboardEngine extends Component
             $resolvedSections = [];
         } catch (\Throwable $e) {
             $this->hasError = true;
-            $this->errorMessage = 'An error occurred while loading this dashboard. Please try again.';
+            $this->errorMessage = __('architect::architect.stats_dashboard_load_error');
             report($e);
             $resolvedSections = [];
         } finally {
@@ -131,7 +134,7 @@ class DashboardEngine extends Component
             ));
         }
 
-        return view('architect::stats.engine', [
+        return view($definition->type === 'dashboard' ? 'architect::stats.engine' : 'architect::stats.standalone', [
             'definition' => $definition,
             'resolvedSections' => $resolvedSections,
             'range' => $range,
@@ -335,7 +338,7 @@ class DashboardEngine extends Component
             }
 
             $data = $this->resolveData($section, $range, $app);
-            $title = $section->title ?? 'Sheet';
+            $title = $section->title ?? __('architect::architect.stats_export_sheet');
 
             $sheets[] = new class($title, $data, $section->type) implements FromArray, WithTitle
             {
@@ -392,6 +395,9 @@ class DashboardEngine extends Component
      */
     private function definitionHasChart(ArchitectStatDefinition $definition): bool
     {
+        if ($definition->type === 'chart' && in_array($definition->style, [null, 'line'], true)) {
+            return true;
+        }
         foreach ($definition->sections as $section) {
             if ($section->type === 'chart' && in_array($section->style, [null, 'line'], true)) {
                 return true;

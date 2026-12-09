@@ -78,6 +78,7 @@ class GroupingTest extends TestCase
 
     public function test_labels_come_from_options_then_the_key_and_no_value_has_its_own_label(): void
     {
+        app('translator')->addLines(['architect.table_group_no_value' => 'No value'], 'en', 'architect');
         $result = RowGrouper::group($this->rows(), new TableGrouping('status'), ['paid' => 'Paid in full']);
 
         $this->assertSame(['Paid in full', 'open', 'No value'], array_column($result['headers'], 'label'));

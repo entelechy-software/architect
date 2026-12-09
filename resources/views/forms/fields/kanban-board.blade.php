@@ -8,8 +8,8 @@
             items: @js($field->getItems()),
             directionAwareKeyboard: @js($field->hasDirectionAwareKeyboard()),
             messages: @js([
-                'instructions' => __('Press Alt and an arrow key to move this card between columns or within its column.'),
-                'moved' => __(':item moved to :column, position :position of :total'),
+                'instructions' => __('architect::architect.forms_press_alt_and_an_arrow_key_to_move_this_card_between_columns_or_within_its_column'),
+                'moved' => __('architect::architect.forms_item_moved_to_column_position_position_of_total'),
             ]),
          })">
         @foreach ($field->getColumns() as $column)

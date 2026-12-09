@@ -11,9 +11,7 @@ namespace Entelechy\Architect\Support\Doctor;
  *
  * Phase 2's audit found several builder methods that are real, validated,
  * and threaded through to their definition object, but have no consumer
- * anywhere in the package (e.g. ToolbarBuilder::bind(), NavigatorBuilder::
- * position()) or whose consumer is itself an acknowledged no-op (e.g.
- * ToolbarBadge::live(), which ToolbarEngine never resolves). Rather than
+ * anywhere in the package (e.g. ToolbarBuilder::bind()). Rather than
  * leaving these as silent gaps, each was given an explicit "KNOWN GAP
  * (tracked, not yet wired)" disclosure in its own docblock.
  *
@@ -36,20 +34,8 @@ final class StubbedFeatureAuditor
      */
     private const TRACKED_STUBS = [
         [
-            'path' => 'src/Toolbar/Items/ToolbarBadge.php',
-            'marker' => 'KNOWN GAP (tracked, not yet wired): unlike MetricCard::live()',
-        ],
-        [
             'path' => 'src/Toolbar/ToolbarBuilder.php',
             'marker' => 'KNOWN GAP (tracked, not yet wired): ToolbarEngine dispatches',
-        ],
-        [
-            'path' => 'src/Navigator/NavigatorBuilder.php',
-            'marker' => 'KNOWN GAP (tracked, not yet wired): this value is validated',
-        ],
-        [
-            'path' => 'src/Stats/StatBuilder.php',
-            'marker' => 'KNOWN GAP (tracked, not yet wired): building a non-\'dashboard\' type',
         ],
     ];
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Mcp\Tools;
 
 use Entelechy\Architect\Forms\ControlRegistry;
+use Entelechy\Architect\Mcp\Support\ControlCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -34,22 +35,7 @@ class ArchitectListFieldsTool extends Tool
             return Response::error('Invalid filter or maturity; maturity must be stable, beta, experimental or planned.');
         }
 
-        $fields = [];
-        foreach ($registry->all() as $control) {
-            $item = [
-                'key' => $control->key(),
-                'class' => $control->fieldClass(),
-                'category' => $control->category(),
-                'value_type' => $control->valueType(),
-                'description' => $control->description(),
-                'maturity' => $control->maturity()->value,
-                'production_ready' => $control->maturity()->isProductionReady(),
-            ];
-            if (($maturity === '' || $item['maturity'] === $maturity)
-                && ($filter === '' || stripos(implode(' ', array_slice($item, 0, 5)), $filter) !== false)) {
-                $fields[] = $item;
-            }
-        }
+        $fields = (new ControlCatalogue)->fields($registry, $filter, $maturity);
 
         return Response::json(['fields' => $fields, 'total' => count($fields)]);
     }

@@ -50,9 +50,9 @@
             <div class="arch-progress-item__meta">
                 <span class="arch-progress-item__detail">
                     @if ($state === 'running' && $percent !== null)
-                        {{ $percent }}% &middot; {{ number_format($item->current) }} / {{ number_format((int) $item->total) }}
+                        {{ \Illuminate\Support\Number::format($percent, locale: \Entelechy\Architect\Support\LocaleFormatter::locale()) }}% &middot; {{ \Illuminate\Support\Number::format($item->current, locale: \Entelechy\Architect\Support\LocaleFormatter::locale()) }} / {{ \Illuminate\Support\Number::format((int) $item->total, locale: \Entelechy\Architect\Support\LocaleFormatter::locale()) }}
                     @elseif ($state === 'running')
-                        {{ number_format($item->current) }} {{ __('so far') }}
+                        {{ \Illuminate\Support\Number::format($item->current, locale: \Entelechy\Architect\Support\LocaleFormatter::locale()) }} {{ __('so far') }}
                     @elseif ($state === 'stalled')
                         {{ __('No update for a while: the job may have stopped.') }}
                     @endif

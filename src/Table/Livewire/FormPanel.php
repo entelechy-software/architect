@@ -184,7 +184,7 @@ class FormPanel extends Component
         $this->hasError = false;
         $this->resetErrorBag();
         $this->panelState = 'create';
-        $this->panelTitle = 'New '.($this->definition()->title ?? 'Record');
+        $this->panelTitle = __('architect::architect.table_new_record_title', ['resource' => $this->definition()->title ?? __('architect::architect.table_record_fallback')]);
         $this->viewRecord = [];
         $this->open = true;
     }
@@ -219,7 +219,7 @@ class FormPanel extends Component
         $this->hasError = false;
         $this->resetErrorBag();
         $this->panelState = 'edit';
-        $this->panelTitle = 'Edit '.($def->title ?? 'Record');
+        $this->panelTitle = __('architect::architect.table_edit_record_title', ['resource' => $def->title ?? __('architect::architect.table_record_fallback')]);
         $this->viewRecord = [];
         $this->open = true;
     }
@@ -245,7 +245,7 @@ class FormPanel extends Component
 
         $this->recordId = $id;
         $this->panelState = 'view';
-        $this->panelTitle = 'View '.($this->definition()->title ?? 'Record');
+        $this->panelTitle = __('architect::architect.table_view_record_title', ['resource' => $this->definition()->title ?? __('architect::architect.table_record_fallback')]);
         $this->form = [];
         $this->errorMessage = null;
         $this->hasError = false;
@@ -397,7 +397,9 @@ class FormPanel extends Component
         } catch (AuthorizationException $e) {
             $this->hasError = true;
             // A governance refusal explains itself ("only in business hours"); a permission one does not say why.
-            $this->errorMessage = $e instanceof GovernanceException ? $e->getMessage() : 'You do not have permission to perform this action.';
+            $this->errorMessage = $e instanceof GovernanceException
+                ? $e->getMessage()
+                : __('architect::architect.table_action_permission_denied');
             $this->dispatch('architect:unauthorized');
 
             return;
@@ -430,7 +432,7 @@ class FormPanel extends Component
 
             if ($held !== null) {
                 $this->dispatch('architect:approvals-changed', instanceKey: md5($this->definitionClass));
-                $this->toast('Sent for approval: it will take effect once someone approves it.', 'info');
+                $this->toast(__('architect::architect.table_approval_sent'), 'info');
             } elseif ($isCreate) {
                 $newId = $dataModel->create($validated);
                 app(RecordWebhooks::class)->record($def, $this->definitionClass, $dataModel, 'created', $newId, $user, $validated);

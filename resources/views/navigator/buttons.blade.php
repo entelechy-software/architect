@@ -36,7 +36,7 @@
     }"
 >
     <div class="mb-3">
-        <div class="flex flex-wrap gap-2 module-navigator module-navigator--buttons" role="group" aria-label="Navigation">
+        <div class="flex flex-wrap gap-2 module-navigator module-navigator--buttons" role="group" aria-label="{{ __('Navigation') }}">
         @foreach ($definition->items as $item)
             @if ($item instanceof Tab)
                 @php $isDisabled = $item->isDisabled(); $tabSlug = $item->getSlug(); @endphp
@@ -73,7 +73,7 @@
 @else
 {{-- ── Link mode ─────────────────────────────────────────────────────── --}}
 <x-architect::navigator.shell :wrap="$wrapInCard" :position-class="$wrapInCard ? 'mb-3' : ''">
-        <div class="flex flex-wrap gap-2 module-navigator module-navigator--buttons" role="group" aria-label="Navigation">
+        <div class="flex flex-wrap gap-2 module-navigator module-navigator--buttons" role="group" aria-label="{{ __('Navigation') }}">
     @foreach ($definition->items as $item)
         @if ($item instanceof NavSeparator)
             {{-- Separators are visually skipped in button groups --}}

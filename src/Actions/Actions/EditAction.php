@@ -15,6 +15,11 @@ class EditAction extends Action
 {
     protected string $label = 'Edit';
 
+    public function getLabel(): string
+    {
+        return $this->label === 'Edit' ? __('architect::architect.action_edit') : parent::getLabel();
+    }
+
     protected string $color = 'primary';
 
     protected ?string $formClass = null;

@@ -9,6 +9,7 @@ use Entelechy\Architect\Forms\Fields\DateField;
 use Entelechy\Architect\Forms\Fields\DateTimeField;
 use Entelechy\Architect\Forms\Fields\DecimalField;
 use Entelechy\Architect\Forms\Fields\DialKnobField;
+use Entelechy\Architect\Forms\Fields\Field;
 use Entelechy\Architect\Forms\Fields\FileUpload;
 use Entelechy\Architect\Forms\Fields\IntegerField;
 use Entelechy\Architect\Forms\Fields\Radio;
@@ -16,10 +17,11 @@ use Entelechy\Architect\Forms\Fields\RatingField;
 use Entelechy\Architect\Forms\Fields\RichEditor;
 use Entelechy\Architect\Forms\Fields\SelectField;
 use Entelechy\Architect\Forms\Fields\Slider;
-use Entelechy\Architect\Forms\Fields\TextField;
 use Entelechy\Architect\Forms\Fields\TextareaField;
+use Entelechy\Architect\Forms\Fields\TextField;
+use Entelechy\Architect\Forms\Fields\TimeOfDayField;
+use Entelechy\Architect\Forms\Fields\TimeSpanField;
 use Entelechy\Architect\Forms\Fields\Toggle;
-use Entelechy\Architect\Forms\Fields\Field;
 
 final class Input
 {
@@ -34,6 +36,8 @@ final class Input
         'switch' => Toggle::class,
         'date' => DateField::class,
         'datetime' => DateTimeField::class,
+        'time-of-day' => TimeOfDayField::class,
+        'time-span' => TimeSpanField::class,
         'number' => IntegerField::class,
         'decimal' => DecimalField::class,
         'slider' => Slider::class,

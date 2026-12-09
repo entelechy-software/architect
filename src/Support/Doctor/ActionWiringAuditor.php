@@ -43,8 +43,8 @@ final class ActionWiringAuditor
         $findings = [];
 
         foreach (self::CLIENT_DISPATCH_EVENTS as $event) {
-            if (! preg_match('/Livewire\.on\(\s*[\'"]'.preg_quote($event, '/').'[\'"]/', $jsSource)) {
-                $findings[] = "No Livewire.on('{$event}') listener found under resources/js — this action ".
+            if (! preg_match('/(?:Livewire\.on|listenLivewire)\(\s*[\'"]'.preg_quote($event, '/').'[\'"]/', $jsSource)) {
+                $findings[] = "No Livewire listener for '{$event}' found under resources/js — this action ".
                     'currently does nothing when triggered.';
             }
         }

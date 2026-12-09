@@ -13,6 +13,8 @@ $showDots = $panel->getShowDots();
     x-data="{
         current: 0,
         images: {{ Js::from($images) }},
+        slideLabel: @js(__('Slide :number')),
+        numberLocale: @js(\Entelechy\Architect\Support\LocaleFormatter::locale()),
         @if ($advance) autoAdvance: {{ $advance * 1000 }}, @else autoAdvance: null, @endif
         init() {
             if (this.autoAdvance) {
@@ -51,7 +53,7 @@ $showDots = $panel->getShowDots();
                     class="arch-carousel__dot"
                     :class="{ 'is-active': current === idx }"
                     @click="current = idx"
-                    :aria-label="'Slide ' + (idx + 1)"
+                    :aria-label="slideLabel.replace(':number', new Intl.NumberFormat(numberLocale).format(idx + 1))"
                 ></button>
             </template>
         </div>

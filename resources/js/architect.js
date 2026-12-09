@@ -35,6 +35,19 @@ import { registerArchitectResponsive }  from './components/architectResponsive.j
 import { registerArchitectTypedText }   from './components/architectTypedText.js';
 import { registerArchitectDialog }      from './components/architectDialog.js';
 import { registerArchitectCountUp }     from './components/architectCountUp.js';
+import { registerArchitectClockInput }  from './components/architectClockInput.js';
+import { registerArchitectReadOnly }    from './components/architectReadOnly.js';
+import { registerArchitectSuggestText } from './components/architectSuggestText.js';
+import { registerArchitectPathChoice }  from './components/architectPathChoice.js';
+import { registerArchitectMentionText } from './components/architectMentionText.js';
+import { registerArchitectTreeSelect }  from './components/architectTreeSelect.js';
+import { registerArchitectDualListbox } from './components/architectDualListbox.js';
+import { registerArchitectWindowedFeed } from './components/architectWindowedFeed.js';
+import { registerArchitectVirtualTableRows } from './components/architectVirtualTableRows.js';
+import { registerArchitectFixedTableColumns } from './components/architectFixedTableColumns.js';
+import { registerArchitectSceneReel } from './components/architectSceneReel.js';
+import { registerArchitectGuidePath } from './components/architectGuidePath.js';
+import { registerArchitectResizableRegions } from './components/architectResizableRegions.js';
 
 export function registerArchitectComponents(Alpine) {
     registerArchitectToolbar(Alpine);
@@ -60,6 +73,19 @@ export function registerArchitectComponents(Alpine) {
     registerArchitectTypedText(Alpine);
     registerArchitectDialog(Alpine);
     registerArchitectCountUp(Alpine);
+    registerArchitectClockInput(Alpine);
+    registerArchitectReadOnly(Alpine);
+    registerArchitectSuggestText(Alpine);
+    registerArchitectPathChoice(Alpine);
+    registerArchitectMentionText(Alpine);
+    registerArchitectTreeSelect(Alpine);
+    registerArchitectDualListbox(Alpine);
+    registerArchitectWindowedFeed(Alpine);
+    registerArchitectVirtualTableRows(Alpine);
+    registerArchitectFixedTableColumns(Alpine);
+    registerArchitectSceneReel(Alpine);
+    registerArchitectGuidePath(Alpine);
+    registerArchitectResizableRegions(Alpine);
 }
 
 // Expose flatpickr globally so blade views can call flatpickr(...) directly.

@@ -50,6 +50,32 @@ final class ApprovalsTest extends AccessTestCase
     {
         parent::setUp();
 
+        app('translator')->addLines([
+            'architect.approval_record_missing' => 'That record no longer exists.',
+            'architect.approval_record_unavailable' => 'The record no longer exists.',
+            'architect.approval_change_already_pending' => 'This record already has a change waiting for approval. It can be changed again once that is decided.',
+            'architect.approval_values_cannot_be_held' => 'These values cannot be held for approval.',
+            'architect.approval_table_no_longer_requires_approval' => 'This table no longer asks for approval. Cancel the request.',
+            'architect.approval_sign_in_to_approve' => 'Sign in to approve.',
+            'architect.approval_not_approver' => 'You are not an approver for this table.',
+            'architect.approval_self_approval_not_allowed' => 'You asked for this change, so someone else has to approve it.',
+            'architect.approval_policy_denied' => 'The table policy does not let you approve this.',
+            'architect.approval_table_missing' => 'This table no longer exists.',
+            'architect.approval_request_already_decided' => 'This request has already been decided.',
+            'architect.approval_rejection_reason_required' => 'Say why it is being rejected, so the person who asked knows.',
+            'architect.approval_cancel_requester_only' => 'Only the person who asked can cancel this request.',
+            'architect.approval_record_missing_reject' => 'The record no longer exists. Reject this request.',
+            'architect.approval_record_changed' => 'The record has changed since this was asked. Reject it, and ask again against the new version.',
+            'architect.approval_action_not_applicable' => "Cannot apply a ':action' request.",
+            'architect.approval_approved_and_applied' => 'Approved, and applied.',
+            'architect.approval_rejected' => 'Rejected.',
+            'architect.approval_request_cancelled' => 'Request cancelled.',
+            'architect.approval_request_missing' => 'That request no longer exists.',
+            'architect.table_approval_sent' => 'Sent for approval: it will take effect once someone approves it.',
+            'architect.bulk_archive_success' => 'Archived :count record(s).',
+            'architect.table_clone_approval_blocked' => 'This table holds new records for approval, so a record cannot be cloned. Create it from the form instead.',
+        ], 'en', 'architect');
+
         Schema::create('gov_orders', function ($table): void {
             $table->id();
             $table->string('name');

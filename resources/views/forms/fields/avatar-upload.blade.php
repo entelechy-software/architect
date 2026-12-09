@@ -12,9 +12,9 @@
             accept: @js($field->getAccept()),
             maxSizeKb: @js($field->getMaxSizeKb()),
             labels: @js([
-                'fileUploaded' => __('photo uploaded'),
-                'uploadFailed' => __('Upload failed'),
-                'removed' => __('removed'),
+                'fileUploaded' => __('architect::architect.forms_photo_uploaded_status'),
+                'uploadFailed' => __('architect::architect.forms_upload_failed'),
+                'removed' => __('architect::architect.forms_removed'),
             ]),
          })"
          :data-dragging="dragging"
@@ -26,7 +26,7 @@
               style="flex:none;width:{{ $size }}px;height:{{ $size }}px;border-radius:9999px;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:var(--arch-color-surface-alt);border:2px dashed var(--arch-color-border)"
               :style="dragging ? { borderColor: 'var(--arch-color-primary)' } : {}">
             <template x-if="entries.find((e) => !e.error)?.preview">
-                <img :src="entries.find((e) => !e.error).preview" alt="{{ __('Avatar preview') }}" style="width:100%;height:100%;object-fit:cover">
+                <img :src="entries.find((e) => !e.error).preview" alt="{{ __('architect::architect.forms_avatar_preview') }}" style="width:100%;height:100%;object-fit:cover">
             </template>
             <template x-if="!entries.find((e) => !e.error)?.preview">
                 <span aria-hidden="true" style="font-size:{{ max(12, (int) round($size / 3)) }}px;color:var(--arch-color-text-muted)">&#9786;</span>
@@ -35,12 +35,12 @@
         <span style="display:flex;flex-direction:column;gap:0.5rem;min-width:0">
             <span style="display:flex;gap:0.5rem;flex-wrap:wrap">
                 <button type="button" class="arch-button" data-variant="outline" data-color="primary" data-size="sm" x-on:click="browse()"
-                        x-text="entries.find((e) => !e.error) ? @js(__('Change')) : @js(__('Choose photo'))">{{ __('Choose photo') }}</button>
+                        x-text="entries.find((e) => !e.error) ? @js(__('architect::architect.forms_change')) : @js(__('architect::architect.forms_choose_photo'))">{{ __('architect::architect.forms_choose_photo') }}</button>
                 <button type="button" class="arch-button" data-variant="ghost" data-color="danger" data-size="sm"
-                        x-show="entries.find((e) => !e.error)" x-cloak x-on:click="remove(entries.find((e) => !e.error))">{{ __('Remove') }}</button>
+                        x-show="entries.find((e) => !e.error)" x-cloak x-on:click="remove(entries.find((e) => !e.error))">{{ __('architect::architect.forms_remove') }}</button>
             </span>
-            <span class="arch-file-upload__hint" x-show="entries.length === 0">{{ __('Drop an image here or choose one') }}</span>
-            <span class="arch-file-upload__hint" x-show="entries.some((e) => e.uploading)">{{ __('Uploading…') }}</span>
+            <span class="arch-file-upload__hint" x-show="entries.length === 0">{{ __('architect::architect.forms_drop_an_image_here_or_choose_one') }}</span>
+            <span class="arch-file-upload__hint" x-show="entries.some((e) => e.uploading)">{{ __('architect::architect.uploading') }}</span>
             <span class="arch-file-upload__error" x-show="entries.find((e) => e.error)" x-text="entries.find((e) => e.error)?.error" role="alert"></span>
         </span>
         <input type="file" id="field-{{ $field->getName() }}" class="arch-file-upload__input" x-ref="input" accept="{{ $field->getAccept() }}" x-on:change="onChange($event)">

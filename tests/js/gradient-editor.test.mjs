@@ -42,3 +42,11 @@ test('adding or removing a stop rebuilds the stop inputs', () => {
     assert.equal(rebuilds(), 2);
     assert.equal(component.stops.length, 2);
 });
+
+test('translated stop labels are formatted by the shared module-level message helper', () => {
+    const helperStart = source.indexOf('function architectFormatMessage(');
+    const format = new Function(`${source.slice(helperStart, source.indexOf('\n}\n', helperStart) + 2)}; return architectFormatMessage;`)();
+    assert.equal(format('Stop :number colour', { number: 2 }), 'Stop 2 colour');
+    assert.equal(format('Keep :unknown', {}), 'Keep :unknown');
+    assert.equal(helperStart, source.lastIndexOf('function architectFormatMessage('));
+});

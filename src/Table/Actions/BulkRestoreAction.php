@@ -28,7 +28,7 @@ final class BulkRestoreAction implements ArchitectBulkAction
 
     public function getLabel(): string
     {
-        return 'Restore';
+        return __('architect::architect.bulk_restore_label');
     }
 
     /** @phpstan-ignore-next-line return.unusedType -- nullable per interface contract */
@@ -45,7 +45,7 @@ final class BulkRestoreAction implements ArchitectBulkAction
     /** @phpstan-ignore-next-line return.unusedType -- nullable per interface contract */
     public function confirm(): ?string
     {
-        return 'Restore all selected records?';
+        return __('architect::architect.bulk_restore_confirm');
     }
 
     public function requiresReason(): bool
@@ -83,7 +83,7 @@ final class BulkRestoreAction implements ArchitectBulkAction
 
         return [
             'success' => true,
-            'message' => "Restored {$count} record(s).",
+            'message' => __('architect::architect.bulk_restore_success', ['count' => $count]),
             'count' => $count,
         ];
     }

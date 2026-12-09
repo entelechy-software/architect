@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Fields;
 
+use Entelechy\Architect\Forms\Validation\NumericStep;
+
 /**
  * Numeric input with explicit increment/decrement controls and a
  * configurable step — Wave B (FORMS_FEATURE_PLAN.md Phase 3).
@@ -75,6 +77,8 @@ class NumericStepperField extends Field
         if ($this->max !== null) {
             $rules[] = "max:{$this->max}";
         }
+
+        $rules[] = new NumericStep($this->step, $this->min ?? 0);
 
         return $rules;
     }

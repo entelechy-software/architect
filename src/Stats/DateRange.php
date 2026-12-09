@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Stats;
 
 use Carbon\CarbonImmutable;
+use Entelechy\Architect\Support\LocaleFormatter;
 
 /**
  * Immutable date range value passed into every section callable by the
@@ -40,6 +41,8 @@ final class DateRange
      */
     public function getLabel(): string
     {
-        return $this->from->format('d/m/Y').' – '.$this->to->format('d/m/Y');
+        $locale = LocaleFormatter::locale();
+
+        return $this->from->settings(['locale' => $locale])->isoFormat('L').' – '.$this->to->settings(['locale' => $locale])->isoFormat('L');
     }
 }

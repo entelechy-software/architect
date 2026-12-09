@@ -53,7 +53,7 @@ final class SortableBuilder implements Htmlable
 
     private ?LiveRefresh $liveRefresh = null;
 
-    private string $ariaLabel = 'Sortable list';
+    private string $ariaLabel;
 
     private ?string $name = null;
 
@@ -68,6 +68,7 @@ final class SortableBuilder implements Htmlable
         }
 
         $this->model = $model;
+        $this->ariaLabel = __('architect::architect.sortable_aria_label');
     }
 
     /** @param  class-string<Model>  $model */

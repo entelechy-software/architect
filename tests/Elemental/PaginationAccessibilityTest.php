@@ -21,11 +21,11 @@ class PaginationAccessibilityTest extends TestCase
 
     public function test_per_page_select_and_navigation_have_translated_names(): void
     {
-        app('translator')->setLoaded(['*' => ['*' => ['test' => [
+        app('translator')->setLoaded(['*' => ['*' => ['fr' => [
             'Rows per page:' => 'Rows translated',
             'Pagination navigation' => 'Navigation translated',
         ]]]]);
-        app()->setLocale('test');
+        app()->setLocale('fr');
 
         $html = Blade::render('<x-architect::pagination :paginator="$paginator" :page-options="[10, 25]" />', [
             'paginator' => new LengthAwarePaginator(range(1, 10), 50, 10, 1),
@@ -49,10 +49,10 @@ class PaginationAccessibilityTest extends TestCase
 
     public function test_summary_can_be_reordered_and_translation_markup_is_escaped(): void
     {
-        app('translator')->setLoaded(['*' => ['*' => ['test' => [
+        app('translator')->setLoaded(['*' => ['*' => ['fr' => [
             'Showing :from–:to of :total' => '<em>All :total; from :from to :to</em>',
         ]]]]);
-        app()->setLocale('test');
+        app()->setLocale('fr');
 
         $html = Blade::render('<x-architect::pagination :paginator="$paginator" />', [
             'paginator' => new LengthAwarePaginator(range(11, 20), 50, 10, 2),
@@ -64,11 +64,11 @@ class PaginationAccessibilityTest extends TestCase
 
     public function test_legacy_fragment_translations_remain_a_fallback(): void
     {
-        app('translator')->setLoaded(['*' => ['*' => ['test' => [
+        app('translator')->setLoaded(['*' => ['*' => ['fr' => [
             'Showing' => 'Displayed',
             'of' => 'out of',
         ]]]]);
-        app()->setLocale('test');
+        app()->setLocale('fr');
 
         $html = Blade::render('<x-architect::pagination :paginator="$paginator" />', [
             'paginator' => new LengthAwarePaginator(range(1, 10), 50, 10, 1),
@@ -77,5 +77,16 @@ class PaginationAccessibilityTest extends TestCase
         $this->assertStringContainsString('Displayed', $html);
         $this->assertStringContainsString('out of', $html);
         $this->assertStringContainsString('<strong>50</strong>', $html);
+    }
+
+    public function test_summary_numbers_follow_the_active_application_locale(): void
+    {
+        app()->setLocale('fr');
+
+        $html = Blade::render('<x-architect::pagination :paginator="$paginator" />', [
+            'paginator' => new LengthAwarePaginator(range(1, 10), 1234, 10, 1),
+        ]);
+
+        $this->assertStringContainsString('1 234', $html);
     }
 }

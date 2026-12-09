@@ -29,17 +29,17 @@ class YesNoUnknownField extends Field
 
     public function getYesLabel(): string
     {
-        return $this->yesLabel ?? __('Yes');
+        return $this->yesLabel ?? __('architect::architect.form_yes');
     }
 
     public function getNoLabel(): string
     {
-        return $this->noLabel ?? __('No');
+        return $this->noLabel ?? __('architect::architect.form_no');
     }
 
     public function getUnknownLabel(): string
     {
-        return $this->unknownLabel ?? __('Not known');
+        return $this->unknownLabel ?? __('architect::architect.form_not_known');
     }
 
     public function getViewName(): string

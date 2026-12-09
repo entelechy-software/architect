@@ -8,6 +8,26 @@ use Entelechy\Architect\Tests\TestCase;
 
 class ThemeAppearanceCssTest extends TestCase
 {
+    public function test_outcome_panels_use_scoped_theme_tokens_for_each_variant(): void
+    {
+        $css = file_get_contents(__DIR__.'/../../../resources/css/architect.css');
+        $this->assertIsString($css);
+        $this->assertStringContainsString('.arch-outcome-panel { color: var(--arch-color-text); }', $css);
+        foreach (['info', 'success', 'warning', 'danger'] as $type) {
+            $this->assertStringContainsString('.arch-outcome-panel[data-type="'.$type.'"] { background-color: var(--arch-color-'.$type.'-muted-background); }', $css);
+        }
+
+    }
+
+    public function test_soft_status_pills_follow_scoped_text_and_background_tokens(): void
+    {
+        $css = file_get_contents(__DIR__.'/../../../resources/css/architect.css');
+        $this->assertIsString($css);
+        foreach (['primary', 'success', 'warning', 'danger', 'info'] as $type) {
+            $this->assertStringContainsString('.arch-status-pill[data-variant="soft"][data-color="'.$type.'"] { background-color: var(--arch-color-'.$type.'-muted-background); color: var(--arch-color-text); }', $css);
+        }
+    }
+
     public function test_light_scopes_reset_dark_appearance_tokens_and_custom_component_styles(): void
     {
         $css = file_get_contents(__DIR__.'/../../../resources/css/architect.css');

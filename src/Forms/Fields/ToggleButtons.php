@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Fields;
 
 use Entelechy\Architect\Forms\Fields\Concerns\HasOptions;
+use Entelechy\Architect\Forms\Validation\Rule;
 
 /**
  * Exclusive (or multiple) selection rendered as a styled button group.
@@ -37,6 +38,10 @@ class ToggleButtons extends Field
     {
         $rules = parent::getRules();
         $rules[] = $this->multiple ? 'array' : 'string';
+
+        if (! ($this->options instanceof \Closure) && $this->options !== []) {
+            $rules[] = 'in:'.Rule::valueList(array_keys($this->options));
+        }
 
         return $rules;
     }

@@ -7,7 +7,7 @@
             searchUrl: @js($field->getSearchUrl()),
             multiple: @js($field->isMultiple()),
          })">
-        <input type="text" class="arch-input" x-ref="search" placeholder="{{ __('Search…') }}">
+        <input type="text" class="arch-input" x-ref="search" placeholder="{{ __('architect::architect.search_placeholder') }}">
         <div class="arch-entity-picker__results" x-ref="results"></div>
     </div>
 </x-architect::field-wrapper>

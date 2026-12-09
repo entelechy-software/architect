@@ -215,6 +215,21 @@ final class ArchitectTableDefinition
         public readonly ?TableImportQueue $importQueue = null,
         /** @var list<TableWebhook> Webhooks sent when records change. */
         public readonly array $webhooks = [],
+        /** Keep only the current read-only page window attached to the table body. */
+        public readonly bool $virtualizeRows = false,
+        public readonly int $virtualizedRowHeight = 48,
+        public readonly int $virtualizedOverscan = 8,
+        public readonly int $virtualizedMaxRows = 40,
+        /** @var array{title: ?string, description: ?string}|null */
+        public readonly ?array $emptyState = null,
+        /** @var list<string> Columns requested first, with unspecified columns retaining declaration order. */
+        public readonly array $columnOrder = [],
+        /** Host Blade view rendered in the expandable detail row; receives the current row as `$row`. */
+        public readonly ?string $detailsView = null,
+        /** Parent-ID key used to build a hierarchy from records on the current page. */
+        public readonly ?string $hierarchyParentKey = null,
+        /** @var array{toolbar: string, mapping: array<string, string>}|null */
+        public readonly ?array $toolbarBinding = null,
     ) {
         if (! in_array($formMode, ['slide-over', 'wizard', 'modal'], true)) {
             throw new \InvalidArgumentException("formMode must be 'slide-over', 'wizard', or 'modal', got '{$formMode}'");

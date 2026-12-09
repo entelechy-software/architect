@@ -12,6 +12,7 @@ use Entelechy\Architect\Toolbar\Items\Contracts\ToolbarItem;
 use Entelechy\Architect\Toolbar\Items\Dropdown\DropdownCheckbox;
 use Entelechy\Architect\Toolbar\Items\Dropdown\DropdownRadioGroup as DropdownRadioGroupItem;
 use Entelechy\Architect\Toolbar\Items\Dropdown\DropdownTextInput;
+use Entelechy\Architect\Toolbar\Items\ToolbarBadge;
 use Entelechy\Architect\Toolbar\Items\ToolbarDropdown;
 use Entelechy\Architect\Toolbar\Items\ToolbarRadioGroup;
 use Entelechy\Architect\Toolbar\Items\ToolbarSearch;
@@ -20,6 +21,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -128,6 +130,10 @@ class ToolbarEngine extends Component
      */
     public bool $urlLoaded = false;
 
+    /** @var list<string> */
+    #[Locked]
+    public array $boundStateKeys = [];
+
     /** Standard Engine error/loading contract — see ARCHITECT_PACKAGE_PLAN.md §0.6. */
     public bool $hasError = false;
 
@@ -154,7 +160,7 @@ class ToolbarEngine extends Component
             $def = $this->definition();
         } catch (\Throwable $e) {
             $this->hasError = true;
-            $this->errorMessage = 'An error occurred while loading this toolbar. Please try again.';
+            $this->errorMessage = __('architect::architect.toolbar_load_error');
             report($e);
 
             return;
@@ -178,27 +184,50 @@ class ToolbarEngine extends Component
 
             $permission = $definition->getPermission();
             if ($permission !== null && ! app(PermissionResolver::class)->can($this->resolveUser(), $permission)) {
-                throw new AuthorizationException('You do not have permission to view this toolbar.');
+                throw new AuthorizationException(__('architect::architect.toolbar_permission_denied'));
             }
 
             $byPosition = $definition->itemsByPosition();
+            $pollSeconds = null;
+            foreach ($byPosition as &$items) {
+                foreach ($items as &$item) {
+                    if (! $item instanceof ToolbarBadge || ! $item->isLive()) {
+                        continue;
+                    }
+                    $callable = $item->getLiveCallable();
+                    if ($callable === null) {
+                        throw new \LogicException('A live toolbar badge requires a value callback.');
+                    }
+                    $value = $callable(app());
+                    if (! is_string($value) && ! is_int($value) && ! is_float($value) && ! $value instanceof \Stringable) {
+                        throw new \UnexpectedValueException('A live toolbar badge callback must return a string or number.');
+                    }
+                    $pollSeconds = $pollSeconds === null ? $item->getLiveEvery() : min($pollSeconds, $item->getLiveEvery());
+                    $item = $item->label((string) $value);
+                }
+                unset($item);
+            }
+            unset($items);
         } catch (AuthorizationException $e) {
             $this->hasError = true;
             $this->errorMessage = $e->getMessage();
             $this->dispatch('architect:unauthorized');
             $definition = null;
             $byPosition = [];
+            $pollSeconds = null;
         } catch (\Throwable $e) {
             $this->hasError = true;
-            $this->errorMessage = 'An error occurred while loading this toolbar. Please try again.';
+            $this->errorMessage = __('architect::architect.toolbar_load_error');
             report($e);
             $definition = null;
             $byPosition = [];
+            $pollSeconds = null;
         }
 
         return view('architect::toolbar.engine', [
             'definition' => $definition,
             'byPosition' => $byPosition,
+            'pollSeconds' => $pollSeconds,
             'user' => $this->resolveUser(),
         ]);
     }
@@ -536,6 +565,21 @@ class ToolbarEngine extends Component
         }
 
         $this->applyStateDict($state);
+        if ($this->definition()->getBoundTarget() !== null) {
+            $this->boundStateKeys = array_keys($state);
+        }
+    }
+
+    public function requestBoundState(): void
+    {
+        $definition = $this->definition();
+        $permission = $definition->getPermission();
+        if ($permission !== null && ! app(PermissionResolver::class)->can($this->resolveUser(), $permission)) {
+            throw new AuthorizationException(__('architect::architect.toolbar_permission_denied'));
+        }
+        if ($definition->getBoundTarget() !== null) {
+            $this->dispatch('architect:toolbar:request-state', toolbarKey: $this->toolbarKey, boundTarget: $definition->getBoundTarget());
+        }
     }
 
     /**
@@ -591,7 +635,7 @@ class ToolbarEngine extends Component
      */
     public function loadFromLocalStorage(array $state): void
     {
-        $this->applyStateDict($state);
+        $this->applyStateDict($state, respectBinding: true);
         $this->localStorageLoaded = true;
     }
 
@@ -603,7 +647,7 @@ class ToolbarEngine extends Component
      */
     public function loadFromUrl(array $state): void
     {
-        $this->applyStateDict($state);
+        $this->applyStateDict($state, respectBinding: true);
         $this->urlLoaded = true;
     }
 
@@ -811,9 +855,12 @@ class ToolbarEngine extends Component
      *
      * @param  array<string, string|bool>  $state
      */
-    private function applyStateDict(array $state): void
+    private function applyStateDict(array $state, bool $respectBinding = false): void
     {
         foreach ($state as $compoundKey => $value) {
+            if ($respectBinding && in_array($compoundKey, $this->boundStateKeys, true)) {
+                continue;
+            }
             if (str_starts_with($compoundKey, 'radio.')) {
                 $itemKey = substr($compoundKey, strlen('radio.'));
                 if (is_string($value)) {

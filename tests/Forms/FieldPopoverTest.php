@@ -27,6 +27,7 @@ class FieldPopoverTest extends TestCase
 
         Config::set('app.key', 'base64:'.base64_encode(random_bytes(32)));
         PopoverFormDefinition::$saved = null;
+        app('translator')->addLines(['architect.form_help_label' => 'Help: :label'], 'en', 'architect');
     }
 
     private function html(object ...$fields): string

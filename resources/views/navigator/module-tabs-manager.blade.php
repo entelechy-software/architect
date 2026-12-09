@@ -15,7 +15,13 @@
     class="arch-module-tabs"
     data-loading="{{ $isLoading ? 'true' : 'false' }}"
     x-data
-    x-init="$store.moduleTabs.setup($wire, @js($definition->toClientConfig()))"
+    x-init="$store.moduleTabs.setup($wire, @js($definition->toClientConfig()), @js([
+        'closeDirtyMessage' => __('This tab has unsaved changes. Close it and discard changes?'),
+        'closeDirtyButton' => __('Discard & Close'),
+        'openTabsSection' => __('Open Tabs'),
+        'leaveDirtyMessage' => __('You have unsaved changes in open tabs. Leave this page and discard them?'),
+        'leaveDirtyButton' => __('Leave Page'),
+    ]))"
     @module-tabs:switch.window="$store.moduleTabs.switch($event.detail.tabId)"
     @module-tabs:persist.window="$store.moduleTabs.persist($event.detail.openTabs)"
     @architect:tab-dirty.window="$store.moduleTabs.markDirty($event.detail.tabId, $event.detail.dirty)"
@@ -64,7 +70,7 @@
                             class="arch-module-tabs__tab-dropdown-toggle"
                             :class="{ 'arch-module-tabs__tab--active': $store.moduleTabs.activeId === '{{ $tab['id'] }}' }"
                             @click.stop="$store.moduleTabs.switchTo('{{ $tab['id'] }}', $wire); dropOpen = !dropOpen"
-                            title="Filter"
+                            title="{{ __('Filter') }}"
                             aria-haspopup="listbox"
                             :aria-expanded="dropOpen"
                         >
@@ -142,7 +148,7 @@
                                 role="button"
                                 tabindex="0"
                                 class="arch-module-tabs__stale-btn"
-                                title="Data may have changed — click to refresh"
+                                title="{{ __('Data may have changed — click to refresh') }}"
                                 @click.stop="$wire.refreshTab('{{ $tab['id'] }}')"
                                 @keydown.enter.stop="$wire.refreshTab('{{ $tab['id'] }}')"
                                 @keydown.space.prevent.stop="$wire.refreshTab('{{ $tab['id'] }}')"
@@ -157,11 +163,11 @@
                                 role="button"
                                 tabindex="0"
                                 class="arch-module-tabs__close"
-                                title="Close tab"
+                                title="{{ __('Close tab') }}"
                                 @click.stop="$store.moduleTabs.requestClose('{{ $tab['id'] }}', $wire)"
                                 @keydown.enter.stop="$store.moduleTabs.requestClose('{{ $tab['id'] }}', $wire)"
                                 @keydown.space.prevent.stop="$store.moduleTabs.requestClose('{{ $tab['id'] }}', $wire)"
-                                aria-label="Close {{ $tab['label'] }}"
+                                aria-label="{{ __('Close :label', ['label' => $tab['label']]) }}"
                             >&times;</span>
                         @endunless
                     </button>
@@ -185,7 +191,7 @@
                         type="button"
                         class="arch-module-tabs__overflow-btn"
                         @click="open = !open"
-                        title="More open tabs"
+                        title="{{ __('More open tabs') }}"
                         x-text="`+${$store.moduleTabs.overflowCount} more`"
                     ></button>
                     <div
@@ -215,7 +221,7 @@
                     <button
                         type="button"
                         class="arch-module-tabs__action-btn"
-                        title="Reopen recently closed tab"
+                        title="{{ __('Reopen recently closed tab') }}"
                         @click="open = !open"
                     >
                         <i class="fas fa-rotate-left" aria-hidden="true"></i>
@@ -316,17 +322,17 @@
         <button type="button" class="arch-module-tabs__context-item"
             @click="$store.moduleTabs.requestClose($store.moduleTabs.contextMenu.tabId, $wire); $store.moduleTabs.contextMenu.open = false"
             x-show="!$store.moduleTabs.isPinned($store.moduleTabs.contextMenu.tabId)"
-        >Close</button>
+        >{{ __('Close') }}</button>
         <button type="button" class="arch-module-tabs__context-item"
             @click="$store.moduleTabs.closeOthers($store.moduleTabs.contextMenu.tabId, $wire); $store.moduleTabs.contextMenu.open = false"
-        >Close Others</button>
+        >{{ __('Close Others') }}</button>
         <button type="button" class="arch-module-tabs__context-item"
             @click="$store.moduleTabs.closeAllToRight($store.moduleTabs.contextMenu.tabId, $wire); $store.moduleTabs.contextMenu.open = false"
-        >Close All to Right</button>
+        >{{ __('Close All to Right') }}</button>
         <div class="arch-module-tabs__context-divider"></div>
         <button type="button" class="arch-module-tabs__context-item arch-module-tabs__context-item--danger"
             @click="$store.moduleTabs.closeAll($wire); $store.moduleTabs.contextMenu.open = false"
-        >Close All</button>
+        >{{ __('Close All') }}</button>
     </div>
 
 </div>{{-- /.arch-module-tabs --}}

@@ -17,6 +17,11 @@ import Image from '@tiptap/extension-image';
 import { architectDateRange } from './dateRange.js';
 import { architectNumericBounds } from './numericBounds.js';
 
+/** Replaces `:name` placeholders in a translated message. */
+function architectFormatMessage(template, values = {}) {
+    return String(template ?? '').replace(/:(\w+)/g, (match, name) => name in values ? String(values[name]) : match);
+}
+
 /**
  * Human-readable file size ("1.4 MB").
  *
@@ -46,9 +51,9 @@ function architectFormatBytes(bytes) {
  * @param {{accept?: string|null, maxSizeKb?: number|null}} limits
  * @returns {string|null} A message, or null when the file is acceptable.
  */
-function architectFileUploadCheck(file, { accept = null, maxSizeKb = null } = {}) {
+function architectFileUploadCheck(file, { accept = null, maxSizeKb = null, labels = {} } = {}) {
     if (maxSizeKb !== null && file.size > maxSizeKb * 1024) {
-        return `Larger than the ${architectFormatBytes(maxSizeKb * 1024)} limit`;
+        return (labels.largerThan ?? 'Larger than the :size limit').replace(':size', architectFormatBytes(maxSizeKb * 1024));
     }
 
     const tokens = String(accept ?? '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
@@ -64,7 +69,7 @@ function architectFileUploadCheck(file, { accept = null, maxSizeKb = null } = {}
         return name.endsWith(`.${token}`);
     });
 
-    return allowed ? null : 'This file type is not accepted';
+    return allowed ? null : (labels.typeNotAccepted ?? 'This file type is not accepted');
 }
 
 /**
@@ -76,18 +81,23 @@ function architectFileUploadCheck(file, { accept = null, maxSizeKb = null } = {}
  * @param {{multiple: boolean, existing: number, maxFiles?: number|null, accept?: string|null, maxSizeKb?: number|null}} options
  * @returns {{accepted: Array, rejected: Array<{file: Object, error: string}>}}
  */
-function architectFileUploadPlan(files, { multiple, existing = 0, maxFiles = null, accept = null, maxSizeKb = null }) {
+function architectFileUploadPlan(files, { multiple, existing = 0, maxFiles = null, accept = null, maxSizeKb = null, labels = {} }) {
     const accepted = [];
     const rejected = [];
     const room = multiple ? (maxFiles === null ? Infinity : Math.max(0, maxFiles - existing)) : 1;
 
     files.forEach((file) => {
-        const problem = architectFileUploadCheck(file, { accept, maxSizeKb });
+        const problem = architectFileUploadCheck(file, { accept, maxSizeKb, labels });
 
         if (problem !== null) {
             rejected.push({ file, error: problem });
         } else if (accepted.length >= room) {
-            rejected.push({ file, error: multiple ? `Only ${maxFiles} file${maxFiles === 1 ? '' : 's'} allowed` : 'Only one file allowed' });
+            const message = multiple
+                ? (maxFiles === 1
+                    ? (labels.onlyOneFileAllowed ?? 'Only one file allowed')
+                    : (labels.onlyFilesAllowed ?? 'Only :count files allowed').replace(':count', maxFiles))
+                : (labels.onlyOneFileAllowed ?? 'Only one file allowed');
+            rejected.push({ file, error: message });
         } else {
             accepted.push(file);
         }
@@ -111,6 +121,13 @@ function architectFileUploadPlan(files, { multiple, existing = 0, maxFiles = nul
  * @param {Object}      options.labels  Translated messages.
  */
 function architectFileUpload({ wireField, multiple = false, accept = null, maxSizeKb = null, maxFiles = null, labels = {} }) {
+    labels = {
+        fileUploaded: 'file uploaded',
+        filesUploaded: 'files uploaded',
+        uploadFailed: 'Upload failed',
+        removed: 'removed',
+        ...labels,
+    };
     let sequence = 0;
 
     return {
@@ -178,7 +195,7 @@ function architectFileUpload({ wireField, multiple = false, accept = null, maxSi
             if (files.length === 0) return;
 
             const existing = this.entries.filter((e) => !e.error).length;
-            const { accepted, rejected } = architectFileUploadPlan(files, { multiple, existing, maxFiles, accept, maxSizeKb });
+            const { accepted, rejected } = architectFileUploadPlan(files, { multiple, existing, maxFiles, accept, maxSizeKb, labels });
 
             // Earlier rejections are dismissed once the user tries again.
             this.entries = this.entries.filter((e) => !e.error);
@@ -208,12 +225,12 @@ function architectFileUpload({ wireField, multiple = false, accept = null, maxSi
                     entry.uploading = false;
                 });
                 this.progress = null;
-                this.status = `${batch.length} ${batch.length === 1 ? (labels.fileUploaded ?? 'file uploaded') : (labels.filesUploaded ?? 'files uploaded')}`;
+                this.status = `${batch.length} ${batch.length === 1 ? labels.fileUploaded : labels.filesUploaded}`;
             };
             const fail = () => {
                 batch.forEach((entry) => {
                     entry.uploading = false;
-                    entry.error = labels.uploadFailed ?? 'Upload failed';
+                    entry.error = labels.uploadFailed;
                 });
                 this.progress = null;
             };
@@ -248,7 +265,7 @@ function architectFileUpload({ wireField, multiple = false, accept = null, maxSi
             }
 
             this.entries = rest;
-            this.status = `${entry.name} ${labels.removed ?? 'removed'}`;
+            this.status = `${entry.name} ${labels.removed}`;
         },
     };
 }
@@ -763,6 +780,36 @@ function architectKeyValue({ wireField }) {
 }
 
 /**
+ * Converts the native colour input's #rrggbb value into the field's configured notation.
+ *
+ * @param {string} hex
+ * @param {'hex'|'rgb'|'hsl'} format
+ * @returns {string}
+ */
+function architectColorFromHex(hex, format) {
+    const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+    if (!match || format === 'hex') return hex;
+    const [r, g, b] = match.slice(1).map((part) => parseInt(part, 16));
+    if (format === 'rgb') return `rgb(${r}, ${g}, ${b})`;
+
+    const [red, green, blue] = [r, g, b].map((channel) => channel / 255);
+    const max = Math.max(red, green, blue);
+    const min = Math.min(red, green, blue);
+    const lightness = (max + min) / 2;
+    const delta = max - min;
+    let hue = 0;
+    let saturation = 0;
+    if (delta !== 0) {
+        saturation = delta / (1 - Math.abs(2 * lightness - 1));
+        hue = max === red ? ((green - blue) / delta) % 6 : max === green ? (blue - red) / delta + 2 : (red - green) / delta + 4;
+        hue = Math.round(hue * 60);
+        if (hue < 0) hue += 360;
+    }
+
+    return `hsl(${hue}, ${Math.round(saturation * 100)}%, ${Math.round(lightness * 100)}%)`;
+}
+
+/**
  * Backs ColorPicker — keeps a hex/rgb/hsl string in sync with Livewire.
  *
  * @param {Object} options
@@ -779,6 +826,10 @@ function architectColorPicker({ wireField, format = 'hex', withAlpha = false }) 
         init() {
             this.value = this.$wire.get(wireField) ?? '';
             this.$watch('value', (v) => this.$wire.set(wireField, v));
+        },
+
+        pick(hex) {
+            this.value = architectColorFromHex(hex, this.format);
         },
 
         openPicker() {
@@ -1021,7 +1072,7 @@ function architectTimelineKey(key, modifiers, segment, totalDuration, step) {
  * @param {string} options.wireField
  * @param {number} options.totalDuration  track length in seconds.
  */
-function architectTimelineEditor({ wireField, totalDuration = 3600 }) {
+function architectTimelineEditor({ wireField, totalDuration = 3600, labels = {} }) {
     return {
         segments: [],
         _debounce: null,
@@ -1032,7 +1083,7 @@ function architectTimelineEditor({ wireField, totalDuration = 3600 }) {
             const addButton = document.createElement('button');
             addButton.type = 'button';
             addButton.className = 'arch-timeline-editor__add';
-            addButton.textContent = 'Add segment';
+            addButton.textContent = labels.addSegment;
             addButton.addEventListener('click', () => this.addSegment());
             this.$refs.track.before(addButton);
             this.render();
@@ -1042,7 +1093,7 @@ function architectTimelineEditor({ wireField, totalDuration = 3600 }) {
             const last = this.segments[this.segments.length - 1];
             const start = last ? Math.min(last.end, totalDuration) : 0;
             const end = Math.min(totalDuration, start + Math.max(1, totalDuration * 0.1));
-            this.segments.push({ label: 'New segment', start, end });
+            this.segments.push({ label: labels.newSegment, start, end });
             this.render();
             this.commit();
         },
@@ -1107,8 +1158,12 @@ function architectTimelineEditor({ wireField, totalDuration = 3600 }) {
                 el.style.width = `${((segment.end - segment.start) / totalDuration) * 100}%`;
                 el.tabIndex = 0;
                 el.setAttribute('role', 'group');
-                el.setAttribute('aria-label', `${segment.label}, from ${Math.round(segment.start)} to ${Math.round(segment.end)} seconds`);
-                el.setAttribute('aria-description', 'Arrow keys move the segment, Shift and arrows resize its end, Alt and arrows resize its start, Delete removes it.');
+                el.setAttribute('aria-label', architectFormatMessage(labels.segmentLabel, {
+                    label: segment.label,
+                    start: Math.round(segment.start),
+                    end: Math.round(segment.end),
+                }));
+                el.setAttribute('aria-description', labels.instructions);
                 el.addEventListener('keydown', (e) => {
                     if (e.target !== el) return; // typing in the label must not move the segment
 
@@ -1147,7 +1202,7 @@ function architectTimelineEditor({ wireField, totalDuration = 3600 }) {
                 label.className = 'arch-timeline-editor__label';
                 label.contentEditable = 'true';
                 label.setAttribute('role', 'textbox');
-                label.setAttribute('aria-label', 'Segment label');
+                label.setAttribute('aria-label', labels.label);
                 label.textContent = segment.label;
                 label.addEventListener('pointerdown', (e) => e.stopPropagation());
                 label.addEventListener('blur', () => {
@@ -1159,7 +1214,7 @@ function architectTimelineEditor({ wireField, totalDuration = 3600 }) {
                 remove.type = 'button';
                 remove.className = 'arch-timeline-editor__remove';
                 remove.textContent = '×';
-                remove.setAttribute('aria-label', `Remove ${segment.label}`);
+                remove.setAttribute('aria-label', architectFormatMessage(labels.removeSegment, { label: segment.label }));
                 remove.addEventListener('pointerdown', (e) => e.stopPropagation());
                 remove.addEventListener('click', () => this.removeSegment(index));
 
@@ -1192,24 +1247,22 @@ function architectTimelineEditor({ wireField, totalDuration = 3600 }) {
  */
 const RICH_EDITOR_TOOLS = {
     heading: { label: 'H2', run: (chain) => chain.toggleHeading({ level: 2 }).run(), isActive: (editor) => editor.isActive('heading', { level: 2 }) },
-    bold: { label: 'Bold', run: (chain) => chain.toggleBold().run(), isActive: (editor) => editor.isActive('bold') },
-    italic: { label: 'Italic', run: (chain) => chain.toggleItalic().run(), isActive: (editor) => editor.isActive('italic') },
-    bulletList: { label: 'Bullet list', run: (chain) => chain.toggleBulletList().run(), isActive: (editor) => editor.isActive('bulletList') },
-    orderedList: { label: 'Numbered list', run: (chain) => chain.toggleOrderedList().run(), isActive: (editor) => editor.isActive('orderedList') },
-    blockquote: { label: 'Quote', run: (chain) => chain.toggleBlockquote().run(), isActive: (editor) => editor.isActive('blockquote') },
-    codeBlock: { label: 'Code', run: (chain) => chain.toggleCodeBlock().run(), isActive: (editor) => editor.isActive('codeBlock') },
+    bold: { run: (chain) => chain.toggleBold().run(), isActive: (editor) => editor.isActive('bold') },
+    italic: { run: (chain) => chain.toggleItalic().run(), isActive: (editor) => editor.isActive('italic') },
+    bulletList: { run: (chain) => chain.toggleBulletList().run(), isActive: (editor) => editor.isActive('bulletList') },
+    orderedList: { run: (chain) => chain.toggleOrderedList().run(), isActive: (editor) => editor.isActive('orderedList') },
+    blockquote: { run: (chain) => chain.toggleBlockquote().run(), isActive: (editor) => editor.isActive('blockquote') },
+    codeBlock: { run: (chain) => chain.toggleCodeBlock().run(), isActive: (editor) => editor.isActive('codeBlock') },
     link: {
-        label: 'Link',
-        run: (chain) => {
-            const url = window.prompt('URL');
+        run: (chain, labels) => {
+            const url = window.prompt(labels.urlPrompt);
             return url ? chain.extendMarkRange('link').setLink({ href: url }).run() : chain.unsetLink().run();
         },
         isActive: (editor) => editor.isActive('link'),
     },
     image: {
-        label: 'Image',
-        run: (chain) => {
-            const url = window.prompt('Image URL');
+        run: (chain, labels) => {
+            const url = window.prompt(labels.imageUrlPrompt);
             return url ? chain.setImage({ src: url }).run() : false;
         },
         isActive: () => false,
@@ -1230,7 +1283,7 @@ const RICH_EDITOR_TOOLS = {
  * @param {string} options.wireField
  * @param {Array<string>} options.toolbar
  */
-function architectRichEditor({ wireField, toolbar = [] }) {
+function architectRichEditor({ wireField, toolbar = [], labels = {} }) {
     let editor = null;
 
     return {
@@ -1277,9 +1330,9 @@ function architectRichEditor({ wireField, toolbar = [] }) {
                 button.type = 'button';
                 button.className = 'arch-rich-editor__tool';
                 button.dataset.tool = tool;
-                button.textContent = definition.label;
+                button.textContent = labels[tool] ?? definition.label ?? '';
                 button.addEventListener('mousedown', (event) => event.preventDefault());
-                button.addEventListener('click', () => definition.run(editor.chain().focus()));
+                button.addEventListener('click', () => definition.run(editor.chain().focus(), labels));
                 container.appendChild(button);
             });
 
@@ -1444,7 +1497,7 @@ function architectImageCrop({ wireField, ratio = 1, outputWidth = 512, mime = 'i
         },
 
         load(file) {
-            this.error = architectFileUploadCheck(file, { accept, maxSizeKb }) ?? '';
+            this.error = architectFileUploadCheck(file, { accept, maxSizeKb, labels }) ?? '';
             if (this.error) return;
 
             const url = URL.createObjectURL(file);
@@ -1456,11 +1509,11 @@ function architectImageCrop({ wireField, ratio = 1, outputWidth = 512, mime = 'i
                 this.zoom = 1;
                 const g = this.geometry;
                 this.offset = architectCropClamp({ x: g.minX / 2, y: g.minY / 2 }, g);
-                this.status = labels.ready ?? 'Image loaded. Drag or use the arrow keys to position it.';
+                this.status = labels.ready;
             };
             image.onerror = () => {
                 URL.revokeObjectURL(url);
-                this.error = labels.unreadable ?? 'That file could not be read as an image';
+                this.error = labels.unreadable;
             };
             image.src = url;
         },
@@ -1533,7 +1586,7 @@ function architectImageCrop({ wireField, ratio = 1, outputWidth = 512, mime = 'i
 
             canvas.toBlob((blob) => {
                 if (!blob) {
-                    this.error = labels.failed ?? 'The image could not be cropped';
+                    this.error = labels.failed;
                     return;
                 }
                 this.send(architectBlobToFile(blob, 'cropped'));
@@ -1555,13 +1608,13 @@ function architectImageCrop({ wireField, ratio = 1, outputWidth = 512, mime = 'i
                     this.resultUrl = preview;
                     this.resultName = file.name;
                     this.releaseSource();
-                    this.status = labels.uploaded ?? 'Cropped image uploaded';
+                    this.status = labels.uploaded;
                 },
                 () => {
                     this.busy = false;
                     this.progress = null;
                     URL.revokeObjectURL(preview);
-                    this.error = labels.uploadFailed ?? 'Upload failed';
+                    this.error = labels.uploadFailed;
                 },
                 (event) => { this.progress = event.detail?.progress ?? null; },
             );
@@ -1572,7 +1625,7 @@ function architectImageCrop({ wireField, ratio = 1, outputWidth = 512, mime = 'i
             this.resultUrl = null;
             this.resultName = '';
             this.$wire.set(wireField, null);
-            this.status = labels.removed ?? 'Image removed';
+            this.status = labels.removed;
         },
 
         destroy() {
@@ -1609,7 +1662,7 @@ function architectCameraCapture({ wireField, facingMode = 'user', maxWidth = 128
             this.error = '';
 
             if (!navigator.mediaDevices?.getUserMedia) {
-                this.error = labels.unsupported ?? 'Camera access needs a secure (https) page and a supported browser';
+                this.error = labels.unsupported;
                 return;
             }
 
@@ -1617,8 +1670,8 @@ function architectCameraCapture({ wireField, facingMode = 'user', maxWidth = 128
                 this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false });
             } catch (e) {
                 this.error = e?.name === 'NotAllowedError'
-                    ? (labels.denied ?? 'Camera permission was denied')
-                    : (labels.noCamera ?? 'No camera could be started');
+                    ? labels.denied
+                    : labels.noCamera;
                 return;
             }
 
@@ -1626,7 +1679,7 @@ function architectCameraCapture({ wireField, facingMode = 'user', maxWidth = 128
             await this.$nextTick();
             this.$refs.video.srcObject = this.stream;
             await this.$refs.video.play?.();
-            this.status = labels.live ?? 'Camera is on';
+            this.status = labels.live;
         },
 
         stop() {
@@ -1648,7 +1701,7 @@ function architectCameraCapture({ wireField, facingMode = 'user', maxWidth = 128
 
             canvas.toBlob((blob) => {
                 if (!blob) {
-                    this.error = labels.failed ?? 'The photo could not be captured';
+                    this.error = labels.failed;
                     return;
                 }
                 this.stop();
@@ -1668,13 +1721,13 @@ function architectCameraCapture({ wireField, facingMode = 'user', maxWidth = 128
                     this.busy = false;
                     this.progress = null;
                     this.resultUrl = preview;
-                    this.status = labels.uploaded ?? 'Photo uploaded';
+                    this.status = labels.uploaded;
                 },
                 () => {
                     this.busy = false;
                     this.progress = null;
                     URL.revokeObjectURL(preview);
-                    this.error = labels.uploadFailed ?? 'Upload failed';
+                    this.error = labels.uploadFailed;
                 },
                 (event) => { this.progress = event.detail?.progress ?? null; },
             );
@@ -1689,7 +1742,7 @@ function architectCameraCapture({ wireField, facingMode = 'user', maxWidth = 128
             if (this.resultUrl) URL.revokeObjectURL(this.resultUrl);
             this.resultUrl = null;
             this.$wire.set(wireField, null);
-            this.status = labels.removed ?? 'Photo removed';
+            this.status = labels.removed;
         },
 
         destroy() {
@@ -1961,7 +2014,7 @@ function architectMoveItem(order, index, delta) {
  * @param {string}               options.wireField
  * @param {Object<string,string>} options.options  key => label pairs.
  */
-function architectOrderableList({ wireField, options = {} }) {
+function architectOrderableList({ wireField, options = {}, messages = { moved: ':item moved to position :position of :total' } }) {
     return {
         order: [],
         dragIndex: null,
@@ -2008,7 +2061,8 @@ function architectOrderableList({ wireField, options = {} }) {
             const key = this.order[index];
             this.order = next;
             this.$wire.set(wireField, this.order);
-            this.status = `${this.label(key)} moved to position ${index + delta + 1} of ${this.order.length}`;
+            const values = { item: this.label(key), position: index + delta + 1, total: this.order.length };
+            this.status = messages.moved.replace(/:(\w+)/g, (match, name) => name in values ? String(values[name]) : match);
             this.restoreFocus(key);
         },
 
@@ -2324,7 +2378,11 @@ function architectInputMask({ wireField, mask = null }) {
  * @param {Array<string>}        options.columns
  * @param {Object<string,string>} options.items  itemKey => card label.
  */
-function architectKanbanBoard({ wireField, columns = [], items = {}, directionAwareKeyboard = false, messages = {} }) {
+function architectKanbanBoard({ wireField, columns = [], items = {}, directionAwareKeyboard = false, messages = {
+    instructions: 'Press Alt and an arrow key to move this card between columns or within its column.',
+    moved: ':item moved to :column, position :position of :total',
+} }) {
+    const formatMessage = (template, values) => String(template).replace(/:(\w+)/g, (match, name) => name in values ? String(values[name]) : match);
     return {
         board: {},
         sortables: [],
@@ -2364,7 +2422,7 @@ function architectKanbanBoard({ wireField, columns = [], items = {}, directionAw
             card.textContent = items[itemKey] ?? itemKey;
             card.tabIndex = 0;
             card.setAttribute('role', 'listitem');
-            card.setAttribute('aria-description', messages.instructions ?? 'Press Alt and an arrow key to move this card between columns or within its column.');
+            card.setAttribute('aria-description', messages.instructions);
             card.addEventListener('keydown', (event) => this.onCardKey(card, event));
 
             return card;
@@ -2395,8 +2453,7 @@ function architectKanbanBoard({ wireField, columns = [], items = {}, directionAw
             const title = target.closest('[data-column]')?.dataset.column ?? '';
             if (this.statusEl) {
                 const values = { item: card.textContent, column: title, position: move.row + 1, total: target.children.length };
-                const template = messages.moved ?? ':item moved to :column, position :position of :total';
-                this.statusEl.textContent = template.replace(/:(\w+)/g, (match, name) => name in values ? String(values[name]) : match);
+                this.statusEl.textContent = formatMessage(messages.moved, values);
             }
         },
 
@@ -2422,7 +2479,7 @@ function architectKanbanBoard({ wireField, columns = [], items = {}, directionAw
  * @param {string|null} options.afterImageUrl
  * @param {string}      options.label  Accessible name for the divider.
  */
-function architectImageComparisonSlider({ wireField, beforeImageUrl = null, afterImageUrl = null, label = '' }) {
+function architectImageComparisonSlider({ wireField, beforeImageUrl = null, afterImageUrl = null, beforeLabel = '', afterLabel = '', label = '', defaultLabel = '' }) {
     return {
         position: 50,
 
@@ -2435,14 +2492,14 @@ function architectImageComparisonSlider({ wireField, beforeImageUrl = null, afte
             const before = document.createElement('img');
             before.className = 'arch-image-comparison-slider__before';
             before.src = beforeImageUrl ?? '';
-            before.alt = 'Before';
+            before.alt = beforeLabel;
 
             const afterWrap = document.createElement('div');
             afterWrap.className = 'arch-image-comparison-slider__after-wrap';
             const after = document.createElement('img');
             after.className = 'arch-image-comparison-slider__after';
             after.src = afterImageUrl ?? '';
-            after.alt = 'After';
+            after.alt = afterLabel;
             afterWrap.appendChild(after);
 
             const handle = document.createElement('div');
@@ -2452,7 +2509,7 @@ function architectImageComparisonSlider({ wireField, beforeImageUrl = null, afte
             handle.setAttribute('aria-orientation', 'horizontal');
             handle.setAttribute('aria-valuemin', '0');
             handle.setAttribute('aria-valuemax', '100');
-            handle.setAttribute('aria-label', label || 'Comparison position');
+            handle.setAttribute('aria-label', label || defaultLabel);
 
             container.append(before, afterWrap, handle);
             this._afterWrap = afterWrap;
@@ -2501,7 +2558,7 @@ function architectImageComparisonSlider({ wireField, beforeImageUrl = null, afte
  * @param {Object} options
  * @param {string} options.wireField
  */
-function architectGradientEditor({ wireField }) {
+function architectGradientEditor({ wireField, labels = {} }) {
     return {
         angle: 90,
         stops: [],
@@ -2565,7 +2622,7 @@ function architectGradientEditor({ wireField }) {
                 const color = document.createElement('input');
                 color.type = 'color';
                 color.value = stop.color;
-                color.setAttribute('aria-label', `Stop ${index + 1} colour`);
+                color.setAttribute('aria-label', architectFormatMessage(labels.stopColor, { number: index + 1 }));
                 color.addEventListener('input', (e) => this.updateStop(index, 'color', e.target.value));
 
                 const position = document.createElement('input');
@@ -2573,14 +2630,14 @@ function architectGradientEditor({ wireField }) {
                 position.min = 0;
                 position.max = 100;
                 position.value = stop.position;
-                position.setAttribute('aria-label', `Stop ${index + 1} position, percent`);
+                position.setAttribute('aria-label', architectFormatMessage(labels.stopPosition, { number: index + 1 }));
                 position.addEventListener('input', (e) => this.updateStop(index, 'position', e.target.value));
 
                 const remove = document.createElement('button');
                 remove.type = 'button';
                 remove.className = 'arch-btn-close';
                 remove.textContent = '×';
-                remove.setAttribute('aria-label', `Remove stop ${index + 1}`);
+                remove.setAttribute('aria-label', architectFormatMessage(labels.removeStop, { number: index + 1 }));
                 remove.addEventListener('click', () => this.removeStop(index));
 
                 row.append(color, position, remove);
@@ -2735,176 +2792,6 @@ function architectRelationshipPicker({ wireField, allowedTypes = [], searchUrl =
 }
 
 /**
- * Backs TreeSelectField — a dropdown-free hierarchical single-select tree
- * (ARCHITECT_IMPROVEMENT_PLAN.md Phase 1 Wave 2). Branch nodes toggle
- * expand/collapse; leaves (and branches too, when selectableBranches is
- * true) are selectable.
- *
- * @param {Object}  options
- * @param {string}  options.wireField
- * @param {Array}   options.tree
- * @param {boolean} options.selectableBranches
- */
-function architectTreeSelect({ wireField, tree = [], selectableBranches = false }) {
-    return {
-        selected: null,
-        expanded: [],
-
-        init() {
-            this.selected = this.$wire.get(wireField) ?? null;
-            this.render();
-        },
-
-        select(node) {
-            this.selected = node.key;
-            this.$wire.set(wireField, node.key);
-            this.render();
-        },
-
-        toggleExpanded(key) {
-            this.expanded = this.expanded.includes(key)
-                ? this.expanded.filter((k) => k !== key)
-                : [...this.expanded, key];
-            this.render();
-        },
-
-        render() {
-            const container = this.$refs.tree;
-            container.innerHTML = '';
-            tree.forEach((node) => container.appendChild(this.buildNode(node)));
-        },
-
-        buildNode(node) {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'arch-tree-select__node';
-
-            const row = document.createElement('div');
-            row.className = 'arch-tree-select__row';
-            row.dataset.selected = String(this.selected === node.key);
-
-            const hasChildren = (node.children ?? []).length > 0;
-            if (hasChildren) {
-                const toggle = document.createElement('button');
-                toggle.type = 'button';
-                toggle.className = 'arch-tree-select__toggle';
-                toggle.textContent = this.expanded.includes(node.key) ? '▾' : '▸';
-                toggle.addEventListener('click', () => this.toggleExpanded(node.key));
-                row.appendChild(toggle);
-            }
-
-            const label = document.createElement('span');
-            label.className = 'arch-tree-select__label';
-            label.textContent = node.label;
-            if (!hasChildren || selectableBranches) {
-                label.addEventListener('click', () => this.select(node));
-            }
-            row.appendChild(label);
-            wrapper.appendChild(row);
-
-            if (hasChildren && this.expanded.includes(node.key)) {
-                const children = document.createElement('div');
-                children.className = 'arch-tree-select__children';
-                node.children.forEach((child) => children.appendChild(this.buildNode(child)));
-                wrapper.appendChild(children);
-            }
-
-            return wrapper;
-        },
-    };
-}
-
-/**
- * Backs DualListboxField — click-to-highlight-then-transfer between two
- * panes (ARCHITECT_IMPROVEMENT_PLAN.md Phase 1 Wave 2). Deliberately
- * click+button rather than drag-and-drop: simpler, more accessible, and
- * just as real.
- *
- * @param {Object}                options
- * @param {string}                options.wireField
- * @param {Object<string,string>} options.options  key => label pairs.
- * @param {string}                options.availableLabel
- * @param {string}                options.selectedLabel
- */
-function architectDualListbox({ wireField, options = {}, availableLabel = 'Available', selectedLabel = 'Selected' }) {
-    return {
-        selectedKeys: [],
-        highlighted: [],
-        availableLabel,
-        selectedLabel,
-
-        init() {
-            this.selectedKeys = this.$wire.get(wireField) ?? [];
-            this.render();
-        },
-
-        toggleHighlight(key) {
-            this.highlighted = this.highlighted.includes(key)
-                ? this.highlighted.filter((k) => k !== key)
-                : [...this.highlighted, key];
-            for (const pane of [this.$refs.available, this.$refs.selected]) {
-                pane.querySelectorAll('.arch-dual-listbox__item').forEach((item) => {
-                    item.dataset.highlighted = String(this.highlighted.includes(item.dataset.key));
-                });
-            }
-        },
-
-        moveKey(key) {
-            this.selectedKeys = this.selectedKeys.includes(key)
-                ? this.selectedKeys.filter((selected) => selected !== key)
-                : [...this.selectedKeys, key];
-            this.highlighted = this.highlighted.filter((highlighted) => highlighted !== key);
-            this.sync();
-        },
-
-        moveToSelected() {
-            this.highlighted.forEach((key) => {
-                if (!this.selectedKeys.includes(key)) this.selectedKeys.push(key);
-            });
-            this.highlighted = [];
-            this.sync();
-        },
-
-        moveToAvailable() {
-            this.selectedKeys = this.selectedKeys.filter((key) => !this.highlighted.includes(key));
-            this.highlighted = [];
-            this.sync();
-        },
-
-        sync() {
-            this.$wire.set(wireField, this.selectedKeys);
-            this.render();
-        },
-
-        buildPane(keys) {
-            const pane = document.createElement('div');
-            pane.className = 'arch-dual-listbox__list';
-            keys.forEach((key) => {
-                const item = document.createElement('div');
-                item.className = 'arch-dual-listbox__item';
-                item.dataset.key = key;
-                item.dataset.highlighted = String(this.highlighted.includes(key));
-                item.textContent = options[key] ?? key;
-                item.addEventListener('click', () => this.toggleHighlight(key));
-                item.addEventListener('dblclick', () => this.moveKey(key));
-                pane.appendChild(item);
-            });
-
-            return pane;
-        },
-
-        render() {
-            const availableKeys = Object.keys(options).filter((key) => !this.selectedKeys.includes(key));
-
-            this.$refs.available.innerHTML = '';
-            this.$refs.available.appendChild(this.buildPane(availableKeys));
-
-            this.$refs.selected.innerHTML = '';
-            this.$refs.selected.appendChild(this.buildPane(this.selectedKeys));
-        },
-    };
-}
-
-/**
  * Backs TemplateEditorField — `{{ variable }}` placeholder editor with a
  * click-to-insert variable list and a structural preview that highlights
  * recognized vs. unrecognized tokens (ARCHITECT_IMPROVEMENT_PLAN.md Phase
@@ -2915,7 +2802,7 @@ function architectDualListbox({ wireField, options = {}, availableLabel = 'Avail
  * @param {string}        options.wireField
  * @param {Array<string>} options.availableVariables
  */
-function architectTemplateEditor({ wireField, availableVariables = [] }) {
+function architectTemplateEditor({ wireField, availableVariables = [], labels = {} }) {
     return {
         init() {
             const value = this.$wire.get(wireField) ?? '';
@@ -2946,7 +2833,13 @@ function architectTemplateEditor({ wireField, availableVariables = [] }) {
 
                 return `<span class="${cls}">${match}</span>`;
             });
-            this.$refs.preview.innerHTML = highlighted || `<em>${'Preview'}</em>`;
+            if (highlighted) {
+                this.$refs.preview.innerHTML = highlighted;
+            } else {
+                const preview = document.createElement('em');
+                preview.textContent = labels.preview;
+                this.$refs.preview.replaceChildren(preview);
+            }
         },
     };
 }
@@ -3003,7 +2896,7 @@ function architectMentionEditor({ wireField, mentionableUrl = null }) {
  * @param {string}        options.wireField
  * @param {Array<string>} options.availableFields
  */
-function architectQueryBuilder({ wireField, availableFields = [] }) {
+function architectQueryBuilder({ wireField, availableFields = [], labels = {} }) {
     const emptyGroup = () => ({ operator: 'and', conditions: [] });
     const emptyCondition = () => ({ field: availableFields[0] ?? '', operator: '=', value: '' });
 
@@ -3057,7 +2950,7 @@ function architectQueryBuilder({ wireField, availableFields = [] }) {
             addConditionBtn.className = 'arch-button';
             addConditionBtn.dataset.variant = 'outline';
             addConditionBtn.dataset.size = 'sm';
-            addConditionBtn.textContent = 'Add condition';
+            addConditionBtn.textContent = labels.addCondition;
             addConditionBtn.addEventListener('click', () => {
                 group.conditions.push(emptyCondition());
                 this.commit();
@@ -3069,7 +2962,7 @@ function architectQueryBuilder({ wireField, availableFields = [] }) {
             addGroupBtn.className = 'arch-button';
             addGroupBtn.dataset.variant = 'outline';
             addGroupBtn.dataset.size = 'sm';
-            addGroupBtn.textContent = 'Add group';
+            addGroupBtn.textContent = labels.addGroup;
             addGroupBtn.addEventListener('click', () => {
                 group.conditions.push(emptyGroup());
                 this.commit();
@@ -3138,7 +3031,7 @@ function architectQueryBuilder({ wireField, availableFields = [] }) {
             const removeBtn = document.createElement('button');
             removeBtn.type = 'button';
             removeBtn.className = 'arch-repeater__remove';
-            removeBtn.textContent = 'Remove';
+            removeBtn.textContent = labels.remove;
             removeBtn.addEventListener('click', () => {
                 parentGroup.conditions.splice(index, 1);
                 this.commit();
@@ -3163,7 +3056,11 @@ function architectQueryBuilder({ wireField, availableFields = [] }) {
  * @param {string}        options.wireField
  * @param {Array<string>} options.availableNodeTypes
  */
-function architectRulesWorkflowBuilder({ wireField, availableNodeTypes = [] }) {
+function architectRulesWorkflowBuilder({ wireField, availableNodeTypes = [], messages = {
+    addNodes: 'Add at least two nodes to connect them.',
+    allConnected: 'Every pair of nodes is already connected.',
+    remove: 'Remove',
+} }) {
     let nodeSeq = 0;
 
     return {
@@ -3206,8 +3103,8 @@ function architectRulesWorkflowBuilder({ wireField, availableNodeTypes = [] }) {
 
         get edgeHint() {
             return this.nodes.length < 2
-                ? 'Add at least two nodes to connect them.'
-                : 'Every pair of nodes is already connected.';
+                ? messages.addNodes
+                : messages.allConnected;
         },
 
         addEdge() {
@@ -3272,7 +3169,7 @@ function architectRulesWorkflowBuilder({ wireField, availableNodeTypes = [] }) {
                 removeBtn.dataset.variant = 'outline';
                 removeBtn.dataset.color = 'danger';
                 removeBtn.dataset.size = 'sm';
-                removeBtn.textContent = 'Remove';
+                removeBtn.textContent = messages.remove;
                 removeBtn.addEventListener('click', () => {
                     this.nodes.splice(index, 1);
                     this.edges = this.edges.filter((e) => e.from !== node.id && e.to !== node.id);
@@ -3306,7 +3203,7 @@ function architectRulesWorkflowBuilder({ wireField, availableNodeTypes = [] }) {
                 removeBtn.dataset.variant = 'outline';
                 removeBtn.dataset.color = 'danger';
                 removeBtn.dataset.size = 'sm';
-                removeBtn.textContent = 'Remove';
+                removeBtn.textContent = messages.remove;
                 removeBtn.addEventListener('click', () => {
                     this.edges.splice(index, 1);
                     this.commit();
@@ -3472,8 +3369,21 @@ function architectNodeKey(key, shiftKey) {
  * @param {string}        options.wireField
  * @param {Array<string>} options.availableNodeTypes
  */
-function architectNodeGraphEditor({ wireField, availableNodeTypes = [] }) {
+function architectNodeGraphEditor({ wireField, availableNodeTypes = [], messages = {
+    nodeMoved: ':type moved to :x, :y',
+    connected: 'Connected :from to :to',
+    connecting: 'Connecting from :type. Move to another node and press Enter, or Escape to cancel.',
+    connectionCancelled: 'Connection cancelled',
+    nodeRemoved: ':type removed',
+    connectionRemoved: 'Connection from :from to :to removed',
+    instructions: 'Arrow keys move the node, Enter starts or completes a connection, Escape cancels, Delete removes it.',
+    oneConnection: ':type :id, :count connection',
+    multipleConnections: ':type :id, :count connections',
+    remove: 'Remove',
+    removeConnection: 'Remove connection from :from to :to',
+} }) {
     let nodeSeq = 0;
+    const formatMessage = (template, values) => String(template).replace(/:(\w+)/g, (match, name) => name in values ? String(values[name]) : match);
 
     return {
         nodes: [],
@@ -3530,28 +3440,28 @@ function architectNodeGraphEditor({ wireField, availableNodeTypes = [] }) {
                 this._focusNodeId = node.id;
                 this.commit();
                 this.renderNodes();
-                this.announce(`${node.type} moved to ${node.x}, ${node.y}`);
+                this.announce(formatMessage(messages.nodeMoved, { type: node.type, x: node.x, y: node.y }));
             } else if (action.type === 'connect') {
                 if (this.pendingConnection && this.pendingConnection !== node.id) {
                     const from = this.pendingConnection;
                     this.completeConnection(node.id);
                     this._focusNodeId = node.id;
                     this.renderNodes();
-                    this.announce(`Connected ${from} to ${node.id}`);
+                    this.announce(formatMessage(messages.connected, { from, to: node.id }));
                 } else {
                     this.beginConnection(node.id);
                     this._focusNodeId = node.id;
                     this.renderNodes();
-                    this.announce(`Connecting from ${node.type}. Move to another node and press Enter, or Escape to cancel.`);
+                    this.announce(formatMessage(messages.connecting, { type: node.type }));
                 }
             } else if (action.type === 'cancel') {
                 this.pendingConnection = null;
                 this._focusNodeId = node.id;
                 this.renderNodes();
-                this.announce('Connection cancelled');
+                this.announce(messages.connectionCancelled);
             } else if (action.type === 'remove') {
                 this.removeNode(node.id);
-                this.announce(`${node.type} removed`);
+                this.announce(formatMessage(messages.nodeRemoved, { type: node.type }));
                 this.$refs.canvas.querySelector('.arch-node-graph-editor__node')?.focus();
             }
         },
@@ -3575,7 +3485,7 @@ function architectNodeGraphEditor({ wireField, availableNodeTypes = [] }) {
             if (!edge) return;
 
             this.commit();
-            this.announce(`Connection from ${edge.from} to ${edge.to} removed`);
+            this.announce(formatMessage(messages.connectionRemoved, { from: edge.from, to: edge.to }));
         },
 
         render() {
@@ -3596,9 +3506,10 @@ function architectNodeGraphEditor({ wireField, availableNodeTypes = [] }) {
                 el.tabIndex = 0;
                 el.setAttribute('role', 'button');
                 el.setAttribute('aria-pressed', String(this.pendingConnection === node.id));
-                el.setAttribute('aria-description', 'Arrow keys move the node, Enter starts or completes a connection, Escape cancels, Delete removes it.');
+                el.setAttribute('aria-description', messages.instructions);
                 const links = this.edges.filter((e) => e.from === node.id || e.to === node.id).length;
-                el.setAttribute('aria-label', `${node.type} ${node.id}, ${links} connection${links === 1 ? '' : 's'}`);
+                const connectionTemplate = links === 1 ? messages.oneConnection : messages.multipleConnections;
+                el.setAttribute('aria-label', formatMessage(connectionTemplate, { type: node.type, id: node.id, count: links }));
                 el.addEventListener('keydown', (event) => this.onNodeKey(node, event));
 
                 el.addEventListener('click', (event) => {
@@ -3677,8 +3588,8 @@ function architectNodeGraphEditor({ wireField, availableNodeTypes = [] }) {
                 remove.dataset.variant = 'ghost';
                 remove.dataset.color = 'danger';
                 remove.dataset.size = 'sm';
-                remove.textContent = 'Remove';
-                remove.setAttribute('aria-label', `Remove connection from ${edge.from} to ${edge.to}`);
+                remove.textContent = messages.remove;
+                remove.setAttribute('aria-label', formatMessage(messages.removeConnection, { from: edge.from, to: edge.to }));
                 remove.addEventListener('click', () => this.removeEdge(index));
 
                 item.appendChild(remove);
@@ -3697,7 +3608,7 @@ function architectNodeGraphEditor({ wireField, availableNodeTypes = [] }) {
  * @param {Array<string>} options.sourceFields
  * @param {Array<string>} options.destinationFields
  */
-function architectDataMapping({ wireField, sourceFields = [], destinationFields = [] }) {
+function architectDataMapping({ wireField, sourceFields = [], destinationFields = [], labels = {} }) {
     return {
         rows: [],
 
@@ -3737,7 +3648,7 @@ function architectDataMapping({ wireField, sourceFields = [], destinationFields 
                 const transformInput = document.createElement('input');
                 transformInput.type = 'text';
                 transformInput.className = 'arch-input';
-                transformInput.placeholder = 'Transform (optional)';
+                transformInput.placeholder = labels.transform;
                 transformInput.value = row.transform ?? '';
                 transformInput.addEventListener('input', () => {
                     row.transform = transformInput.value === '' ? null : transformInput.value;
@@ -3751,7 +3662,7 @@ function architectDataMapping({ wireField, sourceFields = [], destinationFields 
                 removeBtn.dataset.variant = 'outline';
                 removeBtn.dataset.color = 'danger';
                 removeBtn.dataset.size = 'sm';
-                removeBtn.textContent = 'Remove';
+                removeBtn.textContent = labels.remove;
                 removeBtn.addEventListener('click', () => {
                     this.rows.splice(index, 1);
                     this.commit();
@@ -3791,13 +3702,13 @@ function architectDataMapping({ wireField, sourceFields = [], destinationFields 
  * @param {Object} options
  * @param {string} options.wireField
  */
-function architectCronScheduleBuilder({ wireField }) {
+function architectCronScheduleBuilder({ wireField, labels = {} }) {
     const fieldDefs = [
-        { key: 'minute', label: 'Minute' },
-        { key: 'hour', label: 'Hour' },
-        { key: 'dayOfMonth', label: 'Day of month' },
-        { key: 'month', label: 'Month' },
-        { key: 'dayOfWeek', label: 'Day of week' },
+        { key: 'minute', label: labels.minute },
+        { key: 'hour', label: labels.hour },
+        { key: 'dayOfMonth', label: labels.dayOfMonth },
+        { key: 'month', label: labels.month },
+        { key: 'dayOfWeek', label: labels.dayOfWeek },
     ];
 
     return {
@@ -3827,9 +3738,9 @@ function architectCronScheduleBuilder({ wireField }) {
             try {
                 const interval = CronExpressionParser.parse(expression);
                 const next = interval.take(3).map((date) => date.toString());
-                this.$refs.preview.textContent = `Next: ${next.join(', ')}`;
+                this.$refs.preview.textContent = architectFormatMessage(labels.next, { times: next.join(', ') });
             } catch (error) {
-                this.$refs.preview.textContent = `Invalid schedule: ${error.message}`;
+                this.$refs.preview.textContent = architectFormatMessage(labels.invalidSchedule, { error: error.message });
             }
         },
 
@@ -4066,8 +3977,6 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectGradientEditor', architectGradientEditor);
     Alpine.data('architectEntityPicker', architectEntityPicker);
     Alpine.data('architectRelationshipPicker', architectRelationshipPicker);
-    Alpine.data('architectTreeSelect', architectTreeSelect);
-    Alpine.data('architectDualListbox', architectDualListbox);
     Alpine.data('architectTemplateEditor', architectTemplateEditor);
     Alpine.data('architectMentionEditor', architectMentionEditor);
     Alpine.data('architectQueryBuilder', architectQueryBuilder);

@@ -13,6 +13,11 @@ class RestoreAction extends Action
 {
     protected string $label = 'Restore';
 
+    public function getLabel(): string
+    {
+        return $this->label === 'Restore' ? __('architect::architect.action_restore') : parent::getLabel();
+    }
+
     protected string $color = 'success';
 
     /** @param array<string, mixed> $data */

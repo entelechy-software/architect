@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windowed Feeds — Architect</title>
+<link rel="stylesheet" href="../_assets/docs.css">
+</head>
+<body>
+<main>
+<div class="page-badge">Interactive components</div>
+<h1>Windowed Feed</h1>
+<p class="lead">Render stable-keyed long lists with bounded viewport DOM, optional grouping, horizontal navigation, load-more events and host-persisted reordering.</p>
+
+<section id="example">
+<h2>Build a feed</h2>
+<pre><code>use Entelechy\Architect\Interactive\WindowedFeed;
+
+$feed = WindowedFeed::make(
+    id: 'activity-feed',
+    items: $activities,
+    key: 'id',
+    renderItem: fn ($activity) => view('activity.row', ['activity' => $activity]),
+)
+    ->ariaLabel('Activity')
+    ->itemHeight(48)
+    ->overscan(8)
+    ->maxVisibleItems(40)
+    ->groupBy(fn ($item) => $item->day, fn ($day) => $day->format('j M Y'))
+    ->hasMore(true, threshold: 8);
+
+echo $feed;</code></pre>
+<p>The feed is an <code>Htmlable</code>; render it in a Blade view as <code>{{ $feed }}</code>. It accepts a finite server-rendered snapshot. Use a short, stable id, a unique item key, and fixed item heights matching the rendered content.</p>
+</section>
+
+<section id="contracts">
+<h2>Identity and trusted content</h2>
+<ul>
+<li>Every key must resolve to a non-empty string or integer and be unique within the snapshot. Invalid or duplicate keys throw instead of rendering ambiguous identity.</li>
+<li>Plain string item content is escaped. A returned <code>Htmlable</code> or view is trusted server-rendered HTML; sanitize any user-supplied content before returning it.</li>
+<li>Groups are consecutive runs in the supplied item order. The group callback should be deterministic for the snapshot; optional group labels are rendered as text.</li>
+<li>Reordering is incompatible with grouping. The host persists the emitted order and returns a newly ordered snapshot.</li>
+</ul>
+</section>
+
+<section id="loading-and-events">
+<h2>Loading, errors and host events</h2>
+<pre><code>$feed
+    ->hasMore(true, threshold: 8)
+    ->loading($requestPending)
+    ->error($requestError)
+    ->emptyMessage('No activity yet.');</code></pre>
+<p>When the viewport reaches the threshold, the root emits bubbling <code>architect:windowed-feed:load-more</code> with <code>feedId</code>, <code>offset</code> and the last stable-key <code>cursor</code>. The host performs its own authorized request and returns updated items plus loading/error state. The component does not fetch or authorize application data itself.</p>
+<p>When drag ordering is enabled, <code>architect:windowed-feed:reorder</code> carries <code>feedId</code> and the proposed ordered list of stable keys. The host must validate and persist it.</p>
+</section>
+
+<section id="navigation">
+<h2>Navigation and budgets</h2>
+<p>Vertical feeds use Up/Down, Home/End, PageUp/PageDown and Alt+Up/Down for adjacent groups. Horizontal feeds use inline-direction arrows and normalize RTL scroll positions. Focused items remain available while the window moves.</p>
+<p>Defaults are a 48px item, eight-item overscan per side and at most 40 visible items; item height, overscan and visible count are bounded by the builder. The 10,000-record DOM, scroll-latency and browser-heap acceptance budgets are tracked in the Phase 0 requirements register; passing unit tests alone does not establish those browser measurements.</p>
+</section>
+</main>
+</body>
+</html>

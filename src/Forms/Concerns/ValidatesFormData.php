@@ -71,7 +71,7 @@ trait ValidatesFormData
         $rules = [];
 
         foreach ($this->flattenFields($structure) as $field) {
-            if (FieldAccess::isDenied($field) || $field->isHidden($get) || $field->isDisabled($get)) {
+            if (FieldAccess::isDenied($field) || $field->isHidden($get) || $field->isDisabled($get) || self::isReadOnlyField($field, $get)) {
                 continue;
             }
 
@@ -171,5 +171,11 @@ trait ValidatesFormData
         $prefix = [1 => '', 2 => 'second-', 3 => 'third-', 4 => 'fourth-', 5 => 'fifth-', 6 => 'sixth-', 7 => 'seventh-', 8 => 'eighth-', 9 => 'ninth-'][$depth] ?? '';
 
         return ':'.$prefix.'position';
+    }
+
+    /** Read-only is a Field feature rather than part of the ArchitectField contract, so custom fields may lack it. */
+    private static function isReadOnlyField(ArchitectField $field, \Closure $get): bool
+    {
+        return method_exists($field, 'isReadOnly') && $field->isReadOnly($get);
     }
 }

@@ -9,11 +9,11 @@ namespace Entelechy\Architect\Forms\Fields;
  */
 class KeyValue extends Field
 {
-    private string $keyLabel = 'Key';
+    private ?string $keyLabel = null;
 
-    private string $valueLabel = 'Value';
+    private ?string $valueLabel = null;
 
-    private string $addButtonLabel = 'Add row';
+    private ?string $addButtonLabel = null;
 
     public function keyLabel(string $label): static
     {
@@ -41,17 +41,17 @@ class KeyValue extends Field
 
     public function getKeyLabel(): string
     {
-        return $this->keyLabel;
+        return $this->keyLabel ?? __('architect::architect.key_value_key_label');
     }
 
     public function getValueLabel(): string
     {
-        return $this->valueLabel;
+        return $this->valueLabel ?? __('architect::architect.key_value_value_label');
     }
 
     public function getAddButtonLabel(): string
     {
-        return $this->addButtonLabel;
+        return $this->addButtonLabel ?? __('architect::architect.key_value_add_row');
     }
 
     public function getViewName(): string

@@ -11,6 +11,8 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as BaseBuilder;
+use Illuminate\Support\Number;
+use Entelechy\Architect\Support\LocaleFormatter;
 use LogicException;
 use UnitEnum;
 
@@ -227,7 +229,7 @@ final class ExplorerQuery
             // @phpstan-ignore argument.type
             $totalsQuery->selectRaw(implode(', ', array_slice($select, 1)));
             $sums = $totalsQuery->first();
-            $totals = [(string) __('All')];
+            $totals = [(string) __('architect::architect.explorer_total_all')];
 
             foreach ($measures as $index => $measure) {
                 $totals[] = self::formatMeasure($sums->{'arch_m'.$index} ?? null);
@@ -265,11 +267,11 @@ final class ExplorerQuery
     private function measureLabel(array $measure): string
     {
         return match ($measure['fn']) {
-            'count' => (string) __('Count'),
-            'sum' => __('Sum of :column', ['column' => $this->builder->labelFor($measure['column'])]),
-            'avg' => __('Average of :column', ['column' => $this->builder->labelFor($measure['column'])]),
-            'min' => __('Lowest :column', ['column' => $this->builder->labelFor($measure['column'])]),
-            'max' => __('Highest :column', ['column' => $this->builder->labelFor($measure['column'])]),
+            'count' => (string) __('architect::architect.explorer_measure_count'),
+            'sum' => __('architect::architect.explorer_measure_sum', ['column' => $this->builder->labelFor($measure['column'])]),
+            'avg' => __('architect::architect.explorer_measure_average', ['column' => $this->builder->labelFor($measure['column'])]),
+            'min' => __('architect::architect.explorer_measure_lowest', ['column' => $this->builder->labelFor($measure['column'])]),
+            'max' => __('architect::architect.explorer_measure_highest', ['column' => $this->builder->labelFor($measure['column'])]),
             default => $measure['fn'],
         };
     }
@@ -279,7 +281,7 @@ final class ExplorerQuery
         $field = $this->builder->schema()->field($this->state['group']['by']);
 
         if ($value === null || $value === '') {
-            return (string) __('(empty)');
+            return (string) __('architect::architect.explorer_value_empty');
         }
 
         return self::format($value, $field);
@@ -503,14 +505,14 @@ final class ExplorerQuery
     {
         $text = match (true) {
             $value === null => '',
-            is_bool($value) => $value ? (string) __('Yes') : (string) __('No'),
+            is_bool($value) => $value ? (string) __('architect::architect.explorer_value_yes') : (string) __('architect::architect.explorer_value_no'),
             $value instanceof DateTimeInterface => $value->format($field->type === ExplorerField::DATE ? 'Y-m-d' : 'Y-m-d H:i'),
             $value instanceof BackedEnum => (string) $value->value,
             $value instanceof UnitEnum => $value->name,
             $value instanceof Arrayable => (string) json_encode($value->toArray()),
             is_array($value) => (string) json_encode($value),
             is_scalar($value) => $field->type === ExplorerField::BOOLEAN && ($value === 0 || $value === 1 || $value === '0' || $value === '1')
-                ? ((bool) $value ? (string) __('Yes') : (string) __('No'))
+                ? ((bool) $value ? (string) __('architect::architect.explorer_value_yes') : (string) __('architect::architect.explorer_value_no'))
                 : (string) $value,
             $value instanceof \Stringable => (string) $value,
             default => (string) json_encode($value),
@@ -526,6 +528,15 @@ final class ExplorerQuery
         }
 
         if (is_numeric($value)) {
+            if (extension_loaded('intl')) {
+                $number = is_int($value) ? $value : (float) $value;
+                $formatted = Number::format($number, maxPrecision: 2, locale: LocaleFormatter::locale());
+
+                if (is_string($formatted)) {
+                    return $formatted;
+                }
+            }
+
             return str_contains((string) $value, '.') || is_float($value)
                 ? rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.')
                 : (string) $value;

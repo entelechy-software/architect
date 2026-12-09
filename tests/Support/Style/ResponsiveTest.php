@@ -106,6 +106,15 @@ class ResponsiveTest extends StyleTestCase
         }
     }
 
+    public function test_non_month_calendar_grid_has_narrow_screen_overflow(): void
+    {
+        $css = (string) file_get_contents(__DIR__.'/../../../resources/css/architect.css');
+
+        $this->assertStringContainsString('.arch-calendar__scroll { overflow-x: auto; max-width: 100%; }', $css);
+        $this->assertStringContainsString('@media (max-width: 48rem)', $css);
+        $this->assertStringContainsString('minmax(8rem, 1fr)', $css);
+    }
+
     public function test_the_stylesheet_has_the_screen_rules(): void
     {
         $css = (string) file_get_contents(__DIR__.'/../../../resources/css/architect.css');

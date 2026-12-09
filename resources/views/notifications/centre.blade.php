@@ -48,7 +48,7 @@
                                 {{ $data['message'] ?? $notification->type }}
                             </p>
                             <span class="arch-notification-centre__item-time">
-                                {{ $notification->created_at->diffForHumans() }}
+                                {{ $notification->created_at->locale(\Entelechy\Architect\Support\LocaleFormatter::locale())->diffForHumans() }}
                             </span>
                         </div>
                         @if (! $notification->isRead())

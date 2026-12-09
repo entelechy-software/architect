@@ -14,8 +14,8 @@
             <input type="text"
                    class="arch-input arch-checkbox-list__search"
                    x-model="query"
-                   aria-label="{{ __('Search :label', ['label' => $field->getLabel()]) }}"
-                   placeholder="{{ __('Search…') }}">
+                   aria-label="{{ __('architect::architect.forms_search_label', ['label' => $field->getLabel()]) }}"
+                   placeholder="{{ __('architect::architect.search_placeholder') }}">
         @endif
 
         <div class="arch-checkbox-list__options">

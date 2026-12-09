@@ -13,6 +13,7 @@ use Entelechy\Architect\Queues\QueueProgress;
 use Entelechy\Architect\Queues\RunQueuedImport;
 use Entelechy\Architect\Queues\TableImportQueue;
 use Entelechy\Architect\Support\ArchitectUser;
+use Entelechy\Architect\Support\LocaleFormatter;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Column;
 use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
@@ -823,8 +824,8 @@ class ImportWizard extends Component
                     'imported_rows' => $b->imported_rows,
                     'failed_rows' => $b->failed_rows,
                     'status' => $b->status,
-                    'created_at' => $b->created_at->format('d/m/Y H:i'),
-                    'reversed_at' => $b->reversed_at?->format('d/m/Y H:i'),
+                    'created_at' => Carbon::parse($b->created_at)->settings(['locale' => LocaleFormatter::locale()])->isoFormat('L LT'),
+                    'reversed_at' => $b->reversed_at === null ? null : Carbon::parse($b->reversed_at)->settings(['locale' => LocaleFormatter::locale()])->isoFormat('L LT'),
                     'can_reverse' => $this->canReverse($b),
                 ];
             })

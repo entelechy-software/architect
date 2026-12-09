@@ -70,7 +70,7 @@ class SpaTabsEngine extends Component
 
             if ($definition->permission !== null
                 && ! app(PermissionResolver::class)->can(ArchitectUser::current(), $definition->permission)) {
-                throw new AuthorizationException('You do not have permission to view this page.');
+                throw new AuthorizationException(__('architect::architect.navigator_page_permission_denied'));
             }
 
             // ── Breadcrumbs ────────────────────────────────────────────────
@@ -120,7 +120,7 @@ class SpaTabsEngine extends Component
             ]);
         } catch (\Throwable $e) {
             $this->hasError = true;
-            $this->errorMessage = 'An error occurred while loading this page. Please try again.';
+            $this->errorMessage = __('architect::architect.navigator_page_load_error');
             report($e);
 
             return view('architect::navigator.spa-engine', [

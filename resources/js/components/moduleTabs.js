@@ -68,6 +68,7 @@ export function registerModuleTabs(Alpine) {
         // ── State ────────────────────────────────────────────────────
         activeId: null,
         definition: null,
+        messages: {},
 
         /** @type {{ [tabId: string]: boolean }} */
         dirtyTabs: {},
@@ -99,8 +100,9 @@ export function registerModuleTabs(Alpine) {
          * stores with no arguments. This method requires $wire and definition,
          * so it must be invoked explicitly from the Livewire component's x-init.
          */
-        async setup(wire, definition) {
+        async setup(wire, definition, messages) {
             this.definition = definition;
+            this.messages = messages;
 
             // Set active to first pinned tab
             const firstPinned = (definition.pinnedTabs || [])[0];
@@ -198,8 +200,8 @@ export function registerModuleTabs(Alpine) {
         async requestClose(tabId, wire) {
             if (this.isDirty(tabId)) {
                 const ok = await window.architectConfirm(
-                    'This tab has unsaved changes. Close it and discard changes?',
-                    'Discard & Close'
+                    this.messages.closeDirtyMessage,
+                    this.messages.closeDirtyButton
                 );
                 if (!ok) return;
                 this.markDirty(tabId, false);
@@ -311,7 +313,7 @@ export function registerModuleTabs(Alpine) {
                 icon: tab.icon
                     ? `<i class="${tab.icon}" style="width:1em;text-align:center"></i>`
                     : '<i class="fas fa-circle" style="width:1em;text-align:center"></i>',
-                section: 'Open Tabs',
+                section: this.messages.openTabsSection,
                 handler: () => this.switchTo(tab.id, wire),
             }));
 
@@ -344,8 +346,8 @@ export function registerModuleTabs(Alpine) {
                 e.preventDefault();
 
                 const ok = await window.architectConfirm(
-                    'You have unsaved changes in open tabs. Leave this page and discard them?',
-                    'Leave Page'
+                    this.messages.leaveDirtyMessage,
+                    this.messages.leaveDirtyButton
                 );
                 if (ok) {
                     // Clear dirty state so beforeunload doesn't re-trigger

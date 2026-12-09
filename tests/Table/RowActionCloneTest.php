@@ -7,6 +7,7 @@ namespace Entelechy\Architect\Tests\Table;
 use Entelechy\Architect\Table\AbstractEloquentDataModel;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Column;
+use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 use Entelechy\Architect\Table\Livewire\Engine;
 use Entelechy\Architect\Table\TableBuilder;
 use Entelechy\Architect\Tests\TestCase;
@@ -14,7 +15,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
-use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 
 class RowActionCloneTest extends TestCase
 {
@@ -41,6 +41,8 @@ class RowActionCloneTest extends TestCase
 
     public function test_clone_row_action_duplicates_the_record_via_default_data_model(): void
     {
+        app('translator')->addLines(['architect.table_clone_success' => 'Record cloned successfully.'], 'en', 'architect');
+
         $widget = CloneWidgetModel::query()->create(['name' => 'Ada', 'email' => 'ada@example.com']);
 
         Livewire::test(Engine::class, ['definitionClass' => CloneWidgetTableDefinition::class])

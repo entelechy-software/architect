@@ -82,7 +82,7 @@
 <tr><td><code>scrollable()</code></td><td><code>sections/table.blade.php</code> (<code>$section-&gt;scrollableHeight</code>)</td><td>Verified-working</td></tr>
 <tr><td><code>permission()</code></td><td><code>DashboardEngine.php:105</code> (<code>PermissionResolver::can()</code>)</td><td>Verified-working</td></tr>
 <tr><td><code>MetricCard::live()</code></td><td><code>DashboardEngine::resolveMetrics()</code></td><td><strong>Fixed-this-phase</strong> — previously always returned <code>value: null</code>; now invokes the live callable. Test: <code>tests/Stats/DashboardLiveMetricCardTest.php</code>.</td></tr>
-<tr><td>Standalone (non-<code>dashboard</code>-type) top-level <code>-&gt;build()</code></td><td><code>DashboardEngine::render()</code> only ever resolves <code>$definition-&gt;sections</code> (populated for <code>dashboard</code> type; empty otherwise)</td><td><strong>Stubbed-tracked</strong> — <code>StatBuilder.php</code> class docblock's "standalone metric grid/chart/table/crosstab" examples now carry an explicit disclosure; use these types nested inside a <code>-&gt;section()</code> of a <code>dashboard</code>-type definition instead.</td></tr>
+<tr><td>Standalone top-level <code>-&gt;build()</code></td><td>DashboardEngine resolves the definition itself.</td><td><strong>Implemented</strong> — standalone metrics, charts, tables and crosstabs render without dashboard editing or export controls.</td></tr>
 </tbody>
 </table>
 </section>
@@ -100,7 +100,7 @@
 <tr><td><code>sticky()</code></td><td><code>engine.blade.php</code> (<code>$definition-&gt;isSticky()</code>)</td><td>Verified-working</td></tr>
 <tr><td><code>permission()</code></td><td><code>ToolbarEngine.php:178</code> (<code>$definition-&gt;getPermission()</code>)</td><td>Verified-working</td></tr>
 <tr><td><code>bind()</code></td><td><code>ToolbarEngine</code> dispatches <code>architect:toolbar:bound-changed</code> with <code>boundTarget</code>, but zero listeners exist anywhere (<code>Table\Livewire\Engine</code> included)</td><td><strong>Stubbed-tracked</strong> — docblock disclosure on <code>ToolbarBuilder::bind()</code>; allowlisted in <code>StubbedFeatureAuditor</code>.</td></tr>
-<tr><td><code>ToolbarBadge::live()</code></td><td><code>ToolbarEngine</code> never calls <code>getLiveCallable()</code> anywhere; Toolbar has no <code>-&gt;poll()</code> mechanism at all (unlike Stats)</td><td><strong>Stubbed-tracked</strong> — docblock disclosure on <code>ToolbarBadge::live()</code>; allowlisted in <code>StubbedFeatureAuditor</code>.</td></tr>
+<tr><td><code>ToolbarBadge::live()</code></td><td><code>ToolbarEngine</code> resolves callbacks on render and polls at the shortest configured live interval.</td><td><strong>Implemented</strong>; update any published toolbar engine override to include the poll directive.</td></tr>
 </tbody>
 </table>
 <h3>Toolbar item Blade partials (bug shape, not builder methods per se)</h3>
@@ -118,9 +118,9 @@
 <table>
 <thead><tr><th>Method</th><th>Consumer</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td><code>type()</code></td><td><code>&lt;x-architect::definition-renderer&gt;</code> switches on <code>$definition-&gt;type</code></td><td>Verified-working</td></tr>
+<tr><td><code>type()</code></td><td><code>&lt;x-architect::static&gt;</code> switches on <code>$definition-&gt;type</code></td><td>Verified-working</td></tr>
 <tr><td><code>workspaceKey()</code></td><td>Forwarded to <code>ModuleTabsManager</code>/<code>architect-module-tabs</code></td><td>Verified-working</td></tr>
-<tr><td><code>position()</code></td><td>No Blade partial or component reads <code>$definition-&gt;position</code> anywhere — Navigator renders standalone and never wraps host content</td><td><strong>Stubbed-tracked</strong> — docblock disclosure added; this is descriptive metadata for where the <em>host app</em> places the component in its own template, not something Architect can auto-apply. Allowlisted in <code>StubbedFeatureAuditor</code>.</td></tr>
+<tr><td><code>position()</code></td><td>Tables and <code>navigator-layout</code> position navigation around content.</td><td><strong>Implemented</strong> — the static renderer alone cannot reposition host content.</td></tr>
 <tr><td><code>align()</code></td><td><code>tabs.blade.php</code>/<code>pills.blade.php</code>/<code>buttons.blade.php</code>/<code>sidebar.blade.php</code></td><td>Verified-working</td></tr>
 <tr><td><code>tab()</code> / <code>button()</code> / <code>step()</code> / <code>separator()</code> / <code>item()</code></td><td>Item collections rendered by the matching <code>navigator/{type}.blade.php</code> partial</td><td>Verified-working</td></tr>
 <tr><td><code>style()</code></td><td><code>tabStyle</code>-driven partial selection</td><td>Verified-working</td></tr>
@@ -174,7 +174,7 @@
 <li>✅ PHPStan level 8 clean except the same pre-existing baseline (also confirmed unchanged via <code>git stash</code> comparison).</li>
 </ul>
 <div class="callout callout-info">
-  <strong>Stubbed-tracked rows</strong> (<code>ToolbarBuilder::bind()</code>, <code>ToolbarBadge::live()</code>, <code>NavigatorBuilder::position()</code>, <code>StatBuilder</code>'s standalone-type top-level <code>-&gt;build()</code>) are expected to remain open past this phase's close, per the plan — each resolves only once real code replaces the stub, not on a schedule.
+  <strong>Stubbed-tracked row</strong> (<code>ToolbarBuilder::bind()</code>) remains open until a real consumer replaces the stub.
 </div>
 <p><strong>Dead-code-candidate:</strong> none found with zero doc mentions across this audit — every builder method traced to either a real consumer or an explicit, allowlisted stub disclosure.</p>
 </section>

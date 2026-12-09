@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Fields;
 
 use Entelechy\Architect\Forms\Fields\Concerns\HasOptions;
+use Entelechy\Architect\Forms\Validation\Rule;
 
 /**
  * Multi-select via a list of checkboxes.
@@ -52,6 +53,10 @@ class CheckboxList extends Field
     {
         $rules = parent::getRules();
         $rules[] = 'array';
+
+        if (! ($this->options instanceof \Closure) && $this->options !== []) {
+            $rules[] = 'in:'.Rule::valueList(array_keys($this->options));
+        }
 
         return $rules;
     }

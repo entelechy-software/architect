@@ -6,7 +6,10 @@
             wireField: @js('formData.'.$field->getName()),
             beforeImageUrl: @js($field->getBeforeImageUrl()),
             afterImageUrl: @js($field->getAfterImageUrl()),
+            beforeLabel: @js(__('architect::architect.forms_before')),
+            afterLabel: @js(__('architect::architect.forms_after')),
             label: @js($field->getLabel()),
+            defaultLabel: @js(__('architect::architect.forms_comparison_position')),
          })">
         <div x-ref="slider"></div>
     </div>

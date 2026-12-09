@@ -88,17 +88,17 @@ class CalendarView extends Component
             $found = $calendar->selectEvent($id, $result);
         } catch (AuthorizationException) {
             $this->dispatch('architect:unauthorized');
-            $this->toast(__('You are not allowed to open that.'), 'error');
+            $this->toast(__('architect::architect.interactive_open_forbidden'), 'error');
 
             return false;
         } catch (ValidationException $e) {
-            $this->toast((string) (collect($e->errors())->flatten()->first() ?? __('That could not be opened.')), 'error');
+            $this->toast((string) (collect($e->errors())->flatten()->first() ?? __('architect::architect.interactive_open_failed')), 'error');
 
             return false;
         }
 
         if (! $found) {
-            $this->toast(__('That event is no longer available.'), 'warning');
+            $this->toast(__('architect::architect.calendar_event_unavailable'), 'warning');
 
             return false;
         }
@@ -137,11 +137,11 @@ class CalendarView extends Component
             $calendar->selectDate($at, $result);
         } catch (AuthorizationException) {
             $this->dispatch('architect:unauthorized');
-            $this->toast(__('You are not allowed to do that.'), 'error');
+            $this->toast(__('architect::architect.interactive_action_forbidden'), 'error');
 
             return;
         } catch (ValidationException $e) {
-            $this->toast((string) (collect($e->errors())->flatten()->first() ?? __('That could not be done.')), 'error');
+            $this->toast((string) (collect($e->errors())->flatten()->first() ?? __('architect::architect.interactive_action_failed')), 'error');
 
             return;
         }

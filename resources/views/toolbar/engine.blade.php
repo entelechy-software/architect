@@ -18,12 +18,13 @@
     data-arch-root
     data-loading="{{ $isLoading ? 'true' : 'false' }}"
     wire:key="architect-toolbar-{{ $toolbarKey }}"
+    @if ($pollSeconds !== null) wire:poll.{{ $pollSeconds }}s @endif
     x-data="architectToolbar({
         toolbarKey:    '{{ $toolbarKey }}',
+        boundTarget:   {{ \Illuminate\Support\Js::from($definition->getBoundTarget()) }},
         persistKeys:   {{ \Illuminate\Support\Js::from($this->buildPersistKeys($definition)) }},
         urlPersistKeys: {{ \Illuminate\Support\Js::from($this->buildUrlPersistKeys($definition)) }},
     })"
-    x-init="init()"
     class="architect-toolbar flex items-center bg-white dark:bg-gray-900 {{ $definition->getSize() === 'sm' ? 'gap-1.5 px-2 py-1' : 'gap-2 px-4 py-2' }} {{ $definition->isBordered() ? 'border-b border-gray-200 dark:border-gray-700' : '' }} {{ $definition->isSticky() ? 'sticky top-0 z-20' : '' }}"
     role="toolbar"
     aria-label="{{ __('Toolbar') }}"

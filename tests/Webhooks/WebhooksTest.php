@@ -732,6 +732,8 @@ final class WebhooksTest extends AccessTestCase
 
     public function test_the_log_lists_filters_shows_and_redelivers(): void
     {
+        app('translator')->addLines(['architect.webhook_redelivery_queued' => 'Queued to be sent again.'], 'en', 'architect');
+
         $this->logged(3);
         WebhookDelivery::query()->orderBy('id')->first()->update(['status' => 'failed', 'error' => 'The receiver answered 404.']);
         WebhookDelivery::query()->orderByDesc('id')->first()->update(['status' => 'delivered']);
