@@ -28,6 +28,6 @@ class ArchitectImplementationPrompt extends Prompt
         }
 
         return Response::text("Implement this Architect feature: {$goal}\n\n".
-            'First inspect the host application conventions and existing definitions. Use architect_features to find relevant subsystems, architect_docs to search examples, and architect_describe_class to verify current signatures. Check maturity, permissions, tenancy, persistence and validation. Treat generated code as a starting point, not a finished implementation. Test the actual user flow and avoid inventing APIs.');
+            'First inspect the host application conventions and existing definitions. Use architect_features to find relevant subsystems, architect_metadata for versioned control/component options and tokens, architect_docs and architect_examples for guidance, and architect_describe_class to verify current signatures. Check maturity, permissions, tenancy, persistence and validation. For visual work, inspect architect_styles and verify effective host styles and published assets. Treat generated code as a starting point, not a finished implementation. Test the actual user flow and avoid inventing APIs. Do not send host code or secrets to untrusted clients. API comparisons do not scan host usage or guarantee compatibility.');
     }
 }

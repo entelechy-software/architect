@@ -29,6 +29,7 @@ use Entelechy\Architect\Mcp\Tools\ArchitectGenerateFormTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectInspectDefinitionTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectListFieldsTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectListModulesTool;
+use Entelechy\Architect\Mcp\Tools\ArchitectMetadataTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectScaffoldTableTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectStylesTool;
 use Entelechy\Architect\Table\Livewire\FormPanel;
@@ -141,7 +142,7 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectComponentsTool::class, ['filter' => 'navigator-layout'])->assertOk()->assertSee('navigator-layout');
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-navigation', 'section' => 'link-navigator'])->assertOk()->assertSee(['navigator-layout', 'physical sides']);
         ArchitectServer::resource(ArchitectOverviewResource::class)->assertOk()->assertSee('tenancy');
-        ArchitectServer::prompt(ArchitectImplementationPrompt::class, ['goal' => 'Build a form'])->assertOk()->assertSee('Build a form');
+        ArchitectServer::prompt(ArchitectImplementationPrompt::class, ['goal' => 'Build a form'])->assertOk()->assertSee(['Build a form', 'architect_examples', 'do not scan host usage']);
         ArchitectServer::tool(ArchitectDoctorTool::class)->assertOk()->assertSee('checks');
     }
 
@@ -165,6 +166,7 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectStylesTool::class, ['kind' => 'hooks', 'filter' => 'density'])
             ->assertOk()->assertSee(['compact', 'standard']);
         ArchitectServer::tool(ArchitectStylesTool::class, ['kind' => 'unknown'])->assertHasErrors();
+        ArchitectServer::tool(ArchitectMetadataTool::class, ['filter' => 'date'])->assertOk()->assertSee(['schema_version', 'default_expression', 'mount_options', 'source_sha256']);
 
         $css = file_get_contents(dirname(__DIR__, 2).'/resources/css/architect.css');
         $docs = new DocsLibrary;
@@ -194,6 +196,7 @@ class ArchitectMcpTest extends TestCase
             'workspace-layout' => ['arch-cell-matrix', 'Open tasks: 4'],
             'single-choice' => ['name="architect-example-view"', 'value="overview"', 'checked'],
             'disclosure-group' => ['name="architect-example-disclosure"', 'Workspace summary content.'],
+            'feedback-callout' => ['data-type="warning"', 'Review required', 'Confirm these changes before continuing.'],
         ];
         foreach ($catalogue->index() as $item) {
             $example = $catalogue->find($item['id']);

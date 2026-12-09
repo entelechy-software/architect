@@ -87,7 +87,7 @@
 <h2>Other tracked, non-badge disclosures</h2>
 <p>Maturity badges are specific to Forms controls (they're the only subsystem with a formal <code>Maturity</code> enum). Two other kinds of "this isn't fully finished" disclosure exist elsewhere in the package, each with its own mechanical enforcement instead of a badge:</p>
 <ul>
-<li><strong>Stubbed builder methods</strong> — real, validated methods with no consumer yet (e.g. <code>ToolbarBuilder::bind()</code>), each carrying a <code>KNOWN GAP (tracked, not yet wired)</code> docblock and checked by <code>Support\Doctor\StubbedFeatureAuditor</code>.</li>
+<li><strong>Toolbar binding</strong> — <code>ToolbarBuilder::bind()</code> provides host-managed events; tables opt in to explicit mapped search and select filters, while other targets must handle, authorize and validate events themselves. No arbitrary properties are automatically written.</li>
 <li><strong>Phase 2 feature-wiring matrix</strong> — a full per-method audit across six builders (Table, Content, Stats, Panels, Toolbar, Navigator). See <a href="architect-feature-matrix.html">Feature Matrix</a>.</li>
 </ul>
 </section>

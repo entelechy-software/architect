@@ -28,7 +28,7 @@ final class ArchitectApiCompareCommand extends Command
 
             return self::FAILURE;
         }
-        $this->output->write(json_encode($report, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).PHP_EOL, false, OutputInterface::OUTPUT_RAW);
+        $this->output->getOutput()->write(json_encode($report, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).PHP_EOL, false, OutputInterface::OUTPUT_RAW);
 
         return self::SUCCESS;
     }

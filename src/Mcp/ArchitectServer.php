@@ -18,6 +18,7 @@ use Entelechy\Architect\Mcp\Tools\ArchitectGenerateFormTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectInspectDefinitionTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectListFieldsTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectListModulesTool;
+use Entelechy\Architect\Mcp\Tools\ArchitectMetadataTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectScaffoldTableTool;
 use Entelechy\Architect\Mcp\Tools\ArchitectStylesTool;
 use Laravel\Mcp\Server;
@@ -47,6 +48,7 @@ class ArchitectServer extends Server
         ArchitectExamplesTool::class,
         ArchitectApiSnapshotTool::class,
         ArchitectApiCompareTool::class,
+        ArchitectMetadataTool::class,
         ArchitectListFieldsTool::class,
         ArchitectListModulesTool::class,
         ArchitectInspectDefinitionTool::class,

@@ -8,6 +8,7 @@ use DOMDocument;
 use DOMElement;
 use DOMNode;
 use DOMXPath;
+use RuntimeException;
 
 /**
  * Reads the shipped HTML documentation snapshot as searchable markdown,
@@ -74,6 +75,38 @@ final class DocsLibrary
         }
 
         return $pages;
+    }
+
+    /**
+     * @return array{schema_version: int, scope: string, pages: list<array{slug: string, sha256: string, html: string}>}
+     */
+    public function export(): array
+    {
+        if (! $this->available()) {
+            throw new RuntimeException('Packaged documentation or the PHP DOM extension is unavailable.');
+        }
+        $slugs = $this->slugs();
+        if ($slugs === []) {
+            throw new RuntimeException('The packaged documentation directory contains no HTML pages.');
+        }
+        $pages = [];
+        foreach ($slugs as $slug) {
+            if (! preg_match('/^[a-z0-9][a-z0-9-]*$/D', $slug)) {
+                throw new RuntimeException("Invalid packaged documentation slug '{$slug}'.");
+            }
+            $path = $this->directory().'/'.$slug.'.html';
+            $html = is_readable($path) ? file_get_contents($path) : false;
+            if ($html === false) {
+                throw new RuntimeException("Cannot read packaged documentation page '{$slug}'.");
+            }
+            $pages[] = ['slug' => $slug, 'sha256' => hash('sha256', $html), 'html' => $html];
+        }
+
+        return [
+            'schema_version' => 1,
+            'scope' => 'Exact packaged HTML pages; may lag installed source and exclude host documentation or published overrides.',
+            'pages' => $pages,
+        ];
     }
 
     /** @return array{slug: string, title: string, sections: list<array{id: string, heading: string, text: string}>}|null */
@@ -196,13 +229,13 @@ final class DocsLibrary
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
         if (! $loaded) {
-            throw new \RuntimeException("Could not parse documentation page '{$slug}'.");
+            throw new RuntimeException("Could not parse documentation page '{$slug}'.");
         }
 
         $xpath = new DOMXPath($dom);
         $mainNodes = $xpath->query('//main');
         if ($mainNodes === false) {
-            throw new \RuntimeException('Cannot query the documentation main element.');
+            throw new RuntimeException('Cannot query the documentation main element.');
         }
         $main = $mainNodes->item(0);
 
@@ -212,7 +245,7 @@ final class DocsLibrary
 
         $titleNodes = $xpath->query('.//h1', $main);
         if ($titleNodes === false) {
-            throw new \RuntimeException('Cannot query the documentation title.');
+            throw new RuntimeException('Cannot query the documentation title.');
         }
         $titleNode = $titleNodes->item(0);
         $title = $titleNode instanceof DOMNode ? trim($titleNode->textContent) : $slug;
@@ -224,7 +257,7 @@ final class DocsLibrary
             if ($child instanceof DOMElement && $child->tagName === 'section') {
                 $headingNodes = $xpath->query('.//h2', $child);
                 if ($headingNodes === false) {
-                    throw new \RuntimeException('Cannot query the documentation section heading.');
+                    throw new RuntimeException('Cannot query the documentation section heading.');
                 }
                 $heading = $headingNodes->item(0);
                 $headingText = $heading instanceof DOMNode ? trim($heading->textContent) : '';

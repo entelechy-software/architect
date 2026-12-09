@@ -566,7 +566,7 @@ class ToolbarEngine extends Component
 
         $this->applyStateDict($state);
         if ($this->definition()->getBoundTarget() !== null) {
-            $this->boundStateKeys = array_keys($state);
+            $this->boundStateKeys = array_values(array_unique([...$this->boundStateKeys, ...array_keys($state)]));
         }
     }
 

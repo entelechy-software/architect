@@ -99,7 +99,7 @@
 <tr><td><code>bordered()</code></td><td>Same as above — never read</td><td><strong>Fixed-this-phase</strong> — <code>engine.blade.php</code> now conditionally applies <code>border-b border-gray-200 dark:border-gray-700</code>. Same test as above.</td></tr>
 <tr><td><code>sticky()</code></td><td><code>engine.blade.php</code> (<code>$definition-&gt;isSticky()</code>)</td><td>Verified-working</td></tr>
 <tr><td><code>permission()</code></td><td><code>ToolbarEngine.php:178</code> (<code>$definition-&gt;getPermission()</code>)</td><td>Verified-working</td></tr>
-<tr><td><code>bind()</code></td><td><code>ToolbarEngine</code> dispatches <code>architect:toolbar:bound-changed</code> with <code>boundTarget</code>, but zero listeners exist anywhere (<code>Table\Livewire\Engine</code> included)</td><td><strong>Stubbed-tracked</strong> — docblock disclosure on <code>ToolbarBuilder::bind()</code>; allowlisted in <code>StubbedFeatureAuditor</code>.</td></tr>
+<tr><td><code>bind()</code></td><td><code>ToolbarEngine</code> dispatches scoped request and change events and accepts key-scoped state responses. Tables consume explicitly configured <code>toolbarBinding()</code> search and select-filter mappings.</td><td><strong>Implemented as a host-managed event contract</strong> — other targets must handle, authorize and validate events themselves; no arbitrary property writes. See <a href="architect-toolbar.html#integration">Toolbar integration</a>.</td></tr>
 <tr><td><code>ToolbarBadge::live()</code></td><td><code>ToolbarEngine</code> resolves callbacks on render and polls at the shortest configured live interval.</td><td><strong>Implemented</strong>; update any published toolbar engine override to include the poll directive.</td></tr>
 </tbody>
 </table>
@@ -174,7 +174,7 @@
 <li>✅ PHPStan level 8 clean except the same pre-existing baseline (also confirmed unchanged via <code>git stash</code> comparison).</li>
 </ul>
 <div class="callout callout-info">
-  <strong>Stubbed-tracked row</strong> (<code>ToolbarBuilder::bind()</code>) remains open until a real consumer replaces the stub.
+  <code>ToolbarBuilder::bind()</code> now has a tested host-managed event contract and an explicit table consumer; it does not automatically wire other targets.
 </div>
 <p><strong>Dead-code-candidate:</strong> none found with zero doc mentions across this audit — every builder method traced to either a real consumer or an explicit, allowlisted stub disclosure.</p>
 </section>

@@ -144,6 +144,37 @@ ToolbarDropdown::make('actions')
 
 <section id="integration">
 <h2>Integration with the rest of Architect</h2>
+<h3>Host-managed binding</h3>
+<p><code>-&gt;key('generic-toolbar')-&gt;bind('generic-target')</code> identifies a pair; it does not write to arbitrary Livewire properties or automatically connect other engines. Use a unique toolbar key per pair. Events are broadcast, not delivered exclusively to the target: the host must check both keys, authorize the action, and validate every value before applying it. Keys are routing identifiers, not credentials.</p>
+<p>After local and URL restoration, the toolbar dispatches <code>architect:toolbar:request-state</code> with named <code>toolbarKey</code> and <code>boundTarget</code> parameters. On user changes it dispatches <code>architect:toolbar:bound-changed</code> with one positional <code>$payload</code> array containing those keys and <code>state</code>. The snapshot has <code>searchValues</code>, <code>radioValues</code>, <code>toggleValues</code>, <code>checkboxValues</code>, <code>dropdownRadioValues</code>, and <code>textValues</code> buckets; dropdown keys are <code>dropdown.item</code>. The host can answer the request or publish later changes with <code>architect:toolbar:receive-state</code>, named <code>toolbarKey</code> and <code>state</code> parameters. The toolbar scopes this response by toolbar key and applies prefixed keys such as <code>search.query</code>, <code>radio.status</code>, <code>toggle.options.archived</code>, <code>checkbox.options.selected</code>, <code>dropdown-radio.options.sort</code>, or <code>text.options.label</code>. It does not echo bound-changed for received state. Once a key has been received, later local/URL restoration does not overwrite it; host pushes may be partial. Restoration alone does not publish a change to the host.</p>
+<p>For example, in a Livewire host (add your application's authorization):</p>
+<pre><code>use Livewire\Attributes\On;
+
+#[On('architect:toolbar:request-state')]
+public function requestToolbarState(string $toolbarKey, string $boundTarget): void
+{
+    if ($toolbarKey !== 'generic-toolbar' || $boundTarget !== 'generic-target') return;
+    // Authorize before exposing state.
+    $this->publishToolbarState();
+}
+
+#[On('architect:toolbar:bound-changed')]
+public function receiveToolbarChange(array $payload): void
+{
+    if (($payload['toolbarKey'] ?? null) !== 'generic-toolbar'
+        || ($payload['boundTarget'] ?? null) !== 'generic-target') return;
+    // Authorize before applying any value.
+    $query = $payload['state']['searchValues']['query'] ?? null;
+    if (! is_string($query) || strlen($query) &gt; 100) return;
+    $this->query = $query;
+    $this->publishToolbarState();
+}
+
+private function publishToolbarState(): void
+{
+    $this->dispatch('architect:toolbar:receive-state',
+        toolbarKey: 'generic-toolbar', state: ['search.query' =&gt; $this->query]);
+}</code></pre>
 <p>Toolbar is the local command surface that sits on top of the package's larger engines:</p>
 <ul>
 <li><strong>Tables</strong> — bind to the table definition class and configure the table with <code>toolbarBinding('toolbar-key', ['search.query' =&gt; 'search', 'radio.status' =&gt; 'filter.status'])</code>. Radio targets must be declared select filters with matching option values. The table's initial state wins; subsequent changes synchronize both ways, including when a table mounts later. Use distinct toolbar keys and table definition classes per pair. On pages with multiple tables, pass <code>:embedded="true"</code> to each table to prevent shared URL parameters from colliding. When nesting tables under a Livewire parent, pass <code>:scope="[]"</code> if no scope is needed, and stable child keys when conditionally mounting siblings. Other engines require host event handlers. See <a href="architect-tables.html">CRUD Tables</a>.</li>

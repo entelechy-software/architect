@@ -11,7 +11,7 @@ namespace Entelechy\Architect\Support\Doctor;
  *
  * Phase 2's audit found several builder methods that are real, validated,
  * and threaded through to their definition object, but have no consumer
- * anywhere in the package (e.g. ToolbarBuilder::bind()). Rather than
+ * anywhere in the package. Rather than
  * leaving these as silent gaps, each was given an explicit "KNOWN GAP
  * (tracked, not yet wired)" disclosure in its own docblock.
  *
@@ -32,19 +32,23 @@ final class StubbedFeatureAuditor
      *
      * @var list<array{path: string, marker: string}>
      */
-    private const TRACKED_STUBS = [
-        [
-            'path' => 'src/Toolbar/ToolbarBuilder.php',
-            'marker' => 'KNOWN GAP (tracked, not yet wired): ToolbarEngine dispatches',
-        ],
-    ];
+    private const TRACKED_STUBS = [];
 
     /** @return list<string> Human-readable findings; empty when clean. */
     public function findings(): array
     {
+        return $this->audit(self::TRACKED_STUBS);
+    }
+
+    /**
+     * @param  list<array{path: string, marker: string}>  $stubs
+     * @return list<string>
+     */
+    private function audit(array $stubs): array
+    {
         $findings = [];
 
-        foreach (self::TRACKED_STUBS as $stub) {
+        foreach ($stubs as $stub) {
             $fullPath = __DIR__.'/../../../'.$stub['path'];
 
             if (! is_file($fullPath)) {

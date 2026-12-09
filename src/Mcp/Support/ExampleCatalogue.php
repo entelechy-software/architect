@@ -40,6 +40,14 @@ final class ExampleCatalogue
                 'requirements' => 'Architect Blade components, published CSS and browser support for named details groups.',
                 'notes' => 'Use a name unique across the document; translate the sample copy.',
             ],
+            [
+                'id' => 'feedback-callout',
+                'title' => 'Feedback callout',
+                'description' => 'Show a labeled, non-live warning callout with host-provided content.',
+                'source' => 'resources/views/examples/feedback-callout.blade.php',
+                'requirements' => 'Architect Blade components and published CSS.',
+                'notes' => 'Callouts do not announce dynamic updates by default; provide a live region when the host workflow needs one.',
+            ],
         ];
 
         return array_values(array_filter($examples, static fn (array $example): bool => $filter === '' || stripos(implode(' ', $example), $filter) !== false));

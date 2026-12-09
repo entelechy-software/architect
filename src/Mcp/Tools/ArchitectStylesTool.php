@@ -17,7 +17,7 @@ class ArchitectStylesTool extends Tool
 {
     protected string $name = 'architect_styles';
 
-    protected string $description = 'Discover source root token defaults or selected documented styling hooks, not computed theme values.';
+    protected string $description = 'Discover source CSS custom-property declarations or selected documented styling hooks, not computed theme values.';
 
     public function schema(JsonSchema $schema): array
     {

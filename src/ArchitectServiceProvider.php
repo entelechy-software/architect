@@ -14,7 +14,9 @@ use Entelechy\Architect\Access\Roles\RoleGate;
 use Entelechy\Architect\Access\Roles\RoleRegistry;
 use Entelechy\Architect\Actions\Livewire\ActionEngine;
 use Entelechy\Architect\Console\Commands\ArchitectApiCompareCommand;
+use Entelechy\Architect\Console\Commands\ArchitectApiMigrationCommand;
 use Entelechy\Architect\Console\Commands\ArchitectApiSnapshotCommand;
+use Entelechy\Architect\Console\Commands\ArchitectApiUsageCommand;
 use Entelechy\Architect\Console\Commands\ArchitectDiscoverCommand;
 use Entelechy\Architect\Console\Commands\ArchitectDoctorCommand;
 use Entelechy\Architect\Console\Commands\ArchitectExportsPruneCommand;
@@ -316,6 +318,8 @@ class ArchitectServiceProvider extends ServiceProvider
                 ArchitectDiscoverCommand::class,
                 ArchitectApiSnapshotCommand::class,
                 ArchitectApiCompareCommand::class,
+                ArchitectApiMigrationCommand::class,
+                ArchitectApiUsageCommand::class,
                 ArchitectStorageInitCommand::class,
                 ArchitectStorageDiscoverCommand::class,
                 ArchitectStorageSweepCommand::class,

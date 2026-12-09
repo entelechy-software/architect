@@ -124,12 +124,9 @@ final class ToolbarBuilder
     }
 
     /**
-     * Bind this toolbar to a target Architect component (e.g. a TableEngine).
-     *
-     * KNOWN GAP (tracked, not yet wired): ToolbarEngine dispatches
-     * `architect:toolbar:bound-changed` for generic targets, but only
-     * tables with explicit toolbarBinding() mappings currently consume it.
-     * Other engines do not consume the event automatically.
+     * Identify the host-managed target for toolbar state events. Tables can
+     * opt in using explicit toolbarBinding() mappings; other targets must
+     * validate and handle the events themselves.
      */
     public function bind(string $targetKey): self
     {

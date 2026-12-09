@@ -1061,7 +1061,7 @@ public function index(): View
 <li><strong>Forms</strong> — table create/modify flows can stay inline, open the built-in panel form, or delegate to a full Forms Core definition via <code>customForm()</code>, including wizard-mode flows. See <a href="architect-forms.html">Forms</a>.</li>
 <li><strong>Form Controls</strong> — every create/modify form field ultimately uses the same control library documented in <a href="architect-form-controls.html">Form Controls</a>.</li>
 <li><strong>Navigation</strong> — <code>navigator()</code> attaches Architect tabs directly above a table, and table pages also participate in automatic breadcrumb generation. See <a href="architect-navigation.html">Navigation</a>.</li>
-<li><strong>Toolbar</strong> — <code>ToolbarBuilder::bind()</code> identifies a target in change events, but the host must handle and validate them; the table does not consume them automatically. See <a href="architect-toolbar.html">Toolbar</a>.</li>
+<li><strong>Toolbar</strong> — <code>ToolbarBuilder::bind()</code> identifies a target in change events. Tables can opt in to explicit search and select-filter mappings with <code>toolbarBinding()</code>; other targets must handle and validate events themselves. See <a href="architect-toolbar.html">Toolbar</a>.</li>
 <li><strong>Panels</strong> — tables can also be embedded into dashboards through <code>EmbeddedTablePanel</code> when a full page is too heavy. See <a href="architect-panels.html">Panels</a>.</li>
 </ul>
 </section>

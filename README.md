@@ -169,28 +169,65 @@ Full documentation is available at the [Architect website](https://github.com/en
 ## Local MCP server
 
 For offline discovery without Laravel MCP, `php artisan architect:discover components --filter=navigator`
-outputs JSON. The `features`, `fields`, `class`, `docs`, `tokens`, `hooks`, `examples`, and
+outputs JSON. The `features`, `fields`, `class`, `docs`, `tokens`, `hooks`, `examples`, `metadata`, and
 `doctor` kinds are also available; run `php artisan architect:discover --help`
-for options. Token results are source `:root` declarations, not computed theme
-values; hooks are a selected, non-exhaustive catalogue. Docs search needs PHP
+for options. Token results are all source `--arch-*` declarations, including
+scoped overrides, not computed theme values; hooks are a selected, non-exhaustive
+catalogue. Docs search needs PHP
 DOM. The doctor may inspect the host database.
+Use `php artisan architect:discover metadata --filter=date` for versioned control
+options, Livewire mount and Blade constructor metadata, lexical defaults, source
+hashes and style metadata. Anonymous Blade components expose props declared
+with `@props`; inferred attributes are not guessed. `architect_metadata`
+exposes the same read-only inventory over MCP. Option defaults are source
+expressions, not evaluated values.
+Use `php artisan architect:discover docs --all` to export the exact bundled HTML
+pages and their SHA-256 hashes as JSON. This snapshot can lag installed source
+and does not include published overrides or host documentation.
 
-Find runnable Blade samples with `php artisan architect:discover examples --filter=radio`
-and retrieve one with `php artisan architect:discover examples --example=single-choice`.
-The catalogue is deliberately limited; adapt names, translations, validation and
+Find runnable Blade samples with `php artisan architect:discover examples --filter=feedback`
+and retrieve one with `php artisan architect:discover examples --example=feedback-callout`.
+The catalogue is curated, not exhaustive; adapt names, translations, validation and
 persistence to the host. Discovery returns source without executing it.
+The [agent workflow](resources/mcp/docs/architect-mcp.html#agent-workflow)
+and [design-language overview](resources/mcp/docs/architect-styling.html#design-language)
+explain how to use this information and its limitations.
 
 For a read-only upgrade inventory, capture the same selected class names before
 and after an upgrade with `php artisan architect:api-snapshot --class='Entelechy\Architect\Table\TableBuilder'`,
 save the JSON output yourself, and compare the files using
-`php artisan architect:api-compare before.json after.json`. Schema 2 also
+`php artisan architect:api-compare before.json after.json`. The default schema 2
 compares reflected parameter and return types, parameter names and flags, and
-the declaring class. Default values and constructors are not compared, and
-default expressions are not evaluated. For an older schema 1 baseline, capture
-the current snapshot with `--schema=1`; different schemas cannot be compared.
-The report is not a compatibility guarantee or usage scan. Classes are
-autoloaded, and unavailable classes remain explicitly unknown. Review all
-changes manually; neither command modifies the application.
+the declaring class, but not default values or constructors. Opt in to schema 3
+with `--schema=3` (MCP: `schema_version: 3`) on both captures to compare
+source default expressions and package constructor signatures and visibility.
+Expressions are compared lexically, without evaluation: formatting or comments
+may cause differences, while changed constant values may go undetected. External
+constructors report their declaring class and visibility, not their signatures.
+For an older schema 1 baseline, capture the current snapshot with `--schema=1`;
+different schemas cannot be compared.
+The comparison includes review guidance and current docblock-deprecated methods,
+but does not infer replacements or inspect host usage. It is not a compatibility
+guarantee. Classes are autoloaded, and unavailable classes remain explicitly
+unknown.
+Class discovery reads default expressions from source without evaluating them;
+internal defaults without source are marked unavailable. Autoloading can still
+execute host autoloaders.
+
+To inspect selected host PHP files locally against a saved snapshot, run
+`php artisan architect:api-usage after.json app/Example.php`. It detects literal
+construction, `::class` references and static calls, resolving namespaces and
+class imports; it does not detect instance calls, dynamic names, Blade or
+unselected files. Reports include file paths, hashes and symbol names, but not
+source text; treat them as potentially sensitive. Files must be inside the
+application root. Review results manually; these commands do not modify files.
+
+To correlate API changes with literal references in explicitly selected host
+files, run `php artisan architect:api-migration before.json after.json
+app/Example.php`. This local, review-only report includes changed methods and
+constructors with matching selected references; missing matches are not proof
+of no usage. It does not inspect instance or dynamic calls, Blade or unselected
+files, infer replacements, transmit host source, or rewrite application code.
 
 Install `laravel/mcp:^0.8.2` in the host Laravel application (for example
 `composer require --dev "laravel/mcp:^0.8.2"`). Enable the local stdio server

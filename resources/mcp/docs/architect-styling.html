@@ -28,6 +28,13 @@
 <h1>Styling Guide</h1>
 <p class="lead">CSS architecture, design tokens, dark mode support, and customisation patterns for the Architect UI.</p>
 
+<section id="design-language">
+<h2>Design language overview</h2>
+<p>Architect composes reusable controls and content with semantic color, typography, spacing, radius, shadow, focus and motion tokens. Prefer these tokens and documented components over hard-coded colors or selectors; the examples below are illustrative rather than a complete compatibility contract.</p>
+<p>Theme and density scopes can override defaults, and layout inherits text direction. Check the effective styles in the host, including published asset and view overrides. Use logical positioning when direction-aware behavior is intended; explicitly physical left/right options remain physical.</p>
+<p>Preserve visible keyboard focus, readable labels and sufficient contrast across themes. Honor reduced-motion preferences and do not rely on animation, color or decorative effects alone to communicate meaning. Test responsive behavior and real host content rather than assuming every component has identical behavior.</p>
+</section>
+
 <section id="architecture">
 <h2>Architecture</h2>
 <p>Architect ships a single compiled stylesheet: <code>public/vendor/architect/architect.css</code>. It is built from PostCSS with Tailwind CSS as the utility layer and a set of custom component classes using the <code>arch-</code> prefix.</p>
@@ -92,7 +99,7 @@
 <section id="design-tokens">
 <h2>Design Tokens (CSS Variables)</h2>
 <p>Architect exposes semantic colour, radius, gap, typography, shadow, focus and motion tokens as CSS custom properties. Override them in your application stylesheet or a named theme without rebuilding the package assets. To inspect the effective value for a component in browser DevTools, run <code>getComputedStyle(element).getPropertyValue('--arch-color-primary')</code>; the Computed panel shows the winning theme or nested scope.</p>
-<p>The values below are examples, not an authoritative list of installed defaults. Run <code>php artisan architect:discover tokens --filter=color</code> or use the MCP <code>architect_styles</code> tool for declarations in the installed source <code>:root</code> block. These exclude tokens declared elsewhere and do not reflect published assets, themes, host overrides or computed values. <code>architect:discover hooks</code> lists selected documented hooks only, not all selectors or a stability guarantee.</p>
+<p>The values below are examples, not an authoritative list of installed defaults. Run <code>php artisan architect:discover tokens --filter=color</code> or use the MCP <code>architect_styles</code> tool for all source <code>--arch-*</code> declarations, including scoped overrides. These do not reflect published assets, host overrides or computed values. <code>architect:discover hooks</code> lists selected documented hooks only, not all selectors or a stability guarantee.</p>
 <pre><code>:root {
   --arch-color-primary:       #0969da;
   --arch-color-primary-dark:  #0550ae;

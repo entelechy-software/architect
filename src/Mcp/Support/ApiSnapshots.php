@@ -12,15 +12,23 @@ use ReflectionMethod;
 use RuntimeException;
 
 /**
- * @phpstan-type ApiParameter array{name: string, type: ?string, by_reference: bool, variadic: bool, optional: bool, has_default: bool}
+ * @phpstan-type ApiParameter array{name: string, type: ?string, by_reference: bool, variadic: bool, optional: bool, has_default: bool, default_expression?: ?string}
  * @phpstan-type ApiSignature array{declared_in: string, parameters: list<ApiParameter>, return_type: ?string, returns_reference: bool}
  * @phpstan-type ApiMethod array{name: string, static: bool, deprecated: bool, signature?: ApiSignature}
- * @phpstan-type ApiClass array{class: string, available: bool, methods: list<ApiMethod>}
+ * @phpstan-type ApiConstructor array{kind: 'none'}|array{kind: 'external', declared_in: string, visibility: 'public'|'protected'|'private'}|array{kind: 'package', visibility: 'public'|'protected'|'private', signature: ApiSignature}
+ * @phpstan-type ApiClass array{class: string, available: bool, methods: list<ApiMethod>, constructor?: ApiConstructor|null}
  * @phpstan-type ApiSnapshot array{schema_version: int, package_version: ?string, package_reference: ?string, php_version: string, classes: list<ApiClass>}
  */
 final class ApiSnapshots
 {
     private const MAX_BYTES = 4_194_304;
+
+    private SourceMethodDefaults $sourceDefaults;
+
+    public function __construct()
+    {
+        $this->sourceDefaults = new SourceMethodDefaults;
+    }
 
     /**
      * @param  array<mixed>  $classes
@@ -31,8 +39,8 @@ final class ApiSnapshots
         if (! array_is_list($classes) || count($classes) < 1 || count($classes) > 100) {
             throw new InvalidArgumentException('Select between 1 and 100 Architect classes.');
         }
-        if (! in_array($schemaVersion, [1, 2], true)) {
-            throw new InvalidArgumentException('API snapshot schema must be 1 or 2.');
+        if (! in_array($schemaVersion, [1, 2, 3], true)) {
+            throw new InvalidArgumentException('API snapshot schema must be 1, 2 or 3.');
         }
         if ((new ReflectionClass(self::class))->getDocComment() === false) {
             throw new RuntimeException('PHP doc comments are unavailable; API deprecation inventory cannot be captured.');
@@ -73,14 +81,18 @@ final class ApiSnapshots
                         'static' => $method->isStatic(),
                         'deprecated' => str_contains((string) $method->getDocComment(), '@deprecated'),
                     ];
-                    if ($schemaVersion === 2) {
-                        $entry['signature'] = $this->signature($method);
+                    if ($schemaVersion >= 2) {
+                        $entry['signature'] = $this->signature($method, $schemaVersion);
                     }
                     $methods[] = $entry;
                 }
                 usort($methods, static fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
             }
-            $entries[] = ['class' => $class, 'available' => $exists, 'methods' => $methods];
+            $entry = ['class' => $class, 'available' => $exists, 'methods' => $methods];
+            if ($schemaVersion === 3) {
+                $entry['constructor'] = $exists ? $this->constructor($reflection, $sourceRoot) : null;
+            }
+            $entries[] = $entry;
         }
         usort($entries, static fn (array $a, array $b): int => strcmp($a['class'], $b['class']));
         $installed = InstalledVersions::isInstalled('entelechy/architect');
@@ -120,7 +132,7 @@ final class ApiSnapshots
         } catch (JsonException $exception) {
             throw new InvalidArgumentException('Snapshot is not valid JSON.', previous: $exception);
         }
-        if (! is_array($data) || ! in_array($data['schema_version'] ?? null, [1, 2], true)
+        if (! is_array($data) || ! in_array($data['schema_version'] ?? null, [1, 2, 3], true)
             || ! array_key_exists('package_version', $data) || (! is_string($data['package_version']) && $data['package_version'] !== null)
             || ! array_key_exists('package_reference', $data) || (! is_string($data['package_reference']) && $data['package_reference'] !== null)
             || ! is_string($data['php_version'] ?? null) || trim($data['php_version']) === ''
@@ -156,13 +168,20 @@ final class ApiSnapshots
                 }
                 $seenMethods[$methodKey] = true;
                 $item = ['name' => $method['name'], 'static' => $method['static'], 'deprecated' => $method['deprecated']];
-                if ($data['schema_version'] === 2) {
-                    $item['signature'] = $this->validateSignature($method['signature'] ?? null);
+                if ($data['schema_version'] >= 2) {
+                    $item['signature'] = $this->validateSignature($method['signature'] ?? null, $data['schema_version']);
                 }
                 $methods[] = $item;
             }
             usort($methods, static fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
-            $classes[] = ['class' => $entry['class'], 'available' => $entry['available'], 'methods' => $methods];
+            $item = ['class' => $entry['class'], 'available' => $entry['available'], 'methods' => $methods];
+            if ($data['schema_version'] === 3) {
+                if (! array_key_exists('constructor', $entry) || (! $entry['available'] && $entry['constructor'] !== null)) {
+                    throw new InvalidArgumentException('Invalid API snapshot constructor.');
+                }
+                $item['constructor'] = $entry['available'] ? $this->validateConstructor($entry['constructor']) : null;
+            }
+            $classes[] = $item;
         }
         usort($classes, static fn (array $a, array $b): int => strcmp($a['class'], $b['class']));
 
@@ -183,20 +202,40 @@ final class ApiSnapshots
     public function compare(array $before, array $after): array
     {
         if ($before['schema_version'] !== $after['schema_version']) {
-            throw new InvalidArgumentException('Snapshots must use the same schema; capture a schema 1 snapshot to compare with a schema 1 baseline.');
+            throw new InvalidArgumentException('Snapshots must use the same schema; capture the current snapshot using the baseline schema.');
         }
         if (array_column($before['classes'], 'class') !== array_column($after['classes'], 'class')) {
             throw new InvalidArgumentException('Snapshots must cover the same selected class names.');
         }
         $changes = [];
         $unavailable = [];
+        $deprecations = [];
         foreach ($before['classes'] as $index => $oldClass) {
             $newClass = $after['classes'][$index];
             $name = $oldClass['class'];
+            if ($newClass['available']) {
+                foreach ($newClass['methods'] as $method) {
+                    if ($method['deprecated']) {
+                        $deprecations[] = [
+                            'class' => $name,
+                            'method' => $method['name'],
+                            'guidance' => 'Review the current method documentation and host calls; the snapshot does not identify a replacement.',
+                        ];
+                    }
+                }
+            }
             if (! $oldClass['available'] || ! $newClass['available']) {
                 $unavailable[] = ['class' => $name, 'before' => $oldClass['available'], 'after' => $newClass['available']];
 
                 continue;
+            }
+            if ($before['schema_version'] === 3) {
+                if (! isset($oldClass['constructor'], $newClass['constructor'])) {
+                    throw new InvalidArgumentException('Available schema 3 classes must include constructors.');
+                }
+                if ($oldClass['constructor'] !== $newClass['constructor']) {
+                    $changes[] = ['class' => $name, 'method' => '__construct', 'change' => 'constructor_changed', 'before' => $oldClass['constructor'], 'after' => $newClass['constructor']];
+                }
             }
             $oldMethods = array_column($oldClass['methods'], null, 'name');
             $newMethods = array_column($newClass['methods'], null, 'name');
@@ -214,9 +253,9 @@ final class ApiSnapshots
                     if ($oldMethods[$method]['deprecated'] !== $newMethods[$method]['deprecated']) {
                         $changes[] = ['class' => $name, 'method' => $method, 'change' => $newMethods[$method]['deprecated'] ? 'deprecation_added' : 'deprecation_removed'];
                     }
-                    if ($before['schema_version'] === 2) {
+                    if ($before['schema_version'] >= 2) {
                         if (! isset($oldMethods[$method]['signature'], $newMethods[$method]['signature'])) {
-                            throw new InvalidArgumentException('Schema 2 methods must include signatures.');
+                            throw new InvalidArgumentException('Schema 2 and 3 methods must include signatures.');
                         }
                         if ($oldMethods[$method]['signature'] !== $newMethods[$method]['signature']) {
                             $changes[] = ['class' => $name, 'method' => $method, 'change' => 'signature_changed', 'before' => $oldMethods[$method]['signature'], 'after' => $newMethods[$method]['signature']];
@@ -226,25 +265,100 @@ final class ApiSnapshots
             }
         }
 
+        foreach ($changes as &$change) {
+            $change['guidance'] = match ($change['change']) {
+                'method_added' => 'Review the new method documentation before adopting it; addition alone does not establish compatibility.',
+                'method_removed' => 'Review host calls and the current package documentation for an appropriate alternative; no replacement is inferred.',
+                'static_changed' => 'Review whether host calls use static or instance invocation and adapt them to the current declaration.',
+                'deprecation_added' => 'Review the current method documentation and host calls; the snapshot does not identify a replacement.',
+                'deprecation_removed' => 'Review the current method documentation before changing any existing migration plans.',
+                'signature_changed' => 'Compare the recorded signatures and review host arguments, named arguments, return use and overrides; a difference is not necessarily breaking.',
+                'constructor_changed' => 'Review construction and subclassing against the recorded constructor change; external constructor signatures are not included.',
+            };
+        }
+        unset($change);
+
         return [
             'schema_version' => $before['schema_version'],
+            'guidance_version' => 1,
             'before' => ['package_version' => $before['package_version'], 'package_reference' => $before['package_reference'], 'php_version' => $before['php_version']],
             'after' => ['package_version' => $after['package_version'], 'package_reference' => $after['package_reference'], 'php_version' => $after['php_version']],
             'changes' => $changes,
+            'current_deprecations' => $deprecations,
             'unavailable_classes' => $unavailable,
-            'notice' => $before['schema_version'] === 1
-                ? 'Review changes manually. Schema 1 compares public package-declared non-magic method names, static flags and docblock deprecations only; signatures, constructors, behavior, usage and non-docblock deprecations are not compared. Unavailable classes may be misspelled or not autoloadable.'
-                : 'Review changes manually. Schema 2 compares public package-declared non-magic method signatures, but not default values, constructors, behavior, usage or non-docblock deprecations. Reflection output may differ across PHP versions. Unavailable classes may be misspelled or not autoloadable.',
+            'notice' => match ($before['schema_version']) {
+                1 => 'Review changes manually. Schema 1 compares public package-declared non-magic method names, static flags and docblock deprecations only; signatures, constructors, behavior, usage and non-docblock deprecations are not compared. Unavailable classes may be misspelled or not autoloadable.',
+                2 => 'Review changes manually. Schema 2 compares public package-declared non-magic method signatures, but not default values, constructors, behavior, usage or non-docblock deprecations. Reflection output may differ across PHP versions. Unavailable classes may be misspelled or not autoloadable.',
+                3 => 'Review changes manually. Schema 3 compares source default expressions lexically and package constructor signatures; formatting or comments may change without behavior changing, and constant values can change without expression changes. External constructor signatures, behavior, usage and non-docblock deprecations are not compared. Reflection output may differ across PHP versions. Unavailable classes may be misspelled or not autoloadable.',
+                default => throw new InvalidArgumentException('Unsupported API snapshot schema.'),
+            },
         ];
     }
 
+    /**
+     * @param  ReflectionClass<object>  $class
+     * @return ApiConstructor
+     */
+    private function constructor(ReflectionClass $class, string $sourceRoot): array
+    {
+        $method = $class->getConstructor();
+        if ($method === null) {
+            return ['kind' => 'none'];
+        }
+        $declaring = $method->getDeclaringClass()->getName();
+        $visibility = $method->isPublic() ? 'public' : ($method->isProtected() ? 'protected' : 'private');
+        if (! Introspector::isPackageClass($declaring)) {
+            return ['kind' => 'external', 'declared_in' => $declaring, 'visibility' => $visibility];
+        }
+        $file = $method->getDeclaringClass()->getFileName();
+        $file = $file === false ? false : realpath($file);
+        if ($file === false || ! str_starts_with($file, $sourceRoot.DIRECTORY_SEPARATOR)) {
+            throw new RuntimeException("Constructor for '{$class->getName()}' is not declared in Architect package source.");
+        }
+
+        return ['kind' => 'package', 'visibility' => $visibility, 'signature' => $this->signature($method, 3)];
+    }
+
+    /** @return ApiConstructor */
+    private function validateConstructor(mixed $constructor): array
+    {
+        if (! is_array($constructor) || ! is_string($constructor['kind'] ?? null)) {
+            throw new InvalidArgumentException('Invalid API snapshot constructor.');
+        }
+        if ($constructor['kind'] === 'none') {
+            return ['kind' => 'none'];
+        }
+        $visibility = $constructor['visibility'] ?? null;
+        if (! in_array($visibility, ['public', 'protected', 'private'], true)) {
+            throw new InvalidArgumentException('Invalid API snapshot constructor visibility.');
+        }
+        if ($constructor['kind'] === 'external') {
+            $declaring = $constructor['declared_in'] ?? null;
+            if (! is_string($declaring) || preg_match('/^[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*(?:\\\\[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*)*$/D', $declaring) !== 1
+                || Introspector::isPackageClass($declaring)) {
+                throw new InvalidArgumentException('Invalid external API snapshot constructor.');
+            }
+
+            return ['kind' => 'external', 'declared_in' => $declaring, 'visibility' => $visibility];
+        }
+        if ($constructor['kind'] === 'package') {
+            return ['kind' => 'package', 'visibility' => $visibility, 'signature' => $this->validateSignature($constructor['signature'] ?? null, 3)];
+        }
+
+        throw new InvalidArgumentException('Invalid API snapshot constructor kind.');
+    }
+
     /** @return ApiSignature */
-    private function signature(ReflectionMethod $method): array
+    private function signature(ReflectionMethod $method, int $schemaVersion = 2): array
     {
         $parameters = [];
-        foreach ($method->getParameters() as $parameter) {
+        $methodParameters = $method->getParameters();
+        $defaults = $schemaVersion === 3 && array_filter($methodParameters, static fn ($parameter): bool => $parameter->isDefaultValueAvailable()) !== []
+            ? $this->sourceDefaults->read($method)
+            : [];
+        foreach ($methodParameters as $parameter) {
             $type = $parameter->getType();
-            $parameters[] = [
+            $item = [
                 'name' => $parameter->getName(),
                 'type' => $type === null ? null : (string) $type,
                 'by_reference' => $parameter->isPassedByReference(),
@@ -252,6 +366,13 @@ final class ApiSnapshots
                 'optional' => $parameter->isOptional(),
                 'has_default' => $parameter->isDefaultValueAvailable(),
             ];
+            if ($schemaVersion === 3) {
+                if ($parameter->isDefaultValueAvailable() && (! isset($defaults[$parameter->getName()]) || $defaults[$parameter->getName()] === '')) {
+                    throw new RuntimeException("Cannot read source default for parameter \${$parameter->getName()}.");
+                }
+                $item['default_expression'] = $defaults[$parameter->getName()] ?? null;
+            }
+            $parameters[] = $item;
         }
         $returnType = $method->getReturnType();
 
@@ -264,7 +385,7 @@ final class ApiSnapshots
     }
 
     /** @return ApiSignature */
-    private function validateSignature(mixed $signature): array
+    private function validateSignature(mixed $signature, int $schemaVersion): array
     {
         if (! is_array($signature) || ! is_string($signature['declared_in'] ?? null) || ! $this->validClass($signature['declared_in'])
             || ! is_array($signature['parameters'] ?? null) || ! array_is_list($signature['parameters'])
@@ -287,7 +408,7 @@ final class ApiSnapshots
                 throw new InvalidArgumentException('Invalid API snapshot signature parameter.');
             }
             $seen[$parameter['name']] = true;
-            $parameters[] = [
+            $item = [
                 'name' => $parameter['name'],
                 'type' => $parameter['type'],
                 'by_reference' => $parameter['by_reference'],
@@ -295,6 +416,24 @@ final class ApiSnapshots
                 'optional' => $parameter['optional'],
                 'has_default' => $parameter['has_default'],
             ];
+            if ($schemaVersion === 3) {
+                if (! array_key_exists('default_expression', $parameter)) {
+                    throw new InvalidArgumentException('Invalid API snapshot default expression.');
+                }
+                $expression = $parameter['default_expression'];
+                if ($parameter['has_default']) {
+                    if (! is_string($expression) || trim($expression) === '') {
+                        throw new InvalidArgumentException('Invalid API snapshot default expression.');
+                    }
+                    $item['default_expression'] = $expression;
+                } else {
+                    if ($expression !== null) {
+                        throw new InvalidArgumentException('Invalid API snapshot default expression.');
+                    }
+                    $item['default_expression'] = null;
+                }
+            }
+            $parameters[] = $item;
         }
 
         return [

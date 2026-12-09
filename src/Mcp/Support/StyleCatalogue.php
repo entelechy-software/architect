@@ -26,18 +26,18 @@ final class StyleCatalogue
         $items = array_values(array_filter($items, static fn (array $item): bool => $filter === '' || stripos(implode(' ', $item), $filter) !== false));
 
         return [
-            'schema_version' => 1,
+            'schema_version' => 2,
             'source' => 'resources/css/architect.css',
             'source_sha256' => hash('sha256', $css),
             'scope' => $kind === 'tokens'
-                ? 'Declarations in the package source :root block, not computed or host theme values; tokens defined elsewhere are excluded.'
+                ? 'All --arch-* declarations in the package source stylesheet, including scoped overrides; each entry records its nearest CSS block, not computed or host theme values.'
                 : 'Selected documented hooks, not an exhaustive selector inventory or stability guarantee.',
             $kind => $items,
             'total' => count($items),
         ];
     }
 
-    /** @return list<array{name: string, default: string}> */
+    /** @return list<array{name: string, default: string, scope: string}> */
     private function tokens(string $css): array
     {
         if (preg_match_all('/^:root\s*\{\s*(.*?)^\}/ms', $css, $blocks) !== 1) {
@@ -79,7 +79,54 @@ REGEX,
             throw new RuntimeException('Architect root token block is empty.');
         }
 
-        return array_values($tokens);
+        $cleanCss = preg_replace_callback(
+            <<<'REGEX'
+~("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|/\*.*?\*/~s
+REGEX,
+            static fn (array $match): string => $match[1] ?? ' ',
+            $css,
+        );
+        if ($cleanCss === null || preg_match_all(
+            <<<'REGEX'
+~(--arch-[a-z0-9-]+)\s*:\s*((?:[^;{}"'/]|/(?!\*)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')+);~s
+REGEX,
+            $cleanCss,
+            $declarations,
+            PREG_OFFSET_CAPTURE,
+        ) === false || count($declarations[0]) < count($tokens)) {
+            throw new RuntimeException('Unable to discover Architect source token declarations.');
+        }
+        $all = [];
+        foreach ($declarations[1] as $index => [$name, $offset]) {
+            $scope = $this->scopeAt($cleanCss, $offset);
+            $value = trim($declarations[2][$index][0]);
+            if ($value === '') {
+                throw new RuntimeException('Architect source token declaration has an empty value.');
+            }
+            $all[] = ['name' => $name, 'default' => $value, 'scope' => $scope];
+        }
+
+        return $all;
+    }
+
+    private function scopeAt(string $css, int $offset): string
+    {
+        $before = substr($css, 0, $offset);
+        $open = strrpos($before, '{');
+        $close = strrpos($before, '}');
+        if ($open === false || ($close !== false && $close > $open)) {
+            throw new RuntimeException('Architect source token declaration is outside a CSS block.');
+        }
+        $prefix = substr($css, 0, $open);
+        $previousOpen = strrpos($prefix, '{');
+        $previousClose = strrpos($prefix, '}');
+        $boundary = max($previousOpen === false ? -1 : $previousOpen, $previousClose === false ? -1 : $previousClose);
+        $scope = preg_replace('/\s+/', ' ', trim(substr($css, $boundary + 1, $open - $boundary - 1)));
+        if ($scope === null || $scope === '') {
+            throw new RuntimeException('Unable to identify Architect source token scope.');
+        }
+
+        return $scope;
     }
 
     /** @return list<array{selector: string, description: string, docs: string}> */

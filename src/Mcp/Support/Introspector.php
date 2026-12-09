@@ -13,6 +13,7 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionParameter;
 use ReflectionType;
+use RuntimeException;
 
 /**
  * Reads the shipped package source with reflection so the MCP tools describe
@@ -25,6 +26,13 @@ final class Introspector
 
     /** @var array<string, list<class-string>> */
     private array $scanCache = [];
+
+    private SourceMethodDefaults $sourceDefaults;
+
+    public function __construct()
+    {
+        $this->sourceDefaults = new SourceMethodDefaults;
+    }
 
     public static function packageRoot(): string
     {
@@ -254,18 +262,26 @@ final class Introspector
 
     public function signature(ReflectionMethod $method): string
     {
-        $params = array_map(fn (ReflectionParameter $p): string => $this->parameter($p), $method->getParameters());
+        $parameters = $method->getParameters();
+        $hasDefaults = array_filter($parameters, static fn (ReflectionParameter $parameter): bool => $parameter->isDefaultValueAvailable()) !== [];
+        $defaults = $hasDefaults ? $this->sourceDefaults->read($method) : [];
+        $params = array_map(fn (ReflectionParameter $p): string => $this->parameter($p, $defaults), $parameters);
         $return = $method->getReturnType();
 
         return $method->getName().'('.implode(', ', $params).')'.($return !== null ? ': '.$this->typeToString($return) : '');
     }
 
-    private function parameter(ReflectionParameter $parameter): string
+    /** @param array<string, string> $defaults */
+    private function parameter(ReflectionParameter $parameter, array $defaults): string
     {
         $out = '';
 
         if ($parameter->hasType()) {
             $out .= $this->typeToString($parameter->getType()).' ';
+        }
+
+        if ($parameter->isPassedByReference()) {
+            $out .= '&';
         }
 
         if ($parameter->isVariadic()) {
@@ -275,29 +291,13 @@ final class Introspector
         $out .= '$'.$parameter->getName();
 
         if ($parameter->isDefaultValueAvailable()) {
-            $out .= ' = '.$this->defaultValue($parameter);
+            if (! isset($defaults[$parameter->getName()]) || $defaults[$parameter->getName()] === '') {
+                throw new RuntimeException("Cannot read source default for parameter \${$parameter->getName()}.");
+            }
+            $out .= ' = '.$defaults[$parameter->getName()];
         }
 
         return $out;
-    }
-
-    private function defaultValue(ReflectionParameter $parameter): string
-    {
-        if ($parameter->isDefaultValueConstant()) {
-            return (string) $parameter->getDefaultValueConstantName();
-        }
-
-        $value = $parameter->getDefaultValue();
-
-        return match (true) {
-            $value === null => 'null',
-            is_bool($value) => $value ? 'true' : 'false',
-            is_array($value) => $value === [] ? '[]' : '[…]',
-            is_string($value) => "'".addcslashes($value, "'\\")."'",
-            $value instanceof \UnitEnum => '\\'.$value::class.'::'.$value->name,
-            is_scalar($value) => (string) $value,
-            default => '…',
-        };
     }
 
     private function typeToString(?ReflectionType $type): string

@@ -1,0 +1,39 @@
+{
+  "schema_version": 3,
+  "package_version": "fixture-2",
+  "package_reference": "fixture-after",
+  "php_version": "8.3.0",
+  "classes": [
+    {
+      "class": "Entelechy\\Architect\\Fixtures\\Builder",
+      "available": true,
+      "constructor": {
+        "kind": "package",
+        "visibility": "protected",
+        "signature": {
+          "declared_in": "Entelechy\\Architect\\Fixtures\\Builder",
+          "parameters": [
+            {"name": "name", "type": "string", "by_reference": false, "variadic": false, "optional": true, "has_default": true, "default_expression": "'default'"}
+          ],
+          "return_type": null,
+          "returns_reference": false
+        }
+      },
+      "methods": [
+        {
+          "name": "set",
+          "static": false,
+          "deprecated": false,
+          "signature": {
+            "declared_in": "Entelechy\\Architect\\Fixtures\\Builder",
+            "parameters": [
+              {"name": "enabled", "type": "bool", "by_reference": false, "variadic": false, "optional": true, "has_default": true, "default_expression": "false"}
+            ],
+            "return_type": "self",
+            "returns_reference": false
+          }
+        }
+      ]
+    }
+  ]
+}
