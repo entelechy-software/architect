@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Tests\Actions;
 
+use Entelechy\Architect\Actions\Actions\Action;
 use Entelechy\Architect\Actions\Actions\CreateAction;
 use Entelechy\Architect\Actions\Livewire\ActionEngine;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
@@ -70,6 +71,23 @@ class ActionEngineWizardSupportTest extends TestCase
             ->call('onNestedWizardCompleted')
             ->assertNotDispatched('architect:action:completed');
     }
+
+    public function test_confirmation_uses_a_focus_managed_native_dialog(): void
+    {
+        Livewire::test(ActionEngine::class)
+            ->call('triggerAction', ConfirmedProceduralAction::class, null)
+            ->assertSet('showConfirmation', true)
+            ->assertSeeHtml('x-data="architectDialog(true, true)"')
+            ->assertSeeHtml('aria-modal="true"')
+            ->assertSeeHtml('autofocus');
+    }
+}
+
+final class ConfirmedProceduralAction extends Action
+{
+    protected string $label = 'Run test action';
+
+    protected bool $confirmationRequired = true;
 }
 
 final class PlainFormActionForm implements ProvidesFormDefinition

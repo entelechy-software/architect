@@ -4,6 +4,7 @@
  * @var array<int, mixed> $structure
  * @var \Entelechy\Architect\Actions\Livewire\ActionEngine $this
  */
+$dialogId = 'architect-action-'.$this->getId();
 @endphp
 
 {{--
@@ -21,10 +22,20 @@
 <div class="arch-action-engine">
 {{-- Reusable-class form panel (CreateAction/EditAction ->formClass()) --}}
 @if ($openPanel === 'form-class' && $action !== null && method_exists($action, 'getFormClass') && $action->getFormClass() !== null)
-    <div class="arch-slide-over-backdrop" wire:click="closePanel"></div>
-    <div class="arch-slide-over" data-width="md">
+    <dialog
+        class="arch-slide-over"
+        data-width="md"
+        x-data="architectDialog(true, true)"
+        x-init="show()"
+        x-ref="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="{{ $dialogId }}-form-class-title"
+        x-on:cancel.prevent="$wire.closePanel()"
+        x-on:keydown.escape.stop.prevent="$wire.closePanel()"
+    >
         <div class="arch-slide-over-header">
-            <span class="arch-slide-over-title">{{ $action->getLabel() }}</span>
+            <span id="{{ $dialogId }}-form-class-title" class="arch-slide-over-title">{{ $action->getLabel() }}</span>
         </div>
         <div class="arch-slide-over-body">
             @if ($this->formClassIsWizard($action->getFormClass()))
@@ -39,15 +50,25 @@
                 />
             @endif
         </div>
-    </div>
+    </dialog>
 @endif
 
 {{-- Inline-structure form panel (CreateAction/EditAction ->form([...])) --}}
 @if ($openPanel === 'inline-form' && $action !== null)
-    <div class="arch-slide-over-backdrop" wire:click="closePanel"></div>
-    <div class="arch-slide-over" data-width="md">
+    <dialog
+        class="arch-slide-over"
+        data-width="md"
+        x-data="architectDialog(true, true)"
+        x-init="show()"
+        x-ref="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="{{ $dialogId }}-inline-form-title"
+        x-on:cancel.prevent="$wire.closePanel()"
+        x-on:keydown.escape.stop.prevent="$wire.closePanel()"
+    >
         <div class="arch-slide-over-header">
-            <span class="arch-slide-over-title">{{ $action->getLabel() }}</span>
+            <span id="{{ $dialogId }}-inline-form-title" class="arch-slide-over-title">{{ $action->getLabel() }}</span>
         </div>
         <form wire:submit.prevent="submitInlineForm">
             <div class="arch-slide-over-body">
@@ -65,15 +86,25 @@
                 </button>
             </div>
         </form>
-    </div>
+    </dialog>
 @endif
 
 {{-- Read-only content panel (ViewAction ->contentClass()) --}}
 @if ($openPanel === 'content-class' && $action !== null && method_exists($action, 'getContentClass') && $action->getContentClass() !== null)
-    <div class="arch-slide-over-backdrop" wire:click="closePanel"></div>
-    <div class="arch-slide-over" data-width="md">
+    <dialog
+        class="arch-slide-over"
+        data-width="md"
+        x-data="architectDialog(true, true)"
+        x-init="show()"
+        x-ref="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="{{ $dialogId }}-content-title"
+        x-on:cancel.prevent="$wire.closePanel()"
+        x-on:keydown.escape.stop.prevent="$wire.closePanel()"
+    >
         <div class="arch-slide-over-header">
-            <span class="arch-slide-over-title">{{ $action->getLabel() }}</span>
+            <span id="{{ $dialogId }}-content-title" class="arch-slide-over-title">{{ $action->getLabel() }}</span>
         </div>
         <div class="arch-slide-over-body">
             <livewire:architect-content-engine
@@ -86,42 +117,53 @@
                 {{ __('Close') }}
             </button>
         </div>
-    </div>
+    </dialog>
 @endif
 
 {{-- Confirmation dialog --}}
 @if ($showConfirmation && $action !== null)
-    <div class="arch-modal-overlay" aria-modal="true" role="dialog">
-        <div class="arch-modal arch-modal--sm">
-            <div class="arch-modal__header">
-                <h3 class="arch-modal__title">{{ $action->getConfirmationTitle() }}</h3>
-            </div>
-            <div class="arch-modal__body">
-                <p>{{ $action->getConfirmationMessage() }}</p>
-            </div>
-            <div class="arch-modal__footer">
-                <button
-                    type="button"
-                    class="arch-button"
-                    data-variant="ghost"
-                    data-color="secondary"
-                    wire:click="cancelConfirmation"
-                >
-                    {{ __('Cancel') }}
-                </button>
-                <button
-                    type="button"
-                    class="arch-button"
-                    data-variant="solid"
-                    data-color="{{ $action->isDestructive() ? 'danger' : $action->getColor() }}"
-                    wire:click="confirmAndRun"
-                    wire:loading.attr="disabled"
-                >
-                    <span wire:loading.remove wire:target="confirmAndRun">{{ $action->getLabel() }}</span>
-                    <span wire:loading wire:target="confirmAndRun">{{ __('Running…') }}</span>
-                </button>
-            </div>
+    <dialog
+        class="arch-modal__panel"
+        data-size="sm"
+        x-data="architectDialog(true, true)"
+        x-init="show()"
+        x-ref="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="{{ $dialogId }}-confirmation-title"
+        aria-describedby="{{ $dialogId }}-confirmation-description"
+        x-on:cancel.prevent="$wire.cancelConfirmation()"
+        x-on:keydown.escape.stop.prevent="$wire.cancelConfirmation()"
+    >
+        <div class="arch-card-header">
+            <h3 id="{{ $dialogId }}-confirmation-title" class="arch-card-title">{{ $action->getConfirmationTitle() }}</h3>
         </div>
-    </div>
+        <div class="arch-card-body">
+            <p id="{{ $dialogId }}-confirmation-description">{{ $action->getConfirmationMessage() }}</p>
+        </div>
+        <div class="arch-card-footer flex items-center justify-end gap-2">
+            <button
+                type="button"
+                class="arch-button"
+                data-variant="ghost"
+                data-color="secondary"
+                wire:click="cancelConfirmation"
+                autofocus
+            >
+                {{ __('Cancel') }}
+            </button>
+            <button
+                type="button"
+                class="arch-button"
+                data-variant="solid"
+                data-color="{{ $action->isDestructive() ? 'danger' : $action->getColor() }}"
+                wire:click="confirmAndRun"
+                wire:loading.attr="disabled"
+            >
+                <span wire:loading.remove wire:target="confirmAndRun">{{ $action->getLabel() }}</span>
+                <span wire:loading wire:target="confirmAndRun">{{ __('Running…') }}</span>
+            </button>
+        </div>
+    </dialog>
 @endif
 </div>

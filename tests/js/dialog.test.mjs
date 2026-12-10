@@ -91,6 +91,16 @@ test('destroying an open dialog cancels queued focus and restores its opener', (
     assert.equal(opener.focused, 1);
 });
 
+test('destroying after Alpine releases dialog refs still restores the opener', () => {
+    const { dialog, opener, panel } = setup();
+    dialog.show();
+    panel.isConnected = false;
+    globalThis.document.activeElement = panel;
+    delete dialog.$refs.dialog;
+    dialog.destroy();
+    assert.equal(opener.focused, 1);
+});
+
 test('explicit close and the open watcher notify nested dialogs only once', () => {
     const events = [];
     globalThis.CustomEvent = class { constructor(type) { this.type = type; } };

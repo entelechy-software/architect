@@ -676,7 +676,11 @@ button.arch-reveal-item__summary { display: block; inline-size: 100%; text-align
 .arch-dropdown-menu[data-align="left"] { left: 0; right: auto; }
 .arch-modal__backdrop { position: fixed; inset: 0; z-index: var(--arch-z-modal); background: rgb(0 0 0 / 0.4); }
 .arch-modal__wrapper  { position: fixed; inset: 0; z-index: var(--arch-z-modal); display: flex; align-items: center; justify-content: center; }
-.arch-modal__panel    { box-shadow: var(--arch-shadow-lg); background: var(--arch-color-surface); border-radius: var(--arch-radius-lg); }
+.arch-modal__panel    { max-height: calc(100dvh - 2rem); overflow: auto; box-shadow: var(--arch-shadow-lg); background: var(--arch-color-surface); border-radius: var(--arch-radius-lg); }
+.arch-modal__panel[data-size="sm"] { width: min(28rem, calc(100vw - 2rem)); }
+.arch-modal__panel[data-size="md"] { width: min(36rem, calc(100vw - 2rem)); }
+.arch-modal__panel[data-size="lg"] { width: min(48rem, calc(100vw - 2rem)); }
+.arch-modal__panel[data-size="xl"] { width: min(64rem, calc(100vw - 2rem)); }
 dialog.arch-modal__panel { position: fixed; inset: 0; margin: auto; border: 0; padding: 0; color: var(--arch-color-text); }
 dialog.arch-modal__panel::backdrop, dialog.arch-slide-over::backdrop { background: rgb(0 0 0 / 0.4); }
 .arch-toast { z-index: var(--arch-z-toast); }

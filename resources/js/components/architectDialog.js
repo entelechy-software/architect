@@ -45,7 +45,7 @@ export function architectDialog(manageFocus = false, modal = false) {
         activate() {
             const generation = ++this.generation;
             this.$nextTick(() => {
-                if (!this.open || generation !== this.generation) return;
+                if (!this.open || generation !== this.generation || !this.$refs.dialog) return;
                 if (modal) {
                     if (this.activationFocus === null) this.activationFocus = document.activeElement;
                     if (!this.$refs.dialog.open) this.$refs.dialog.showModal();
@@ -81,9 +81,10 @@ export function architectDialog(manageFocus = false, modal = false) {
         finishClose() {
             if (!this.active) return;
             this.active = false;
-            const descendants = this.$refs.dialog.querySelectorAll('[data-architect-dialog]');
+            const dialog = this.$refs.dialog;
+            const descendants = dialog?.querySelectorAll('[data-architect-dialog]') ?? [];
             Array.from(descendants).reverse().forEach((root) => root.dispatchEvent(new CustomEvent('architect:dialog:ancestor-close')));
-            if (modal && this.$refs.dialog.open) this.$refs.dialog.close();
+            if (modal && dialog?.open) dialog.close();
             this.restoreFocus();
         },
 
@@ -93,10 +94,12 @@ export function architectDialog(manageFocus = false, modal = false) {
             const activationFocus = this.activationFocus;
             this.previousFocus = null;
             this.activationFocus = null;
+            const dialog = this.$refs.dialog;
             if (target?.isConnected && (
-                this.$refs.dialog.contains?.(document.activeElement)
+                dialog?.contains?.(document.activeElement)
                 || document.activeElement === document.body
                 || document.activeElement === activationFocus
+                || (!dialog && document.activeElement?.isConnected === false)
             )) {
                 target.focus();
             }
