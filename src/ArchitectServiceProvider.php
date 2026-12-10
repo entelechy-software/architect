@@ -125,6 +125,7 @@ use Entelechy\Architect\Interactive\Livewire\CalendarView;
 use Entelechy\Architect\Interactive\Livewire\KanbanBoard;
 use Entelechy\Architect\Interactive\Livewire\SortableList;
 use Entelechy\Architect\Interactive\Livewire\TreeView;
+use Entelechy\Architect\Mcp\ArchitectServer;
 use Entelechy\Architect\Navigator\Livewire\ModuleTabsManager;
 use Entelechy\Architect\Navigator\Livewire\SpaTabsEngine;
 use Entelechy\Architect\Notifications\Livewire\AlertBannerManager;
@@ -163,6 +164,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Mcp\Server\Registrar;
 use Livewire\Livewire;
 
 class ArchitectServiceProvider extends ServiceProvider
@@ -338,9 +340,9 @@ class ArchitectServiceProvider extends ServiceProvider
         $this->registerControlLibrary();
 
         if ($this->app->runningInConsole() && config('architect.mcp.enabled', false)
-            && class_exists(\Laravel\Mcp\Server\Registrar::class)
-            && $this->app->bound(\Laravel\Mcp\Server\Registrar::class)) {
-            $this->app->make(\Laravel\Mcp\Server\Registrar::class)->local('architect', \Entelechy\Architect\Mcp\ArchitectServer::class);
+            && class_exists(Registrar::class)
+            && $this->app->bound(Registrar::class)) {
+            $this->app->make(Registrar::class)->local('architect', ArchitectServer::class);
         }
     }
 

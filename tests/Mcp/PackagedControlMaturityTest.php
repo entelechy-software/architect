@@ -7,12 +7,34 @@ namespace Entelechy\Architect\Tests\Mcp;
 use Entelechy\Architect\Forms\ControlRegistry;
 use Entelechy\Architect\Support\Maturity;
 use Entelechy\Architect\Tests\TestCase;
+use LogicException;
 
 class PackagedControlMaturityTest extends TestCase
 {
+    public function test_packaged_form_control_tables_only_reference_runtime_classes(): void
+    {
+        $html = file_get_contents(__DIR__.'/../../resources/mcp/docs/architect-form-controls.html');
+        $this->assertIsString($html);
+        $document = new \DOMDocument;
+        $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+
+        foreach ($document->getElementsByTagName('tr') as $row) {
+            $code = $row->getElementsByTagName('code')->item(0);
+            if ($code === null || ! preg_match('/^[A-Z][A-Za-z0-9]+$/', $code->textContent)) {
+                continue;
+            }
+
+            $name = $code->textContent;
+            $fieldClass = "Entelechy\\Architect\\Forms\\Fields\\{$name}";
+            $formClass = "Entelechy\\Architect\\Forms\\{$name}";
+            $this->assertTrue(class_exists($fieldClass) || class_exists($formClass), "Form-control docs reference unavailable class {$name}.");
+        }
+    }
+
     public function test_packaged_maturity_badges_match_the_runtime_registry(): void
     {
-        $registry = $this->app->make(ControlRegistry::class);
+        $app = $this->app ?? throw new LogicException('Laravel application is not initialized.');
+        $registry = $app->make(ControlRegistry::class);
         $expected = array_keys(array_filter(
             $registry->all(),
             fn ($control) => $control->maturity() !== Maturity::Stable,

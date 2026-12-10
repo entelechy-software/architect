@@ -50,7 +50,7 @@ final class ExcelExporter
         {
             public function __construct(private readonly ExportData $data) {}
 
-            /** @return list<string> */
+            /** @phpstan-return list<string> */
             public function headings(): array
             {
                 return $this->data->headings();

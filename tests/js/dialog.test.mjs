@@ -174,6 +174,73 @@ test('direct open state mutation also activates a native modal', () => {
     assert.equal(dialog.previousFocus, opener);
 });
 
+test('native modal opening focuses an inner control when the browser does not', () => {
+    const opener = { isConnected: true };
+    const closeButton = { focus() { globalThis.document.activeElement = this; } };
+    const panel = {
+        open: false,
+        showModal() { this.open = true; },
+        querySelector() { return closeButton; },
+        querySelectorAll() { return []; },
+    };
+    globalThis.document = { activeElement: opener, body: {} };
+    const ticks = [];
+    const dialog = architectDialog(false, true);
+    dialog.$refs = { dialog: panel };
+    dialog.$nextTick = fn => ticks.push(fn);
+    dialog.open = true;
+    dialog.active = true;
+    dialog.activate();
+    ticks.shift()();
+    assert.equal(globalThis.document.activeElement, closeButton);
+});
+
+test('native modal restores a dispatched opener when clicking did not focus it', () => {
+    const opener = { isConnected: true, focus() { globalThis.document.activeElement = this; } };
+    const priorFocus = {};
+    const closeButton = { focus() { globalThis.document.activeElement = this; } };
+    const panel = {
+        open: false,
+        contains(el) { return el === this || el === closeButton; },
+        showModal() { this.open = true; },
+        close() { this.open = false; globalThis.document.activeElement = priorFocus; },
+        querySelector() { return closeButton; },
+        querySelectorAll() { return []; },
+    };
+    globalThis.document = { activeElement: priorFocus, body: {} };
+    const ticks = [];
+    const dialog = architectDialog(false, true);
+    dialog.$refs = { dialog: panel };
+    dialog.$nextTick = fn => ticks.push(fn);
+    dialog.show({ target: opener });
+    ticks.shift()();
+    dialog.close();
+    assert.equal(globalThis.document.activeElement, opener);
+});
+
+test('native modal keeps valid browser autofocus instead of selecting an earlier button', () => {
+    const opener = { isConnected: true };
+    const earlierButton = { focus() { globalThis.document.activeElement = this; } };
+    const autofocus = { focus() { globalThis.document.activeElement = this; } };
+    const panel = {
+        open: false,
+        contains(el) { return el === this || el === earlierButton || el === autofocus; },
+        showModal() { this.open = true; globalThis.document.activeElement = autofocus; },
+        querySelector(selector) { return selector === '[autofocus]' ? autofocus : earlierButton; },
+        querySelectorAll() { return []; },
+    };
+    globalThis.document = { activeElement: opener, body: {} };
+    const ticks = [];
+    const dialog = architectDialog(false, true);
+    dialog.$refs = { dialog: panel };
+    dialog.$nextTick = fn => ticks.push(fn);
+    dialog.open = true;
+    dialog.active = true;
+    dialog.activate();
+    ticks.shift()();
+    assert.equal(globalThis.document.activeElement, autofocus);
+});
+
 test('closing a parent notifies nested dialogs from inside out before closing the parent', () => {
     const events = [];
     globalThis.CustomEvent = class { constructor(type) { this.type = type; } };

@@ -9,6 +9,10 @@
                 'addNodes' => __('architect::architect.forms_add_at_least_two_nodes_to_connect_them'),
                 'allConnected' => __('architect::architect.forms_every_pair_of_nodes_is_already_connected'),
                 'remove' => __('architect::architect.forms_remove'),
+                'nodeType' => __('architect::architect.forms_node_type'),
+                'nodeConfiguration' => __('architect::architect.forms_node_configuration'),
+                'fromNode' => __('architect::architect.forms_from_node'),
+                'toNode' => __('architect::architect.forms_to_node'),
             ]),
          })">
         <div class="arch-rules-workflow-builder__nodes" x-ref="nodes"></div>

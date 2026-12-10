@@ -88,6 +88,22 @@ Run the migrations:
 php artisan migrate
 ```
 
+When upgrading, update the package and migrations, then refresh published files
+that you intentionally maintain:
+
+```bash
+composer update entelechy/architect
+php artisan migrate
+php artisan vendor:publish --tag=architect-assets --force
+php artisan architect:doctor
+```
+
+Do not force-publish `architect-config` during a normal upgrade: that can replace
+locked setup choices. If the host maintains published views or translations,
+first copy or commit those overrides, then publish `architect-views` or
+`architect-lang` into a temporary branch and perform a three-way review/merge.
+Do not treat either forced publish as an automatic replacement of host work.
+
 This interactive command asks five questions and permanently locks the answers into `config/architect.php`:
 
 | # | Option | Lock class |

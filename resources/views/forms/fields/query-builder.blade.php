@@ -9,6 +9,10 @@
                 'addCondition' => __('architect::architect.forms_add_condition'),
                 'addGroup' => __('architect::architect.forms_add_group'),
                 'remove' => __('architect::architect.forms_remove'),
+                'groupOperator' => __('architect::architect.forms_group_operator'),
+                'field' => __('architect::architect.forms_field'),
+                'operator' => __('architect::architect.forms_operator'),
+                'value' => __('architect::architect.forms_value'),
             ]),
          })">
         <div x-ref="groups"></div>

@@ -7,14 +7,14 @@ namespace Entelechy\Architect\Tests\Forms;
 use Entelechy\Architect\Contracts\PermissionResolver;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
+use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
+use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
 use Entelechy\Architect\Forms\Fields\TextField;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\FormSearchSet;
 use Entelechy\Architect\Forms\WizardBuilder;
 use Entelechy\Architect\Tests\TestCase;
 use Illuminate\Contracts\Auth\Authenticatable;
-use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
-use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
 
 class FormSearchSetTest extends TestCase
 {

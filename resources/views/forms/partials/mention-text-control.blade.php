@@ -25,7 +25,7 @@
          {!! $rowBinding ?? '' !!} x-id="['mention']"
          x-on:click.outside="close()">
         <{{ $tag }} @if ($controlId) id="{{ $controlId }}" @endif class="arch-input" x-ref="input" autocomplete="off" spellcheck="true"
-            @if ($field->isMultiline()) rows="{{ $field->getRows() }}" aria-multiline="true" @else type="text" value="{{ $display }}" @endif
+            @if ($field->isMultiline()) rows="{{ $field->getRows() }}" @else type="text" value="{{ $display }}" @endif
             role="combobox" aria-autocomplete="list" x-bind:aria-controls="$id('mention')"
             aria-expanded="false" x-bind:aria-expanded="open && items.length > 0 ? 'true' : 'false'"
             x-bind:aria-activedescendant="activeIndex >= 0 ? $id('mention') + '-option-' + activeIndex : null"

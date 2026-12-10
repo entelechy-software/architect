@@ -3,6 +3,6 @@
     <div class="arch-mention-editor"
          wire:ignore
          x-data="architectMentionEditor({ wireField: @js('formData.'.$field->getName()), mentionableUrl: @js($field->getMentionableUrl()) })">
-        <input type="text" class="arch-input" x-ref="input">
+        <input id="field-{{ $field->getName() }}" type="text" class="arch-input" x-ref="input" @include('architect::forms.partials.field-accessibility', ['field' => $field])>
     </div>
 </x-architect::field-wrapper>

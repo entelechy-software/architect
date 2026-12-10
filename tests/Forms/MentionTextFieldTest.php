@@ -49,7 +49,7 @@ class MentionTextFieldTest extends TestCase
         $this->assertTrue($this->passes($field, 'Typed @Ada without choosing'));
         $this->assertTrue($this->passes($field, null));
         foreach (['@[Ada Lovelace](u9)', '@[CEO](u1)', '#[Ops](unknown)', "bell\x07", ['array'], str_repeat('a', 41)] as $invalid) {
-            $this->assertFalse($this->passes($field, $invalid), json_encode($invalid));
+            $this->assertFalse($this->passes($field, $invalid), var_export($invalid, true));
         }
         $this->assertTrue($this->passes($field, str_repeat('a', 20).'@[Ada Lovelace](u1)'), 'Length counts visible text.');
         $this->assertFalse($this->passes(MentionTextField::make('note')->mentions('@', ['u1' => 'Ada']), "line\nbreak"));
@@ -78,7 +78,8 @@ class MentionTextFieldTest extends TestCase
     {
         Livewire::test(FormEngine::class, ['definitionClass' => MentionTextDefinition::class])
             ->assertSeeHtml('x-data="architectMentionText(')
-            ->assertSeeHtml('aria-multiline="true"')
+            ->assertDontSeeHtml('aria-multiline="true"')
+            ->assertSeeHtml('<textarea')
             ->assertSee('Type @ # to mention.')
             ->assertSeeHtml('>Hello @Ada Lovelace</textarea>')
             ->set('formData.note', 'Hello @[Boss](u1)')->call('submit')->assertHasErrors(['formData.note'])

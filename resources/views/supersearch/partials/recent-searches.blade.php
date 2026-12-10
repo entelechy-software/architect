@@ -7,7 +7,7 @@
     <template x-if="recent.length > 0">
         <div>
             <div class="px-4 pt-3 pb-1">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 select-none">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 select-none">
                     {{ __('Recent searches') }}
                 </p>
             </div>
@@ -17,7 +17,7 @@
                     @click="$dispatch('architect:supersearch:run-recent', { term })"
                 >
                     <div class="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg bg-gray-100 dark:bg-gray-800">
-                        <i class="fas fa-clock-rotate-left text-sm text-gray-400 dark:text-gray-500"></i>
+                        <i class="fas fa-clock-rotate-left text-sm text-gray-600 dark:text-gray-400"></i>
                     </div>
                     <span class="text-sm text-gray-700 dark:text-gray-300 truncate flex-1" x-text="term"></span>
                     <button
@@ -36,7 +36,7 @@
     <template x-if="recent.length === 0">
         <div class="flex flex-col items-center justify-center py-10 px-4 text-center">
             <i class="fas fa-magnifying-glass text-gray-300 dark:text-gray-600 text-2xl mb-2"></i>
-            <p class="text-sm text-gray-400 dark:text-gray-500">{{ __('Start typing to search…') }}</p>
+            <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('Start typing to search…') }}</p>
         </div>
     </template>
 </div>

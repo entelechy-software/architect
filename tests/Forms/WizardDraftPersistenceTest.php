@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Tests\Forms;
 
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
+use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
 use Entelechy\Architect\Forms\Fields\TextField;
 use Entelechy\Architect\Forms\Livewire\WizardEngine;
 use Entelechy\Architect\Forms\WizardBuilder;
 use Entelechy\Architect\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
 use Livewire\Livewire;
-use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
 
 /**
  * Verifies drafts survive a fresh WizardEngine mount within the same

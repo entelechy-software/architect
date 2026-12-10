@@ -151,7 +151,7 @@ $dateRange = Architect::controls()->get('date-range');</code></pre>
 
 <section id="controls-by-category">
 <h2>Controls by category</h2>
-<p>Text and textarea inputs associate their hints and validation errors with <code>aria-describedby</code> and mark invalid inputs with <code>aria-invalid</code>. Livewire-rendered validation errors use <code>role="alert"</code> so errors are announced when they appear, while remaining associated with their controls. Masked and autocomplete text fields receive these updates during Livewire validation; the autocomplete suggestion list remains excluded from Livewire morphing. Update published field-wrapper and text/textarea view overrides after upgrading. Real browser and assistive-technology verification remains necessary for each supported host combination.</p>
+<p>Text and textarea inputs associate their hints and validation errors with <code>aria-describedby</code> and mark invalid inputs with <code>aria-invalid</code>. Livewire-rendered validation errors use <code>role="alert"</code> so errors are announced when they appear, while remaining associated with their controls. Autocomplete text fields receive these updates during Livewire validation; the autocomplete suggestion list remains excluded from Livewire morphing. Update published field-wrapper and text/textarea view overrides after upgrading. Real-browser and assistive-technology verification remains necessary for each supported host combination.</p>
 <p>Text autocomplete exposes a combobox and named listbox, with arrow-key selection, Enter to accept an active suggestion, and Escape to dismiss. The listbox name uses the Laravel translation key <code>Suggestions for :label</code>. Enter without an active suggestion retains normal form behavior; pending free text is synchronized before submission or blur. Update published text field views, include the new autocomplete partial, and republish JavaScript after upgrading; host applications must still test their browser and assistive-technology combinations.</p>
 <p>Select, checkbox, date, datetime, datetime picker, timezone, integer and decimal controls also associate hints and server validation errors and expose required and invalid state. Inline errors are announced and remain available through each control's description. Integer and decimal inputs retain their live bounds or precision message in the description. Update published field view overrides after upgrading.</p>
 <p>Multi-select, cascading select, and both endpoints of date and date-time ranges also associate their hints and errors and expose required and invalid state. Update published field views after upgrading.</p>
@@ -180,8 +180,6 @@ RichEditor::make('body')
 <tbody>
 <tr><td><code>TextField</code></td><td><code>maxLength()</code>, <code>showCharCount()</code></td><td>Single-line text input.</td></tr>
 <tr><td><code>TextareaField</code></td><td><code>rows()</code>, <code>maxLength()</code>, <code>showCharCount()</code></td><td>Multi-line text input.</td></tr>
-<tr><td><code>CodeEditor</code></td><td><code>language()</code>, <code>height()</code>, <code>theme()</code></td><td>Syntax-highlighted code input.</td></tr>
-<tr><td><code>MarkdownEditor</code></td><td><code>toolbar()</code>, <code>previewUsing()</code></td><td>Markdown input with live preview.</td></tr>
 <tr><td><code>RichEditor</code></td><td><code>toolbar()</code></td><td>WYSIWYG rich text editor (TipTap-based).</td></tr>
 <tr><td><code>MentionEditorField</code></td><td><code>mentionableUrl()</code></td><td>Single-line text input with @mention suggestions (legacy; storage is the typed text).</td></tr>
 <tr><td><code>SuggestTextField</code> <span class="maturity-badge maturity-beta" data-maturity-key="suggest-text">Beta</span></td><td><code>suggestions()</code>, <code>source()</code>, <code>minChars()</code>, <code>limit()</code>, <code>debounce()</code>, <code>maxLength()</code></td><td>Free text assisted by local or remote suggestions; unlisted text is valid.</td></tr>
@@ -212,7 +210,6 @@ MultiSelectField::make('tags')
 <tr><td><code>ToggleButtons</code></td><td><code>options()</code>, <code>multiple()</code></td><td>Segmented button-group selection.</td></tr>
 <tr><td><code>Toggle</code></td><td><code>onLabel()</code>, <code>offLabel()</code></td><td>On/off toggle switch.</td></tr>
 <tr><td><code>TagsInput</code></td><td><code>suggestions()</code>, <code>allowCreate()</code></td><td>Free-text tag input with autocomplete.</td></tr>
-<tr><td><code>ComboboxField</code></td><td><code>options()</code>, <code>allowCustomValue()</code></td><td>Text input + dropdown, allows custom values.</td></tr>
 <tr><td><code>MultiSelectField</code></td><td><code>options()</code>, <code>min()</code>, <code>max()</code></td><td>Multi-value select with chip display.</td></tr>
 <tr><td><code>TreeSelectField</code></td><td><code>tree()</code>, <code>selectableBranches()</code>, <code>multiple()</code>, <code>selectionStrategy()</code>, <code>searchable()</code></td><td>Accessible hierarchical tree. Single mode stores one key; multiple mode stores keys by strategy.</td></tr>
 <tr><td><code>PathChoiceField</code> <span class="maturity-badge maturity-beta" data-maturity-key="path-choice">Beta</span></td><td><code>tree()</code>, <code>multiple()</code>, <code>maxPaths()</code>, <code>searchable()</code>, <code>selectableBranches()</code>, <code>loadChildrenFrom()</code>, <code>separator()</code></td><td>Column-per-level path picker storing key paths.</td></tr>
@@ -282,24 +279,17 @@ PercentageField::make('completion')
 </table>
 
 <h3>Formatted &amp; Validated Text</h3>
-<pre><code>PhoneField::make('mobile')
-    ->defaultCountry('GB')
-    ->validate(Preset::ukPhone());
-
-MaskedInputField::make('sort_code')
-    ->mask('99-99-99');</code></pre>
+<pre><code>OtpField::make('verification_code')
+    ->length(6)
+    ->segmented()
+    ->submitOnComplete();</code></pre>
 <p><strong>Work examples placeholder:</strong> onboarding/contact flows, payments, compliance identifiers.</p>
 <table>
 <thead><tr><th>Class</th><th>Extra methods</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td><code>PhoneField</code></td><td><code>defaultCountry()</code></td><td>International telephone input.</td></tr>
 <tr><td><code>OtpField</code></td><td><code>length()</code>, <code>segmented()</code>, <code>submitOnComplete()</code></td><td>Fixed-length numeric OTP/PIN input. Segmented digits support paste and keyboard navigation. Both layouts expose hints and validation feedback; the segmented group's attributes update on validation while its digit inputs retain their state. Update published OTP and field-wrapper views and include the OTP segmented partial after upgrading.</td></tr>
-<tr><td><code>MaskedInputField</code></td><td><code>mask()</code></td><td>Text input enforcing a fixed format mask.</td></tr>
 <tr><td><code>PasswordStrengthField</code></td><td><code>minLength()</code>, <code>requireConfirmation()</code></td><td>Password input with live strength feedback.</td></tr>
-<tr><td><code>CardInputField</code></td><td><code>providerScriptUrl()</code>, <code>publishableKey()</code></td><td>Card entry via a payment provider's hosted fields.</td></tr>
 <tr><td><code>SearchWithFiltersField</code></td><td><code>availableFilters()</code></td><td>Search input with structured filter chips.</td></tr>
-<tr><td><code>QueryLanguageTextField</code></td><td>&mdash;</td><td>Structured query-language text input.</td></tr>
-<tr><td><code>RegexBuilderTesterField</code></td><td><code>sampleText()</code></td><td>Regex pattern builder/tester.</td></tr>
 </tbody>
 </table>
 
@@ -396,7 +386,6 @@ QueryBuilderField::make('filters')
 <tr><td><code>RoleBuilderField</code></td><td><code>availablePermissions()</code>, <code>availableRolesToInheritFrom()</code></td><td>Combines permissions, scope, and inheritance into a role.</td></tr>
 <tr><td><code>DependencyBuilderField</code></td><td><code>availableFields()</code>, <code>availableOperators()</code></td><td>Builds a conditional-visibility rule.</td></tr>
 <tr><td><code>ApiRequestBuilderField</code></td><td><code>methods()</code></td><td>Structured HTTP request builder.</td></tr>
-<tr><td><code>KeyboardShortcutRecorderField</code></td><td>&mdash;</td><td>Records a keyboard shortcut combination.</td></tr>
 </tbody>
 </table>
 </section>

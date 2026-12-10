@@ -24,7 +24,7 @@
     @endif
     <div class="arch-card-body p-0">
         @if (empty($rows))
-            <p class="text-sm text-gray-400 dark:text-gray-500 px-4 py-3">{{ __('architect::architect.stats_no_data_period') }}</p>
+            <p class="text-sm text-gray-600 dark:text-gray-400 px-4 py-3">{{ __('architect::architect.stats_no_data_period') }}</p>
         @elseif ($scrollable)
             {{-- Sticky header + scrolling body --}}
             <div class="overflow-x-auto">

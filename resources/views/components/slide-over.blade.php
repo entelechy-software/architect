@@ -10,7 +10,7 @@
 
 <div data-architect-dialog x-data="architectDialog(@js($manageFocus), @js($modal))"
      x-id="['architect-dialog-title']"
-     x-on:architect:slide-over:open:{{ $name }}.window="show()"
+     x-on:architect:slide-over:open:{{ $name }}.window="show($event)"
      x-on:architect:slide-over:close:{{ $name }}.window="open = false"
      x-on:architect:dialog:ancestor-close="close()"
      x-cloak>

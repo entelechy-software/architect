@@ -14,7 +14,7 @@
                 @endforeach
             </div>
         @endif
-        <textarea class="arch-input" rows="4" x-ref="input" x-on:input="onInput($event.target.value)"></textarea>
+        <textarea id="field-{{ $field->getName() }}" class="arch-input" rows="4" x-ref="input" x-on:input="onInput($event.target.value)" @include('architect::forms.partials.field-accessibility', ['field' => $field])></textarea>
         <div class="arch-template-editor__preview" x-ref="preview"></div>
     </div>
 </x-architect::field-wrapper>

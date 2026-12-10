@@ -2,7 +2,8 @@
 
 namespace Project\One {
     use DateTime as Other;
-    use Entelechy\Architect\Fixtures\{Builder, Builder as Alias};
+    use Entelechy\Architect\Fixtures\Builder;
+    use Entelechy\Architect\Fixtures\Builder as Alias;
     use Entelechy\Architect\Fixtures\Missing;
 
     throw new \RuntimeException('This fixture must not execute.');

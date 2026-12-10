@@ -3,6 +3,8 @@
     <div class="arch-rich-editor"
          x-data="architectRichEditor({
             wireField: @js('formData.'.$field->getName()),
+            controlId: @js('field-'.$field->getName()),
+            label: @js($field->getLabel() ?: __('architect::architect.forms_rich_text')),
             toolbar: @js($field->getToolbar()),
             labels: @js([
                 'bold' => __('architect::architect.forms_rich_editor_bold'),

@@ -6,13 +6,13 @@ namespace Entelechy\Architect\Insight\Explorer;
 
 use BackedEnum;
 use DateTimeInterface;
+use Entelechy\Architect\Support\LocaleFormatter;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as BaseBuilder;
 use Illuminate\Support\Number;
-use Entelechy\Architect\Support\LocaleFormatter;
 use LogicException;
 use UnitEnum;
 

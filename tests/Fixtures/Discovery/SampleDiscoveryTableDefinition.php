@@ -6,8 +6,8 @@ namespace Entelechy\Architect\Tests\Fixtures\Discovery;
 
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Column;
-use Entelechy\Architect\Table\TableBuilder;
 use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
+use Entelechy\Architect\Table\TableBuilder;
 
 class SampleDiscoveryTableDefinition implements ProvidesTableDefinition
 {

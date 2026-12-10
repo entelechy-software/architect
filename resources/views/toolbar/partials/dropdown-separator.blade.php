@@ -7,7 +7,7 @@
 
 @if ($dropdownItem->getLabel() !== null)
     <li role="none" class="px-4 pt-2 pb-1">
-        <span class="block text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+        <span class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400">
             {{ $dropdownItem->getLabel() }}
         </span>
     </li>

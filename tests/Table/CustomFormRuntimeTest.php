@@ -6,9 +6,12 @@ namespace Entelechy\Architect\Tests\Table;
 
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
+use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
+use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
 use Entelechy\Architect\Forms\WizardBuilder;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
+use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 use Entelechy\Architect\Table\Livewire\Engine;
 use Entelechy\Architect\Table\Livewire\FormPanel;
 use Entelechy\Architect\Table\QueryContext;
@@ -18,9 +21,6 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator as ConcreteLengthAwarePaginator;
 use Livewire\Livewire;
-use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
-use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
-use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 
 class CustomFormRuntimeTest extends TestCase
 {

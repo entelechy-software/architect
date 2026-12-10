@@ -1283,7 +1283,7 @@ const RICH_EDITOR_TOOLS = {
  * @param {string} options.wireField
  * @param {Array<string>} options.toolbar
  */
-function architectRichEditor({ wireField, toolbar = [], labels = {} }) {
+function architectRichEditor({ wireField, controlId = '', label = '', toolbar = [], labels = {} }) {
     let editor = null;
 
     return {
@@ -1301,6 +1301,7 @@ function architectRichEditor({ wireField, toolbar = [], labels = {} }) {
                 element: this.$refs.editor,
                 extensions: [StarterKit, Link, Image],
                 content: value,
+                editorProps: { attributes: { 'aria-label': label, id: controlId } },
                 onUpdate: ({ editor }) => this.$wire.set(wireField, editor.getHTML()),
                 onTransaction: () => this.refreshToolbarState(),
                 onSelectionUpdate: () => this.refreshToolbarState(),
@@ -2932,6 +2933,7 @@ function architectQueryBuilder({ wireField, availableFields = [], labels = {} })
 
             const operatorSelect = document.createElement('select');
             operatorSelect.className = 'arch-select';
+            operatorSelect.ariaLabel = labels.groupOperator ?? 'Group operator';
             ['and', 'or'].forEach((op) => {
                 const option = document.createElement('option');
                 option.value = op;
@@ -2990,6 +2992,7 @@ function architectQueryBuilder({ wireField, availableFields = [], labels = {} })
 
             const fieldSelect = document.createElement('select');
             fieldSelect.className = 'arch-select';
+            fieldSelect.ariaLabel = labels.field ?? 'Field';
             availableFields.forEach((f) => {
                 const option = document.createElement('option');
                 option.value = f;
@@ -3005,6 +3008,7 @@ function architectQueryBuilder({ wireField, availableFields = [], labels = {} })
 
             const operatorSelect = document.createElement('select');
             operatorSelect.className = 'arch-select';
+            operatorSelect.ariaLabel = labels.operator ?? 'Operator';
             ['=', '!=', '>', '>=', '<', '<=', 'contains'].forEach((op) => {
                 const option = document.createElement('option');
                 option.value = op;
@@ -3021,6 +3025,7 @@ function architectQueryBuilder({ wireField, availableFields = [], labels = {} })
             const valueInput = document.createElement('input');
             valueInput.type = 'text';
             valueInput.className = 'arch-input';
+            valueInput.ariaLabel = labels.value ?? 'Value';
             valueInput.value = condition.value ?? '';
             valueInput.addEventListener('input', () => {
                 condition.value = valueInput.value;
@@ -3060,6 +3065,10 @@ function architectRulesWorkflowBuilder({ wireField, availableNodeTypes = [], mes
     addNodes: 'Add at least two nodes to connect them.',
     allConnected: 'Every pair of nodes is already connected.',
     remove: 'Remove',
+    nodeType: 'Node type',
+    nodeConfiguration: 'Node configuration',
+    fromNode: 'From node',
+    toNode: 'To node',
 } }) {
     let nodeSeq = 0;
 
@@ -3136,6 +3145,7 @@ function architectRulesWorkflowBuilder({ wireField, availableNodeTypes = [], mes
 
                 const typeSelect = document.createElement('select');
                 typeSelect.className = 'arch-select';
+                typeSelect.ariaLabel = messages.nodeType;
                 availableNodeTypes.forEach((type) => {
                     const option = document.createElement('option');
                     option.value = type;
@@ -3152,6 +3162,7 @@ function architectRulesWorkflowBuilder({ wireField, availableNodeTypes = [], mes
                 const configInput = document.createElement('input');
                 configInput.type = 'text';
                 configInput.className = 'arch-input arch-input--code';
+                configInput.ariaLabel = messages.nodeConfiguration;
                 configInput.value = JSON.stringify(node.config ?? {});
                 configInput.addEventListener('change', () => {
                     try {
@@ -3188,8 +3199,8 @@ function architectRulesWorkflowBuilder({ wireField, availableNodeTypes = [], mes
                 const row = document.createElement('div');
                 row.className = 'arch-rules-workflow-builder__edge';
 
-                const fromSelect = this.nodeSelect(edge.from, (value) => { edge.from = value; this.commit(); });
-                const toSelect = this.nodeSelect(edge.to, (value) => { edge.to = value; this.commit(); });
+                const fromSelect = this.nodeSelect(edge.from, (value) => { edge.from = value; this.commit(); }, messages.fromNode);
+                const toSelect = this.nodeSelect(edge.to, (value) => { edge.to = value; this.commit(); }, messages.toNode);
                 row.appendChild(fromSelect);
 
                 const arrow = document.createElement('span');
@@ -3214,9 +3225,10 @@ function architectRulesWorkflowBuilder({ wireField, availableNodeTypes = [], mes
             });
         },
 
-        nodeSelect(selectedId, onChange) {
+        nodeSelect(selectedId, onChange, label) {
             const select = document.createElement('select');
             select.className = 'arch-select';
+            select.ariaLabel = label;
             this.nodes.forEach((node) => {
                 const option = document.createElement('option');
                 option.value = node.id;

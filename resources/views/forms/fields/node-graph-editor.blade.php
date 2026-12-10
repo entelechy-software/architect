@@ -20,7 +20,7 @@
             ]),
          })">
         <div class="arch-node-graph-editor__toolbar">
-            <select class="arch-select" x-ref="nodeType">
+            <select id="field-{{ $field->getName() }}" class="arch-select" x-ref="nodeType" aria-label="{{ __('architect::architect.forms_node_type') }}">
                 @foreach ($field->getAvailableNodeTypes() as $type)
                     <option value="{{ $type }}">{{ $type }}</option>
                 @endforeach

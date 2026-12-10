@@ -101,8 +101,9 @@
 <p>Architect exposes semantic colour, radius, gap, typography, shadow, focus and motion tokens as CSS custom properties. Override them in your application stylesheet or a named theme without rebuilding the package assets. To inspect the effective value for a component in browser DevTools, run <code>getComputedStyle(element).getPropertyValue('--arch-color-primary')</code>; the Computed panel shows the winning theme or nested scope.</p>
 <p>The values below are examples, not an authoritative list of installed defaults. Run <code>php artisan architect:discover tokens --filter=color</code> or use the MCP <code>architect_styles</code> tool for all source <code>--arch-*</code> declarations, including scoped overrides. These do not reflect published assets, host overrides or computed values. <code>architect:discover hooks</code> lists selected documented hooks only, not all selectors or a stability guarantee.</p>
 <pre><code>:root {
-  --arch-color-primary:       #0969da;
-  --arch-color-primary-dark:  #0550ae;
+  --arch-color-primary: #0369a1;
+  --arch-color-primary-dark: #075985;
+  --arch-color-primary-contrast: #ffffff;
   --arch-color-primary-muted: #dbeafe;
   --arch-color-surface:       #ffffff;
   --arch-color-surface-alt:   #f6f8fa;

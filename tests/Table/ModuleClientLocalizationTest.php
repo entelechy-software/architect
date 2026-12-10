@@ -85,11 +85,7 @@ class ModuleClientLocalizationTest extends TestCase
             }
 
             $table = Livewire::test(Engine::class, ['definitionClass' => ModuleClientLocalizationDefinition::class]);
-            if ($published) {
-                $this->assertStringNotContainsString('data-arch-root', $table->html());
-            } else {
-                $this->assertStringContainsString('data-arch-root', $table->html());
-            }
+            $this->assertStringContainsString('data-arch-root', $table->html());
             $table->assertSee('aria-label="Find"', false)
                 ->assertSee('Changes recorded')
                 ->assertSee('Read-only table.')

@@ -7,6 +7,8 @@ namespace Entelechy\Architect\Tests\Builders;
 use Entelechy\Architect\Breadcrumbs\AutomaticBreadcrumbsResolver;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
+use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
+use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
 use Entelechy\Architect\Forms\WizardBuilder;
 use Entelechy\Architect\Table\Actions\BulkDeleteAction;
 use Entelechy\Architect\Table\Actions\BulkStatusAction;
@@ -27,8 +29,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator as ConcreteLengthAwarePaginator;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
-use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
-use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
 
 class TableBuilderTest extends TestCase
 {

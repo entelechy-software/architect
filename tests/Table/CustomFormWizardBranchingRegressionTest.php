@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Tests\Table;
 
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
+use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
 use Entelechy\Architect\Forms\Fields\SelectField;
 use Entelechy\Architect\Forms\Fields\TextField;
 use Entelechy\Architect\Forms\Livewire\WizardEngine;
 use Entelechy\Architect\Forms\WizardBuilder;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
+use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 use Entelechy\Architect\Table\Livewire\FormPanel;
 use Entelechy\Architect\Table\QueryContext;
 use Entelechy\Architect\Table\TableBuilder;
@@ -19,8 +21,6 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator as ConcreteLengthAwarePaginator;
 use Livewire\Livewire;
-use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
-use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 
 /**
  * Regression test for the "hardening" decision noted in

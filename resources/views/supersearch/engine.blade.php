@@ -50,7 +50,7 @@
                      this element, which would otherwise steal focus mid-search. Alpine
                      owns the value via x-model so Livewire never needs to diff it. --}}
                 <div class="flex items-center px-4 border-b border-gray-200 dark:border-gray-700" wire:ignore>
-                    <i class="fas fa-search text-gray-400 dark:text-gray-500 text-sm shrink-0"></i>
+                    <i class="fas fa-search text-gray-600 dark:text-gray-400 text-sm shrink-0"></i>
                     <input
                         x-ref="input"
                         type="text"
@@ -67,7 +67,7 @@
                     <button
                         type="button"
                         @click="closeOverlay()"
-                        class="shrink-0 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 text-xs px-1"
+                        class="shrink-0 text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 text-xs px-1"
                         title="{{ __('Close (Esc)') }}"
                     >
                         <kbd class="inline-flex items-center rounded border border-gray-300 dark:border-gray-600 px-1 py-0.5 font-mono text-[10px]">Esc</kbd>
@@ -83,7 +83,7 @@
 
                     {{-- Loading indicator --}}
                     <div wire:loading wire:target="search" class="flex items-center justify-center py-8">
-                        <i class="fas fa-circle-notch fa-spin text-gray-400 dark:text-gray-500"></i>
+                        <i class="fas fa-circle-notch fa-spin text-gray-600 dark:text-gray-400"></i>
                     </div>
 
                     {{-- Results --}}
@@ -115,7 +115,7 @@
                 </div>
 
                 {{-- Footer --}}
-                <div class="flex items-center gap-x-3 border-t border-gray-100 dark:border-gray-800 px-4 py-2 text-xs text-gray-400 dark:text-gray-500">
+                <div class="flex items-center gap-x-3 border-t border-gray-100 dark:border-gray-800 px-4 py-2 text-xs text-gray-600 dark:text-gray-400">
                     <span class="flex items-center gap-1">
                         <kbd class="inline-flex items-center rounded border border-gray-200 dark:border-gray-700 px-1 font-mono text-[10px]">↑↓</kbd>
                         {{ __('Navigate') }}

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms;
 
 use Closure;
-use Entelechy\Architect\Forms\Fields\Field;
 use Entelechy\Architect\Forms\Contracts\StructureItem;
+use Entelechy\Architect\Forms\Fields\Field;
 
 /**
  * Fluent builder for a standalone Architect form.

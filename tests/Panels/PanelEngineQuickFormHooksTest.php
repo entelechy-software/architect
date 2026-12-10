@@ -6,13 +6,13 @@ namespace Entelechy\Architect\Tests\Panels;
 
 use Entelechy\Architect\Forms\Fields\TextField;
 use Entelechy\Architect\Panels\ArchitectDashboardDefinition;
+use Entelechy\Architect\Panels\Contracts\ProvidesDashboardDefinition;
 use Entelechy\Architect\Panels\DashboardBuilder;
 use Entelechy\Architect\Panels\Livewire\PanelEngine;
 use Entelechy\Architect\Panels\Panels\QuickFormPanel;
 use Entelechy\Architect\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
 use Livewire\Livewire;
-use Entelechy\Architect\Panels\Contracts\ProvidesDashboardDefinition;
 
 class PanelEngineQuickFormHooksTest extends TestCase
 {

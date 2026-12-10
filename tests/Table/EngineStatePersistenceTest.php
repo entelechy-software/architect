@@ -6,6 +6,7 @@ namespace Entelechy\Architect\Tests\Table;
 
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
+use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 use Entelechy\Architect\Table\Livewire\Engine;
 use Entelechy\Architect\Table\QueryContext;
 use Entelechy\Architect\Table\TableBuilder;
@@ -17,7 +18,6 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Pagination\LengthAwarePaginator as ConcreteLengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
-use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 
 class EngineStatePersistenceTest extends TestCase
 {

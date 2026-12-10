@@ -6,9 +6,9 @@ namespace Entelechy\Architect\Tests\Stats;
 
 use Entelechy\Architect\Navigator\Livewire\SpaSharedDefinition;
 use Entelechy\Architect\Stats\ArchitectStatDefinition;
+use Entelechy\Architect\Stats\Contracts\ProvidesStatDefinition;
 use Entelechy\Architect\Stats\Livewire\DashboardEngine;
 use Entelechy\Architect\Tests\TestCase;
-use Entelechy\Architect\Stats\Contracts\ProvidesStatDefinition;
 
 class DashboardBreadcrumbsTest extends TestCase
 {

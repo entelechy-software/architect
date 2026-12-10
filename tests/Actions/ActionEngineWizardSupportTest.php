@@ -8,14 +8,14 @@ use Entelechy\Architect\Actions\Actions\CreateAction;
 use Entelechy\Architect\Actions\Livewire\ActionEngine;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\ArchitectWizardDefinition;
+use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
+use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
 use Entelechy\Architect\Forms\Fields\TextField;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\WizardBuilder;
 use Entelechy\Architect\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
 use Livewire\Livewire;
-use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
-use Entelechy\Architect\Forms\Contracts\ProvidesWizardDefinition;
 
 class ActionEngineWizardSupportTest extends TestCase
 {

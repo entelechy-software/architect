@@ -41,7 +41,7 @@ final class ArchitectApiUsageTest extends TestCase
         self::assertFalse($report['references'][3]['class_available']);
         self::assertTrue($report['references'][4]['class_available']);
         self::assertFalse($report['references'][6]['snapshot_static']);
-        self::assertSame(9, $report['references'][0]['line']);
+        self::assertSame(10, $report['references'][0]['line']);
         self::assertStringContainsString('Instance calls', $report['scope']);
     }
 
@@ -97,7 +97,7 @@ final class ArchitectApiUsageTest extends TestCase
         $deprecation = array_values(array_filter($report['reviews'], static fn (array $review): bool => $review['method'] === 'legacy' && $review['change'] === 'deprecation_added'))[0];
         self::assertTrue($deprecation['selected_references_found']);
         self::assertSame(['static_call', 'static_call'], array_column($deprecation['selected_references'], 'kind'));
-        self::assertContains(9, array_column($deprecation['selected_references'], 'line'));
+        self::assertContains(10, array_column($deprecation['selected_references'], 'line'));
         self::assertStringContainsString('not proof of no usage', $report['scope']);
         self::assertSame($sourceHash, $report['files'][0]['sha256']);
         self::assertSame($beforeHash, hash_file('sha256', $beforePath));

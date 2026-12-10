@@ -33,6 +33,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Accessibility defaults:** the default primary token is now contrast-safe on white, with a separate `--arch-color-primary-contrast` token for scoped themes. Loading/pulse button effects retain readable text contrast; primary buttons and links remain theme-overridable. Republish CSS.
+- **Upgrade compatibility:** published form-control and other Blade views no longer drift silently in the consuming demos; package documentation tests now reject unavailable form classes.
 - **Toolbar:** host-managed binding events support generic consumers; partial host state pushes retain previously received keys against late persistence restoration. Hosts must scope, authorize and validate events; tables continue to require explicit mappings.
 - **MCP:** fragmented stdio requests are reassembled before parsing; encoded requests over 16 MiB are rejected.
 - **Tables and toolbars:** bound tables announce their state when mounted, including after a toolbar is already present. Embedded tables no longer write table state into shared URL parameters. Use distinct table definitions and toolbar keys for multiple pairs, update published table views, and republish JavaScript.
@@ -217,6 +219,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- **Accessibility:** complex form controls now expose accessible names and table matrix cells expose row/column labels. Multiline mention text no longer emits the unsupported `aria-multiline` attribute.
+- **Dialogs:** native modals and slide-overs explicitly focus an inner control after opening and restore the dispatched opener even in engines that do not focus buttons on click. Republish JavaScript and dialog/slide-over views.
+- **Docs:** navigation no longer creates a WebKit `ResizeObserver` feedback loop, inline links are distinguishable without hover and representative pages pass automated WCAG 2.2 A/AA checks.
+- **Documentation:** removed stale references to unavailable form-control classes and added a regression test tying documented table classes to runtime classes.
 - **Forms:** translated gradient-editor stop labels and cron schedule previews no longer fail with `architectFormatMessage is not defined`. Republish JavaScript.
 - **MentionEditorField** — replaced its multi-line `contenteditable` surface with a native single-line text input, as suited to an inline `@mention` picker. Tribute.js suggestions now mount inside the field and are anchored directly below the input instead of being positioned at the caret baseline. The docs playground now uses a real, read-only in-memory endpoint (`/docs/playground/search/mentionables`) returning Tribute's `{key, value}` records; its visible hint lists `@ada`, `@alan`, `@grace`, and `@katherine` as demo queries.
 - **RichEditor** — `bulletList` correctly converted content to `<ul><li>…</li></ul>`, but Tailwind's preflight reset removed list markers and indentation (`list-style: none; padding-left: 0`), making the result appear non-functional. Restored scoped `disc`/`decimal` markers and indentation for unordered/ordered lists inside `.arch-rich-editor__content` only.

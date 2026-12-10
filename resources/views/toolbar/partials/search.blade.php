@@ -147,7 +147,7 @@
                 @empty
                     {{-- No results row — only shows when we had a query but got nothing back --}}
                     @if (($searchValues[$searchKey] ?? '') !== '')
-                        <li class="px-4 py-3 text-sm text-gray-400 dark:text-gray-500 italic">{{ __('No results found.') }}</li>
+                        <li class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 italic">{{ __('No results found.') }}</li>
                     @endif
                 @endforelse
             @endif

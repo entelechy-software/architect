@@ -3,19 +3,20 @@
     <table class="arch-matrix-input">
         <thead>
             <tr>
-                <th></th>
+                <th scope="col"><span class="arch-sr-only">{{ $field->getLabel() }}</span></th>
                 @foreach ($field->getColumns() as $column)
-                    <th>{{ $column }}</th>
+                    <th scope="col">{{ $column }}</th>
                 @endforeach
             </tr>
         </thead>
         <tbody>
             @foreach ($field->getRows() as $row)
                 <tr>
-                    <td>{{ $row }}</td>
+                    <th scope="row">{{ $row }}</th>
                     @foreach ($field->getColumns() as $column)
                         <td>
                             <input type="radio"
+                                   aria-label="{{ $row }}: {{ $column }}"
                                    name="formData.{{ $field->getName() }}.{{ $row }}"
                                    value="{{ $column }}"
                                    wire:model="formData.{{ $field->getName() }}.{{ $row }}">

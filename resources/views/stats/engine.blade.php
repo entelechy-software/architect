@@ -137,7 +137,7 @@
                         </div>
                         {{-- Saved presets --}}
                         <template x-if="presets.length === 0">
-                            <p class="px-3 py-2 text-xs text-gray-400 dark:text-gray-500">{{ __('architect::architect.stats_no_saved_presets') }}</p>
+                            <p class="px-3 py-2 text-xs text-gray-600 dark:text-gray-400">{{ __('architect::architect.stats_no_saved_presets') }}</p>
                         </template>
                         <template x-for="preset in presets" :key="preset.name">
                             <div class="flex items-center justify-between px-3 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-700/50 group">
@@ -176,7 +176,7 @@
                         x-transition
                         class="absolute end-0 top-full mt-1 z-30 min-w-[220px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-2"
                     >
-                        <p class="px-3 pb-1 text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide">{{ __('architect::architect.stats_sections') }}</p>
+                        <p class="px-3 pb-1 text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">{{ __('architect::architect.stats_sections') }}</p>
                         <template x-for="s in sortedSections" :key="s.key">
                             <label class="flex items-center gap-3 px-3 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer select-none">
                                 <input
@@ -314,7 +314,7 @@
                                 title="{{ __('architect::architect.stats_narrower') }}"
                             ><i class="fas fa-chevron-left arch-directional-icon text-[9px]"></i></button>
                             <span class="flex flex-col items-center select-none px-1">
-                                <span class="text-[8px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 leading-none">{{ __('architect::architect.stats_width_short') }}</span>
+                                <span class="text-[8px] font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 leading-none">{{ __('architect::architect.stats_width_short') }}</span>
                                 <span class="text-[10px] font-medium text-gray-600 dark:text-gray-300 leading-none mt-0.5 min-w-[1.75rem] text-center" x-text="getSpanLabel('{{ $sectionKey }}')"></span>
                             </span>
                             <button
@@ -336,7 +336,7 @@
                                 title="{{ __('architect::architect.stats_shorter') }}"
                             ><i class="fas fa-chevron-up text-[9px]"></i></button>
                             <span class="flex flex-col items-center select-none px-1">
-                                <span class="text-[8px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 leading-none">{{ __('architect::architect.stats_height_short') }}</span>
+                                <span class="text-[8px] font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 leading-none">{{ __('architect::architect.stats_height_short') }}</span>
                                 <span class="text-[10px] font-medium text-gray-600 dark:text-gray-300 leading-none mt-0.5 min-w-[1.75rem] text-center" x-text="getHeightLabel('{{ $sectionKey }}')"></span>
                             </span>
                             <button

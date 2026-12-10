@@ -23,7 +23,7 @@
         @if ($field->isRequired())<span class="arch-field__required">*</span>@endif
         @if ($field->getTooltip() !== null)
             <i
-                class="fas fa-circle-info ms-1 text-xs text-gray-400 dark:text-gray-500 cursor-help"
+                class="fas fa-circle-info ms-1 text-xs text-gray-600 dark:text-gray-400 cursor-help"
                 title="{{ $field->getTooltip() }}"
             ></i>
         @endif

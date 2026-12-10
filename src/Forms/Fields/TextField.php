@@ -29,7 +29,7 @@ class TextField extends Field
      * @param  bool|string  $show  Pass a string to customise the display message, using "#" as a
      *                             placeholder for the live number (e.g. "You have # characters remaining").
      * @param  'countup'|'countdown'  $mode  'countup' counts characters typed (default); 'countdown'
-     *                                        counts characters remaining until maxLength().
+     *                                       counts characters remaining until maxLength().
      */
     public function showCharCount(bool|string $show = true, string $mode = 'countup'): static
     {

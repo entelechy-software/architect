@@ -43,7 +43,7 @@
     {{-- Content --}}
     <div class="min-w-0 flex-1">
         @if(!empty($item['eyebrow']))
-            <p class="text-[10px] text-gray-400 dark:text-gray-500 truncate leading-none mb-0.5">{{ $item['eyebrow'] }}</p>
+            <p class="text-[10px] text-gray-600 dark:text-gray-400 truncate leading-none mb-0.5">{{ $item['eyebrow'] }}</p>
         @endif
 
         <div class="flex items-center gap-2 min-w-0">
@@ -87,7 +87,7 @@
     {{-- Trailing: timestamp + action hint --}}
     <div class="shrink-0 flex flex-col items-end gap-1">
         @if(!empty($item['timestamp']))
-            <span class="text-[10px] text-gray-400 dark:text-gray-500 whitespace-nowrap">{{ $item['timestamp'] }}</span>
+            <span class="text-[10px] text-gray-600 dark:text-gray-400 whitespace-nowrap">{{ $item['timestamp'] }}</span>
         @endif
 
         @if($actionType)

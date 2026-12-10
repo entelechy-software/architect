@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Tests\Forms;
 
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
+use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Forms\Fields\CronScheduleBuilderField;
 use Entelechy\Architect\Forms\Fields\DataMappingField;
 use Entelechy\Architect\Forms\Fields\NodeGraphEditorField;
@@ -14,7 +15,6 @@ use Entelechy\Architect\Forms\Fields\RulesWorkflowBuilderField;
 use Entelechy\Architect\Forms\Fields\SchemaDrivenObjectEditorField;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\Livewire\FormEngine;
-use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
 use Livewire\Livewire;

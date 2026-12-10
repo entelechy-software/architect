@@ -3,6 +3,7 @@ export function architectDialog(manageFocus = false, modal = false) {
         open: false,
         active: false,
         previousFocus: null,
+        activationFocus: null,
         generation: 0,
 
         init() {
@@ -19,7 +20,7 @@ export function architectDialog(manageFocus = false, modal = false) {
             });
         },
 
-        show() {
+        show(event = null) {
             if (this.open) {
                 this.active = true;
                 return;
@@ -29,8 +30,12 @@ export function architectDialog(manageFocus = false, modal = false) {
                 this.active = true;
                 return;
             }
-            if (!this.previousFocus || (!this.$refs.dialog.contains(document.activeElement) && document.activeElement !== document.body)) {
-                this.previousFocus = document.activeElement;
+            const eventTarget = event?.target;
+            const focusTarget = eventTarget?.isConnected && typeof eventTarget.focus === 'function'
+                ? eventTarget
+                : document.activeElement;
+            if (!this.previousFocus || (!this.$refs.dialog.contains(focusTarget) && focusTarget !== document.body)) {
+                this.previousFocus = focusTarget;
             }
             this.open = true;
             this.active = true;
@@ -42,7 +47,18 @@ export function architectDialog(manageFocus = false, modal = false) {
             this.$nextTick(() => {
                 if (!this.open || generation !== this.generation) return;
                 if (modal) {
+                    if (this.activationFocus === null) this.activationFocus = document.activeElement;
                     if (!this.$refs.dialog.open) this.$refs.dialog.showModal();
+                    const focus = () => {
+                        if (!this.open || generation !== this.generation) return;
+                        if (this.$refs.dialog.contains?.(document.activeElement)) return;
+                        const target = this.$refs.dialog.querySelector?.('[autofocus]')
+                            ?? this.$refs.dialog.querySelector?.('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+                            ?? this.$refs.dialog;
+                        target.focus?.({ preventScroll: true });
+                    };
+                    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(focus);
+                    else focus();
                 } else {
                     this.$refs.dialog.focus();
                 }
@@ -74,8 +90,14 @@ export function architectDialog(manageFocus = false, modal = false) {
         restoreFocus() {
             ++this.generation;
             const target = this.previousFocus;
+            const activationFocus = this.activationFocus;
             this.previousFocus = null;
-            if (target?.isConnected && (this.$refs.dialog.contains(document.activeElement) || document.activeElement === document.body)) {
+            this.activationFocus = null;
+            if (target?.isConnected && (
+                this.$refs.dialog.contains?.(document.activeElement)
+                || document.activeElement === document.body
+                || document.activeElement === activationFocus
+            )) {
                 target.focus();
             }
         },

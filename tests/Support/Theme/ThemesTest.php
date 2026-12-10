@@ -57,6 +57,26 @@ class ThemesTest extends TestCase
         $this->assertSame('Plain', $themes->get('plain')?->label);
     }
 
+    public function test_primary_background_controls_use_the_theme_foreground_token(): void
+    {
+        $css = file_get_contents(__DIR__.'/../../../resources/css/architect.css');
+        $this->assertIsString($css);
+        preg_match_all('/([^{}]+)\{([^{}]+)\}/', $css, $rules, PREG_SET_ORDER);
+
+        foreach ($rules as [, $selector, $declarations]) {
+            if (! str_contains($declarations, 'var(--arch-color-primary)')
+                || ! preg_match('/background(?:-color)?:/', $declarations)) {
+                continue;
+            }
+
+            $this->assertDoesNotMatchRegularExpression(
+                '/(?:^|[;{\\s])color:\\s*#(?:fff|ffffff)\\b|text-white\\b/i',
+                $declarations,
+                trim($selector).' hardcodes white above a primary background.',
+            );
+        }
+    }
+
     public function test_a_theme_with_only_a_dark_or_only_a_light_side(): void
     {
         $themes = $this->themes(['a' => ['light' => ['--arch-color-primary' => '#111111']], 'b' => ['dark' => ['--arch-color-primary' => '#eeeeee']]], 'a');

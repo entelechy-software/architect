@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Tests\Forms;
 
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
+use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Forms\Fields\DialKnobField;
 use Entelechy\Architect\Forms\Fields\HierarchicalCheckboxTreeField;
 use Entelechy\Architect\Forms\Fields\PasswordStrengthField;
@@ -12,7 +13,6 @@ use Entelechy\Architect\Forms\Fields\RankingField;
 use Entelechy\Architect\Forms\Fields\SortableListField;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\Livewire\FormEngine;
-use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Tests\TestCase;
 use Illuminate\Support\Facades\Config;
 use Livewire\Livewire;
@@ -95,7 +95,6 @@ class Wave1FieldIntegrationTest extends TestCase
 
         $this->assertSame(42.5, DialKnobFormDefinition::$savedData['gain']);
     }
-
 }
 
 final class PasswordStrengthFormDefinition implements ProvidesFormDefinition
@@ -179,4 +178,3 @@ final class DialKnobFormDefinition implements ProvidesFormDefinition
             ->build();
     }
 }
-

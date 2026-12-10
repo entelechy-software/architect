@@ -24,9 +24,9 @@ final class WindowedFeed implements Htmlable
     }
 
     /**
-     * @param  list<mixed>  $items  A finite snapshot; a host may append records after the load-more event.
+     * @param  array<array-key, mixed>  $items  A finite snapshot; a host may append records after the load-more event.
      * @param  string|Closure(mixed): int|string  $key  Stable, unique identity for every item.
-     * @param  Closure(mixed): string|Htmlable|View  $renderItem  Return a safe string, Htmlable or rendered view.
+     * @param  Closure(mixed): (string|Htmlable|View)  $renderItem  Return a safe string, Htmlable or rendered view.
      */
     public static function make(string $id, array $items, string|Closure $key, Closure $renderItem): self
     {

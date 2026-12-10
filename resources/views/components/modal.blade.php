@@ -12,7 +12,7 @@
      @if ($dismissable) data-dismissable="true" @endif
      x-data="architectDialog(@js($manageFocus), @js($modal))"
      x-id="['architect-dialog-title']"
-     x-on:architect:modal:open:{{ $name }}.window="show()"
+     x-on:architect:modal:open:{{ $name }}.window="show($event)"
      x-on:architect:modal:close:{{ $name }}.window="open = false"
      x-on:architect:dialog:ancestor-close="close()"
      x-cloak>

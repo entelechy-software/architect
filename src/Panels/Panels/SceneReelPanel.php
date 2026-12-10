@@ -31,7 +31,7 @@ final class SceneReelPanel implements Panel
 
     public static function make(): static
     {
-        return new static;
+        return new self;
     }
 
     public function title(string $title): static
