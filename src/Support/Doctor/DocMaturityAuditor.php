@@ -14,8 +14,8 @@ use Entelechy\Architect\Support\Maturity;
  *
  * Every Forms control registered as anything other than Maturity::Stable
  * must carry a `<span class="maturity-badge maturity-{level}"
- * data-maturity-key="{key}">` somewhere under package/docs/_documentation
- * — this is what keeps a doc page's badge from silently going stale once
+ * data-maturity-key="{key}">` somewhere under resources/mcp/docs — this
+ * is what keeps a doc page's badge from silently going stale once
  * a control's real Maturity changes in ArchitectServiceProvider (e.g.
  * Experimental -> Stable once actually finished, or the reverse) without
  * anyone remembering to update the doc by hand.
@@ -27,12 +27,10 @@ final class DocMaturityAuditor
     /** @return list<string> Human-readable findings; empty when clean. */
     public function findings(): array
     {
-        $docsPath = __DIR__.'/../../../docs/_documentation';
+        $docsPath = __DIR__.'/../../../resources/mcp/docs';
 
         if (! is_dir($docsPath)) {
-            // Docs are a gitignored, disk-only asset — a fresh checkout/CI
-            // clone without them present is expected, not a real failure.
-            return [];
+            return ['Packaged Architect documentation is missing from resources/mcp/docs.'];
         }
 
         $findings = [];
@@ -47,7 +45,7 @@ final class DocMaturityAuditor
 
             if (! isset($badgesByKey[$key])) {
                 $findings[] = "Control '{$key}' is Maturity::{$maturity->label()} but has no ".
-                    'maturity badge anywhere under docs/_documentation.';
+                    'maturity badge anywhere under resources/mcp/docs.';
 
                 continue;
             }

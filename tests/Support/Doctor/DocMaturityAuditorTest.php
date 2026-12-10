@@ -12,19 +12,15 @@ use Entelechy\Architect\Tests\TestCase;
  * Phase 5 audit test (see ARCHITECT_IMPROVEMENT_PLAN.md): every Forms
  * control registered as anything other than Maturity::Stable must have a
  * matching, up-to-date `<span class="maturity-badge maturity-{level}"
- * data-maturity-key="{key}">` badge somewhere under
- * package/docs/_documentation. Mirrors ControlMaturityAuditTest's shape.
- *
- * Note: package/docs/ is gitignored (disk-only), so this test is a no-op
- * pass in a fresh checkout/CI clone with no docs present — the auditor
- * intentionally treats a missing docs directory as "nothing to check",
- * not a failure (see DocMaturityAuditor::findings()'s early return).
+ * data-maturity-key="{key}">` badge somewhere under the tracked
+ * resources/mcp/docs directory. Mirrors ControlMaturityAuditTest's shape.
  */
 class DocMaturityAuditorTest extends TestCase
 {
     public function test_every_non_stable_control_has_a_matching_up_to_date_doc_badge(): void
     {
-        $registry = $this->app->make(ControlRegistry::class);
+        $app = $this->app ?? throw new \LogicException('Laravel application is not initialized.');
+        $registry = $app->make(ControlRegistry::class);
         $findings = (new DocMaturityAuditor($registry))->findings();
 
         $this->assertSame([], $findings, implode("\n", $findings));

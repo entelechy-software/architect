@@ -20,9 +20,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  *     rows; null/empty exports the entire visible page set.
  *   - Apply FieldVisibilityFilter::visibleColumns + stripRow so layer-4
  *     column visibility is preserved in the CSV.
- *   - Page through the data model 500 rows at a time; cap at MAX_ROWS
- *     to keep the CSV bounded — over-cap exports should go through a
- *     queued job (Phase 6 — left as a TODO here).
+ *   - Page through the data model 500 rows at a time and cap direct
+ *     exports at MAX_ROWS. Larger jobs use ExportQueue when configured.
  *
  * Returns a Symfony StreamedResponse so Laravel can flush the file
  * download incrementally without buffering it in memory.

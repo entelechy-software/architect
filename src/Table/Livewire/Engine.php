@@ -1276,9 +1276,8 @@ class Engine extends Component
             'excel' => app(ExcelExporter::class)->stream($def, $context, $ids, $user),
             'html' => app(HtmlExporter::class)->stream($def, $context, $ids, $user),
             'print' => $this->print(),
-            // TODO: implement a real PdfExporter (e.g. using Browsershot or
-            // DomPDF). For now, fall back to the HTML exporter so users can
-            // use the browser's built-in Print → Save as PDF.
+            // "pdf" intentionally means print-ready HTML here; the browser
+            // creates the PDF without adding a server-side renderer.
             'pdf' => app(HtmlExporter::class)->stream($def, $context, $ids, $user),
             default => throw new \LogicException("Export format '{$format}' not yet implemented"),
         };
