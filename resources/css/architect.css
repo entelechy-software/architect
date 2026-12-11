@@ -153,6 +153,7 @@ button.arch-reveal-item__summary { display: block; inline-size: 100%; text-align
 
     /* Typography */
     --arch-font-family-sans: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --arch-font-family-heading: var(--arch-font-family-sans);
     --arch-font-family-mono: ui-monospace, 'Cascadia Code', monospace;
     --arch-font-size-xs:     0.75rem;    /* 12px */
     --arch-font-size-sm:     0.875rem;   /* 14px */
@@ -261,6 +262,21 @@ button.arch-reveal-item__summary { display: block; inline-size: 100%; text-align
     --arch-theme-light-color-link-danger-hover: color-mix(in srgb, #dc2626 78%, black);
     --arch-theme-light-color-link-info: #2563eb;
     --arch-theme-light-color-link-info-hover: color-mix(in srgb, #2563eb 78%, black);
+}
+
+/* Architect components inherit the active brand font instead of requiring the host page to set one globally. */
+:where([data-arch-root], [class^="arch-"], [class*=" arch-"]) {
+    font-family: var(--arch-font-family-sans);
+}
+:where([data-arch-root], [class^="arch-"], [class*=" arch-"]) :is(h1, h2, h3, h4, h5, h6, [class*="__title"]) {
+    font-family: var(--arch-font-family-heading);
+}
+:where(h1, h2, h3, h4, h5, h6)[class^="arch-"],
+:where(h1, h2, h3, h4, h5, h6)[class*=" arch-"] {
+    font-family: var(--arch-font-family-heading);
+}
+:where([data-arch-root], [class^="arch-"], [class*=" arch-"]) :is(button, input, select, textarea) {
+    font-family: inherit;
 }
 
 /* Opt-in spacing density; components using fixed padding are unaffected. */

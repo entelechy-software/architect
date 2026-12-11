@@ -92,6 +92,10 @@ final class ArchitectDiscoverCommandTest extends TestCase
         self::assertStringContainsString('not computed', $result['scope']);
         self::assertSame(hash_file('sha256', dirname(__DIR__, 2).'/resources/css/architect.css'), $result['source_sha256']);
 
+        self::assertSame(0, Artisan::call('architect:discover', ['kind' => 'tokens', '--filter' => 'FONT-FAMILY-HEADING']));
+        $result = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['result'];
+        self::assertSame('var(--arch-font-family-sans)', $result['tokens'][0]['default']);
+
         self::assertSame(0, Artisan::call('architect:discover', ['kind' => 'tokens', '--filter' => 'unlikely-to-match']));
         self::assertSame([], json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['result']['tokens']);
 
@@ -102,6 +106,8 @@ final class ArchitectDiscoverCommandTest extends TestCase
 
         $css = file_get_contents(dirname(__DIR__, 2).'/resources/css/architect.css');
         self::assertIsString($css);
+        self::assertStringContainsString('font-family: var(--arch-font-family-sans)', $css);
+        self::assertStringContainsString('font-family: var(--arch-font-family-heading)', $css);
         foreach ((new StyleCatalogue)->discover('hooks')['hooks'] as $hook) {
             self::assertStringContainsString($hook['selector'], $css);
             self::assertNotNull((new DocsLibrary)->markdown(...explode('#', $hook['docs'], 2)));
