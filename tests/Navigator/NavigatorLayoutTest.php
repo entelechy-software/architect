@@ -30,4 +30,18 @@ final class NavigatorLayoutTest extends TestCase
         self::assertStringContainsString('<p>Page content</p>', $html);
         self::assertStringNotContainsString('arch-navigator-layout', $html);
     }
+
+    public function test_dropdown_uses_the_active_item_label_for_its_trigger(): void
+    {
+        $nav = NavigatorBuilder::make()->type('dropdown')
+            ->tab(Tab::make('Overview')->icon('fas fa-house')->href('/'))
+            ->build();
+
+        $html = Blade::render('<x-architect::static :definition="$nav" :wrap-in-card="false" />', ['nav' => $nav]);
+
+        self::assertStringContainsString('Overview', $html);
+        self::assertStringContainsString('aria-haspopup="menu"', $html);
+        self::assertStringContainsString('fa-chevron-down', $html);
+        self::assertStringNotContainsString('Navigate', $html);
+    }
 }

@@ -9,12 +9,11 @@
 
     $activeItem = $definition->activeItem($path);
 
-    $triggerLabel = $activeItem !== null && method_exists($activeItem, 'label')
+    $triggerLabel = $activeItem !== null && method_exists($activeItem, 'getLabel')
         ? $activeItem->getLabel()
         : 'Navigate';
 @endphp
 
-@php $wrapInCard = $wrapInCard ?? true; @endphp
 @php $wrapInCard = $wrapInCard ?? true; @endphp
 <x-architect::navigator.shell :wrap="$wrapInCard" :position-class="$wrapInCard ? 'mb-3' : ''">
     <div x-data="{ open: false }" @click.outside="open = false" class="relative inline-block module-navigator module-navigator--dropdown">
@@ -24,14 +23,17 @@
             outlined
             icon="{{ $activeItem !== null && method_exists($activeItem, 'getIcon') && $activeItem->getIcon() ? $activeItem->getIcon() : 'fas fa-chevron-down' }}"
             @click="open = ! open"
+            aria-haspopup="menu"
             x-bind:aria-expanded="open"
         >
             {{ $triggerLabel }}
+            <i class="fas fa-chevron-down" aria-hidden="true"></i>
         </x-architect::button>
 
         <div
             x-show="open"
             x-transition
+            x-cloak
             class="absolute start-0 z-20 mt-2 min-w-56 rounded-xl border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-900"
             role="menu"
         >
