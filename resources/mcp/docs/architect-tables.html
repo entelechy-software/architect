@@ -865,7 +865,13 @@ Column::make('email')
 <tr><td><code>toggleable(bool)</code></td><td>Allow user to show/hide this column via the column picker.</td></tr>
 <tr><td><code>model(string)</code></td><td>Eloquent model class for inline relationship lookups.</td></tr>
 <tr><td><code>cascadeFrom(string $parentKey)</code></td><td>Cascade-filter this lookup from a parent column's value.</td></tr>
+<tr><td><code>allowCustom()</code></td><td>Accept a typed lookup value that is not present in the remote result set.</td></tr>
+<tr><td><code>extraDataFrom(string)</code></td><td>Forward another field's edit value to a custom lookup endpoint as <code>extra</code>.</td></tr>
+<tr><td><code>optGroups(string $column)</code></td><td>Group lookup results by a lookup-table column and render them as nested option groups.</td></tr>
+<tr><td><code>lookupStartsWith()</code></td><td>Use indexed prefix search instead of contains matching for the auto-generated lookup endpoint.</td></tr>
 <tr><td><code>labelUsing(callable)</code></td><td>Custom callback to format the display label from the raw value.</td></tr>
+<tr><td><code>modifyInline(bool)</code></td><td>Force supported inline editing to a single cell, or disable inline editing for the column.</td></tr>
+<tr><td><code>hideOnForm()</code> / <code>hideOnIndex()</code></td><td>Keep a column out of form inputs or index rows without removing it from the definition.</td></tr>
 <tr><td><code>redact(string|RedactionStrategy $strategy = 'partial')</code></td><td>Mask the rendered value everywhere (index, view modal, every export format). Presets: <code>'partial'</code> (e.g. <code>••••6789</code>) and <code>'full'</code>, or pass a <code>RedactionStrategy</code> instance for custom show/side/mask/closure control.</td></tr>
 <tr><td><code>redactUnless(string $node)</code></td><td>Permission node that bypasses redaction entirely — holders see the real value as normal.</td></tr>
 <tr><td><code>revealable(?string $node = null)</code></td><td>Offer a click-to-reveal button in the index table, gated by <code>$node</code> (defaults to the <code>redactUnless()</code> node). Never available in exports.</td></tr>
@@ -1061,7 +1067,7 @@ public function index(): View
 <li><strong>Forms</strong> — table create/modify flows can stay inline, open the built-in panel form, or delegate to a full Forms Core definition via <code>customForm()</code>, including wizard-mode flows. See <a href="architect-forms.html">Forms</a>.</li>
 <li><strong>Form Controls</strong> — every create/modify form field ultimately uses the same control library documented in <a href="architect-form-controls.html">Form Controls</a>.</li>
 <li><strong>Navigation</strong> — <code>navigator()</code> attaches Architect tabs directly above a table, and table pages also participate in automatic breadcrumb generation. See <a href="architect-navigation.html">Navigation</a>.</li>
-<li><strong>Toolbar</strong> — <code>ToolbarBuilder::bind()</code> identifies a target in change events. Tables can opt in to explicit search and select-filter mappings with <code>toolbarBinding()</code>; other targets must handle and validate events themselves. See <a href="architect-toolbar.html">Toolbar</a>.</li>
+<li><strong>Toolbar</strong> — <code>ToolbarBuilder::bind()</code> identifies the table definition target, and <code>TableBuilder::toolbarBinding()</code> opts into validated search/radio-to-filter mappings with bidirectional state synchronization. Other targets must handle and validate events themselves. See <a href="architect-toolbar.html">Toolbar</a>.</li>
 <li><strong>Panels</strong> — tables can also be embedded into dashboards through <code>EmbeddedTablePanel</code> when a full page is too heavy. See <a href="architect-panels.html">Panels</a>.</li>
 </ul>
 </section>

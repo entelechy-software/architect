@@ -90,7 +90,22 @@ $this->navigator($nav);</code></pre>
 <tr><td><code>item(NavigatorItem)</code></td><td>Generic item — use when the item type varies.</td></tr>
 <tr><td><code>urlParam(string)</code></td><td>URL query param used to track active tab (default: <code>tab</code>).</td></tr>
 <tr><td><code>breadcrumbs(array|string)</code></td><td>Contextual breadcrumbs for this navigator.</td></tr>
+<tr><td><code>validateOnStep()</code></td><td>Lock steps after the first step not marked <code>completed()</code>.</td></tr>
+<tr><td><code>validateWithForm(string)</code></td><td>Run a named HTML form's <code>checkValidity()</code> before forward step navigation.</td></tr>
+<tr><td><code>validateWithMethod(string)</code></td><td>Call a Livewire method and proceed only when it returns <code>true</code>.</td></tr>
 <tr><td><code>build()</code></td><td>Returns <code>ArchitectNavigatorDefinition</code>.</td></tr>
+</tbody>
+</table>
+
+<h3>Step Item API</h3>
+<table>
+<thead><tr><th>Method</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>StepItem::make(string $label)</code></td><td>Static factory.</td></tr>
+<tr><td><code>subLabel(string)</code></td><td>Add a smaller supporting label below the step name.</td></tr>
+<tr><td><code>href(string)</code> / <code>openInTab(string)</code></td><td>Navigate normally or open the step in a workspace tab.</td></tr>
+<tr><td><code>completed(bool)</code></td><td>Mark the step complete for progress and step locking.</td></tr>
+<tr><td><code>default()</code> / <code>disabled()</code></td><td>Choose the initial step or prevent activation.</td></tr>
 </tbody>
 </table>
 
