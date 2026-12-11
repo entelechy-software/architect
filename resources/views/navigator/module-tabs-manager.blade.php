@@ -8,12 +8,10 @@
     Alpine store: $store.moduleTabs
     Key Livewire methods: openTab, closeTab, restoreTabs, markMounted
 --}}
-@if ($hasError || $definition === null)
-    <x-architect::callout type="danger">{{ $errorMessage }}</x-architect::callout>
-@else
 <div
     class="arch-module-tabs"
     data-loading="{{ $isLoading ? 'true' : 'false' }}"
+    @if (! $hasError && $definition !== null)
     x-data
     x-init="$store.moduleTabs.setup($wire, @js($definition->toClientConfig()), @js([
         'closeDirtyMessage' => __('This tab has unsaved changes. Close it and discard changes?'),
@@ -26,26 +24,35 @@
     @module-tabs:persist.window="$store.moduleTabs.persist($event.detail.openTabs)"
     @architect:tab-dirty.window="$store.moduleTabs.markDirty($event.detail.tabId, $event.detail.dirty)"
     @architect:tab-saved.window="$store.moduleTabs.markSaved($event.detail.tabId)"
+    @endif
 >
+@if ($hasError || $definition === null)
+    <x-architect::callout type="danger">{{ $errorMessage }}</x-architect::callout>
+@else
     {{-- ── Tab bar ──────────────────────────────────────────────────── --}}
     <div class="arch-module-tabs__bar" x-ref="tabBar">
 
         {{-- Tab items --}}
-        <div class="arch-module-tabs__tabs" x-ref="tabList">
+        <div class="arch-module-tabs__tabs" x-ref="tabList" role="tablist" aria-label="{{ __('Workspace tabs') }}">
             @foreach ($openTabs as $tab)
                 @php $isStale = $staleTabs[$tab['id']] ?? false; @endphp
 
                 @if (!empty($tab['dropdown_items']))
                     {{-- Pinned tab with filter dropdown: two side-by-side buttons inside a wrapper --}}
                     <div
+                        wire:key="workspace-tab-group-{{ $tab['id'] }}"
                         class="arch-module-tabs__tab-group"
                         x-data="{ dropOpen: false, activeLabel: '' }"
                         @click.outside="dropOpen = false"
                     >
                         {{-- Main activate button --}}
                         <button
+                            wire:key="workspace-tab-{{ $tab['id'] }}"
                             type="button"
                             class="arch-module-tabs__tab arch-module-tabs__tab--has-dropdown group"
+                            role="tab"
+                            aria-controls="arch-module-tab-panel-{{ $tab['id'] }}"
+                            :aria-selected="$store.moduleTabs.activeId === '{{ $tab['id'] }}'"
                             :class="{
                                 'arch-module-tabs__tab--active':  $store.moduleTabs.activeId === '{{ $tab['id'] }}',
                                 'arch-module-tabs__tab--dirty':   $store.moduleTabs.isDirty('{{ $tab['id'] }}'),
@@ -120,8 +127,12 @@
                 @else
                     {{-- Standard tab button --}}
                     <button
+                        wire:key="workspace-tab-{{ $tab['id'] }}"
                         type="button"
                         class="arch-module-tabs__tab group"
+                        role="tab"
+                        aria-controls="arch-module-tab-panel-{{ $tab['id'] }}"
+                        :aria-selected="$store.moduleTabs.activeId === '{{ $tab['id'] }}'"
                         :class="{
                             'arch-module-tabs__tab--active':  $store.moduleTabs.activeId === '{{ $tab['id'] }}',
                             'arch-module-tabs__tab--dirty':   $store.moduleTabs.isDirty('{{ $tab['id'] }}'),
@@ -256,9 +267,13 @@
     <div class="arch-module-tabs__content">
         @foreach ($openTabs as $tab)
             <div
+                wire:key="workspace-tab-panel-{{ $tab['id'] }}"
                 x-show="$store.moduleTabs.activeId === '{{ $tab['id'] }}'"
                 x-cloak
                 tabindex="-1"
+                id="arch-module-tab-panel-{{ $tab['id'] }}"
+                data-tab-id="{{ $tab['id'] }}"
+                role="tabpanel"
                 class="arch-module-tabs__panel"
                 @focus="$store.moduleTabs.activeId = '{{ $tab['id'] }}'"
             >
@@ -335,5 +350,5 @@
         >{{ __('Close All') }}</button>
     </div>
 
-</div>{{-- /.arch-module-tabs --}}
 @endif
+</div>{{-- /.arch-module-tabs --}}

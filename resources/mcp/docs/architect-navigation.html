@@ -118,12 +118,14 @@ $this->navigator($nav);</code></pre>
 <p>Workspace tabs host multiple Livewire components simultaneously below a shared topbar. Alpine <code>x-show</code> handles visibility with zero server round-trips. Ideal for inbox/case-worker UIs where users keep multiple records open.</p>
 
 <pre><code>use Entelechy\Architect\Facades\Architect;
+use Entelechy\Architect\Navigator\ArchitectNavigatorDefinition;
+use Entelechy\Architect\Navigator\Contracts\ProvidesNavigatorDefinition;
 use Entelechy\Architect\Navigator\Items\PinnedTab;
 use Entelechy\Architect\Navigator\Items\DynamicTabType;
 
-class MembersTabsDefinition
+class MembersTabsDefinition implements ProvidesNavigatorDefinition
 {
-    public static function build(): WorkspaceTabsDefinition
+    public static function definition(): ArchitectNavigatorDefinition
     {
         return Architect::workspaceTabs('members-workspace')
             ->persist()
@@ -161,10 +163,11 @@ class MembersTabsDefinition
 <tr><td><code>notifyStaleRecords(bool)</code></td><td>Emit a warning when a dynamic tab's record has been modified since it was opened.</td></tr>
 </tbody>
 </table>
+<p>For a pinned tab that controls page content already composed outside the manager, use <code>PinnedTab::noContent()</code> and show that content while the pinned tab is active. This avoids mounting a large dashboard or table subtree inside a dynamic Livewire list.</p>
 
 <h3>Rendering Workspace Tabs</h3>
-<p>Workspace tabs are rendered via the same <code>definition-renderer</code> component used for all other navigator types. For the <code>workspace-tabs</code> type, <code>definition-class</code> is required (not <code>:definition</code>) so the class name can be forwarded to the underlying <code>ModuleTabsManager</code> Livewire component, which must not receive callables as serialisable Livewire state:</p>
-<pre><code>&lt;x-architect::definition-renderer definition-class="\App\Modules\Members\Components\Tabs\MembersTabsDefinition" /&gt;</code></pre>
+<p>The <code>tabbed-workspace</code> component is the first-class renderer for multi-tab workspaces. Pass a definition class rather than a built definition so the underlying <code>ModuleTabsManager</code> can resolve callables server-side without serialising them into Livewire state. The component rejects classes that are not workspace-tabs definitions.</p>
+<pre><code>&lt;x-architect::tabbed-workspace definition-class="\App\Modules\Members\Components\Tabs\MembersTabsDefinition" /&gt;</code></pre>
 </section>
 
 <section id="spa-tabs">
