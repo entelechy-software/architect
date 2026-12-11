@@ -1310,16 +1310,7 @@ class Engine extends Component
 
         app(PermissionGate::class)->assertCanActOnRecord($user, $def, $this->dataModel(), 'read', $id);
 
-        $row = $this->dataModel()->forList(new QueryContext(
-            search: '',
-            filters: ['id' => $id],
-            sortColumn: null,
-            sortDirection: 'asc',
-            page: 1,
-            perPage: 1,
-            includeArchived: true,
-            scope: $this->scope,
-        ))->items()[0] ?? null;
+        $row = $this->dataModel()->forForm($id);
 
         if ($row === null) {
             abort(404, 'Record not found');
@@ -1444,16 +1435,7 @@ class Engine extends Component
         app(PermissionGate::class)->assertGoverned($user, $def, $action->getKey(), $this->dataModel(), $id);
 
         // Visibility check: fetch the actual row to confirm it exists.
-        $row = $this->dataModel()->forList(new QueryContext(
-            search: '',
-            filters: ['id' => $id],
-            sortColumn: null,
-            sortDirection: 'asc',
-            page: 1,
-            perPage: 1,
-            includeArchived: true,
-            scope: $this->scope,
-        ))->items()[0] ?? null;
+        $row = $this->dataModel()->forForm($id);
 
         if ($row === null || ! $action->isVisibleFor($this->ensureArray($row))) {
             abort(404, 'Record not found or action not available');
@@ -1539,16 +1521,7 @@ class Engine extends Component
         app(PermissionGate::class)->assertGoverned($user, $this->definition(), $action->getKey(), $this->dataModel(), $id);
 
         // Visibility check: fetch the actual row to confirm it exists.
-        $row = $this->dataModel()->forList(new QueryContext(
-            search: '',
-            filters: ['id' => $id],
-            sortColumn: null,
-            sortDirection: 'asc',
-            page: 1,
-            perPage: 1,
-            includeArchived: true,
-            scope: $this->scope,
-        ))->items()[0] ?? null;
+        $row = $this->dataModel()->forForm($id);
 
         if ($row === null || ! $action->isVisibleFor($this->ensureArray($row))) {
             abort(404, 'Record not found or action not available');

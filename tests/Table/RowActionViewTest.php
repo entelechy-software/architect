@@ -8,6 +8,8 @@ use Entelechy\Architect\Table\AbstractEloquentDataModel;
 use Entelechy\Architect\Table\Actions\HeaderAction;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Column;
+use Entelechy\Architect\Table\Contracts\ArchitectDataModel;
+use Entelechy\Architect\Table\Contracts\ArchitectRowAction;
 use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
 use Entelechy\Architect\Table\Livewire\Engine;
 use Entelechy\Architect\Table\Livewire\FormPanel;
@@ -73,6 +75,21 @@ class RowActionViewTest extends TestCase
         $static = Livewire::test(Engine::class, ['definitionClass' => ActionAnimationTableDefinition::class])->html();
         $this->assertStringNotContainsString('arch-btn--anim-pulse', $static);
         $this->assertStringContainsString('wire:loading.class="arch-btn--loading"', $static);
+        $this->assertStringContainsString('aria-label="Pulse"', $static);
+        $this->assertStringContainsString('aria-label="Refresh"', $static);
+    }
+
+    public function test_custom_actions_target_the_requested_row_not_the_first_list_row(): void
+    {
+        $first = ViewWidgetModel::query()->create(['name' => 'First', 'internal_ref' => 'REF-1']);
+        $target = ViewWidgetModel::query()->create(['name' => 'Target', 'internal_ref' => 'REF-2']);
+
+        $custom = Livewire::test(Engine::class, ['definitionClass' => ActionAccessibilityTableDefinition::class]);
+        $custom->call('handleCustomRowAction', 'approve-row', $target->getKey())
+            ->assertSet('rowActionMessage', 'Approved.');
+
+        self::assertSame('REF-1', $first->fresh()->internal_ref);
+        self::assertSame('approved', $target->fresh()->internal_ref);
     }
 }
 
@@ -128,5 +145,64 @@ final class ActionAnimationTableDefinition implements ProvidesTableDefinition
             ->headerAction(HeaderAction::make('pulse')->label('Pulse')->animation('pulse'))
             ->headerAction(HeaderAction::make('refresh')->label('Refresh')->wireClick('refresh')->animation('loading'))
             ->build();
+    }
+}
+
+final class ActionAccessibilityTableDefinition implements ProvidesTableDefinition
+{
+    public static function definition(): ArchitectTableDefinition
+    {
+        return TableBuilder::make()
+            ->title('Accessible Actions')
+            ->model(ViewWidgetDataModel::class)
+            ->permissions(read: '', create: '', modify: '', remove: '')
+            ->column(Column::make('name')->label('Name'))
+            ->customRowAction(new AccessibleRowAction)
+            ->build();
+    }
+}
+
+final class AccessibleRowAction implements ArchitectRowAction
+{
+    public function getKey(): string
+    {
+        return 'approve-row';
+    }
+
+    public function getLabel(): string
+    {
+        return 'Approve row';
+    }
+
+    public function icon(): ?string
+    {
+        return 'heroicon-m-check';
+    }
+
+    public function color(): string
+    {
+        return 'success';
+    }
+
+    public function confirm(): ?string
+    {
+        return null;
+    }
+
+    public function permissionNode(): ?string
+    {
+        return null;
+    }
+
+    public function isVisibleFor(array $row): bool
+    {
+        return ($row['name'] ?? null) === 'Target';
+    }
+
+    public function handle(int $id, ArchitectDataModel $dataModel): array
+    {
+        $dataModel->modify($id, ['internal_ref' => 'approved']);
+
+        return ['success' => true, 'message' => 'Approved.'];
     }
 }

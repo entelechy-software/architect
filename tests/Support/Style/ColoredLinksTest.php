@@ -112,6 +112,15 @@ class ColoredLinksTest extends StyleTestCase
         $this->assertSame('', trim($this->render('<x-architect::link color="danger" :visible="false">gone</x-architect::link>')));
     }
 
+    public function test_link_slots_can_compose_other_architect_components(): void
+    {
+        $html = $this->render('<x-architect::link href="/"><x-architect::text tag="strong" weight="bold">Architect Playground</x-architect::text></x-architect::link>');
+
+        self::assertMatchesRegularExpression('/<strong\s+class="arch-text"/', $html);
+        self::assertStringContainsString('>Architect Playground</strong>', $html);
+        self::assertStringNotContainsString('&lt;strong', $html);
+    }
+
     public function test_the_colour_can_change_at_a_breakpoint(): void
     {
         $tag = $this->tag($this->render('<x-architect::link color="info" color:lg="danger">x</x-architect::link>'), 'arch-link');

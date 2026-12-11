@@ -493,6 +493,7 @@
                                   :outlined="! $headerAction->isFilled()"
                                   :icon="$headerActionUsesBladeIcon ? $headerActionIcon : null"
                                   :tooltip="$headerAction->getLabel()"
+                                  aria-label="{{ $headerAction->getLabel() }}"
                                   class="{{ $headerActionAnimClass }}"
                                   @click="$dispatch('architect:open-record', { type: '{{ $hTabType }}', props: {}, fallback: '{{ $hTabFallback }}' })"
                               >
@@ -512,6 +513,7 @@
                                       :href="$headerAction->getUrl()"
                                       :target="$headerAction->isNewWindow() ? '_blank' : null"
                                       :tooltip="$headerAction->getLabel()"
+                                      aria-label="{{ $headerAction->getLabel() }}"
                                       wire:click="{{ $headerActionWireClick }}"
                                       wire:loading.class="arch-btn--loading"
                                       wire:loading.attr="disabled"
@@ -532,6 +534,7 @@
                                       :href="$headerAction->getUrl()"
                                       :target="$headerAction->isNewWindow() ? '_blank' : null"
                                       :tooltip="$headerAction->getLabel()"
+                                      aria-label="{{ $headerAction->getLabel() }}"
                                       wire:click="{{ $headerActionWireClick }}"
                                       class="{{ $headerActionAnimClass }}"
                                   >
@@ -551,6 +554,7 @@
                                   :href="$headerAction->getUrl()"
                                   :target="$headerAction->isNewWindow() ? '_blank' : null"
                                   :tooltip="$headerAction->getLabel()"
+                                  aria-label="{{ $headerAction->getLabel() }}"
                                   class="{{ $headerActionAnimClass }}"
                               >
                                   @if ($headerActionUsesLegacyIcon)
@@ -1505,6 +1509,7 @@
                                                   :icon="$rowActionUsesBladeIcon ? $rowActionIcon : null"
                                                 color="{{ $rowAction->getColor() }}"
                                                 :tooltip="$rowAction->getLabel()"
+                                                aria-label="{{ $rowAction->getLabel() }}"
                                                 class="{{ $rowActionAnimClass }}"
                                                 @click="$dispatch('architect:open-record', { type: '{{ $tabType }}', props: { id: {{ $tabRowId }} }, fallback: '{{ $tabFallback }}' })"
                                             >
@@ -1524,6 +1529,7 @@
                                                 tag="a"
                                                 :target="$rowAction->opensInNewWindow() ? '_blank' : null"
                                                 :tooltip="$rowAction->getLabel()"
+                                                aria-label="{{ $rowAction->getLabel() }}"
                                                 color="{{ $rowAction->getColor() }}"
                                                 class="{{ $rowActionAnimClass }}"
                                             >
@@ -1545,6 +1551,7 @@
                                                         wire:click="{{ $wireTarget }}"
                                                         wire:confirm="{{ $rowAction->getConfirm() }}"
                                                         :tooltip="$rowAction->getLabel()"
+                                                        aria-label="{{ $rowAction->getLabel() }}"
                                                         wire:loading.class="arch-btn--loading"
                                                         wire:loading.attr="disabled"
                                                         wire:target="{{ $wireTarget }}"
@@ -1564,6 +1571,7 @@
                                                         wire:click="{{ $wireTarget }}"
                                                         wire:confirm="{{ $rowAction->getConfirm() }}"
                                                         :tooltip="$rowAction->getLabel()"
+                                                        aria-label="{{ $rowAction->getLabel() }}"
                                                         class="{{ $rowActionAnimClass }}"
                                                     >
                                                           @if ($rowActionUsesLegacyIcon)
@@ -1582,6 +1590,7 @@
                                                         color="{{ $rowAction->getColor() }}"
                                                         wire:click="{{ $wireTarget }}"
                                                         :tooltip="$rowAction->getLabel()"
+                                                        aria-label="{{ $rowAction->getLabel() }}"
                                                         wire:loading.class="arch-btn--loading"
                                                         wire:loading.attr="disabled"
                                                         wire:target="{{ $wireTarget }}"
@@ -1600,6 +1609,7 @@
                                                         color="{{ $rowAction->getColor() }}"
                                                         wire:click="{{ $wireTarget }}"
                                                         :tooltip="$rowAction->getLabel()"
+                                                        aria-label="{{ $rowAction->getLabel() }}"
                                                         class="{{ $rowActionAnimClass }}"
                                                     >
                                                           @if ($rowActionUsesLegacyIcon)
@@ -1642,6 +1652,7 @@
                                                 wire:click="{{ $customWireTarget }}"
                                                 wire:confirm="{{ $customRowAction->confirm() }}"
                                                 :tooltip="$customRowAction->getLabel()"
+                                                aria-label="{{ $customRowAction->getLabel() }}"
                                             >
                                                 @if ($customRowActionUsesLegacyIcon)
                                                     <i class="{{ $customRowActionIcon }}"></i>
@@ -1657,6 +1668,7 @@
                                                 color="{{ $customRowAction->color() }}"
                                                 wire:click="{{ $customWireTarget }}"
                                                 :tooltip="$customRowAction->getLabel()"
+                                                aria-label="{{ $customRowAction->getLabel() }}"
                                             >
                                                 @if ($customRowActionUsesLegacyIcon)
                                                     <i class="{{ $customRowActionIcon }}"></i>
@@ -1690,6 +1702,7 @@
                                             color="primary"
                                             @click="$dispatch('architect:open-record', { type: '{{ $customModify->tabType }}', props: { id: {{ $rowId }} }, fallback: '{{ $customModifyUrl }}' })"
                                             tooltip="{{ __('architect::architect.edit_button') }}"
+                                            aria-label="{{ __('architect::architect.edit_button') }}"
                                         />
                                     @elseif ($customModify->mode === 'same-window-page')
                                         <x-architect::button
@@ -1699,6 +1712,7 @@
                                             color="primary"
                                             @click="window.location.href='{{ $customModifyUrl }}'"
                                             tooltip="{{ __('architect::architect.edit_button') }}"
+                                            aria-label="{{ __('architect::architect.edit_button') }}"
                                         />
                                     @elseif ($customModify->mode === 'new-window')
                                         <x-architect::button
@@ -1716,6 +1730,7 @@
                                                 window.open(_u.toString(), '_blank', 'noopener');
                                             })()"
                                             tooltip="{{ __('architect::architect.edit_button') }}"
+                                            aria-label="{{ __('architect::architect.edit_button') }}"
                                         />
                                     @else
                                         <x-architect::button
@@ -1731,6 +1746,7 @@
                                                 recordId: {{ $rowId }}
                                             })"
                                             tooltip="{{ __('architect::architect.edit_button') }}"
+                                            aria-label="{{ __('architect::architect.edit_button') }}"
                                         />
                                     @endif
                                 @elseif ($definition->modifyOpenInTab && $definition->modifyTabType)
@@ -1744,6 +1760,7 @@
                                         color="primary"
                                         @click="$dispatch('architect:open-record', { type: '{{ $definition->modifyTabType }}', props: { id: {{ (int) ($row['id'] ?? 0) }} }, fallback: '{{ $_modifyFallback }}' })"
                                         tooltip="{{ __('architect::architect.edit_button') }}"
+                                        aria-label="{{ __('architect::architect.edit_button') }}"
                                     />
                                 @else
                                     <x-architect::button
@@ -1753,6 +1770,7 @@
                                         color="primary"
                                         @click="$dispatch('architect:open-edit', { definitionClass: '{{ addslashes($definitionClass) }}', id: {{ (int) ($row['id'] ?? 0) }} })"
                                         tooltip="{{ __('architect::architect.edit_button') }}"
+                                        aria-label="{{ __('architect::architect.edit_button') }}"
                                     />
                                 @endif
                             @endif
@@ -1768,6 +1786,7 @@
                                         wire:click="restore({{ (int) ($row['id'] ?? 0) }})"
                                         wire:confirm="{{ __('Unarchive this record?') }}"
                                         tooltip="{{ __('Unarchive') }}"
+                                        aria-label="{{ __('Unarchive') }}"
                                     />
                                 @elseif (! $rowIsArchived && $nodeCan['archive'])
                                     <x-architect::button
@@ -1777,6 +1796,7 @@
                                         icon="heroicon-m-archive-box"
                                         wire:click="confirmArchive({{ (int) ($row['id'] ?? 0) }}, '{{ addslashes($row['name'] ?? $row['title'] ?? '') }}')"
                                         tooltip="{{ __('Archive') }}"
+                                        aria-label="{{ __('Archive') }}"
                                     />
                                 @endif
                             @endif
@@ -1790,6 +1810,7 @@
                                     icon="heroicon-m-trash"
                                     wire:click="confirmDelete({{ (int) ($row['id'] ?? 0) }}, '{{ addslashes($row['name'] ?? $row['title'] ?? '') }}')"
                                     tooltip="{{ __('Delete permanently') }}"
+                                    aria-label="{{ __('Delete permanently') }}"
                                 />
                             @endif
 
@@ -1802,6 +1823,7 @@
                                     icon="heroicon-m-trash"
                                     wire:click="confirmDelete({{ (int) ($row['id'] ?? 0) }}, '{{ addslashes($row['name'] ?? $row['title'] ?? '') }}')"
                                     tooltip="{{ __('Delete permanently') }}"
+                                    aria-label="{{ __('Delete permanently') }}"
                                 />
                             @endif
 
