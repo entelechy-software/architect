@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- **Forms:** `SignaturePadField` is now Stable, with responsive mouse/touch/pen capture, Undo and Clear, restore support, localized announcements, read-only/disabled handling and an `Input::type('signature')` alias. Values are bounded PNG data URLs; server validation checks Base64 syntax, PNG chunks/CRCs/dimensions/compressed pixel data and decoded size. Republish the signature view, JavaScript and CSS.
 - **Developer tools:** `architect:api-migration` compares two saved snapshots and correlates changes with explicitly selected PHP references. It is local and review-only; no files are rewritten, and missing matches are not proof of no usage.
 - **Developer tools:** added a runnable searchable feedback-callout Blade example with a note about non-live announcements.
 - **Developer tools:** `architect:discover docs --all` exports the complete bundled HTML documentation snapshot as versioned JSON with per-page SHA-256 hashes; it does not include host overrides or remote content.

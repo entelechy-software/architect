@@ -366,11 +366,7 @@ class ArchitectServiceProvider extends ServiceProvider
      * resources/js — i.e. it is provably non-functional today. A handful
      * of additional fields are Maturity::Beta where manual inspection
      * found a real but narrower-than-advertised implementation (see the
-     * inline comment on each). The Wave 3 hardware/media-capture fields
-     * (camera, mic, canvas/signature capture) and the two address-lookup
-     * fields (no provider chosen yet) are Maturity::Planned — deliberately
-     * descoped from Phase 1's active work per ARCHITECT_IMPROVEMENT_PLAN.md,
-     * not just unwired by accident. Everything else is Maturity::Stable.
+     * inline comment on each). Everything else is Maturity::Stable.
      */
     private function registerControlLibrary(): void
     {
@@ -436,7 +432,7 @@ class ArchitectServiceProvider extends ServiceProvider
             ->register('password-strength', PasswordStrengthField::class, 'Formatted & Validated Text', 'string', 'Password input with live strength feedback.', Maturity::Stable)
             ->register('search-with-filters', SearchWithFiltersField::class, 'Formatted & Validated Text', 'array', 'Search input with structured filter chips.', Maturity::Stable)
             ->register('gradient-editor', GradientEditorField::class, 'Visual & Spatial', 'array', 'Multi-stop colour gradient editor.', Maturity::Stable)
-            ->register('signature-pad', SignaturePadField::class, 'Visual & Spatial', 'string', 'Canvas-based signature capture.', Maturity::Planned) // Wave 3 hardware/media field, deferred — see ARCHITECT_IMPROVEMENT_PLAN.md
+            ->register('signature-pad', SignaturePadField::class, 'Visual & Spatial', 'string', 'Canvas-based signature capture.', Maturity::Stable)
             ->register('annotation', AnnotationField::class, 'Visual & Spatial', 'array', 'Draws bounding boxes/polygons/labels over an image.', Maturity::Stable)
             ->register('dial-knob', DialKnobField::class, 'Visual & Spatial', 'decimal', 'Rotational dial/knob control.', Maturity::Stable)
             ->register('matrix-input', MatrixInputField::class, 'Visual & Spatial', 'array', 'Survey-style response grid.', Maturity::Stable)

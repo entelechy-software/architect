@@ -3955,6 +3955,231 @@ function architectAnnotation({ wireField, imageUrl = null }) {
     };
 }
 
+/**
+ * Returns the decoded byte count of a PNG Base64 data URL without allocating the decoded bytes.
+ */
+function architectSignatureDataUrlBytes(dataUrl) {
+    if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/png;base64,')) return null;
+
+    const payload = dataUrl.slice(dataUrl.indexOf(',') + 1);
+    if (!payload || payload.length % 4 !== 0) return null;
+
+    const padding = payload.endsWith('==') ? 2 : (payload.endsWith('=') ? 1 : 0);
+
+    return (payload.length / 4) * 3 - padding;
+}
+
+/**
+ * Backs SignaturePadField with pointer events shared by mouse, touch and pen. Livewire is updated only
+ * when a pointer stroke ends (or when Undo/Clear commits), while the canvas and its undo history stay local.
+ */
+function architectSignaturePad({
+    wireField,
+    width = 640,
+    height = 220,
+    penColor = '#000000',
+    backgroundColor = '#ffffff',
+    strokeWidth = 2.5,
+    maxBytes = 262144,
+    locked = false,
+    labels = {},
+}) {
+    const MAX_HISTORY = 20;
+
+    return {
+        canvas: null,
+        context: null,
+        activePointer: null,
+        lastPoint: null,
+        strokeStart: null,
+        history: [],
+        hasValue: false,
+        error: '',
+        status: '',
+        supported: true,
+        restoreToken: 0,
+        locked,
+
+        get canUndo() {
+            return this.history.length > 0;
+        },
+
+        init() {
+            this.canvas = this.$refs.canvas;
+            this.context = this.canvas?.getContext?.('2d') ?? null;
+            if (!this.canvas || !this.context) {
+                this.supported = false;
+                this.error = labels.unsupported;
+
+                return;
+            }
+
+            this.paintEmpty();
+            const existing = this.$wire.get(wireField);
+            if (typeof existing === 'string' && existing !== '') {
+                this.restore({ data: existing, hasValue: true }, false, labels.restored);
+            }
+        },
+
+        paintEmpty() {
+            if (!this.context || !this.canvas) return;
+
+            this.context.clearRect(0, 0, width, height);
+            this.context.fillStyle = backgroundColor;
+            this.context.fillRect(0, 0, width, height);
+            this.context.strokeStyle = penColor;
+            this.context.lineWidth = strokeWidth;
+            this.context.lineCap = 'round';
+            this.context.lineJoin = 'round';
+            this.hasValue = false;
+        },
+
+        snapshot() {
+            return {
+                data: this.hasValue ? this.canvas.toDataURL('image/png') : null,
+                hasValue: this.hasValue,
+            };
+        },
+
+        point(event) {
+            const rect = this.canvas.getBoundingClientRect();
+            return {
+                x: Math.min(width, Math.max(0, ((event.clientX - rect.left) / rect.width) * width)),
+                y: Math.min(height, Math.max(0, ((event.clientY - rect.top) / rect.height) * height)),
+            };
+        },
+
+        start(event) {
+            if (this.locked || !this.supported || this.activePointer !== null || event.isPrimary === false) return;
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+            event.preventDefault();
+            this.error = '';
+            this.status = '';
+            this.activePointer = event.pointerId;
+            this.strokeStart = this.snapshot();
+            this.lastPoint = this.point(event);
+            this.hasValue = true;
+            this.canvas.setPointerCapture?.(event.pointerId);
+
+            this.context.fillStyle = penColor;
+            this.context.beginPath();
+            this.context.arc(this.lastPoint.x, this.lastPoint.y, strokeWidth / 2, 0, Math.PI * 2);
+            this.context.fill();
+        },
+
+        move(event) {
+            if (event.pointerId !== this.activePointer || this.locked || !this.context) return;
+
+            event.preventDefault();
+            const samples = event.getCoalescedEvents?.();
+            const events = samples?.length ? samples : [event];
+            for (const sample of events) {
+                const next = this.point(sample);
+                this.context.strokeStyle = penColor;
+                this.context.lineWidth = strokeWidth;
+                this.context.beginPath();
+                this.context.moveTo(this.lastPoint.x, this.lastPoint.y);
+                this.context.lineTo(next.x, next.y);
+                this.context.stroke();
+                this.lastPoint = next;
+            }
+        },
+
+        finish(event) {
+            if (event.pointerId !== this.activePointer) return;
+
+            event.preventDefault();
+            const pointer = this.activePointer;
+            const before = this.strokeStart;
+            this.activePointer = null;
+            this.strokeStart = null;
+            this.lastPoint = null;
+            this.canvas.releasePointerCapture?.(pointer);
+
+            const data = this.canvas.toDataURL('image/png');
+            const bytes = architectSignatureDataUrlBytes(data);
+            if (bytes === null || bytes > maxBytes) {
+                this.error = labels.tooLarge;
+                this.restore(before, false);
+
+                return;
+            }
+
+            this.history.push(before);
+            if (this.history.length > MAX_HISTORY) this.history.shift();
+            this.hasValue = true;
+            this.$wire.set(wireField, data);
+            this.status = labels.captured;
+        },
+
+        cancel(event) {
+            if (event.pointerId !== this.activePointer) return;
+
+            const before = this.strokeStart;
+            this.activePointer = null;
+            this.strokeStart = null;
+            this.lastPoint = null;
+            this.restore(before, false);
+        },
+
+        undo() {
+            if (this.locked || this.history.length === 0) return;
+
+            const previous = this.history.pop();
+            this.error = '';
+            this.restore(previous, true, labels.undone);
+        },
+
+        clear() {
+            if (this.locked || !this.hasValue) return;
+
+            this.history.push(this.snapshot());
+            if (this.history.length > MAX_HISTORY) this.history.shift();
+            this.error = '';
+            this.restoreToken++;
+            this.paintEmpty();
+            this.$wire.set(wireField, null);
+            this.status = labels.cleared;
+        },
+
+        restore(snapshot, commit, status = '') {
+            if (!snapshot) {
+                this.paintEmpty();
+
+                return;
+            }
+
+            const token = ++this.restoreToken;
+            if (!snapshot.hasValue || !snapshot.data) {
+                this.paintEmpty();
+                if (commit) this.$wire.set(wireField, null);
+                this.status = status;
+
+                return;
+            }
+
+            const image = new Image();
+            image.onload = () => {
+                if (token !== this.restoreToken) return;
+
+                this.paintEmpty();
+                this.context.drawImage(image, 0, 0);
+                this.hasValue = true;
+                if (commit) this.$wire.set(wireField, snapshot.data);
+                this.status = status;
+            };
+            image.onerror = () => {
+                if (token !== this.restoreToken) return;
+
+                this.paintEmpty();
+                this.error = labels.loadFailed;
+            };
+            image.src = snapshot.data;
+        },
+    };
+}
+
 export function registerArchitectForms(Alpine) {
     installClipboardGuards();
 
@@ -3987,6 +4212,7 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectKanbanBoard', architectKanbanBoard);
     Alpine.data('architectImageComparisonSlider', architectImageComparisonSlider);
     Alpine.data('architectGradientEditor', architectGradientEditor);
+    Alpine.data('architectSignaturePad', architectSignaturePad);
     Alpine.data('architectEntityPicker', architectEntityPicker);
     Alpine.data('architectRelationshipPicker', architectRelationshipPicker);
     Alpine.data('architectTemplateEditor', architectTemplateEditor);

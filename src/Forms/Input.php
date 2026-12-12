@@ -16,6 +16,7 @@ use Entelechy\Architect\Forms\Fields\Radio;
 use Entelechy\Architect\Forms\Fields\RatingField;
 use Entelechy\Architect\Forms\Fields\RichEditor;
 use Entelechy\Architect\Forms\Fields\SelectField;
+use Entelechy\Architect\Forms\Fields\SignaturePadField;
 use Entelechy\Architect\Forms\Fields\Slider;
 use Entelechy\Architect\Forms\Fields\TextareaField;
 use Entelechy\Architect\Forms\Fields\TextField;
@@ -44,6 +45,7 @@ final class Input
         'rating' => RatingField::class,
         'dial' => DialKnobField::class,
         'file' => FileUpload::class,
+        'signature' => SignaturePadField::class,
     ];
 
     public static function type(string $type): Field

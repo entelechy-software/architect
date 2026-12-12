@@ -1096,6 +1096,17 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-annotation__list { @apply flex flex-col gap-2 mt-3; }
 .arch-annotation__list-item { @apply flex items-center gap-2; }
 
+/* Signature pad */
+.arch-signature-pad { display: flex; flex-direction: column; align-items: flex-start; gap: var(--arch-gap-xs); }
+.arch-signature-pad__instructions { color: var(--arch-color-text-muted); font-size: var(--arch-font-size-xs); }
+.arch-signature-pad__frame { width: 100%; overflow: hidden; border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); background: var(--arch-color-surface); }
+.arch-signature-pad__canvas { display: block; width: 100%; height: auto; touch-action: none; user-select: none; cursor: crosshair; }
+.arch-signature-pad__canvas:focus-visible { outline: 2px solid var(--arch-color-primary); outline-offset: 2px; }
+.arch-signature-pad__canvas[aria-disabled="true"] { cursor: not-allowed; opacity: 0.72; }
+.arch-signature-pad__actions { display: flex; flex-wrap: wrap; gap: var(--arch-gap-xs); margin-top: var(--arch-gap-xs); }
+.arch-signature-pad__error { color: var(--arch-color-danger); font-size: var(--arch-font-size-xs); }
+.arch-field[data-invalid="true"] .arch-signature-pad__frame { border-color: var(--arch-color-danger); }
+
 /* Dependency builder — field, operator and value on one row */
 .arch-dependency-builder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 10rem) minmax(0, 1.5fr); align-items: end; gap: var(--arch-gap-sm); }
 .arch-dependency-builder__part { display: flex; flex-direction: column; gap: var(--arch-gap-xs); min-width: 0; }

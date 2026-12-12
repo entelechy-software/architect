@@ -34,7 +34,7 @@
 </div>
 
 <section id="roadmap">
-<h2>Roadmap: Beta, Experimental &amp; Planned controls</h2>
+<h2>Roadmap: non-Stable controls</h2>
 <p>Non-Stable controls are listed below with their caveats. See <a href="architect-status.html">Feature Maturity</a> for the legend, and consult the runtime control registry for current maturity metadata.</p>
 
 <h3 id="roadmap-beta">Beta</h3>
@@ -51,12 +51,7 @@
 <p>The current registry has no Experimental controls.</p>
 
 <h3 id="roadmap-planned">Planned</h3>
-<table>
-<thead><tr><th>Control</th><th>Maturity</th><th>Caveat</th></tr></thead>
-<tbody>
-<tr><td><code>signature-pad</code> (<code>SignaturePadField</code>)</td><td><span class="maturity-badge maturity-planned" data-maturity-key="signature-pad">Planned</span></td><td>Wave 3 hardware/media field, deferred.</td></tr>
-</tbody>
-</table>
+<p>The current registry has no Planned controls.</p>
 </section>
 
 <section id="control-library-overview">
@@ -337,7 +332,13 @@ CameraCaptureField::make('photo')->facingMode('environment')->maxWidth(1280)->st
 
 <h3>Visual &amp; Spatial</h3>
 <pre><code>SignaturePadField::make('signature')
-    ->penColor('#111827');</code></pre>
+    ->label('Approval signature')
+    ->penColor('#172554')
+    ->dimensions(640, 220)
+    ->strokeWidth(3)
+    ->maxBytes(262144)
+    ->required();</code></pre>
+<p>The control accepts mouse, touch and pen pointer strokes, supports Undo and Clear, and updates Livewire when each stroke ends. It stores a PNG data URL string; an optional cleared control stores <code>null</code>. The server verifies Base64 grammar, PNG chunks and CRCs, image dimensions, the compressed pixel stream and the decoded byte limit before accepting a value.</p>
 <p><strong>Work examples placeholder:</strong> inspections, sign-off workflows, geospatial data capture.</p>
 <table>
 <thead><tr><th>Class</th><th>Extra methods</th><th>Description</th></tr></thead>
@@ -345,7 +346,7 @@ CameraCaptureField::make('photo')->facingMode('environment')->maxWidth(1280)->st
 <tr><td><code>ColorPicker</code></td><td><code>withAlpha()</code>, <code>format()</code></td><td>Colour picker.</td></tr>
 <tr><td><code>RatingField</code></td><td><code>max()</code></td><td>Star/numeric rating input.</td></tr>
 <tr><td><code>GradientEditorField</code></td><td>&mdash;</td><td>Multi-stop colour gradient editor.</td></tr>
-<tr><td><code>SignaturePadField</code></td><td><code>penColor()</code>, <code>backgroundColor()</code></td><td>Canvas-based signature capture. <span class="maturity-badge maturity-planned" data-maturity-key="signature-pad">Planned</span></td></tr>
+<tr><td><code>SignaturePadField</code></td><td><code>penColor()</code>, <code>backgroundColor()</code>, <code>dimensions()</code>, <code>strokeWidth()</code>, <code>maxBytes()</code></td><td>Responsive canvas signature capture with Undo, Clear and strict PNG data-URL validation.</td></tr>
 <tr><td><code>AnnotationField</code></td><td><code>imageUrl()</code></td><td>Draws bounding boxes/polygons/labels over an image.</td></tr>
 <tr><td><code>DialKnobField</code></td><td><code>min()</code>, <code>max()</code></td><td>Rotational dial/knob control.</td></tr>
 <tr><td><code>MatrixInputField</code></td><td><code>rows()</code>, <code>columns()</code></td><td>Survey-style response grid.</td></tr>
