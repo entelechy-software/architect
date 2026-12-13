@@ -9,6 +9,13 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- **Calendar:** feed a calendar from a closure with `Architect::calendar()->events(...)` (no model) for computed events such as recurring occurrences or imported feeds. The closure receives the visible range and the shown layer keys and returns `CalendarEvent` objects or arrays; a chosen event is only accepted if the closure returns it for the period on screen.
+- **Calendar:** layers: `layers()` (array or closure), per-layer colour and icon, a show/hide panel beside the grid and `rememberLayers()` to keep the choice per browser; `eventLayer()`/`eventIcon()` for model calendars; `toolbarView()` and `layerViews()` for host Blade views. Republish CSS and JavaScript.
+- **Calendar:** `onDateDoubleClick()` for a double click on a day (never on an event) or a week/day slot, dispatching `architect:calendar:date-double`; as the only date handler it stops a single click opening the day view. Also `eventTimePlacement('end')`, `dayMinHeight()` and `timezone()`.
+- **Calendar:** `timeFormat('H:i')` writes times in a chosen PHP date format (24-hour, say) instead of the locale's.
+- **Calendar:** hosts can dispatch `architect:calendar:refresh` (optionally with the calendar's `name`) to make a calendar re-read its events after saving one.
+- **Forms:** `<livewire:architect-form-engine :context="[...]" />` passes a locked, server-side context array to `definition(array $context = [])`, so one form class can edit or create different records; `ActionEngine` passes `recordId` to form-class actions.
+- **Forms:** `TextField::inputType()` (`password`, `email`, `tel`, `url`, `search`) and `inputMode()` choose the browser input type and on-screen keyboard.
 - **Forms:** `SignaturePadField` is now Stable, with responsive mouse/touch/pen capture, Undo and Clear, restore support, localized announcements, read-only/disabled handling and an `Input::type('signature')` alias. Values are bounded PNG data URLs; server validation checks Base64 syntax, PNG chunks/CRCs/dimensions/compressed pixel data and decoded size. Republish the signature view, JavaScript and CSS.
 - **Developer tools:** `architect:api-migration` compares two saved snapshots and correlates changes with explicitly selected PHP references. It is local and review-only; no files are rewritten, and missing matches are not proof of no usage.
 - **Developer tools:** added a runnable searchable feedback-callout Blade example with a note about non-live announcements.

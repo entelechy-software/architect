@@ -13,5 +13,10 @@ use Entelechy\Architect\Forms\ArchitectFormDefinition;
  */
 interface ProvidesFormDefinition extends ArchitectDefinitionProvider
 {
+    /**
+     * A form whose content depends on the page that mounts it (editing record 12, creating on a given date) may declare
+     * `definition(array $context = [])` and read what the host passed as `:context="[...]"`; a context-free form can keep
+     * declaring `definition()`.
+     */
     public static function definition(): ArchitectFormDefinition;
 }

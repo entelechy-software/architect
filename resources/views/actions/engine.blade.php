@@ -46,6 +46,7 @@ $dialogId = 'architect-action-'.$this->getId();
             @else
                 <livewire:architect-form-engine
                     :definition-class="$action->getFormClass()"
+                    :context="['recordId' => $activeRecordId]"
                     :key="'action-form-'.$activeActionClass.'-'.($activeRecordId ?? 'new')"
                 />
             @endif

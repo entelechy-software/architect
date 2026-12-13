@@ -65,8 +65,10 @@ export function architectCalendarSlot(date, offsetY, height, gridStart, gridMinu
  * @param {Object}   options
  * @param {number}   options.weekStartsOn
  * @param {Function} options.onGoTo  Called with a `YYYY-MM-DD` date that is not in the grid.
+ * @param {boolean}  options.doubleClickDates  Whether the server handles a double click on a day or slot.
+ * @param {?string}  options.rememberLayers  Local storage key under which the hidden layers are kept in this browser.
  */
-export function architectCalendar({ weekStartsOn = 1, onGoTo = () => {} } = {}) {
+export function architectCalendar({ weekStartsOn = 1, onGoTo = () => {}, rememberLayers = null, doubleClickDates = false } = {}) {
     return {
         pendingFocus: null,
         observer: null,
@@ -74,11 +76,33 @@ export function architectCalendar({ weekStartsOn = 1, onGoTo = () => {} } = {}) 
         init() {
             this.root = this.$el;
             this.root.addEventListener('keydown', (event) => this.onKey(event));
-            this.root.addEventListener('click', (event) => this.onGridClick(event));
+            this.root.addEventListener('click', (event) => this.onGridClick(event, 'selectDate'));
+            if (doubleClickDates) this.root.addEventListener('dblclick', (event) => this.onGridClick(event, 'selectDateDouble'));
+            this.restoreLayers();
 
             // A Livewire update replaces the cells; focus the one we were heading for once it exists.
             this.observer = new MutationObserver(() => this.applyPendingFocus());
             this.observer.observe(this.root, { childList: true, subtree: true });
+        },
+
+        /** Restores the layers this browser hid last time, then keeps the stored list up to date. */
+        restoreLayers() {
+            if (!rememberLayers) return;
+
+            try {
+                const stored = JSON.parse(window.localStorage.getItem(rememberLayers) ?? 'null');
+                if (Array.isArray(stored)) this.$wire.setHiddenLayers(stored.filter((key) => typeof key === 'string'));
+            } catch {
+                // Unreadable or unavailable storage: keep the defaults.
+            }
+
+            this.$wire.$watch('hiddenLayers', (hidden) => {
+                try {
+                    window.localStorage.setItem(rememberLayers, JSON.stringify(hidden ?? []));
+                } catch {
+                    // Storage full or blocked: the choice simply is not remembered.
+                }
+            });
         },
 
         destroy() {
@@ -129,8 +153,8 @@ export function architectCalendar({ weekStartsOn = 1, onGoTo = () => {} } = {}) 
             }
         },
 
-        /** A click on an empty part of a week/day column chooses the half hour under the pointer. */
-        onGridClick(event) {
+        /** A (double) click on an empty part of a week/day column chooses the half hour under the pointer. */
+        onGridClick(event, method) {
             const column = event.target.closest?.('.arch-calendar__col');
             if (!column || event.target.closest('.arch-calendar__event')) return;
 
@@ -143,7 +167,7 @@ export function architectCalendar({ weekStartsOn = 1, onGoTo = () => {} } = {}) 
                 Number(column.dataset.gridMinutes),
             );
 
-            this.$wire.selectDate(slot);
+            this.$wire[method](slot);
         },
     };
 }

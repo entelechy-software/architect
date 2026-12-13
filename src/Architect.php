@@ -384,9 +384,9 @@ final class Architect
      *   {{ Architect::calendar(Appointment::class)->dateColumn('scheduled_at')->view('week')
      *       ->eventTitle(fn ($appointment) => $appointment->member->name) }}
      *
-     * @param  class-string<Model>  $model
+     * @param  class-string<Model>|null  $model  Omit it and call events() to feed the calendar from a closure instead.
      */
-    public static function calendar(string $model): CalendarBuilder
+    public static function calendar(?string $model = null): CalendarBuilder
     {
         return CalendarBuilder::make($model);
     }

@@ -6,6 +6,11 @@
     $viewLabels = ['month' => __('Month'), 'week' => __('Week'), 'day' => __('Day')];
     $eventStyle = fn (?string $color): string => $color !== null && str_starts_with($color, '#') ? '--arch-cal-color: '.$color.';' : '';
     $eventColor = fn (?string $color): ?string => $color !== null && ! str_starts_with($color, '#') ? $color : null;
+    $layers = $layout['layers'];
+    $placement = $calendar->getTimePlacement();
+    $showRail = count($layers) > 0 || $calendar->getLayerHeaderView() !== null;
+    $singleClick = $hasDateHandler || ! $hasDateDoubleHandler;
+    $rootStyle = $calendar->getDayMinHeight() !== null ? '--arch-cal-day-min: '.$calendar->getDayMinHeight().';' : '';
 @endphp
 <div>
     @if ($calendar->getLiveRefresh())
@@ -13,13 +18,18 @@
             <x-architect::live-refresh-status :options="$calendar->getLiveRefresh()" name="calendar" />
         </div>
     @endif
-<div class="arch-calendar"
+<div class="arch-calendar {{ $showRail ? 'arch-calendar--with-layers' : '' }}"
      data-view="{{ $view }}"
+     data-time-placement="{{ $placement }}"
+     @if ($rootStyle !== '') style="{{ $rootStyle }}" @endif
      x-data="architectCalendar({
         weekStartsOn: @js($weekStartsOn),
         view: @js($view),
         onGoTo: (date) => $wire.goTo(date),
+        rememberLayers: @js($calendar->getRememberLayers()),
+        doubleClickDates: @js($hasDateDoubleHandler),
      })">
+    <div class="arch-calendar__main">
     <div class="arch-calendar__toolbar">
         <div class="arch-calendar__nav" role="group" aria-label="{{ __('Change period') }}">
             <button type="button" class="arch-button" data-variant="outline" data-color="secondary" data-size="sm" wire:click="previous" aria-label="{{ __('Previous') }}"><i class="fas fa-chevron-left arch-directional-icon" aria-hidden="true"></i></button>
@@ -33,6 +43,9 @@
                     <button type="button" class="arch-button" data-variant="{{ $option === $view ? 'solid' : 'outline' }}" data-color="{{ $option === $view ? 'primary' : 'secondary' }}" data-size="sm" wire:click="setView('{{ $option }}')" aria-pressed="{{ $option === $view ? 'true' : 'false' }}">{{ $viewLabels[$option] }}</button>
                 @endforeach
             </div>
+        @endif
+        @if ($calendar->getToolbarView())
+            <div class="arch-calendar__toolbar-extra">@include($calendar->getToolbarView(), $calendar->getToolbarData())</div>
         @endif
     </div>
 
@@ -59,7 +72,8 @@
                              @if ($day['isToday']) data-today="true" aria-current="date" @endif
                              tabindex="{{ $day['date'] === $tabStop ? '0' : '-1' }}"
                              aria-label="{{ $day['label'] }}@if (count($day['events']) + $day['more'] > 0), {{ trans_choice(':count event|:count events', count($day['events']) + $day['more']) }}@endif"
-                             wire:click="selectDate('{{ $day['date'] }}')">
+                             @if ($singleClick) wire:click="selectDate('{{ $day['date'] }}')" @endif
+                             @if ($hasDateDoubleHandler) wire:dblclick="selectDateDouble('{{ $day['date'] }}')" @endif>
                             <span class="arch-calendar__daynum" aria-hidden="true">{{ $day['day'] }}</span>
                             <div class="arch-calendar__events">
                                 @foreach ($day['events'] as $event)
@@ -70,9 +84,12 @@
                                             @if ($eventStyle($event['color'])) style="{{ $eventStyle($event['color']) }}" @endif
                                             data-event-id="{{ $event['id'] }}"
                                             aria-label="{{ $event['title'] }}, {{ $event['range'] }}"
+                                            x-on:dblclick.stop
                                             wire:click.stop="selectEvent('{{ $event['id'] }}')">
-                                        @if ($event['time'] !== null)<span class="arch-calendar__event-time">{{ $event['time'] }}</span>@endif
+                                        @if ($event['icon'] !== null)<i class="{{ $event['icon'] }} arch-calendar__event-icon" aria-hidden="true"></i>@endif
+                                        @if ($event['time'] !== null && $placement === 'start')<span class="arch-calendar__event-time">{{ $event['time'] }}</span>@endif
                                         <span class="arch-calendar__event-title">{{ $event['title'] }}</span>
+                                        @if ($event['time'] !== null && $placement === 'end')<span class="arch-calendar__event-time">{{ $event['time'] }}</span>@endif
                                     </button>
                                 @endforeach
                                 @if ($day['more'] > 0)
@@ -100,7 +117,9 @@
                                     @if ($eventStyle($event['color'])) style="{{ $eventStyle($event['color']) }}" @endif
                                     data-event-id="{{ $event['id'] }}"
                                     aria-label="{{ $event['title'] }}, {{ $event['range'] }}"
+                                    x-on:dblclick.stop
                                     wire:click.stop="selectEvent('{{ $event['id'] }}')">
+                                @if ($event['icon'] !== null)<i class="{{ $event['icon'] }} arch-calendar__event-icon" aria-hidden="true"></i>@endif
                                 <span class="arch-calendar__event-title">{{ $event['title'] }}</span>
                             </button>
                         @endforeach
@@ -133,9 +152,10 @@
                                     style="top: {{ $event['top'] }}%; height: {{ $event['height'] }}%; inset-inline-start: calc({{ $event['lane'] }} / {{ $event['lanes'] }} * 100%); width: calc(100% / {{ $event['lanes'] }}); {{ $eventStyle($event['color']) }}"
                                     data-event-id="{{ $event['id'] }}"
                                     aria-label="{{ $event['title'] }}, {{ $event['range'] }}"
+                                    x-on:dblclick.stop
                                     wire:click.stop="selectEvent('{{ $event['id'] }}')">
                                 <span class="arch-calendar__event-time">{{ $event['time'] }}</span>
-                                <span class="arch-calendar__event-title">{{ $event['title'] }}</span>
+                                <span class="arch-calendar__event-title">@if ($event['icon'] !== null)<i class="{{ $event['icon'] }} arch-calendar__event-icon" aria-hidden="true"></i> @endif{{ $event['title'] }}</span>
                             </button>
                         @endforeach
                     </div>
@@ -143,6 +163,31 @@
             </div>
         </div>
         </div>
+    @endif
+    </div>
+    @if ($showRail)
+        <aside class="arch-calendar__layers" aria-label="{{ __('Calendars') }}">
+            @if ($calendar->getLayerHeaderView())
+                <div class="arch-calendar__layers-header">@include($calendar->getLayerHeaderView(), $calendar->getLayerViewData())</div>
+            @endif
+            <ul class="arch-calendar__layer-list">
+                @foreach ($layers as $layer)
+                    <li class="arch-calendar__layer" wire:key="arch-cal-layer-{{ $layer['key'] }}" data-layer="{{ $layer['key'] }}" @if ($layer['hidden']) data-hidden="true" @endif>
+                        <label class="arch-calendar__layer-toggle"
+                               @if ($layer['color'] !== null && str_starts_with($layer['color'], '#')) style="--arch-cal-color: {{ $layer['color'] }};" @endif
+                               @if ($eventColor($layer['color'])) data-color="{{ $eventColor($layer['color']) }}" @endif
+                               @if ($layer['description'] !== null) title="{{ $layer['description'] }}" @endif>
+                            <input type="checkbox" class="arch-calendar__layer-check" wire:click="toggleLayer('{{ $layer['key'] }}')" @checked(! $layer['hidden'])>
+                            <span class="arch-calendar__layer-swatch" aria-hidden="true">@if ($layer['iconClass'] !== null)<i class="{{ $layer['iconClass'] }}"></i>@endif</span>
+                            <span class="arch-calendar__layer-label">{{ $layer['label'] }}</span>
+                        </label>
+                        @if ($calendar->getLayerActionsView())
+                            <span class="arch-calendar__layer-actions">@include($calendar->getLayerActionsView(), $calendar->getLayerViewData() + ['layer' => $layer])</span>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </aside>
     @endif
 </div>
 </div>

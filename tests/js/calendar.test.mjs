@@ -143,3 +143,88 @@ test('the week start is respected for Home and End', () => {
 
     assert.equal(cellEls[0].focused, true);
 });
+
+function mountWithWire(options) {
+    const calls = [];
+    const watchers = {};
+    const root = { listeners: {}, addEventListener: (n, fn) => { root.listeners[n] = fn; } };
+    const c = architectCalendar(options);
+    c.$el = root;
+    c.$wire = {
+        setHiddenLayers: (keys) => calls.push(['setHiddenLayers', keys]),
+        selectDate: (slot) => calls.push(['selectDate', slot]),
+        selectDateDouble: (slot) => calls.push(['selectDateDouble', slot]),
+        $watch: (name, fn) => { watchers[name] = fn; },
+    };
+    globalThis.MutationObserver = class { observe() {} disconnect() {} };
+    const store = new Map();
+    globalThis.window = { localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) } };
+    c.init();
+
+    return { c, calls, watchers, root, store };
+}
+
+const slotEvent = () => ({
+    clientY: 150,
+    target: {
+        closest: (selector) => selector === '.arch-calendar__col'
+            ? { dataset: { date: '2026-11-26', gridStart: '0', gridMinutes: '1440' }, getBoundingClientRect: () => ({ top: 0, height: 1440 }) }
+            : null,
+    },
+});
+
+test('hidden layers are restored from this browser and kept up to date', () => {
+    const { calls, watchers, store } = (() => {
+        const m = mountWithWire({ rememberLayers: 'cal:home' });
+        return m;
+    })();
+
+    assert.deepEqual(calls, [], 'nothing stored yet, so the defaults stay');
+
+    watchers.hiddenLayers(['rota']);
+    assert.equal(store.get('cal:home'), '["rota"]');
+
+    const again = (() => {
+        globalThis.window = { localStorage: { getItem: () => '["rota", 7, "trips"]', setItem() {} } };
+        const m = architectCalendar({ rememberLayers: 'cal:home' });
+        const seen = [];
+        m.$el = { addEventListener() {} };
+        m.$wire = { setHiddenLayers: (k) => seen.push(k), $watch() {} };
+        m.init();
+        return seen;
+    })();
+
+    assert.deepEqual(again, [['rota', 'trips']], 'non-string entries are dropped');
+});
+
+test('unreadable storage keeps the defaults instead of failing', () => {
+    globalThis.window = { localStorage: { getItem: () => '{not json', setItem() { throw new Error('full'); } } };
+    const c = architectCalendar({ rememberLayers: 'cal:home' });
+    const calls = [];
+    const watchers = {};
+    c.$el = { addEventListener() {} };
+    c.$wire = { setHiddenLayers: (k) => calls.push(k), $watch: (n, fn) => { watchers[n] = fn; } };
+    globalThis.MutationObserver = class { observe() {} disconnect() {} };
+
+    c.init();
+    watchers.hiddenLayers(['a']);
+
+    assert.deepEqual(calls, []);
+});
+
+test('a calendar that does not remember layers never touches storage', () => {
+    globalThis.window = undefined;
+    const { calls } = mountWithWire({});
+    assert.deepEqual(calls, []);
+});
+
+test('a double click on a slot is only sent to the server when it handles one', () => {
+    const without = mountWithWire({});
+    assert.equal(without.root.listeners.dblclick, undefined);
+
+    const withHandler = mountWithWire({ doubleClickDates: true });
+    withHandler.root.listeners.dblclick(slotEvent());
+    withHandler.root.listeners.click(slotEvent());
+
+    assert.deepEqual(withHandler.calls, [['selectDateDouble', '2026-11-26T02:30'], ['selectDate', '2026-11-26T02:30']]);
+});

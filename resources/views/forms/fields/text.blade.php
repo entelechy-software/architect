@@ -3,7 +3,7 @@
     @if ($field->hasAutocomplete())
         @include('architect::forms.partials.text-autocomplete', ['field' => $field, 'get' => $get])
     @else
-    <input type="{{ $field->getClientValidationAttributes()['type'] ?? 'text' }}"
+    <input type="{{ $field->getInputType() ?? $field->getClientValidationAttributes()['type'] ?? 'text' }}"
            id="field-{{ $field->getName() }}"
            class="arch-input"
            @include('architect::forms.partials.field-accessibility', ['field' => $field])
@@ -15,6 +15,8 @@
            @endif
            @if ($field->getPlaceholder() !== null) placeholder="{{ $field->getPlaceholder() }}" @elseif ($field->getMask() === 'sort_code') placeholder="99-99-99" @elseif ($field->getMask() === 'phone') placeholder="+44 7000 000000" @endif
            @if ($field->getMaxLength()) maxlength="{{ $field->getMaxLength() }}" @endif
+           @if ($field->getInputMode() !== null) inputmode="{{ $field->getInputMode() }}" @endif
+           @if ($field->getInputType() === 'password') autocomplete="off" @endif
            @if ($field->isRequired()) required @endif
            @if (isset($field->getClientValidationAttributes()['pattern'])) pattern="{{ $field->getClientValidationAttributes()['pattern'] }}" @endif>
     @endif

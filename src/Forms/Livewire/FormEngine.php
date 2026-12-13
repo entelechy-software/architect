@@ -48,6 +48,16 @@ class FormEngine extends Component
     /** @var class-string */
     public string $definitionClass;
 
+    /**
+     * Values the host gave the form when it mounted it (a record id, a date, a mode), passed to the definition class's
+     * `definition()`. Locked: the browser can read them but never change them, so the definition can trust them as long
+     * as it still checks that the record belongs to the signed-in user.
+     *
+     * @var array<string, mixed>
+     */
+    #[Locked]
+    public array $context = [];
+
     /** @var array<string, mixed> */
     public array $formData = [];
 
@@ -76,10 +86,14 @@ class FormEngine extends Component
 
     public bool $justSaved = false;
 
-    /** @param  class-string  $definitionClass */
-    public function mount(string $definitionClass): void
+    /**
+     * @param  class-string  $definitionClass
+     * @param  array<string, mixed>  $context
+     */
+    public function mount(string $definitionClass, array $context = []): void
     {
         $this->definitionClass = $definitionClass;
+        $this->context = $context;
         $definition = $this->resolveDefinition();
 
         app(FormKeyRegistry::class)->register($definition->key, $definitionClass);
@@ -230,7 +244,7 @@ class FormEngine extends Component
             throw new \LogicException("FormEngine: '{$class}' must implement ".ProvidesFormDefinition::class);
         }
 
-        return $class::definition();
+        return $class::definition($this->context);
     }
 
     /**

@@ -1726,7 +1726,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-calendar__weekdays { background: var(--arch-color-surface-alt); border-bottom: 1px solid var(--arch-color-border); }
 .arch-calendar__weekday { padding: 0.375rem 0.5rem; font-size: var(--arch-font-size-xs); font-weight: var(--arch-font-weight-semibold); color: var(--arch-color-text-muted); text-transform: uppercase; }
 .arch-calendar__week + .arch-calendar__week { border-top: 1px solid var(--arch-color-border); }
-.arch-calendar__day { min-height: 6.5rem; min-width: 0; padding: 0.25rem; border-inline-start: 1px solid var(--arch-color-border); cursor: pointer; outline-offset: -2px; }
+.arch-calendar__day { min-height: var(--arch-cal-day-min, 6.5rem); min-width: 0; padding: 0.25rem; border-inline-start: 1px solid var(--arch-color-border); cursor: pointer; outline-offset: -2px; }
 .arch-calendar__day:first-child { border-inline-start: 0; }
 .arch-calendar__day:hover { background: var(--arch-color-surface-alt); }
 .arch-calendar__day[data-outside="true"] { background: var(--arch-color-surface-alt); color: var(--arch-color-text-muted); }
@@ -1762,6 +1762,30 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-calendar__col { position: relative; height: calc(var(--arch-cal-hours) * var(--arch-cal-hour-height)); border-inline-start: 1px solid var(--arch-color-border); cursor: pointer; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--arch-cal-hour-height) - 1px), var(--arch-color-border) calc(var(--arch-cal-hour-height) - 1px), var(--arch-color-border) var(--arch-cal-hour-height)); }
 .arch-calendar__col[data-today="true"] { background-color: var(--arch-color-primary-muted); }
 .arch-calendar__event--timed { position: absolute; flex-direction: column; align-items: flex-start; gap: 0; box-sizing: border-box; min-height: 1.25rem; box-shadow: 0 0 0 1px var(--arch-color-surface); }
+.arch-calendar__event-icon { flex: none; align-self: center; width: 1em; text-align: center; color: var(--arch-cal-color); font-size: 0.95em; }
+.arch-calendar__events .arch-calendar__event, .arch-calendar__event--allday { align-items: center; }
+.arch-calendar[data-time-placement="end"] .arch-calendar__event-title { flex: 1 1 auto; }
+.arch-calendar[data-time-placement="end"] .arch-calendar__event-time { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.arch-calendar__toolbar-extra { display: inline-flex; align-items: center; gap: 0.25rem; }
+.arch-calendar__main { min-width: 0; }
+.arch-calendar--with-layers { display: grid; grid-template-columns: minmax(0, 1fr) var(--arch-cal-rail-width, 14rem); gap: 1rem; align-items: start; }
+@media (max-width: 64rem) { .arch-calendar--with-layers { grid-template-columns: minmax(0, 1fr); } }
+.arch-calendar__layers { border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); background: var(--arch-color-surface); padding: 0.5rem; }
+.arch-calendar__layers-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.25rem; }
+.arch-calendar__layer-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.arch-calendar__layer { display: flex; align-items: center; gap: 0.25rem; border-radius: var(--arch-radius-sm); padding-inline-end: 0.125rem; }
+.arch-calendar__layer:hover { background: var(--arch-color-surface-alt); }
+.arch-calendar__layer-toggle { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 auto; min-width: 0; padding: 0.25rem 0.375rem; font-size: var(--arch-font-size-sm); cursor: pointer; --arch-cal-color: var(--arch-color-primary); }
+.arch-calendar__layer-toggle[data-color="success"] { --arch-cal-color: #16a34a; }
+.arch-calendar__layer-toggle[data-color="warning"] { --arch-cal-color: #d97706; }
+.arch-calendar__layer-toggle[data-color="danger"] { --arch-cal-color: #dc2626; }
+.arch-calendar__layer-toggle[data-color="info"] { --arch-cal-color: #0891b2; }
+.arch-calendar__layer-toggle[data-color="gray"] { --arch-cal-color: #6b7280; }
+.arch-calendar__layer-check { flex: none; width: 1rem; height: 1rem; margin: 0; accent-color: var(--arch-cal-color); }
+.arch-calendar__layer-swatch { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.25rem; height: 1.25rem; border-radius: var(--arch-radius-sm); background: color-mix(in srgb, var(--arch-cal-color) 18%, var(--arch-color-surface)); color: var(--arch-cal-color); font-size: 0.7rem; }
+.arch-calendar__layer-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arch-calendar__layer[data-hidden="true"] .arch-calendar__layer-label, .arch-calendar__layer[data-hidden="true"] .arch-calendar__layer-swatch { opacity: 0.5; }
+.arch-calendar__layer-actions { display: inline-flex; align-items: center; flex: none; gap: 0.125rem; }
 
 /* Context menu */
 .arch-context-host { -webkit-touch-callout: none; }

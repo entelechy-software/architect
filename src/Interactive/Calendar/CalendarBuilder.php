@@ -79,13 +79,46 @@ final class CalendarBuilder implements Htmlable
 
     private ?LiveRefresh $liveRefresh = null;
 
-    /** @var class-string<Model> */
-    private readonly string $model;
+    private string|Closure|null $eventIcon = null;
 
-    /** @param  class-string<Model>  $model */
-    private function __construct(string $model)
+    private string|Closure|null $eventLayer = null;
+
+    private string $timePlacement = 'start';
+
+    private ?Closure $onDateDoubleClick = null;
+
+    private ?Closure $provider = null;
+
+    /** @var array<int, array<string, mixed>>|Closure */
+    private array|Closure $layers = [];
+
+    private ?string $rememberLayers = null;
+
+    private ?string $toolbarView = null;
+
+    /** @var array<string, mixed> */
+    private array $toolbarData = [];
+
+    private ?string $layerHeaderView = null;
+
+    private ?string $layerActionsView = null;
+
+    /** @var array<string, mixed> */
+    private array $layerViewData = [];
+
+    private ?string $dayMinHeight = null;
+
+    private ?string $timezone = null;
+
+    private ?string $timeFormat = null;
+
+    /** @var class-string<Model>|null */
+    private readonly ?string $model;
+
+    /** @param  class-string<Model>|null  $model */
+    private function __construct(?string $model)
     {
-        if (! class_exists($model) || ! is_subclass_of($model, Model::class)) {
+        if ($model !== null && (! class_exists($model) || ! is_subclass_of($model, Model::class))) {
             throw new InvalidArgumentException("Architect::calendar() needs an Eloquent model class, '{$model}' given.");
         }
 
@@ -93,10 +126,33 @@ final class CalendarBuilder implements Htmlable
         $this->ariaLabel = __('architect::architect.calendar_aria_label');
     }
 
-    /** @param  class-string<Model>  $model */
-    public static function make(string $model): self
+    /** @param  class-string<Model>|null  $model  Leave out when the events come from events() instead. */
+    public static function make(?string $model = null): self
     {
         return new self($model);
+    }
+
+    /**
+     * Feeds the calendar from a closure instead of an Eloquent model, for events that are computed rather than stored (recurring
+     * occurrences, imported feeds, several tables at once).
+     *
+     * The closure receives the visible range's first and last moment and the keys of the layers currently shown, and returns
+     * CalendarEvent objects or arrays accepted by CalendarEvent::fromArray(). Return only events inside the range that belong to a
+     * shown layer. When an event is chosen, onEventClick() receives its CalendarEvent, but only if the closure returns it for the
+     * period on screen. The closure is serialised with the calendar: capture plain values, never `$this`.
+     *
+     * @param  Closure(CarbonImmutable, CarbonImmutable, list<string>): iterable<CalendarEvent|array<string, mixed>>  $provider
+     */
+    public function events(Closure $provider): self
+    {
+        if ($this->model !== null) {
+            throw new LogicException('A calendar is fed either by a model or by events(), not both.');
+        }
+
+        $clone = clone $this;
+        $clone->provider = $provider;
+
+        return $clone;
     }
 
     /** The column holding when the record starts (a date or datetime). Required. */
@@ -312,12 +368,274 @@ final class CalendarBuilder implements Htmlable
     }
 
     /**
+     * An icon shown before each event's title: an attribute name or a closure receiving the record, returning a Font Awesome name
+     * such as `wallet` or full classes such as `fa-regular fa-star`. Falls back to the event's layer icon.
+     */
+    public function eventIcon(string|Closure|null $icon): self
+    {
+        $clone = clone $this;
+        $clone->eventIcon = $icon;
+
+        return $clone;
+    }
+
+    /** The layer key of each record (model calendars): an attribute name or a closure receiving the record. */
+    public function eventLayer(string|Closure|null $layer): self
+    {
+        $clone = clone $this;
+        $clone->eventLayer = $layer;
+
+        return $clone;
+    }
+
+    /**
+     * Where an event's start time sits in the month view: `start` (default, before the title) or `end` (the far end of the row,
+     * after the icon and title). All-day events never show a time.
+     */
+    public function eventTimePlacement(string $placement): self
+    {
+        if (! in_array($placement, ['start', 'end'], true)) {
+            throw new InvalidArgumentException("The time placement must be 'start' or 'end', '{$placement}' given.");
+        }
+
+        $clone = clone $this;
+        $clone->timePlacement = $placement;
+
+        return $clone;
+    }
+
+    /**
+     * Runs on the server when a day is double-clicked (anywhere in the day except on an event), or a slot in the week and day views,
+     * with a CarbonImmutable. Typically opens a "new event" form for that date. When this is the only date handler, a single click no
+     * longer opens the day view, so the double-click is not preceded by a navigation.
+     *
+     * @param  Closure(CarbonImmutable): mixed  $callback
+     */
+    public function onDateDoubleClick(Closure $callback): self
+    {
+        $clone = clone $this;
+        $clone->onDateDoubleClick = $callback;
+
+        return $clone;
+    }
+
+    /**
+     * Layers: named groups of events (such as separate calendars) that the user can show and hide beside the calendar. Each layer is
+     * an array with `key` and `label`, and optionally `color`, `icon`, `description` and `visible` (default true). Give a closure to
+     * build the list on every render, so it follows the data. Events join a layer through their `layer` key.
+     *
+     * @param  array<int, array<string, mixed>>|Closure(): array<int, array<string, mixed>>  $layers
+     */
+    public function layers(array|Closure $layers): self
+    {
+        $clone = clone $this;
+        $clone->layers = $layers;
+
+        return $clone;
+    }
+
+    /**
+     * Remembers which layers the user hid in this browser (local storage), under the given key, and restores them on the next visit.
+     */
+    public function rememberLayers(?string $key): self
+    {
+        if ($key !== null && preg_match('/^[A-Za-z0-9_.:-]{1,80}$/', $key) !== 1) {
+            throw new InvalidArgumentException("'{$key}' is not a valid layer storage key.");
+        }
+
+        $clone = clone $this;
+        $clone->rememberLayers = $key;
+
+        return $clone;
+    }
+
+    /**
+     * Adds your own Blade view to the end of the toolbar, for buttons such as "New event". The view runs inside the calendar's
+     * component, so use Alpine `$dispatch('your-event')` (and listen with Livewire `#[On]`) to reach your own page.
+     *
+     * @param  array<string, mixed>  $data  Plain values passed to the view.
+     */
+    public function toolbarView(?string $view, array $data = []): self
+    {
+        $clone = clone $this;
+        $clone->toolbarView = $view;
+        $clone->toolbarData = $data;
+
+        return $clone;
+    }
+
+    /**
+     * Your own Blade views in the layer panel: one above the list (for an "add calendar" button, say) and one at the end of every
+     * layer row, which receives `$layer` (the layer's array). Like toolbarView(), they run inside the calendar's component.
+     *
+     * @param  array<string, mixed>  $data  Plain values passed to both views.
+     */
+    public function layerViews(?string $header = null, ?string $actions = null, array $data = []): self
+    {
+        $clone = clone $this;
+        $clone->layerHeaderView = $header;
+        $clone->layerActionsView = $actions;
+        $clone->layerViewData = $data;
+
+        return $clone;
+    }
+
+    /** The minimum height of a month day, as a CSS length in px, rem, em or vh, such as '8rem' or '14vh'. */
+    public function dayMinHeight(?string $height): self
+    {
+        if ($height !== null && preg_match('/^\d+(?:\.\d+)?(?:px|rem|em|vh)$/', $height) !== 1) {
+            throw new InvalidArgumentException("The day height must be a length in px, rem, em or vh, '{$height}' given.");
+        }
+
+        $clone = clone $this;
+        $clone->dayMinHeight = $height;
+
+        return $clone;
+    }
+
+    /** The timezone that decides which day is "today" (event times are never converted). Default the application's timezone. */
+    public function timezone(?string $timezone): self
+    {
+        if ($timezone !== null && ! in_array($timezone, \DateTimeZone::listIdentifiers(), true)) {
+            throw new InvalidArgumentException("'{$timezone}' is not a valid timezone.");
+        }
+
+        $clone = clone $this;
+        $clone->timezone = $timezone;
+
+        return $clone;
+    }
+
+    /**
+     * How times are written, as a PHP date format such as `H:i` for 24-hour times. Default: the active locale's own format
+     * (`9:00 AM` in English).
+     */
+    public function timeFormat(?string $format): self
+    {
+        if ($format !== null && preg_match('/^[HhGgiAaSsu :.\-]{1,16}$/', $format) !== 1) {
+            throw new InvalidArgumentException("The time format may only use the characters H h G g i A a s u : . - and space, '{$format}' given.");
+        }
+
+        $clone = clone $this;
+        $clone->timeFormat = $format;
+
+        return $clone;
+    }
+
+    public function getTimezone(): ?string
+    {
+        return $this->timezone;
+    }
+
+    /** Today's date in the calendar's timezone. */
+    public function today(): CarbonImmutable
+    {
+        return CarbonImmutable::today($this->timezone);
+    }
+
+    public function hasDateDoubleHandler(): bool
+    {
+        return $this->onDateDoubleClick !== null;
+    }
+
+    public function getRememberLayers(): ?string
+    {
+        return $this->rememberLayers;
+    }
+
+    public function getToolbarView(): ?string
+    {
+        return $this->toolbarView;
+    }
+
+    /** @return array<string, mixed> */
+    public function getToolbarData(): array
+    {
+        return $this->toolbarData;
+    }
+
+    public function getLayerHeaderView(): ?string
+    {
+        return $this->layerHeaderView;
+    }
+
+    public function getLayerActionsView(): ?string
+    {
+        return $this->layerActionsView;
+    }
+
+    /** @return array<string, mixed> */
+    public function getLayerViewData(): array
+    {
+        return $this->layerViewData;
+    }
+
+    public function getDayMinHeight(): ?string
+    {
+        return $this->dayMinHeight;
+    }
+
+    public function getTimePlacement(): string
+    {
+        return $this->timePlacement;
+    }
+
+    /**
+     * The layers to offer, validated and with defaults filled in.
+     *
+     * @return list<array{key: string, label: string, color: ?string, icon: ?string, iconClass: ?string, description: ?string, visible: bool}>
+     */
+    public function resolveLayers(): array
+    {
+        $layers = $this->layers instanceof Closure ? ($this->layers)() : $this->layers;
+        $resolved = [];
+        $seen = [];
+
+        foreach ($layers as $layer) {
+            $key = (string) ($layer['key'] ?? '');
+
+            if (preg_match('/^[A-Za-z0-9_.:-]{1,64}$/', $key) !== 1) {
+                throw new InvalidArgumentException("'{$key}' is not a valid layer key; use letters, numbers and _ . : - (up to 64).");
+            }
+
+            if (isset($seen[$key])) {
+                throw new InvalidArgumentException("The layer key '{$key}' is used twice.");
+            }
+
+            $seen[$key] = true;
+            $icon = $this->safeIcon($layer['icon'] ?? null);
+            $resolved[] = [
+                'key' => $key,
+                'label' => (string) ($layer['label'] ?? $key),
+                'color' => $this->safeColor($layer['color'] ?? null),
+                'icon' => $icon,
+                'iconClass' => $this->iconClass($icon),
+                'description' => isset($layer['description']) && $layer['description'] !== '' ? (string) $layer['description'] : null,
+                'visible' => (bool) ($layer['visible'] ?? true),
+            ];
+        }
+
+        return $resolved;
+    }
+
+    /**
+     * The layer keys shown when nothing has been toggled.
+     *
+     * @return list<string>
+     */
+    public function defaultHiddenLayers(): array
+    {
+        return array_values(array_map(fn (array $layer): string => $layer['key'], array_filter($this->resolveLayers(), fn (array $layer): bool => ! $layer['visible'])));
+    }
+
+    /**
      * Everything a view needs to draw $view around $focus: the period's title, its days with their events, and for the
      * week and day views each event's place in the time grid.
      *
+     * @param  list<string>|null  $hiddenLayers  Layer keys to leave out; null uses the layers' own `visible` settings.
      * @return array<string, mixed>
      */
-    public function layout(string $view, CarbonImmutable $focus): array
+    public function layout(string $view, CarbonImmutable $focus, ?array $hiddenLayers = null): array
     {
         self::assertView($view);
         $this->assertComplete();
@@ -328,7 +646,9 @@ final class CalendarBuilder implements Htmlable
             default => [$focus->startOfDay()],
         };
 
-        [$events, $truncated] = $this->eventsBetween($days[0], $days[count($days) - 1]->endOfDay());
+        $layers = $this->resolveLayers();
+        $hidden = $hiddenLayers ?? $this->defaultHiddenLayers();
+        [$events, $truncated] = $this->eventsBetween($days[0], $days[count($days) - 1]->endOfDay(), $layers, $hidden);
 
         $layout = [
             'view' => $view,
@@ -337,29 +657,37 @@ final class CalendarBuilder implements Htmlable
             'focus' => $focus->toDateString(),
             'prev' => $this->shift($view, $focus, -1)->toDateString(),
             'next' => $this->shift($view, $focus, 1)->toDateString(),
+            'layers' => array_map(fn (array $layer): array => $layer + ['hidden' => in_array($layer['key'], $hidden, true)], $layers),
         ];
 
         return $view === 'month' ? $layout + $this->monthLayout($focus, $days, $events) : $layout + $this->gridLayout($days, $events);
     }
 
-    /** The record behind an event, if it is in scope. */
+    /** The record behind an event, if it is in scope. Not available on a calendar fed by events(). */
     public function find(int|string $id): ?Model
     {
-        return $this->scopedQuery()->whereKey($id)->first();
+        return $this->model === null ? null : $this->scopedQuery()->whereKey($id)->first();
     }
 
     /**
-     * Runs onEventClick() for a record. Returns false when it is not in scope; $result receives the callback's return value.
+     * Runs onEventClick() for an event. Returns false when it is not in scope (or, for a calendar fed by events(), not among the
+     * events of the period $view/$focus shows); $result receives the callback's return value.
+     *
+     * @param  list<string>|null  $hiddenLayers
      */
-    public function selectEvent(int|string $id, mixed &$result = null): bool
+    public function selectEvent(int|string $id, mixed &$result = null, ?string $view = null, ?CarbonImmutable $focus = null, ?array $hiddenLayers = null): bool
     {
-        $record = $this->find($id);
+        if ($this->provider !== null) {
+            $subject = $this->providerEvent((string) $id, $view ?? $this->view, $focus ?? $this->today(), $hiddenLayers);
+        } else {
+            $subject = $this->find($id);
+        }
 
-        if ($record === null) {
+        if ($subject === null) {
             return false;
         }
 
-        $result = $this->onEventClick === null ? null : ($this->onEventClick)($record);
+        $result = $this->onEventClick === null ? null : ($this->onEventClick)($subject);
 
         return true;
     }
@@ -376,7 +704,20 @@ final class CalendarBuilder implements Htmlable
         return true;
     }
 
-    public function getModel(): string
+    /** Runs onDateDoubleClick(); returns false when there is no such callback. $result receives its return value. */
+    public function selectDateDouble(CarbonImmutable $date, mixed &$result = null): bool
+    {
+        if ($this->onDateDoubleClick === null) {
+            return false;
+        }
+
+        $result = ($this->onDateDoubleClick)($date);
+
+        return true;
+    }
+
+    /** @return class-string<Model>|null  Null for a calendar fed by events(). */
+    public function getModel(): ?string
     {
         return $this->model;
     }
@@ -486,6 +827,21 @@ final class CalendarBuilder implements Htmlable
             'name' => $this->name,
             'ariaLabel' => $this->ariaLabel,
             'liveRefresh' => $this->liveRefresh?->toArray(),
+            'eventIcon' => $this->eventIcon,
+            'eventLayer' => $this->eventLayer,
+            'timePlacement' => $this->timePlacement,
+            'onDateDoubleClick' => $this->onDateDoubleClick,
+            'provider' => $this->provider,
+            'layers' => $this->layers,
+            'rememberLayers' => $this->rememberLayers,
+            'toolbarView' => $this->toolbarView,
+            'toolbarData' => $this->toolbarData,
+            'layerHeaderView' => $this->layerHeaderView,
+            'layerActionsView' => $this->layerActionsView,
+            'layerViewData' => $this->layerViewData,
+            'dayMinHeight' => $this->dayMinHeight,
+            'timezone' => $this->timezone,
+            'timeFormat' => $this->timeFormat,
         ]);
     }
 
@@ -493,7 +849,13 @@ final class CalendarBuilder implements Htmlable
     {
         $data = ClosurePayload::decode($payload);
 
-        $builder = self::make($data['model'])
+        $builder = self::make($data['model']);
+
+        if ($data['provider'] !== null) {
+            $builder = $builder->events($data['provider']);
+        }
+
+        $builder = $builder
             ->endColumn($data['endColumn'])
             ->defaultDuration($data['defaultDuration'])
             ->views($data['views'])
@@ -507,7 +869,17 @@ final class CalendarBuilder implements Htmlable
             ->maxEventsPerDay($data['maxPerDay'])
             ->name($data['name'])
             ->ariaLabel($data['ariaLabel'])
-            ->liveRefresh($data['liveRefresh']['seconds'] ?? null, $data['liveRefresh']['pauseWhenHidden'] ?? true, $data['liveRefresh']['indicator'] ?? true);
+            ->liveRefresh($data['liveRefresh']['seconds'] ?? null, $data['liveRefresh']['pauseWhenHidden'] ?? true, $data['liveRefresh']['indicator'] ?? true)
+            ->eventIcon($data['eventIcon'])
+            ->eventLayer($data['eventLayer'])
+            ->eventTimePlacement($data['timePlacement'])
+            ->layers($data['layers'])
+            ->rememberLayers($data['rememberLayers'])
+            ->toolbarView($data['toolbarView'], $data['toolbarData'])
+            ->layerViews($data['layerHeaderView'], $data['layerActionsView'], $data['layerViewData'])
+            ->dayMinHeight($data['dayMinHeight'])
+            ->timezone($data['timezone'])
+            ->timeFormat($data['timeFormat']);
 
         if ($data['dateColumn'] !== null) {
             $builder = $builder->dateColumn($data['dateColumn']);
@@ -519,6 +891,10 @@ final class CalendarBuilder implements Htmlable
 
         if ($data['onEventClick'] !== null) {
             $builder = $builder->onEventClick($data['onEventClick']);
+        }
+
+        if ($data['onDateDoubleClick'] !== null) {
+            $builder = $builder->onDateDoubleClick($data['onDateDoubleClick']);
         }
 
         return $data['onDateClick'] === null ? $builder : $builder->onDateClick($data['onDateClick']);
@@ -541,7 +917,7 @@ final class CalendarBuilder implements Htmlable
      */
     private function monthLayout(CarbonImmutable $focus, array $days, array $events): array
     {
-        $today = CarbonImmutable::today();
+        $today = $this->today();
         $weeks = [];
 
         foreach (array_chunk($days, 7) as $week) {
@@ -576,7 +952,7 @@ final class CalendarBuilder implements Htmlable
      */
     private function gridLayout(array $days, array $events): array
     {
-        $today = CarbonImmutable::today();
+        $today = $this->today();
         $gridStart = $this->hoursFrom * 60;
         $gridEnd = $this->hoursTo * 60;
         $total = $gridEnd - $gridStart;
@@ -634,7 +1010,7 @@ final class CalendarBuilder implements Htmlable
         for ($h = $this->hoursFrom; $h < $this->hoursTo; $h++) {
             $hours[] = [
                 'hour' => $h,
-                'label' => CarbonImmutable::today()->settings(['locale' => LocaleFormatter::locale()])->setTime($h, 0)->isoFormat('LT'),
+                'label' => $this->clock(CarbonImmutable::today()->setTime($h, 0)),
             ];
         }
 
@@ -664,9 +1040,42 @@ final class CalendarBuilder implements Htmlable
     }
 
     /**
+     * @param  list<array<string, mixed>>  $layers
+     * @param  list<string>  $hidden
      * @return array{0: list<array<string, mixed>>, 1: bool}
      */
-    private function eventsBetween(CarbonImmutable $from, CarbonImmutable $to): array
+    private function eventsBetween(CarbonImmutable $from, CarbonImmutable $to, array $layers = [], array $hidden = []): array
+    {
+        [$raw, $truncated] = $this->provider !== null
+            ? $this->providerEvents($from, $to, $layers, $hidden)
+            : $this->modelEvents($from, $to);
+
+        $byKey = [];
+
+        foreach ($layers as $layer) {
+            $byKey[$layer['key']] = $layer;
+        }
+
+        $events = [];
+
+        foreach ($raw as $event) {
+            if ($event['layer'] !== null && in_array($event['layer'], $hidden, true)) {
+                continue;
+            }
+
+            $layer = $event['layer'] !== null ? ($byKey[$event['layer']] ?? null) : null;
+            $event['color'] ??= $layer['color'] ?? null;
+            $event['icon'] = $this->iconClass($event['icon'] ?? ($layer['icon'] ?? null));
+            $events[] = $event;
+        }
+
+        return [$events, $truncated];
+    }
+
+    /**
+     * @return array{0: list<array<string, mixed>>, 1: bool}
+     */
+    private function modelEvents(CarbonImmutable $from, CarbonImmutable $to): array
     {
         $column = (string) $this->dateColumn;
         $query = $this->scopedQuery()->reorder();
@@ -698,6 +1107,95 @@ final class CalendarBuilder implements Htmlable
         return [$events, $truncated];
     }
 
+    /**
+     * @param  list<array<string, mixed>>  $layers
+     * @param  list<string>  $hidden
+     * @return array{0: list<array<string, mixed>>, 1: bool}
+     */
+    private function providerEvents(CarbonImmutable $from, CarbonImmutable $to, array $layers, array $hidden): array
+    {
+        $events = [];
+        $count = 0;
+        $truncated = false;
+
+        foreach ($this->collectProviderEvents($from, $to, $layers, $hidden) as $source) {
+            if (++$count > self::MAX_EVENTS) {
+                $truncated = true;
+                break;
+            }
+
+            $events[] = $this->shape(
+                $source->id,
+                $source->title,
+                $source->start,
+                $source->end,
+                $source->allDay,
+                $source->layer,
+                $this->safeColor($source->color),
+                $this->safeIcon($source->icon),
+            );
+        }
+
+        return [$events, $truncated];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $layers
+     * @param  list<string>  $hidden
+     * @return list<CalendarEvent>
+     */
+    private function collectProviderEvents(CarbonImmutable $from, CarbonImmutable $to, array $layers, array $hidden): array
+    {
+        $visible = array_values(array_map(
+            fn (array $layer): string => $layer['key'],
+            array_filter($layers, fn (array $layer): bool => ! in_array($layer['key'], $hidden, true)),
+        ));
+
+        $collected = [];
+
+        if ($this->provider === null) {
+            return [];
+        }
+
+        foreach (($this->provider)($from->startOfDay(), $to, $visible) as $item) {
+            $collected[] = $item instanceof CalendarEvent ? $item : CalendarEvent::fromArray((array) $item);
+        }
+
+        return $collected;
+    }
+
+    /** @param  list<string>|null  $hiddenLayers */
+    private function providerEvent(string $id, string $view, CarbonImmutable $focus, ?array $hiddenLayers): ?CalendarEvent
+    {
+        self::assertView($view);
+
+        $days = match ($view) {
+            'month' => CalendarLayout::monthDays($focus, $this->weekStartsOn),
+            'week' => CalendarLayout::weekDays($focus, $this->weekStartsOn),
+            default => [$focus->startOfDay()],
+        };
+
+        $hidden = $hiddenLayers ?? $this->defaultHiddenLayers();
+
+        $from = $days[0]->startOfDay();
+        $to = $days[count($days) - 1]->endOfDay();
+
+        foreach ($this->collectProviderEvents($from, $to, $this->resolveLayers(), $hidden) as $event) {
+            if ($event->id !== $id || ($event->layer !== null && in_array($event->layer, $hidden, true))) {
+                continue;
+            }
+
+            // The closure is trusted to stay inside the range, but a chosen event must really be on screen.
+            $shaped = $this->shape($event->id, $event->title, $event->start, $event->end, $event->allDay, $event->layer, null, null);
+
+            if ($shaped['start'] <= $to && $shaped['end'] >= $from) {
+                return $event;
+            }
+        }
+
+        return null;
+    }
+
     /** @return array<string, mixed>|null */
     private function normalise(Model $record): ?array
     {
@@ -708,11 +1206,25 @@ final class CalendarBuilder implements Htmlable
             return null;
         }
 
-        $start = CarbonImmutable::parse($raw);
-        $allDay = $this->isAllDay($record, $column);
         $rawEnd = $this->endColumn === null ? null : $record->getAttribute($this->endColumn);
-        $end = $rawEnd === null || $rawEnd === '' ? null : CarbonImmutable::parse($rawEnd);
+        $icon = $this->eventIcon === null ? null : $this->text($this->eventIcon, $record);
+        $layer = $this->eventLayer === null ? null : $this->text($this->eventLayer, $record);
 
+        return $this->shape(
+            (string) $record->getKey(),
+            $this->text($this->eventTitle, $record) ?? (string) $record->getKey(),
+            CarbonImmutable::parse($raw),
+            $rawEnd === null || $rawEnd === '' ? null : CarbonImmutable::parse($rawEnd),
+            $this->isAllDay($record, $column),
+            $layer,
+            $this->colorFor($record),
+            $this->safeIcon($icon),
+        );
+    }
+
+    /** @return array<string, mixed> */
+    private function shape(string $id, string $title, CarbonImmutable $start, ?CarbonImmutable $end, bool $allDay, ?string $layer, ?string $color, ?string $icon): array
+    {
         if ($allDay) {
             $start = $start->startOfDay();
             $end = ($end !== null && $end >= $start ? $end : $start)->endOfDay();
@@ -721,17 +1233,26 @@ final class CalendarBuilder implements Htmlable
         }
 
         return [
-            'id' => (string) $record->getKey(),
-            'title' => $this->text($this->eventTitle, $record) ?? (string) $record->getKey(),
-            'color' => $this->colorFor($record),
+            'id' => $id,
+            'title' => $title,
+            'color' => $color,
+            'icon' => $icon,
+            'layer' => $layer,
             'start' => $start,
             'end' => $end,
             'allDay' => $allDay,
-            'time' => $allDay ? null : $start->settings(['locale' => LocaleFormatter::locale()])->isoFormat('LT'),
+            'time' => $allDay ? null : $this->clock($start),
             'range' => $allDay
                 ? __('architect::architect.calendar_all_day')
-                : $start->settings(['locale' => LocaleFormatter::locale()])->isoFormat('LT').' – '.$end->settings(['locale' => LocaleFormatter::locale()])->isoFormat('LT'),
+                : $this->clock($start).' – '.$this->clock($end),
         ];
+    }
+
+    private function clock(CarbonImmutable $time): string
+    {
+        return $this->timeFormat !== null
+            ? $time->format($this->timeFormat)
+            : $time->settings(['locale' => LocaleFormatter::locale()])->isoFormat('LT');
     }
 
     private function isAllDay(Model $record, string $column): bool
@@ -747,13 +1268,12 @@ final class CalendarBuilder implements Htmlable
 
     private function colorFor(Model $record): ?string
     {
-        if ($this->eventColor === null) {
-            return null;
-        }
+        return $this->eventColor === null ? null : $this->safeColor($this->text($this->eventColor, $record));
+    }
 
-        $color = $this->text($this->eventColor, $record);
-
-        if ($color === null) {
+    private function safeColor(mixed $color): ?string
+    {
+        if (! is_string($color) || $color === '') {
             return null;
         }
 
@@ -762,6 +1282,26 @@ final class CalendarBuilder implements Htmlable
         }
 
         return null;
+    }
+
+    /** An icon name or class list made only of letters, digits, spaces and dashes; anything else is ignored. */
+    private function safeIcon(mixed $icon): ?string
+    {
+        return is_string($icon) && preg_match('/^[a-z0-9][a-z0-9 -]{0,63}$/i', $icon) === 1 ? $icon : null;
+    }
+
+    /** The classes to put on an `<i>` for a Font Awesome name: `wallet` becomes `fas fa-wallet`; full class lists are kept. */
+    private function iconClass(?string $icon): ?string
+    {
+        if ($icon === null) {
+            return null;
+        }
+
+        if (str_contains($icon, ' ')) {
+            return $icon;
+        }
+
+        return str_starts_with($icon, 'fa-') ? 'fas '.$icon : 'fas fa-'.$icon;
     }
 
     /** @param  list<CarbonImmutable>  $days */
@@ -808,7 +1348,7 @@ final class CalendarBuilder implements Htmlable
 
     private function assertComplete(): void
     {
-        if ($this->dateColumn === null) {
+        if ($this->provider === null && $this->dateColumn === null) {
             throw new LogicException('A calendar needs dateColumn() to say which column holds when each record happens.');
         }
 
