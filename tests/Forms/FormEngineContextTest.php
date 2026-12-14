@@ -7,6 +7,7 @@ namespace Entelechy\Architect\Tests\Forms;
 use Entelechy\Architect\Forms\ArchitectFormDefinition;
 use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
 use Entelechy\Architect\Forms\Fields\TextField;
+use Entelechy\Architect\Forms\Fields\Toggle;
 use Entelechy\Architect\Forms\FormBuilder;
 use Entelechy\Architect\Forms\Livewire\FormEngine;
 use Entelechy\Architect\Tests\TestCase;
@@ -40,6 +41,13 @@ class FormEngineContextTest extends TestCase
         $this->assertStringContainsString('type="password"', $html);
         $this->assertStringContainsString('inputmode="numeric"', $html);
         $this->assertStringContainsString('autocomplete="off"', $html);
+    }
+
+    public function test_a_toggle_updates_the_server_at_once_so_fields_that_depend_on_it_can_show(): void
+    {
+        $html = Livewire::test(FormEngine::class, ['definitionClass' => ToggleDependentFormDefinition::class])->html();
+
+        $this->assertStringContainsString('.live }', $html);
     }
 
     public function test_the_input_type_and_mode_are_validated(): void
@@ -80,6 +88,19 @@ final class PinFormDefinition implements ProvidesFormDefinition
     {
         return FormBuilder::make('pin-form')
             ->structure([TextField::make('pin')->label('PIN')->inputType('password')->inputMode('numeric')->maxLength(6)])
+            ->build();
+    }
+}
+
+final class ToggleDependentFormDefinition implements ProvidesFormDefinition
+{
+    public static function definition(): ArchitectFormDefinition
+    {
+        return FormBuilder::make('toggle-dependent')
+            ->structure([
+                Toggle::make('all_day')->label('All day'),
+                TextField::make('date')->label('Date')->hidden(fn ($get) => ! $get('all_day')),
+            ])
             ->build();
     }
 }
