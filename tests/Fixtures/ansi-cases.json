@@ -1,0 +1,322 @@
+[
+    {
+        "name": "plain text",
+        "input": "hello\nworld\n",
+        "lines": [
+            [
+                {
+                    "text": "hello",
+                    "class": null,
+                    "style": null
+                }
+            ],
+            [
+                {
+                    "text": "world",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "bold red then reset",
+        "input": "\u001b[1;31mFAIL\u001b[0m ok",
+        "lines": [
+            [
+                {
+                    "text": "FAIL",
+                    "class": "arch-ansi-fg-1 arch-ansi-bold",
+                    "style": null
+                },
+                {
+                    "text": " ok",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "bright and background colours",
+        "input": "\u001b[92;44mgo\u001b[39;49m end",
+        "lines": [
+            [
+                {
+                    "text": "go",
+                    "class": "arch-ansi-fg-10 arch-ansi-bg-4",
+                    "style": null
+                },
+                {
+                    "text": " end",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "256 colour themed and cube and grey",
+        "input": "\u001b[38;5;2ma\u001b[38;5;196mb\u001b[48;5;240mc",
+        "lines": [
+            [
+                {
+                    "text": "a",
+                    "class": "arch-ansi-fg-2",
+                    "style": null
+                },
+                {
+                    "text": "b",
+                    "class": null,
+                    "style": "color:#ff0000"
+                },
+                {
+                    "text": "c",
+                    "class": null,
+                    "style": "color:#ff0000;background-color:#585858"
+                }
+            ]
+        ]
+    },
+    {
+        "name": "truecolor and out of range",
+        "input": "\u001b[38;2;18;52;86mA\u001b[0m\u001b[38;2;300;0;0mB",
+        "lines": [
+            [
+                {
+                    "text": "A",
+                    "class": null,
+                    "style": "color:#123456"
+                },
+                {
+                    "text": "B",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "style flags and their resets",
+        "input": "\u001b[1;2;3;4;9mx\u001b[22;23;24;29my",
+        "lines": [
+            [
+                {
+                    "text": "x",
+                    "class": "arch-ansi-bold arch-ansi-dim arch-ansi-italic arch-ansi-underline arch-ansi-strike",
+                    "style": null
+                },
+                {
+                    "text": "y",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "empty sgr resets",
+        "input": "\u001b[31mred\u001b[mnormal\u001b[0;32mgreen",
+        "lines": [
+            [
+                {
+                    "text": "red",
+                    "class": "arch-ansi-fg-1",
+                    "style": null
+                },
+                {
+                    "text": "normal",
+                    "class": null,
+                    "style": null
+                },
+                {
+                    "text": "green",
+                    "class": "arch-ansi-fg-2",
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "carriage return overwrites",
+        "input": "50%\r100%\nabcdef\rXY",
+        "lines": [
+            [
+                {
+                    "text": "100%",
+                    "class": null,
+                    "style": null
+                }
+            ],
+            [
+                {
+                    "text": "XYcdef",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "carriage return newline is a newline",
+        "input": "a\r\nb\r\n",
+        "lines": [
+            [
+                {
+                    "text": "a",
+                    "class": null,
+                    "style": null
+                }
+            ],
+            [
+                {
+                    "text": "b",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "erase to end of line",
+        "input": "progress 10%\r\u001b[Kdone",
+        "lines": [
+            [
+                {
+                    "text": "done",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "erase whole line",
+        "input": "gone\u001b[2Kkept",
+        "lines": [
+            [
+                {
+                    "text": "    kept",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "backspace",
+        "input": "abc\bd",
+        "lines": [
+            [
+                {
+                    "text": "abd",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "other csi and osc are removed",
+        "input": "\u001b[2J\u001b[1;1Hhi\u001b]0;window title\u0007 there\u001b]8;;https://example.com\u001b\\link\u001b]8;;\u001b\\",
+        "lines": [
+            [
+                {
+                    "text": "hi therelink",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "charset and lone escapes are removed",
+        "input": "\u001b(Bx\u001b=y\u001bcz",
+        "lines": [
+            [
+                {
+                    "text": "xyz",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "control characters are removed",
+        "input": "a\u0007b\u0000cd\te",
+        "lines": [
+            [
+                {
+                    "text": "abcd\te",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "unterminated sequences are dropped",
+        "input": "ok\u001b[31",
+        "lines": [
+            [
+                {
+                    "text": "ok",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "unicode survives",
+        "input": "\u001b[32m✓ passed\u001b[0m — naïve 日本語",
+        "lines": [
+            [
+                {
+                    "text": "✓ passed",
+                    "class": "arch-ansi-fg-2",
+                    "style": null
+                },
+                {
+                    "text": " — naïve 日本語",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "trailing blank lines are dropped",
+        "input": "a\n\n\n",
+        "lines": [
+            [
+                {
+                    "text": "a",
+                    "class": null,
+                    "style": null
+                }
+            ]
+        ]
+    },
+    {
+        "name": "empty input is one empty line",
+        "input": "",
+        "lines": [
+            []
+        ]
+    },
+    {
+        "name": "markup stays text",
+        "input": "\u001b[31m<script>alert(1)</script>\u001b[0m",
+        "lines": [
+            [
+                {
+                    "text": "<script>alert(1)</script>",
+                    "class": "arch-ansi-fg-1",
+                    "style": null
+                }
+            ]
+        ]
+    }
+]

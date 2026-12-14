@@ -20,6 +20,12 @@
         // Time-series granularity (ignored by categorical/donut)
         'granularity' => $data['granularity'] ?? $granularity,
     ];
+    // The graphic is not readable to everyone: name it, say how much it shows, and offer the same numbers as a table.
+    $chartTable = \Entelechy\Architect\Support\ChartDataTable::from($chartConfig, (string) $chartConfig['granularity']);
+    $chartCaption = $section->title ?: __('architect::architect.chart_default_title');
+    $chartLabel = $chartTable === null
+        ? $chartCaption
+        : $chartCaption.'. '.__('architect::architect.chart_summary', ['series' => $chartTable['series'], 'points' => $chartTable['points']]);
 @endphp
 
 <div class="arch-card">
@@ -30,10 +36,14 @@
     @endif
     <div class="arch-card-body">
         <div
+            role="img" aria-label="{{ $chartLabel }}"
             x-data="architectChart({{ json_encode($chartConfig) }})"
             x-init="init()"
             x-destroy="destroy()"
             style="min-height: 300px;"
         ></div>
+        @if ($chartTable !== null)
+            <x-architect::chart-data :table="$chartTable" :caption="$chartCaption" />
+        @endif
     </div>
 </div>

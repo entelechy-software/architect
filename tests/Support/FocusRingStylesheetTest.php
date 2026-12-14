@@ -133,7 +133,8 @@ class FocusRingStylesheetTest extends TestCase
         foreach ($matches[1] as $selector) {
             $selector = trim(preg_replace('/\/\*.*?\*\//s', '', $selector));
             $this->assertMatchesRegularExpression(
-                '/^(\.arch-focus-ring-none|\.arch-popover > \.arch-popover__panel|\.arch-focus-ring-none :focus-visible)/',
+                // The last four are inputs whose container draws the ring on :focus-within (command menu, combobox, input group, prompt input).
+                '/^(\.arch-focus-ring-none|\.arch-popover > \.arch-popover__panel|\.arch-focus-ring-none :focus-visible|\.arch-command__input|\.arch-combobox__input|\.arch-input-group \.arch-input-group__control|\.arch-prompt-input__text)/',
                 str_replace("\n", ' ', $selector),
                 "outline: none on '{$selector}' removes the keyboard focus indicator; use .arch-focus-ring-none deliberately",
             );

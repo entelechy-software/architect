@@ -22,4 +22,8 @@ $series = ($seriesCallable !== null && ! $panel->isDateRangeRequired()) ? $serie
         data-style="{{ $panel->getStyle() }}"
         data-series="{{ json_encode($series) }}"
     ></div>
+    @php $chartTable = is_array($series) ? \Entelechy\Architect\Support\ChartDataTable::from($series) : null; @endphp
+    @if ($chartTable !== null)
+        <x-architect::chart-data :table="$chartTable" :caption="$def->title ?: __('architect::architect.chart_default_title')" />
+    @endif
 </div>

@@ -48,6 +48,17 @@ import { registerArchitectFixedTableColumns } from './components/architectFixedT
 import { registerArchitectSceneReel } from './components/architectSceneReel.js';
 import { registerArchitectGuidePath } from './components/architectGuidePath.js';
 import { registerArchitectResizableRegions } from './components/architectResizableRegions.js';
+import { registerArchitectMessageScroller } from './components/architectMessageScroller.js';
+import { registerArchitectDateCalendar } from './components/architectDateCalendar.js';
+import { registerArchitectDrawer } from './components/architectDrawer.js';
+import { registerArchitectToggleGroup } from './components/architectToggleGroup.js';
+import { registerArchitectMenu } from './components/architectMenu.js';
+import { registerArchitectCommand } from './components/architectCommand.js';
+import { registerArchitectDatePicker } from './components/architectDatePicker.js';
+import { registerArchitectSidebar } from './components/architectSidebar.js';
+import { registerArchitectQuestionnaire } from './components/architectQuestionnaire.js';
+import { registerArchitectNavigationMenu } from './components/architectNavigationMenu.js';
+import { registerArchitectTerminal } from './components/architectTerminal.js';
 
 export function registerArchitectComponents(Alpine) {
     registerArchitectToolbar(Alpine);
@@ -86,6 +97,17 @@ export function registerArchitectComponents(Alpine) {
     registerArchitectSceneReel(Alpine);
     registerArchitectGuidePath(Alpine);
     registerArchitectResizableRegions(Alpine);
+    registerArchitectMessageScroller(Alpine);
+    registerArchitectDateCalendar(Alpine);
+    registerArchitectDrawer(Alpine);
+    registerArchitectToggleGroup(Alpine);
+    registerArchitectMenu(Alpine);
+    registerArchitectCommand(Alpine);
+    registerArchitectDatePicker(Alpine);
+    registerArchitectSidebar(Alpine);
+    registerArchitectQuestionnaire(Alpine);
+    registerArchitectNavigationMenu(Alpine);
+    registerArchitectTerminal(Alpine);
 }
 
 // Expose flatpickr globally so blade views can call flatpickr(...) directly.
