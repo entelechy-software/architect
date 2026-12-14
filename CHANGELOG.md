@@ -7,6 +7,12 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+
+- **Panels:** `ChartPanel` drew nothing (its data went into an attribute no script read). It now draws through `architectChart` like stats charts, validates the series shape (throwing `InvalidArgumentException` for a shape that does not fit the style), shows an empty state, is named for assistive technology and offers its data as a table. `chartConfig()` returns the validated configuration. Its documentation described a Chart.js API that never existed and is corrected. Republish JavaScript and CSS.
+- **Forms:** the new `combobox` component registered the Alpine name `architectCombobox`, replacing the existing lookup/filter combobox and breaking lookup fields (Alpine "hasValue is not defined" errors). It is now `architectOptionCombobox`, and a test fails on any duplicate `Alpine.data` registration. Republish JavaScript.
+- **Accessibility:** menu items and the command menu's search input now show a visible keyboard focus ring.
+
 ### Added
 
 - **Docs:** a packaged `architect-calendar` page (computed events, layers, double click, the `refresh`/`layers`/`date-double` events, host views, formatting) and documentation for `FormEngine` `:context`, `TextField::inputType()`/`inputMode()` and the Toggle's immediate server update.
@@ -16,7 +22,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - **Elemental UI:** remote options for `command-menu` and `combobox` via `source` (+ `param`, `min-chars`, `debounce`): debounced, cancellable requests, untrusted-response validation, loading/error/too-short states announced to assistive technology, and remembered labels for chosen values.
 - **Elemental UI:** `menu` (action menu with submenus, checkbox items, typeahead and menu-pattern keyboard) and `menubar`.
 - **Elemental UI:** `command-menu` (filterable command list) and `combobox` (single, multiple, custom values), sharing a filter and keyboard module; `input-group` (add-ons around an input); `date-picker` (a popup around `date-calendar`); `sidebar-layout` (rail that collapses to icons and becomes a drawer on narrow screens); `questionnaire` (one question at a time with single, multiple and free-text answers, skipping and progress).
-- **Charts:** stats chart sections are named and summarised for assistive technology and offer their data as a table (`chart-data`, `Support\ChartDataTable`). Known gap recorded: `ChartPanel` has no renderer in the shipped scripts.
+- **Charts:** stats chart sections are named and summarised for assistive technology and offer their data as a table (`chart-data`, `Support\ChartDataTable`).
 - **Elemental UI:** agent patterns: `confirmation`, `suggestion-list`, `reasoning`, `sources`, `inline-citation`, `tool`, `terminal`, `test-results`, `stack-trace`, `checkpoint`, `context-usage`, `file-tree` and `prompt-input`. Presentation only; the host owns transport, storage and authorisation.
 - **Elemental UI:** `drawer`, a native modal sheet from the bottom, top or an inline edge that can be swiped to snap points or dismissed, with slider-keyboard, Close and Escape alternatives. `slide-over` is unchanged.
 - **Elemental UI:** `toggle-group`, a standalone single or multiple pressed-state button group with roving arrow-key focus, hidden inputs and a change event.

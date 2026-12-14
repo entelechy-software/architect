@@ -86,31 +86,33 @@ StatsPanel::make('key-metrics')
 
 <section id="chart-panel">
 <h2>ChartPanel</h2>
+<p>An ApexCharts chart (drawn by the same <code>architectChart</code> component as stats charts) whose data is also offered as a table behind a <em>View data as a table</em> disclosure; the graphic is named and summarised for assistive technology and sits in <code>wire:ignore</code> so a dashboard re-render does not replace it. The series closure takes <strong>no arguments</strong>, because a static dashboard has no date range, and returns the shape that fits the style. A shape that does not fit throws <code>InvalidArgumentException</code>.</p>
 <pre><code>use Entelechy\Architect\Panels\Panels\ChartPanel;
 
-ChartPanel::make('signup-trend')
-    ->span(8)
-    ->chartType('line')
-    ->series(function ($range) {
-        return [
-            'labels' => collect($range->eachDay())->map->format('d M')->all(),
-            'datasets' => [[
-                'label' => 'New members',
-                'data'  => collect($range->eachDay())
-                            ->map(fn($day) => Member::whereDate('created_at', $day)->count())
-                            ->all(),
-            ]],
-        ];
-    });</code></pre>
+ChartPanel::make()
+    -&gt;title('New members')
+    -&gt;style('area')
+    -&gt;series(fn () =&gt; [
+        'series' =&gt; [['name' =&gt; 'Members', 'data' =&gt; [[1767571200000, 4], [1768176000000, 9]]]],
+        'granularity' =&gt; 'D',
+    ]);</code></pre>
+<table>
+<thead><tr><th>Style</th><th>The closure returns</th></tr></thead>
+<tbody>
+<tr><td><code>line</code>, <code>area</code>, <code>bar</code> over time</td><td><code>['series' =&gt; [['name' =&gt; 'A', 'data' =&gt; [[timestamp_ms, value], …]]], 'granularity' =&gt; 'H'|'D'|'M'|'A']</code></td></tr>
+<tr><td><code>bar</code> by category</td><td><code>['series' =&gt; [['name' =&gt; 'A', 'data' =&gt; [1, 2, 3]]], 'categories' =&gt; ['x', 'y', 'z']]</code>, optionally <code>horizontal</code> and <code>stacked</code></td></tr>
+<tr><td><code>donut</code>, <code>pie</code></td><td><code>['series' =&gt; [10, 20, 30], 'labels' =&gt; ['x', 'y', 'z']]</code></td></tr>
+<tr><td>no data</td><td>An empty array or an empty <code>series</code> shows "No data to show."</td></tr>
+</tbody>
+</table>
 <table>
 <thead><tr><th>Method</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td><code>ChartPanel::make(string $key)</code></td><td>Static factory.</td></tr>
-<tr><td><code>span(int)</code></td><td>Grid columns to span.</td></tr>
-<tr><td><code>chartType(string)</code></td><td>Chart.js type: <code>'line'|'bar'|'doughnut'|'pie'|'radar'</code>.</td></tr>
-<tr><td><code>series(Closure)</code></td><td>Data provider. Receives a <code>DateRange</code>; returns Chart.js data object.</td></tr>
-<tr><td><code>title(string)</code></td><td>Panel heading.</td></tr>
-<tr><td><code>height(int)</code></td><td>Chart height in pixels.</td></tr>
+<tr><td><code>ChartPanel::make()</code></td><td>Static factory (no key; the span is the second argument of <code>DashboardBuilder::panel()</code>).</td></tr>
+<tr><td><code>title(string)</code>, <code>style(string)</code></td><td>Panel heading; <code>line</code> (default), <code>area</code>, <code>bar</code>, <code>donut</code> or <code>pie</code>.</td></tr>
+<tr><td><code>series(Closure)</code></td><td>The data provider described above.</td></tr>
+<tr><td><code>requiresDateRange()</code></td><td>A static dashboard has no date range, so such a chart shows the empty state. Use the stats dashboard for date-ranged charts.</td></tr>
+<tr><td><code>chartConfig()</code></td><td>The validated configuration the chart draws, or <code>null</code> when there is nothing to draw.</td></tr>
 </tbody>
 </table>
 </section>

@@ -38,7 +38,7 @@
      option. Filtering covers the rendered options unless `source` names a URL answering JSON options for `?q=` (the server filters and must authorise
      the request; a remote value should come with its option so its label can be shown). Posts as name (or name[]) and dispatches architect:combobox:change { name, value }.
      Give it an `id` to attach a visible <label for>. --}}
-<div {{ $attributes->class(['arch-combobox']) }} wire:ignore x-data="architectCombobox(@js($__options))" x-on:focusout="focusout($event)">
+<div {{ $attributes->class(['arch-combobox']) }} wire:ignore x-data="architectOptionCombobox(@js($__options))" x-on:focusout="focusout($event)">
     <div class="arch-combobox__control" x-on:click="$refs.input.focus()">
         <template x-for="chip in chips" :key="chip.value">
             <span class="arch-combobox__chip">

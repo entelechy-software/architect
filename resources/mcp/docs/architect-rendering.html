@@ -132,7 +132,7 @@
 </section>
 <section id="chart-accessibility">
 <h2>Chart accessibility</h2>
-<p>Stats chart sections are named and summarised for assistive technology (<code>role="img"</code> with the title and the number of series and points) and offer the same numbers as a real table behind a <em>View data as a table</em> disclosure (<code>x-architect::chart-data</code>, built by <code>Support\ChartDataTable</code> from line, bar and donut data; long series are cut at 200 rows with a note). Known gap: <code>ChartPanel</code> in dashboards renders its data into a <code>data-series</code> attribute but the shipped scripts contain no renderer for it, so it draws nothing; it now shows the data table when its series is a recognised shape.</p>
+<p>Stats chart sections are named and summarised for assistive technology (<code>role="img"</code> with the title and the number of series and points) and offer the same numbers as a real table behind a <em>View data as a table</em> disclosure (<code>x-architect::chart-data</code>, built by <code>Support\ChartDataTable</code> from line, bar and donut data; long series are cut at 200 rows with a note). Dashboard <code>ChartPanel</code> charts get the same name, summary and data table (see the Panels page).</p>
 </section>
 <section id="terminal-streaming">
 <h2>Highlighting, ANSI colour and streaming</h2>

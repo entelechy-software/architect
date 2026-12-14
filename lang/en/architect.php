@@ -656,6 +656,7 @@ return [
     'questionnaire_too_long' => 'Use at most :max characters.',
     'chart_data_truncated' => 'Showing :shown of :total rows.',
     'chart_default_title' => 'Chart',
+    'chart_no_data' => 'No data to show.',
     'chart_label_column' => 'Label',
     'chart_summary' => ':series series, :points points',
     'chart_value_column' => 'Value',

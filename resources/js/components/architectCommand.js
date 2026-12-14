@@ -224,7 +224,7 @@ export function architectCommand({ name = '', items = [], source = null, param =
     };
 }
 
-export function architectCombobox({ name = '', items = [], value = null, multiple = false, allowCustom = false, source = null, param = 'q', minChars = 1, debounce = 250, labels = {} } = {}) {
+export function architectOptionCombobox({ name = '', items = [], value = null, multiple = false, allowCustom = false, source = null, param = 'q', minChars = 1, debounce = 250, labels = {} } = {}) {
     const id = nextId('arch-combobox');
     let pool = null;
     const labelOf = (selected) => pool?.known.get(selected) ?? selected;
@@ -386,5 +386,6 @@ export function architectCombobox({ name = '', items = [], value = null, multipl
 
 export function registerArchitectCommand(Alpine) {
     Alpine.data('architectCommand', architectCommand);
-    Alpine.data('architectCombobox', architectCombobox);
+    // Not 'architectCombobox': the forms lookup component already has that name.
+    Alpine.data('architectOptionCombobox', architectOptionCombobox);
 }

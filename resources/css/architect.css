@@ -2207,6 +2207,7 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-panel__window--modal--embedded { max-width: 100%; max-height: 100%; }
 .arch-panel__header { border-bottom: 1px solid var(--arch-color-border); @apply flex items-center justify-between px-6 py-4; }
 .arch-panel__header-copy { @apply flex flex-col; }
+.arch-panel__empty { margin: 0; padding: var(--arch-gap-md) 0; color: var(--arch-color-text-muted); font-size: var(--arch-font-size-sm); }
 .arch-panel__title { font-weight: var(--arch-font-weight-semibold); color: var(--arch-color-text); }
 .arch-panel__close { color: var(--arch-color-text-muted); cursor: pointer; }
 .arch-panel__body { overflow-y: auto; flex: 1; min-height: 0; @apply px-6 py-4; }
