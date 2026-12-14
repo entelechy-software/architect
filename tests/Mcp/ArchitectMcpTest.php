@@ -109,6 +109,8 @@ class ArchitectMcpTest extends TestCase
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-styling', 'section' => 'customisation'])->assertOk()->assertSee(['data-arch-density', 'spacing-only']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-styling', 'section' => 'direction-aware-layout'])->assertOk()->assertSee(['CSS logical directions', 'physical meaning', 'Republish the package CSS']);
         ArchitectServer::tool(ArchitectFeaturesTool::class, ['area' => 'interactive'])->assertOk()->assertSee(['directionAwareKeyboard', 'architect-treeview']);
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-calendar', 'section' => 'interaction'])->assertOk()->assertSee(['architect:calendar:refresh', 'architect:calendar:date-double', 'onDateDoubleClick']);
+        ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-calendar', 'section' => 'layers'])->assertOk()->assertSee(['rememberLayers', 'eventLayer', 'visible']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-treeview', 'section' => 'accessibility'])->assertOk()->assertSee(['Right opens', 'polite live region', 'architect::architect.treeview_visible_count', 'architect::architect.treeview_empty']);
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee('Keyboard instructions and move announcements use Laravel translations');
         ArchitectServer::tool(ArchitectDocsTool::class, ['page' => 'architect-form-controls', 'section' => 'controls-by-category'])->assertOk()->assertSee(['aria-describedby', 'role="alert"', 'assistive-technology verification']);

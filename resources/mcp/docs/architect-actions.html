@@ -167,6 +167,7 @@ class CreateMemberAction extends CreateAction
     protected ?string $formClass = \App\Forms\MemberOnboardingWizard::class;
 }</code></pre>
 <p>Whichever engine renders, completion (<code>architect:form:saved</code> for a plain form, <code>architect:wizard:completed</code> for a wizard) closes the panel and dispatches <code>architect:action:completed</code> identically — host-app code never needs to know or care which one was used.</p>
+<p>The engine passes the action's record to a form class as context: declare <code>definition(array $context = [])</code> and read <code>$context['recordId']</code> to build an edit form for that record (check that it belongs to the signed-in user). See <a href="architect-forms.html#context">Passing context to a form</a>.</p>
 
 <h3>ActionBuilder</h3>
 <pre><code>use Entelechy\Architect\Actions\ActionBuilder;

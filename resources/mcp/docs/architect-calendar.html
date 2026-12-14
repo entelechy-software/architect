@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendars — Architect</title>
+<link rel="stylesheet" href="../_assets/docs.css">
+</head>
+<body>
+<main>
+<div class="page-badge">Interactive components</div>
+<h1>Calendar</h1>
+<p class="lead">A month, week or day calendar that plots records, or computed events, on the days they fall on and opens them when chosen. It browses and opens; it does not create, drag or reschedule events.</p>
+
+<section id="overview">
+<h2>Build a calendar</h2>
+<pre><code>use Entelechy\Architect\Architect;
+
+{{ Architect::calendar(Appointment::class)
+    ->dateColumn('scheduled_at')
+    ->endColumn('ends_at')
+    ->view('week')
+    ->hours(8, 19)
+    ->eventTitle(fn ($appointment) =&gt; $appointment-&gt;member-&gt;name)
+    ->eventColor(fn ($appointment) =&gt; $appointment-&gt;status_color)
+    ->scoped(fn ($query) =&gt; $query-&gt;where('team_id', $teamId))
+    ->onEventClick(fn ($appointment) =&gt; redirect()-&gt;route('appointments.show', $appointment)) }}</code></pre>
+<p><code>Architect::calendar(Model::class)</code> returns an immutable <code>CalendarBuilder</code>; each method returns a copy. <code>dateColumn()</code> is required for a model calendar. One query runs per page change, for the records in the visible range (the whole grid in the month view), through your <code>scoped()</code> filters, up to 1000 events. Dates are read through the model, so they are in the application's timezone and the calendar never converts between zones. Records with no date are skipped. Use <code>architect_describe_class</code> to inspect the installed builder.</p>
+<table>
+<thead><tr><th>Method</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>dateColumn(string)</code>, <code>endColumn(?string)</code>, <code>defaultDuration(int)</code></td><td>When a record starts and ends; minutes an event lasts without an end (default 60, 1 to 1440). Events crossing midnight appear on each day they touch.</td></tr>
+<tr><td><code>view(string)</code>, <code>views(array)</code>, <code>date()</code>, <code>weekStartsOn(int)</code>, <code>hours(int, int)</code></td><td>Opening view (<code>month</code>, <code>week</code>, <code>day</code>), the views the user can switch between, opening date, first weekday (0 Sunday to 6; default 1) and the hours the week and day views show.</td></tr>
+<tr><td><code>eventTitle()</code>, <code>eventColor()</code>, <code>allDay()</code></td><td>Attribute name or closure each. Colours are <code>primary</code>, <code>success</code>, <code>warning</code>, <code>danger</code>, <code>info</code>, <code>gray</code> or a hex colour; anything else is ignored so a database value cannot inject styles.</td></tr>
+<tr><td><code>eventIcon()</code>, <code>eventLayer()</code></td><td>Icon and layer of each record in a model calendar: an attribute name or a closure receiving the record. An event falls back to its layer's icon.</td></tr>
+<tr><td><code>onEventClick(Closure)</code>, <code>onDateClick(Closure)</code>, <code>onDateDoubleClick(Closure)</code></td><td>Server callbacks: the record (or <code>CalendarEvent</code>), a <code>CarbonImmutable</code> for a day or half-hour slot, and the same for a double click. A callback may return a redirect or throw a <code>ValidationException</code> / <code>AuthorizationException</code>. Records are looked up inside the scope first.</td></tr>
+<tr><td><code>scoped(Closure)</code>, <code>maxEventsPerDay(int)</code>, <code>name(string)</code>, <code>ariaLabel(string)</code>, <code>liveRefresh(?int)</code></td><td>Narrow the query; events a month cell lists before "+N more" (default 3); an identifier sent with the browser events; the accessible name; interval re-reading (no push).</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="computed-events">
+<h2>Computed events</h2>
+<pre><code>use Carbon\CarbonImmutable;
+use Entelechy\Architect\Interactive\Calendar\CalendarEvent;
+
+{{ Architect::calendar()
+    ->events(function (CarbonImmutable $from, CarbonImmutable $to, array $layers) {
+        // $layers holds only the layers currently shown.
+        return Occurrences::between($from, $to, $layers);   // CalendarEvent objects or arrays
+    })
+    ->onEventClick(fn (CalendarEvent $event) =&gt; /* open a drawer */ null) }}</code></pre>
+<p><code>Architect::calendar()</code> without a model plus <code>events(Closure)</code> is fed by a closure, for events that are computed rather than stored: recurring occurrences, imported feeds, several tables at once. Combining a model with <code>events()</code> throws. The closure receives the first and last moment on screen and the keys of the layers currently shown and returns <code>CalendarEvent</code> objects or arrays accepted by <code>CalendarEvent::fromArray()</code> (<code>id</code>, <code>title</code>, <code>start</code>, and optionally <code>end</code>, <code>all_day</code>, <code>layer</code>, <code>color</code>, <code>icon</code>). Return only events inside the range that belong to a shown layer; times are wall-clock times in the calendar's timezone.</p>
+<p><code>onEventClick()</code> receives the <code>CalendarEvent</code>, and only for an event the closure returns for the period on screen, so a forged id is refused. The closure is serialised and encrypted with the calendar (like every Interactive closure): capture plain values with <code>use</code>, never <code>$this</code>, and it cannot report back through a captured variable. Call a static method or a container-resolved service from inside it.</p>
+<p><code>new CalendarEvent(id, title, start, end = null, allDay = false, layer = null, color = null, icon = null)</code>: <code>id</code> must be stable within the visible range; <code>color</code> and <code>icon</code> default to the layer's.</p>
+</section>
+
+<section id="layers">
+<h2>Layers</h2>
+<pre><code>Architect::calendar()
+    -&gt;layers(fn () =&gt; [
+        ['key' =&gt; 'finance', 'label' =&gt; 'Finance', 'color' =&gt; 'success', 'icon' =&gt; 'wallet'],
+        ['key' =&gt; 'rota', 'label' =&gt; 'Rota', 'color' =&gt; '#0ea5e9', 'description' =&gt; 'Stand-ups'],
+        ['key' =&gt; 'trips', 'label' =&gt; 'Trips', 'visible' =&gt; false],
+    ])
+    -&gt;rememberLayers('household-calendar')</code></pre>
+<p>Layers are named groups of events (separate calendars, such as Finance or Rota) that the user shows and hides from a panel beside the grid. <code>layers()</code> takes an array or a closure evaluated on every render, so it follows the data. A layer has <code>key</code> and <code>label</code> and optionally <code>color</code>, <code>icon</code>, <code>description</code> and <code>visible</code> (default true; false starts hidden). An event joins a layer through its <code>layer</code> key (for a model calendar, <code>eventLayer('attribute')</code> or a closure over the record gives it, and <code>eventIcon()</code> the icon) and takes the layer's colour and icon unless it sets its own. Icons are Font Awesome names (<code>wallet</code>) or full class lists (<code>fa-regular fa-star</code>); anything else is dropped. The choice is held by the component; <code>rememberLayers($key)</code> (letters, digits and <code>_ . : -</code>, up to 80) also keeps the hidden layers per browser in local storage and restores them on the next visit. Unknown layer keys are ignored on the server.</p>
+</section>
+
+<section id="interaction">
+<h2>Double click, refresh and browser events</h2>
+<p><code>onDateDoubleClick(Closure)</code> runs when a day is double-clicked anywhere except on an event, or a slot in the week and day views, with a <code>CarbonImmutable</code>; typically it opens a "new event" form for that date. When it is the only date handler a single click no longer opens the day view, so the double click is not preceded by a navigation.</p>
+<table>
+<thead><tr><th>Event</th><th>Direction</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td><code>architect:calendar:event</code></td><td>dispatched</td><td><code>id</code>, <code>name</code>: an event was chosen and found.</td></tr>
+<tr><td><code>architect:calendar:date</code></td><td>dispatched</td><td><code>date</code>, <code>name</code>: after <code>onDateClick()</code> ran (<code>Y-m-d</code>, or <code>Y-m-dTH:i</code> for a slot).</td></tr>
+<tr><td><code>architect:calendar:date-double</code></td><td>dispatched</td><td>Same payload, after <code>onDateDoubleClick()</code> ran.</td></tr>
+<tr><td><code>architect:calendar:layers</code></td><td>dispatched</td><td><code>hidden</code> (the layer keys now hidden), <code>name</code>.</td></tr>
+<tr><td><code>architect:calendar:refresh</code></td><td>listened to</td><td>Optional <code>name</code>. Dispatch it after your own code saved or deleted an event and the calendar re-reads its events; with a <code>name</code> other calendars on the page are left alone.</td></tr>
+</tbody>
+</table>
+<pre><code>&lt;button x-on:click="$dispatch('architect:calendar:refresh', { name: 'team' })"&gt;Refresh&lt;/button&gt;</code></pre>
+<p>Navigation, the view and the focused date are held by the component and re-validated on the server, so a forged date or view is ignored. Unauthorised callbacks dispatch <code>architect:unauthorized</code>.</p>
+</section>
+
+<section id="host-views">
+<h2>Your own controls and formatting</h2>
+<table>
+<thead><tr><th>Method</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>toolbarView(?string $view, array $data = [])</code></td><td>Adds your Blade view to the end of the toolbar, for buttons such as "New event". It runs inside the calendar's component: use Alpine <code>$dispatch('your-event')</code> and Livewire <code>#[On('your-event')]</code> to reach your own page. <code>$data</code> holds plain values.</td></tr>
+<tr><td><code>layerViews(?string $header, ?string $actions, array $data = [])</code></td><td>One view above the layer list (an "add calendar" button) and one at the end of every layer row, which receives <code>$layer</code>, the layer's array.</td></tr>
+<tr><td><code>eventTimePlacement('start'|'end')</code></td><td>Where a timed event's start time sits in the month: before the title (default) or at the far end of the row. All-day events never show a time. Anything else throws.</td></tr>
+<tr><td><code>timeFormat(?string)</code></td><td>A PHP date format of hours and minutes such as <code>H:i</code> for 24-hour times; default the locale's own (<code>9:00 AM</code> in English). Only <code>H h G g i A a s u : . -</code> and space are allowed.</td></tr>
+<tr><td><code>dayMinHeight(?string)</code></td><td>Minimum height of a month day: a length in px, rem, em or vh, such as <code>8rem</code>.</td></tr>
+<tr><td><code>timezone(?string)</code></td><td>A valid timezone that decides which day is "today"; event times are never converted. Default the application's.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="accessibility">
+<h2>Keyboard, accessibility and limits</h2>
+<p>The month is a grid with one Tab stop, the focused day; arrows move a day or a week, Home and End go to the ends of the week, Page Up and Page Down move a month (with Shift, a year). Day cells and events have accessible names that include the date, time and event count. Layer toggles are native checkboxes.</p>
+<p>Limits: no creating, dragging or resizing; no recurrence rules of its own (a model needs one row per occurrence, <code>events()</code> can compute them); no agenda or year view and no "now" line; events change when you navigate, reload or dispatch the refresh event, and <code>liveRefresh()</code> re-reads on an interval but there is no push. Checked in Chrome only.</p>
+</section>
+</main>
+</body>
+</html>

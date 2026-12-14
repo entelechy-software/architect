@@ -78,6 +78,28 @@ $form = FormBuilder::make('member-form')
 </table>
 </section>
 
+<section id="context">
+<h2>Passing context to a form</h2>
+<p>A form often depends on the page that mounts it: editing record 12, creating on a given date, a mode. Pass those values with <code>:context</code> and declare <code>definition(array $context = [])</code> on the form class; one class can then serve several pages. A context-free form can keep declaring <code>definition()</code>.</p>
+<pre><code>&lt;livewire:architect-form-engine :definition-class="\App\Forms\BookingForm::class" :context="['mode' =&gt; 'edit', 'record' =&gt; $booking-&gt;id]" /&gt;
+
+final class BookingForm implements ProvidesFormDefinition
+{
+    public static function definition(array $context = []): ArchitectFormDefinition
+    {
+        $booking = isset($context['record'])
+            ? Booking::query()-&gt;ownedBy(auth()-&gt;id())-&gt;findOrFail($context['record'])
+            : null;
+
+        return FormBuilder::make($booking ? 'booking-edit' : 'booking-create')
+            -&gt;structure([TextField::make('title')-&gt;default($booking?-&gt;title)])
+            -&gt;saveUsing(fn (array $data) =&gt; /* save */ null)
+            -&gt;build();
+    }
+}</code></pre>
+<p>The context is a <code>#[Locked]</code> property: the browser can read it (it is part of the page) but can never change it, so a visitor cannot swap record 12 for record 13 after mount. It is still a value the page chose, so validate it and check the record belongs to the signed-in user, as with any input. Give each variant its own form key because form keys must be unique on a page. <code>ActionEngine</code> passes <code>['recordId' =&gt; $id]</code> to form-class actions, so an <code>EditAction</code> form receives the record being edited (see <a href="architect-actions.html">Actions</a>). Wizards are mounted without context.</p>
+</section>
+
 <section id="wizard-builder">
 <h2>WizardBuilder</h2>
 <p>Multi-step, <strong>id-based</strong> wizards — every step has a stable id so it can be branched to, deep-linked (<code>?step=...</code>), and resumed from a draft independent of its position in the sequence.</p>
