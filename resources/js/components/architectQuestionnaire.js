@@ -7,6 +7,8 @@
  * answers: they are dispatched as architect:questionnaire:submit (and posted by hidden inputs, or sent to a Livewire method).
  */
 
+import { architectFocusWhenReady } from './architectFocus.js';
+
 export const ARCHITECT_QUESTIONNAIRE_OTHER = '__other__';
 
 /** An empty answer for a question. */
@@ -85,7 +87,7 @@ export function architectQuestionnaire({ name = '', items = [], action = null, m
             this.index = index;
             this.error = null;
             this.announcement = this.progress;
-            this.$nextTick(() => this.$root.querySelector(`[data-question="${items[index].name}"] input:not([type="hidden"]), [data-question="${items[index].name}"] textarea`)?.focus());
+            this.$nextTick(() => architectFocusWhenReady(() => this.$root.querySelector(`[data-question="${items[index].name}"] input:not([type="hidden"]), [data-question="${items[index].name}"] textarea`)));
         },
 
         next() {

@@ -361,6 +361,10 @@ button.arch-reveal-item__summary { display: block; inline-size: 100%; text-align
     --arch-color-border:        #334155;
     --arch-color-text:          #f1f5f9;
     --arch-color-text-muted:    #94a3b8;
+    /* The secondary (gray) roles need dark values too: gray-600 text on a dark surface is 2.4:1. */
+    --arch-color-secondary-muted:  color-mix(in srgb, #6b7280 30%, var(--arch-color-surface));
+    --arch-color-secondary-text:   #d1d5db;
+    --arch-color-secondary-border: #4b5563;
     --arch-color-surface-glass: rgba(15, 23, 42, 0.88);
     --arch-focus-ring-color:    #7dd3fc;   /* sky-300 on slate-900 */
     --arch-focus-ring-contrast: #0f172a;
@@ -1881,14 +1885,14 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-calendar__daynum { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; padding: 0 0.25rem; border-radius: var(--arch-radius-full); font-size: var(--arch-font-size-sm); }
 .arch-calendar__day[data-today="true"] .arch-calendar__daynum, .arch-calendar__colhead[data-today="true"] .arch-calendar__colday { background: var(--arch-color-primary); color: var(--arch-color-primary-contrast); }
 .arch-calendar__events { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
-.arch-calendar__event { display: flex; align-items: baseline; gap: 0.25rem; width: 100%; min-width: 0; text-align: start; border: 0; border-inline-start: 3px solid var(--arch-cal-color); background: color-mix(in srgb, var(--arch-cal-color) 14%, var(--arch-color-surface)); color: var(--arch-color-text); border-radius: var(--arch-radius-sm); padding: 1px 0.375rem; font-size: var(--arch-font-size-xs); cursor: pointer; overflow: hidden; }
+.arch-calendar__event { display: flex; align-items: baseline; gap: 0.25rem; width: 100%; min-width: 0; text-align: start; border: 0; border-inline-start: 3px solid var(--arch-cal-color); background: color-mix(in srgb, var(--arch-cal-color) 14%, var(--arch-color-surface)); color: var(--arch-color-text); border-radius: var(--arch-radius-sm); padding: 3px 0.375rem; min-block-size: 1.5rem; /* 24px: the WCAG 2.2 minimum target size */ font-size: var(--arch-font-size-xs); cursor: pointer; overflow: hidden; }
 .arch-calendar__event:hover { background: color-mix(in srgb, var(--arch-cal-color) 26%, var(--arch-color-surface)); }
 .arch-calendar__event[data-color="success"] { --arch-cal-color: #16a34a; }
 .arch-calendar__event[data-color="warning"] { --arch-cal-color: #d97706; }
 .arch-calendar__event[data-color="danger"] { --arch-cal-color: #dc2626; }
 .arch-calendar__event[data-color="info"] { --arch-cal-color: #0891b2; }
 .arch-calendar__event[data-color="gray"] { --arch-cal-color: #6b7280; }
-.arch-calendar__event-time { flex: none; color: var(--arch-color-text-muted); }
+.arch-calendar__event-time { flex: none; color: color-mix(in srgb, var(--arch-color-text-muted) 60%, var(--arch-color-text)); } /* event colours tint the background, so the plain muted colour falls under 4.5:1 */
 .arch-calendar__event-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .arch-calendar__more { border: 0; background: transparent; text-align: start; font-size: var(--arch-font-size-xs); color: var(--arch-color-primary); cursor: pointer; padding: 0 0.375rem; }
 .arch-calendar__grid { border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); overflow: hidden; background: var(--arch-color-surface); --arch-cal-gutter: 4.75rem; --arch-cal-hour-height: 3rem; }
@@ -1932,7 +1936,8 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-calendar__layer-check { flex: none; width: 1rem; height: 1rem; margin: 0; accent-color: var(--arch-cal-color); }
 .arch-calendar__layer-swatch { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.25rem; height: 1.25rem; border-radius: var(--arch-radius-sm); background: color-mix(in srgb, var(--arch-cal-color) 18%, var(--arch-color-surface)); color: var(--arch-cal-color); font-size: 0.7rem; }
 .arch-calendar__layer-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.arch-calendar__layer[data-hidden="true"] .arch-calendar__layer-label, .arch-calendar__layer[data-hidden="true"] .arch-calendar__layer-swatch { opacity: 0.5; }
+.arch-calendar__layer[data-hidden="true"] .arch-calendar__layer-swatch { opacity: 0.5; }
+.arch-calendar__layer[data-hidden="true"] .arch-calendar__layer-label { color: var(--arch-color-text-muted); } /* the unchecked box says hidden; dimming the text as well would drop it below 4.5:1 */
 .arch-calendar__layer-actions { display: inline-flex; align-items: center; flex: none; gap: 0.125rem; }
 
 /* Context menu */
@@ -2212,6 +2217,8 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-panel__close { color: var(--arch-color-text-muted); cursor: pointer; }
 .arch-panel__body { overflow-y: auto; flex: 1; min-height: 0; @apply px-6 py-4; }
 body.modal-open { overflow: hidden; }
+/* A modal <dialog> (modal, alert-dialog, drawer, media viewer), or an overlay that sets data-arch-scroll-lock on <html> (supersearch), makes the page behind it inert, and this also stops that page scrolling. The gutter keeps the layout from shifting when the scrollbar goes. */
+html:has(dialog:modal), html[data-arch-scroll-lock] { overflow: hidden; scrollbar-gutter: stable; }
 .arch-panel__footer { border-top: 1px solid var(--arch-color-border); @apply flex items-center justify-end gap-3 px-6 py-4; }
 .arch-panel__footer--split { @apply justify-between; }
 
@@ -2668,7 +2675,7 @@ body.modal-open { overflow: hidden; }
 .arch-attachment__title { font-size: var(--arch-font-size-sm); font-weight: var(--arch-font-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .arch-attachment__description { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
 .arch-attachment[data-state="error"] { border-color: var(--arch-color-danger); }
-.arch-attachment[data-state="error"] .arch-attachment__description { color: var(--arch-color-danger); }
+.arch-attachment[data-state="error"] .arch-attachment__description { color: var(--arch-color-link-danger); }
 .arch-attachment__progress { appearance: none; -webkit-appearance: none; inline-size: 100%; block-size: 0.25rem; border: 0; border-radius: var(--arch-radius-full); overflow: hidden; background: var(--arch-color-border); color: var(--arch-color-primary); }
 .arch-attachment__progress::-webkit-progress-bar { background: var(--arch-color-border); }
 .arch-attachment__progress::-webkit-progress-value { background: var(--arch-color-primary); border-radius: var(--arch-radius-full); }
@@ -2944,8 +2951,8 @@ summary.arch-trace-line__row:hover { background: var(--arch-color-surface-alt); 
 .arch-confirmation__description, .arch-confirmation__details { margin-block-start: var(--arch-gap-xs); font-size: var(--arch-font-size-sm); color: var(--arch-color-text-muted); }
 .arch-confirmation__actions { display: flex; justify-content: flex-end; gap: var(--arch-gap-sm); margin-block-start: var(--arch-gap-md); }
 .arch-confirmation__result { margin: var(--arch-gap-sm) 0 0; font-size: var(--arch-font-size-sm); }
-.arch-confirmation[data-state="approved"] .arch-confirmation__result { color: var(--arch-color-success); }
-.arch-confirmation[data-state="denied"] .arch-confirmation__result { color: var(--arch-color-danger); }
+.arch-confirmation[data-state="approved"] .arch-confirmation__result { color: var(--arch-color-link-success); }
+.arch-confirmation[data-state="denied"] .arch-confirmation__result { color: var(--arch-color-link-danger); }
 
 .arch-reasoning, .arch-sources, .arch-tool { font-size: var(--arch-font-size-sm); color: var(--arch-color-text); }
 .arch-reasoning__summary, .arch-sources__summary, .arch-tool__summary, .arch-test-results__suite-name, .arch-stack-trace__internal > summary { display: flex; align-items: center; gap: var(--arch-gap-sm); cursor: pointer; color: var(--arch-color-text-muted); list-style: none; }
@@ -2977,14 +2984,14 @@ summary.arch-trace-line__row:hover { background: var(--arch-color-surface-alt); 
 .arch-terminal__controls { display: flex; align-items: center; gap: var(--arch-gap-sm); flex: none; }
 .arch-terminal__note { margin: 0; padding: var(--arch-gap-xs) var(--arch-gap-md); border-block-start: 1px solid var(--arch-color-border); font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
 .arch-terminal__status { flex: none; font-family: var(--arch-font-family-sans); font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
-.arch-terminal[data-status="error"] .arch-terminal__status { color: var(--arch-color-danger); }
+.arch-terminal[data-status="error"] .arch-terminal__status { color: var(--arch-color-link-danger); }
 .arch-terminal__spinner { animation: var(--arch-animation-spin); }
 .arch-terminal > .arch-code-block { border: 0; border-block-start: 1px solid var(--arch-color-border); border-radius: 0; }
 
 .arch-test-results { border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); background: var(--arch-color-surface); font-size: var(--arch-font-size-sm); }
 .arch-test-results__summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--arch-gap-sm); padding: var(--arch-gap-sm) var(--arch-gap-md); border-block-end: 1px solid var(--arch-color-border); }
 .arch-test-results__headline { font-weight: var(--arch-font-weight-semibold); }
-.arch-test-results[data-outcome="fail"] .arch-test-results__headline { color: var(--arch-color-danger); }
+.arch-test-results[data-outcome="fail"] .arch-test-results__headline { color: var(--arch-color-link-danger); }
 .arch-test-results__total { margin-inline-start: auto; color: var(--arch-color-text-muted); }
 .arch-test-results__suite { padding: 0 var(--arch-gap-md); }
 .arch-test-results__suite-name { padding-block: var(--arch-gap-sm); color: var(--arch-color-text); }
@@ -3018,16 +3025,16 @@ summary.arch-trace-line__row:hover { background: var(--arch-color-surface-alt); 
 summary.arch-file-tree__row { cursor: pointer; }
 .arch-file-tree__icon { flex: none; inline-size: 1rem; text-align: center; color: var(--arch-color-text-muted); }
 .arch-file-tree__status { margin-inline-start: auto; font-size: var(--arch-font-size-xs); }
-.arch-file-tree__row[data-status="added"] .arch-file-tree__status { color: var(--arch-color-success); }
-.arch-file-tree__row[data-status="modified"] .arch-file-tree__status { color: var(--arch-color-warning); }
-.arch-file-tree__row[data-status="deleted"] .arch-file-tree__status { color: var(--arch-color-danger); }
+.arch-file-tree__row[data-status="added"] .arch-file-tree__status { color: var(--arch-color-link-success); }
+.arch-file-tree__row[data-status="modified"] .arch-file-tree__status { color: var(--arch-color-link-warning); }
+.arch-file-tree__row[data-status="deleted"] .arch-file-tree__status { color: var(--arch-color-link-danger); }
 .arch-file-tree__row[data-status="deleted"] .arch-file-tree__name { text-decoration: line-through; }
 
 .arch-checkpoint { display: flex; align-items: center; gap: var(--arch-gap-sm); margin-block: var(--arch-gap-sm); font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
 .arch-checkpoint__line { flex: 1 1 0%; border-block-start: 1px dashed var(--arch-color-border); }
 .arch-checkpoint__restore { padding: 0.1rem var(--arch-gap-sm); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-full); background: var(--arch-color-surface); color: var(--arch-color-text); font-size: var(--arch-font-size-xs); cursor: pointer; }
 .arch-checkpoint__restore:hover { background: var(--arch-color-surface-alt); }
-.arch-checkpoint[data-current="true"] .arch-checkpoint__label, .arch-checkpoint__current { color: var(--arch-color-primary); font-weight: var(--arch-font-weight-semibold); }
+.arch-checkpoint[data-current="true"] .arch-checkpoint__label, .arch-checkpoint__current { color: var(--arch-color-link-primary); font-weight: var(--arch-font-weight-semibold); }
 
 .arch-context-usage { font-size: var(--arch-font-size-sm); }
 .arch-context-usage__header { display: flex; justify-content: space-between; gap: var(--arch-gap-sm); margin-block-end: var(--arch-gap-xs); }

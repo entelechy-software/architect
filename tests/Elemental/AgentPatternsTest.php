@@ -69,6 +69,10 @@ class AgentPatternsTest extends TestCase
         $this->assertStringContainsString('Restore: Before', $checkpoint);
         $this->assertStringContainsString('>Current<', Blade::render('<x-architect::checkpoint name="cp1" label="Before" :current="true" />'));
 
+        // A checkpoint holds a Restore button, so it is a group (a separator cannot contain interactive children).
+        $this->assertStringContainsString('role="group"', Blade::render('<x-architect::checkpoint name="cp2" label="Before" />'));
+        $this->assertStringNotContainsString('role="separator"', Blade::render('<x-architect::checkpoint name="cp3" label="Before" />'));
+
         $meter = Blade::render('<x-architect::context-usage label="Window" :used="104000" :limit="128000" unit="tokens" />');
         $this->assertStringContainsString('<meter', $meter);
         $this->assertStringContainsString('104,000 / 128,000 tokens', $meter);

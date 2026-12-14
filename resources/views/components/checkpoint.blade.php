@@ -14,7 +14,7 @@
     }
 @endphp
 {{-- A point in a conversation to return to. Restore dispatches architect:checkpoint:restore { name }; the host does the restoring (and should authorise it). --}}
-<div {{ $attributes->class(['arch-checkpoint']) }} role="separator" aria-label="{{ $label }}" @if ($current) data-current="true" @endif x-data>
+<div {{ $attributes->class(['arch-checkpoint']) }} role="group" aria-label="{{ $label }}" @if ($current) data-current="true" @endif x-data>
     <span class="arch-checkpoint__line" aria-hidden="true"></span>
     <span class="arch-checkpoint__label" aria-hidden="true"><i class="fas fa-bookmark"></i> {{ $label }}</span>
     @if ($current)

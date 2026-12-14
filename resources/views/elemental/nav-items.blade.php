@@ -1,7 +1,7 @@
 {{-- Items of <x-architect::sidebar-layout>, normalised by Elemental\NavItems. --}}
 @foreach ($items as $__nav)
     @if ($__nav['type'] === 'heading')
-        <li class="arch-sidebar__heading" role="presentation">{{ $__nav['label'] }}</li>
+        <li class="arch-sidebar__heading">{{ $__nav['label'] }}</li>
     @elseif ($__nav['type'] === 'group')
         @php $__open = collect($__nav['children'])->contains(fn ($child) => $child['active']); @endphp
         <li>

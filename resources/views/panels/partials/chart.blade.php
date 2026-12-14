@@ -21,7 +21,7 @@ $chartLabel = $chartTable === null
         <p class="arch-panel__empty">{{ __('architect::architect.chart_no_data') }}</p>
     @else
         {{-- wire:ignore: ApexCharts owns this element, so a Livewire re-render of the dashboard must not replace it. --}}
-        <div class="arch-chart" id="arch-chart-{{ $panelIndex }}" data-style="{{ $panel->getStyle() }}" role="img" aria-label="{{ $chartLabel }}"
+        <div class="arch-chart" id="arch-chart-{{ $panelIndex }}" data-style="{{ $panel->getStyle() }}" role="group" aria-label="{{ $chartLabel }}"
              wire:ignore x-data="architectChart(@js($chartConfig))" style="min-height: 300px;"></div>
         @if ($chartTable !== null)
             <x-architect::chart-data :table="$chartTable" :caption="$chartCaption" />

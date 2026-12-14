@@ -28,6 +28,7 @@
             class="fixed inset-0 z-[9000] overflow-y-auto"
             role="dialog"
             aria-modal="true"
+            @keydown.tab="trapTab($event)"
             aria-label="{{ __('Search') }}"
             x-transition:enter="transition ease-out duration-150"
             x-transition:enter-start="opacity-0"

@@ -36,7 +36,7 @@
     @endif
     <div class="arch-card-body">
         <div
-            role="img" aria-label="{{ $chartLabel }}"
+            role="group" aria-label="{{ $chartLabel }}"
             x-data="architectChart({{ json_encode($chartConfig) }})"
             x-init="init()"
             x-destroy="destroy()"

@@ -11,6 +11,9 @@
  *
  * @param {{ key: string, shortcut: string, placeholder: string }} config
  */
+
+import { architectFocusWhenReady } from './architectFocus.js';
+
 export function registerArchitectSupersearch(Alpine) {
     Alpine.data('architectSupersearch', ({ key, shortcut, placeholder }) => ({
         key,
@@ -36,6 +39,8 @@ export function registerArchitectSupersearch(Alpine) {
                     this.openOverlay();
                 }
             });
+
+            window.addEventListener('focusin', (e) => this.guardFocus(e));
 
             // ── Result row events (plain onclick/onmouseenter fire these) ────
             // Result rows are morphed in by Livewire so Alpine directives on them
@@ -68,16 +73,60 @@ export function registerArchitectSupersearch(Alpine) {
         },
 
         openOverlay() {
+            if (!this.open) {
+                // Where focus goes back to when the overlay closes, and the page behind it must not scroll meanwhile.
+                this._returnFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+                document.documentElement.setAttribute('data-arch-scroll-lock', '');
+            }
             this.open = true;
             this.$wire.openOverlay();
-            this.$nextTick(() => this.$refs.input?.focus());
+            this.$nextTick(() => architectFocusWhenReady(() => this.$refs.input));
         },
 
         closeOverlay() {
+            const wasOpen = this.open;
             this.open = false;
             this.query = '';
             this._setActiveIndex(-1);
             this.$wire.closeOverlay();
+            if (!wasOpen) return;
+            document.documentElement.removeAttribute('data-arch-scroll-lock');
+            const target = this._returnFocus;
+            this._returnFocus = null;
+            if (target && target.isConnected) target.focus();
+        },
+
+        // Whatever moved focus (a Tab key the engine treats differently, a script), it must not rest on the page behind a modal.
+        // Reads the DOM rather than $refs: Alpine caches the first $refs object it builds, so touching it before the
+        // (x-if) dialog exists would leave it empty for good.
+        guardFocus(event) {
+            if (!this.open) return;
+            const dialog = this.$el.querySelector('[role="dialog"]');
+            if (!dialog || dialog.contains(event.target)) return;
+            dialog.querySelector('input')?.focus();
+        },
+
+        // aria-modal says the page behind is unavailable, so Tab must not leave the dialog.
+        trapTab(event) {
+            const dialog = event.currentTarget;
+            const focusable = [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+                .filter((element) => element.getClientRects().length > 0);
+            if (focusable.length === 0) {
+                event.preventDefault();
+                return;
+            }
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (!dialog.contains(document.activeElement)) {
+                event.preventDefault();
+                first.focus();
+            } else if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
         },
 
         onInput() {

@@ -200,6 +200,25 @@ class InteractiveComponentsTest extends TestCase
         $this->assertFails('<x-architect::navigation-menu label="" :items="[[\'label\' => \'A\', \'href\' => \'/a\']]" />');
     }
 
+    public function test_the_date_picker_name_contains_its_visible_text(): void
+    {
+        // WCAG 2.5.3 (Label in Name): the accessible name must include the words the button shows.
+        $html = Blade::render('<x-architect::date-picker label="Delivery date" name="d" placeholder="Pick a date" />');
+
+        $this->assertStringContainsString('aria-label="Delivery date: Pick a date"', $html);
+    }
+
+    public function test_sidebar_headings_stay_plain_list_items(): void
+    {
+        $html = Blade::render('<x-architect::sidebar-layout label="Main" name="s" :items="$items">x</x-architect::sidebar-layout>', ['items' => [
+            ['label' => 'Section', 'heading' => true],
+            ['label' => 'Home', 'href' => '/'],
+        ]]);
+
+        $this->assertStringContainsString('class="arch-sidebar__heading"', $html);
+        $this->assertStringNotContainsString('role="presentation"', $html);
+    }
+
     private function assertFails(string $template): void
     {
         try {

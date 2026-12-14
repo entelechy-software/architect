@@ -27,7 +27,7 @@
      x-on:click.outside="if (open) close(false)" x-on:keydown.escape.stop="if (open) close()" x-on:focusout="focusout($event)"
      x-on:architect:date-calendar:change="changed($event)">
     <button type="button" x-ref="trigger" class="arch-button arch-date-picker__trigger" data-variant="outline" data-color="secondary" @if ($id) id="{{ $id }}" @endif
-            aria-haspopup="dialog" x-bind:aria-expanded="open ? 'true' : 'false'" aria-label="{{ $label }}" x-on:click="toggle()">
+            aria-haspopup="dialog" x-bind:aria-expanded="open ? 'true' : 'false'" aria-label="{{ $label }}: {{ $__options['placeholder'] }}" x-bind:aria-label="@js($label) + ': ' + text" x-on:click="toggle()">
         <i class="far fa-calendar" aria-hidden="true"></i>
         <span x-text="text">{{ $__options['placeholder'] }}</span>
     </button>

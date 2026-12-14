@@ -8,6 +8,8 @@
  * panel after a short delay for pointer users.
  */
 
+import { architectFocusWhenReady } from './architectFocus.js';
+
 /**
  * Where an arrow, Home or End key moves focus among `count` top-level items. Pure.
  *
@@ -83,7 +85,7 @@ export function architectNavigationMenu({ hoverDelay = 150 } = {}) {
                 event.preventDefault();
                 this.openIndex = index;
                 openedByHover = null;
-                this.$nextTick(() => root.querySelector(`[data-nav-panel="${index}"] a`)?.focus());
+                this.$nextTick(() => architectFocusWhenReady(() => root.querySelector(`[data-nav-panel="${index}"] a`)));
             } else if (event.key === 'Escape' && this.openIndex !== null) {
                 event.preventDefault();
                 this.close(true);

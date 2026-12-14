@@ -22,6 +22,7 @@
  */
 
 import ApexCharts from 'apexcharts';
+import { tidyChartAccessibility } from './architectChartAccessibility.js';
 
 /**
  * Map granularity code → ApexCharts xaxis tickAmount / datetime format hints.
@@ -182,8 +183,11 @@ export function registerArchitectChart(Alpine) {
         init() {
             // Wait one tick so the element is in the DOM
             this.$nextTick(() => {
-                this._chart = new ApexCharts(this.$el, buildOptions(config, isDark()));
-                this._chart.render();
+                const options = buildOptions(config, isDark());
+                const tidy = () => tidyChartAccessibility(this.$el);
+                options.chart.events = { ...(options.chart.events ?? {}), mounted: tidy, updated: tidy };
+                this._chart = new ApexCharts(this.$el, options);
+                this._chart.render().then(tidy);
                 // Detect enclosing dashboard section key for height-change events
                 this._sectionKey = this.$el.closest('[data-section-key]')?.dataset.sectionKey ?? null;
             });

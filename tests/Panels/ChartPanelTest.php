@@ -26,7 +26,7 @@ final class ChartPanelTest extends TestCase
         $html = $this->render($panel);
 
         self::assertStringContainsString('x-data="architectChart(', $html);
-        self::assertStringContainsString('role="img"', $html);
+        self::assertStringContainsString('role="group"', $html);
         self::assertStringContainsString('aria-label="Members. 1 series, 2 points"', $html);
         self::assertStringContainsString('wire:ignore', $html);
         self::assertStringContainsString('<table', $html);

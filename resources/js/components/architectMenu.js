@@ -8,6 +8,8 @@
  * and returns focus, and Tab leaves and closes.
  */
 
+import { architectFocusWhenReady } from './architectFocus.js';
+
 /**
  * Where a key moves focus in a list of `count` items. Pure.
  *
@@ -79,9 +81,8 @@ export function architectMenu({ name = '', bar = false } = {}) {
             this.open = true;
             this.$nextTick(() => {
                 this.fit(this.$refs.list);
-                const items = enabledItems(this.$refs.list);
-                if (focus === 'first') items[0]?.focus();
-                else if (focus === 'last') items[items.length - 1]?.focus();
+                if (focus === 'first') architectFocusWhenReady(() => enabledItems(this.$refs.list)[0]);
+                else if (focus === 'last') architectFocusWhenReady(() => enabledItems(this.$refs.list).at(-1));
             });
         },
 
@@ -114,7 +115,7 @@ export function architectMenu({ name = '', bar = false } = {}) {
             sub.hidden = false;
             item.setAttribute('aria-expanded', 'true');
             this.fit(sub);
-            if (focus) enabledItems(sub)[0]?.focus();
+            if (focus) architectFocusWhenReady(() => enabledItems(sub)[0]);
         },
 
         closeSub(item) {
