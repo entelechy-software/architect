@@ -6,5 +6,8 @@
 composer.lock
 package-lock.json
 /coverage/
+# Markdown notes stay local; the published docs are listed below.
 *.md
+!/README.md
+!/CHANGELOG.md
 .DS_Store

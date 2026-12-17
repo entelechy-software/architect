@@ -174,7 +174,9 @@ class DashboardEngine extends Component
             ->append('.xlsx')
             ->toString();
 
-        return Excel::download(new class($sheets) implements WithMultipleSheets
+        // FromArray is never read (the writer uses sheets()), but it marks this as an export: Laravel Excel 4 only accepts
+        // classes that implement its Export interface, which FromArray extends there and which does not exist in 3.1.
+        return Excel::download(new class($sheets) implements FromArray, WithMultipleSheets
         {
             /** @var array<int, object> */
             private readonly array $sheets;
@@ -189,6 +191,12 @@ class DashboardEngine extends Component
             public function sheets(): array
             {
                 return $this->sheets;
+            }
+
+            /** @return array<int, never> */
+            public function array(): array
+            {
+                return [];
             }
         }, $filename);
     }

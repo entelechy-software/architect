@@ -472,7 +472,6 @@ final class ImportResolver
         $a255 = substr($a, 0, 255);
         $b255 = substr($b, 0, 255);
         $lev = levenshtein($a255, $b255);
-        /** @phpstan-ignore-next-line */
         $levScore = $maxLen > 0 ? (1 - min($lev, $maxLen) / $maxLen) * 100 : 0.0;
 
         return (0.6 * $pct) + (0.4 * $levScore);

@@ -112,25 +112,28 @@ final class Highlighter
      */
     private static function lines(array $tokens): array
     {
-        $lines = [[]];
+        $lines = [];
+        /** @var list<array{text: string, class: ?string, style: null}> $line */
+        $line = [];
         foreach ($tokens as [$text, $type]) {
             foreach (explode("\n", $text) as $index => $part) {
                 if ($index > 0) {
-                    $lines[] = [];
+                    $lines[] = $line;
+                    $line = [];
                 }
                 if ($part === '') {
                     continue;
                 }
-                $row = count($lines) - 1;
                 $class = $type === null ? null : "arch-token--{$type}";
-                $last = count($lines[$row]) - 1;
-                if ($last >= 0 && $lines[$row][$last]['class'] === $class) {
-                    $lines[$row][$last]['text'] .= $part;
+                $last = count($line) - 1;
+                if ($last >= 0 && $line[$last]['class'] === $class) {
+                    $line[$last]['text'] .= $part;
                 } else {
-                    $lines[$row][] = ['text' => $part, 'class' => $class, 'style' => null];
+                    $line[] = ['text' => $part, 'class' => $class, 'style' => null];
                 }
             }
         }
+        $lines[] = $line;
 
         return $lines;
     }

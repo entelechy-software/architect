@@ -193,7 +193,7 @@ final class ApiUsage
             foreach (array_slice($statement, 0, $open) as $token) {
                 $prefix .= $token->text;
             }
-            if ($statement === [] || ! $statement[array_key_last($statement)]->is('}')) {
+            if (! $statement[array_key_last($statement)]->is('}')) {
                 throw new InvalidArgumentException('Unsupported grouped import.');
             }
             $statement = array_slice($statement, $open + 1, -1);

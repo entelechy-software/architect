@@ -1,0 +1,4 @@
+# Used by Larastan (and `vendor/bin/testbench`) to boot an app with the package loaded, so analysis can see its views.
+providers:
+  - Livewire\LivewireServiceProvider
+  - Entelechy\Architect\ArchitectServiceProvider

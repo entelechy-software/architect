@@ -3,6 +3,9 @@ includes:
 
 parameters:
     level: 8
+    # Builder methods check their arguments at runtime (a host app can pass any string), so PHPDoc types such as
+    # 'countup'|'countdown' must not make those checks look redundant.
+    treatPhpDocTypesAsCertain: false
     paths:
         - src
     ignoreErrors:
@@ -25,13 +28,3 @@ parameters:
             # can't analyse it in this scope.
             message: '#Trait Entelechy\\Architect\\Tenancy\\Concerns\\ScopedToTenant is used zero times and is not analysed#'
             path: src/Tenancy/Concerns/ScopedToTenant.php
-        -
-            # ArchitectTableDefinition::$dataModelClass is PHPDoc-typed
-            # class-string<ArchitectDataModel>, but that's never enforced by
-            # the PHP runtime — a host app's TableBuilder::model($class) call
-            # can pass any string. This is a genuine runtime safety check on
-            # a class discovered dynamically (architect:storage:discover
-            # scans arbitrary host-app definition classes), not a redundant
-            # one; Larastan just trusts the unenforced PHPDoc generic.
-            message: '#Call to function is_a\(\) with arguments class-string\<Entelechy\\Architect\\Table\\Contracts\\ArchitectDataModel\>, ''Entelechy\\\\Architect\\\\Table\\\\Contracts\\\\ArchitectDataModel'' and true will always evaluate to true#'
-            path: src/Console/Commands/ArchitectStorageDiscoverCommand.php

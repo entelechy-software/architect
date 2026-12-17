@@ -362,7 +362,7 @@ final class ArchitectApiSnapshotTest extends TestCase
 
     public function test_stdio_reassembles_fragmented_requests_and_recovers_after_oversize(): void
     {
-        $transport = new class('test') extends StdioTransport
+        $transport = new class extends StdioTransport
         {
             /** @var list<string> */
             public array $messages = [];

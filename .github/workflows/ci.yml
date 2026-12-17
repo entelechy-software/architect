@@ -2,9 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
 
 jobs:
   phpstan:
@@ -32,15 +30,26 @@ jobs:
       - run: vendor/bin/pint --test
 
   tests:
-    name: PHPUnit
+    name: PHPUnit (PHP ${{ matrix.php }}, ${{ matrix.dependencies }} dependencies)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Lowest covers Laravel Excel 3.1 and PhpSpreadsheet 1.x; highest covers Excel 4 on the newest PHP.
+          - php: '8.3'
+            dependencies: lowest
+          - php: '8.5'
+            dependencies: highest
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: ${{ matrix.php }}
           coverage: none
       - uses: ramsey/composer-install@v3
+        with:
+          dependency-versions: ${{ matrix.dependencies }}
       - run: vendor/bin/phpunit
 
   javascript-tests:

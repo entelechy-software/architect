@@ -220,11 +220,7 @@ class WizardEngine extends Component
         }
 
         array_pop($this->history);
-        $lastKey = array_key_last($this->history);
-
-        if ($lastKey !== null) {
-            $this->currentStepId = $this->history[$lastKey];
-        }
+        $this->currentStepId = $this->history[array_key_last($this->history)];
     }
 
     public function submit(): void

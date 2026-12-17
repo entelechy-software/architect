@@ -163,6 +163,29 @@ final class WebhooksTest extends AccessTestCase
         $this->assertSame(['host' => '93.184.216.34', 'port' => 443, 'ip' => '93.184.216.34'], UrlGuard::check('https://93.184.216.34/hook'));
     }
 
+    public function test_special_ranges_that_php_does_not_call_private_are_refused(): void
+    {
+        config(['architect.webhooks.allow_private_hosts' => false]);
+
+        $refused = [
+            'https://100.64.0.1/x', 'https://100.127.255.254/x', 'https://192.0.0.8/x', 'https://198.18.0.1/x',
+            'https://192.0.2.1/x', 'https://[64:ff9b::a00:1]/x', 'https://[2002:a00:1::1]/x', 'https://[fec0::1]/x',
+        ];
+
+        foreach ($refused as $url) {
+            try {
+                UrlGuard::check($url);
+                $this->fail("{$url} should be refused");
+            } catch (WebhookException $e) {
+                $this->assertStringContainsString('private or reserved', $e->getMessage(), $url);
+            }
+        }
+
+        foreach (['https://100.63.255.255/x', 'https://100.128.0.1/x', 'https://198.20.0.1/x', 'https://[2606:4700::1111]/x'] as $url) {
+            $this->assertNotNull(UrlGuard::check($url)['ip'], "{$url} is public and should be allowed");
+        }
+    }
+
     public function test_the_checks_on_the_url_itself(): void
     {
         config(['architect.webhooks.allow_private_hosts' => false]);
