@@ -34,6 +34,7 @@ Route::middleware('web')->group(function (): void {
         Route::view('/form', 'workbench::pages.form');
         Route::view('/dashboard', 'workbench::pages.dashboard');
         Route::view('/toasts', 'workbench::pages.toasts');
+        Route::view('/page-frame', 'workbench::pages.page-frame');
     });
 
     // Puts the seeded rows back, so a test that edits data does not change what the next one sees.

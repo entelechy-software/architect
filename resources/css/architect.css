@@ -100,7 +100,8 @@ html:has(.arch-quick-dock) { scroll-padding-block-end: var(--arch-quick-dock-spa
 .arch-decision-bubble__error { margin-block-start: var(--arch-gap-xs); color: var(--arch-color-danger); }
 .arch-decision-bubble__actions { display: flex; flex-wrap: wrap; gap: var(--arch-gap-xs); margin-block-start: var(--arch-gap-sm); }
 .arch-page-frame__body { flex-direction: column; min-width: 0; }
-.arch-page-frame__content { flex: 1 1 0%; min-width: 0; }
+/* The frame's gap also spaces the blocks placed in its content, as it does its header, aside and footer. */
+.arch-page-frame__content { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; gap: var(--arch-layout-gap, var(--arch-gap-md)); }
 .arch-rule-line { border: 0; border-block-start: 1px solid var(--arch-color-border); margin: 0; }
 .arch-rule-line--vertical { align-self: stretch; border-block-start: 0; border-inline-start: 1px solid var(--arch-color-border); }
 :is(.arch-flow-row, .arch-gap-group, .arch-cell-matrix, .arch-page-frame)[data-gap="none"] { --arch-layout-gap: 0; }
