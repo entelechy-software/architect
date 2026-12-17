@@ -703,6 +703,11 @@ button.arch-reveal-item__summary { display: block; inline-size: 100%; text-align
 .arch-table-controls .arch-button[data-size="sm"],
 .arch-row-actions .arch-button[data-size="sm"] { width: 2.2rem; height: 2rem; padding: 0; }
 .arch-table-controls .arch-button[data-size="sm"]:has(.arch-badge) { width: auto; padding: 0 0.5rem; }
+/* Inline cell and row editors fill their cell instead of taking the browser's default input width, which pushed the
+   row's Save and Cancel buttons out of view when a whole row opened for editing. */
+.mt-inline-edit:not([type="checkbox"]):not([type="color"]) { inline-size: 100%; min-inline-size: 5rem; max-inline-size: 18rem; padding: 0.25rem 0.5rem; font-size: var(--arch-font-size-sm); line-height: 1.25rem; color: var(--arch-color-text); background-color: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-sm); }
+select.mt-inline-edit { min-inline-size: 8rem; }
+.arch-row-actions { white-space: nowrap; }
 /* Old-style save/cancel row-edit buttons (arch-btn) */
 .arch-row-actions .arch-btn.arch-btn-sm { width: 2.2rem; height: 2rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 /* Solid */
@@ -727,8 +732,9 @@ button.arch-reveal-item__summary { display: block; inline-size: 100%; text-align
 .arch-button[data-variant="ghost"]:hover { background-color: var(--arch-color-surface-alt); }
 
 /* Link */
-.arch-link { color: var(--arch-color-primary); text-decoration: underline; text-underline-offset: 2px; }
-.arch-link:hover { color: var(--arch-color-primary-dark); }
+/* The link-* roles equal primary in the light theme and are lightened in the dark one, where primary is too dark to read. */
+.arch-link { color: var(--arch-color-link-primary); text-decoration: underline; text-underline-offset: 2px; }
+.arch-link:hover { color: var(--arch-color-link-primary-hover); }
 /* Colored links: data-color on a link. Success and warning are darkened a little so small text keeps contrast on a light surface;
    on the dark theme every colour is lightened instead. primary is the brand colour as it always was. */
 .arch-link[data-color="primary"] { color: var(--arch-color-link-primary); }
@@ -1713,7 +1719,9 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-btn-outline-secondary { border: 1px solid var(--arch-color-secondary-border); color: var(--arch-color-secondary-text); background: transparent; }
 .arch-btn-outline-danger    { border: 1px solid var(--arch-color-danger);  color: var(--arch-color-danger);  background: transparent; }
 .arch-btn-outline-success   { border: 1px solid var(--arch-color-success); color: var(--arch-color-success); background: transparent; }
-.arch-btn-link  { background: transparent; color: var(--arch-color-primary); text-decoration: underline; padding: 0; }
+.arch-btn-link  { background: transparent; color: var(--arch-color-link-primary); text-decoration: underline; padding: 0; }
+.arch-btn-link.link-secondary { color: var(--arch-color-text-muted); }
+.arch-btn-link.link-secondary:hover { color: var(--arch-color-text); }
 .arch-btn-close { @apply inline-flex items-center justify-center w-6 h-6 rounded-full; background: transparent; color: var(--arch-color-text-muted); }
 /* Outline buttons fill solid on hover */
 .arch-btn-outline-primary:hover:not(:disabled)   { background-color: var(--arch-color-primary);  color: var(--arch-color-primary-contrast); border-color: var(--arch-color-primary); }
@@ -2101,12 +2109,16 @@ dialog.arch-slide-over:not([open]) { display: none; }
    (distinct from the double-underscore Forms\Fields\LookupField combobox above). */
 .arch-combobox-trigger { @apply w-full px-3 py-2 text-sm text-start flex items-center justify-between gap-2; background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); }
 .arch-combobox-dropdown { position: absolute; z-index: var(--arch-z-dropdown); background: var(--arch-color-surface); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); box-shadow: var(--arch-shadow-md); margin-top: 0.25rem; min-width: 100%; }
+.arch-combobox-dropdown[popover] { position: fixed; inset: auto; margin: 0; padding: 0; min-width: 0; overflow-y: auto; color: var(--arch-color-text); }
+.arch-combobox-dropdown[popover] .arch-combobox-options { max-height: none; }
 .arch-combobox-search-wrap { @apply p-2; border-bottom: 1px solid var(--arch-color-border); }
 .arch-combobox-search,
 .arch-combobox-search-inline { @apply w-full px-3 py-2 text-sm; border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); }
 .arch-combobox-options { max-height: 16rem; overflow-y: auto; }
 .arch-combobox-option { @apply flex items-center gap-2 px-3 py-2 text-sm; cursor: pointer; }
-.arch-combobox-option:hover { background: var(--arch-color-surface-alt); }
+.arch-combobox-option:hover,
+.arch-combobox-option.active { background: var(--arch-color-surface-alt); }
+.arch-combobox-option.selected { font-weight: var(--arch-font-weight-medium); }
 .arch-combobox-value { color: var(--arch-color-text); }
 .arch-combobox-placeholder { color: var(--arch-color-text-muted); }
 .arch-combobox-clear { color: var(--arch-color-text-muted); cursor: pointer; }
@@ -2838,7 +2850,9 @@ summary.arch-trace-line__row:hover { background: var(--arch-color-surface-alt); 
 .arch-command__description { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
 .arch-command__shortcut { flex: none; font-family: var(--arch-font-family-mono); font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); background: none; border: 0; box-shadow: none; padding: 0; }
 .arch-command__empty { padding: var(--arch-gap-md); text-align: center; font-size: var(--arch-font-size-sm); color: var(--arch-color-text-muted); }
-.arch-combobox { position: relative; display: block; max-inline-size: 24rem; }
+/* Only the <x-architect::combobox> component is capped; the table's lookup controls share the root class and fill their field. */
+.arch-combobox { position: relative; display: block; }
+.arch-combobox:has(> .arch-combobox__control) { max-inline-size: 24rem; }
 .arch-combobox__control { display: flex; flex-wrap: wrap; align-items: center; gap: var(--arch-gap-xs); padding: 0.25rem var(--arch-gap-sm); border: 1px solid var(--arch-color-border); border-radius: var(--arch-radius-md); background: var(--arch-color-surface); cursor: text; }
 .arch-combobox__control:focus-within { outline: var(--arch-focus-ring-width) solid var(--arch-focus-ring-color); outline-offset: var(--arch-focus-ring-offset); }
 .arch-combobox__input { flex: 1 1 6rem; min-inline-size: 4rem; padding: 0.25rem 0; border: 0; background: transparent; color: var(--arch-color-text); font: inherit; font-size: var(--arch-font-size-sm); outline: none; box-shadow: none; }

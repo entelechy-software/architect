@@ -16,6 +16,7 @@ import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
 import { architectDateRange } from './dateRange.js';
 import { architectNumericBounds } from './numericBounds.js';
+import { architectLookupCombobox } from './architectLookupCombobox.js';
 
 /** Replaces `:name` placeholders in a translated message. */
 function architectFormatMessage(template, values = {}) {
@@ -4189,7 +4190,9 @@ export function registerArchitectForms(Alpine) {
     Alpine.data('architectFileUpload', architectFileUpload);
     Alpine.data('architectImageCrop', architectImageCrop);
     Alpine.data('architectCameraCapture', architectCameraCapture);
-    Alpine.data('architectCombobox', architectCombobox);
+    // One name, two callers: the forms LookupField passes `wireField`; the table's lookup controls (form field,
+    // inline cell, filters, import preview) pass `value` and `onChange`.
+    Alpine.data('architectCombobox', (config = {}) => ('wireField' in config ? architectCombobox(config) : architectLookupCombobox(config)));
     Alpine.data('architectAutocomplete', architectAutocomplete);
     Alpine.data('architectSearchWithFilters', architectSearchWithFilters);
     Alpine.data('architectTimelineEditor', architectTimelineEditor);

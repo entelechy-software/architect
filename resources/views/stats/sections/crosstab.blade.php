@@ -25,7 +25,7 @@
         @if (empty($rows))
             <p class="text-sm text-gray-600 dark:text-gray-400 px-4 py-3">{{ __('architect::architect.stats_no_data_period') }}</p>
         @else
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto" tabindex="0" role="region" aria-label="{{ $section->title ?? __('architect::architect.stats_export_sheet') }}">
                 <table class="w-full text-sm text-start">
                     <thead class="bg-gray-50 dark:bg-gray-700/50 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">
                         <tr>

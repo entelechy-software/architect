@@ -1,4 +1,36 @@
 # Used by Larastan (and `vendor/bin/testbench`) to boot an app with the package loaded, so analysis can see its views.
+# `composer serve` also runs the workbench host app from it, which the Playwright suite (tests/e2e) drives.
+laravel: '@testbench'
+
 providers:
   - Livewire\LivewireServiceProvider
+  - Maatwebsite\Excel\ExcelServiceProvider
   - Entelechy\Architect\ArchitectServiceProvider
+  - Workbench\App\Providers\WorkbenchServiceProvider
+
+env:
+  - APP_KEY="base64:I0Lw1aJp0Ls7y6bH4G0O0w9fJ7Yk3mXn8vQ2sT5uR1c="
+  - APP_ENV=local
+  - APP_DEBUG=true
+  - DB_CONNECTION=sqlite
+  - SESSION_DRIVER=file
+  - CACHE_STORE=file
+  - AUTH_MODEL=Workbench\App\Models\User
+
+workbench:
+  start: '/'
+  install: false
+  health: false
+  discovers:
+    web: true
+    api: false
+    commands: false
+    components: false
+    factories: false
+    views: false
+  build:
+    - create-sqlite-db
+    - db-wipe
+    - migrate-fresh:
+        --seed: true
+        --seeder: Workbench\Database\Seeders\DatabaseSeeder

@@ -345,15 +345,17 @@ class DashboardEngine extends Component
                 continue;
             }
 
-            $data = $this->resolveData($section, $range, $app);
+            $data = $section->type === 'metrics'
+                ? $this->resolveMetrics($section, $range, $app)
+                : $this->resolveData($section, $range, $app);
             $title = $section->title ?? __('architect::architect.stats_export_sheet');
 
             $sheets[] = new class($title, $data, $section->type) implements FromArray, WithTitle
             {
-                /** @var array<string, mixed> */
+                /** @var array<array-key, mixed> Table and crosstab data are keyed by name; metrics data is a list of cards. */
                 private readonly array $data;
 
-                /** @param array<string, mixed> $data */
+                /** @param array<array-key, mixed> $data */
                 public function __construct(
                     private readonly string $title,
                     array $data,
@@ -378,6 +380,21 @@ class DashboardEngine extends Component
                         );
 
                         return array_merge([$header], $rows);
+                    }
+
+                    if ($this->type === 'metrics') {
+                        // One row per card. Metrics data is a list of cards, not columns and rows, so the table
+                        // layout below used to export it as an empty sheet.
+                        $rows = array_map(static function (mixed $item): array {
+                            $item = is_array($item) ? $item : [];
+                            $card = $item['card'] ?? null;
+                            $label = $card instanceof MetricCard ? $card->getLabel() : (string) ($item['label'] ?? '');
+                            $value = $item['value'] ?? null;
+
+                            return [$label, is_scalar($value) || $value === null ? $value : json_encode($value)];
+                        }, array_values($this->data));
+
+                        return array_merge([[__('architect::architect.stats_export_metric'), __('architect::architect.stats_export_value')]], $rows);
                     }
 
                     // table

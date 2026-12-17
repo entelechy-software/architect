@@ -378,7 +378,10 @@
                             color="gray"
                             outlined
                             icon="heroicon-m-arrow-down-tray"
-                              x-bind:aria-expanded="exportOpen"
+                            :aria-label="__('Export')"
+                            :title="__('Export')"
+                            aria-haspopup="true"
+                            x-bind:aria-expanded="exportOpen"
                             @click="exportOpen = !exportOpen"
                         />
                         <ul
@@ -426,7 +429,10 @@
                             color="gray"
                             outlined
                             icon="heroicon-m-view-columns"
-                              x-bind:aria-expanded="colsOpen"
+                            :aria-label="__('Columns')"
+                            :title="__('Columns')"
+                            aria-haspopup="true"
+                            x-bind:aria-expanded="colsOpen"
                             @click="colsOpen = !colsOpen"
                         />
                         <ul
@@ -444,9 +450,10 @@
                                     <button
                                         class="arch-dropdown-item"
                                         @click.stop="toggleCol('{{ $column->getKey() }}')"
+                                        x-bind:aria-pressed="!isColHidden('{{ $column->getKey() }}')"
                                     >
-                                        <i class="far fa-check-square mt-col-icon" x-show="!isColHidden('{{ $column->getKey() }}')"></i>
-                                        <i class="far fa-square mt-col-icon" x-show="isColHidden('{{ $column->getKey() }}')"></i>
+                                        <i class="far fa-check-square mt-col-icon" aria-hidden="true" x-show="!isColHidden('{{ $column->getKey() }}')"></i>
+                                        <i class="far fa-square mt-col-icon" aria-hidden="true" x-show="isColHidden('{{ $column->getKey() }}')"></i>
                                         {{ $column->getLabel() }}
                                     </button>
                                 </li>
@@ -989,7 +996,7 @@
                                             "
                                             @keydown.escape.window="inlineEdit.cancel()"
                                         >
-                                            <input
+                                            <input aria-label="{{ $column->getLabel() }}"
                                                 type="checkbox"
                                                 class="arch-check-input"
                                                 :checked="inlineEdit.value === '1' || inlineEdit.value === true || inlineEdit.value === 1"
@@ -1001,7 +1008,7 @@
                                             x-init="$nextTick(() => { const el = $el.querySelector('select'); if (el) el.focus(); })"
                                             @keydown.escape.window="inlineEdit.cancel()"
                                         >
-                                            <select
+                                            <select aria-label="{{ $column->getLabel() }}"
                                                 class="mt-inline-edit"
                                                 @change="inlineEdit.value = $event.target.value; inlineEdit.commit($wire)"
                                                 x-init="$el.value = inlineEdit.value"
@@ -1039,7 +1046,7 @@
                                             </button>
                                             <div class="arch-combobox-dropdown" x-show="open" x-transition role="listbox">
                                                 <div class="arch-combobox-search-wrap">
-                                                    <input x-ref="search" type="text" class="arch-combobox-search"
+                                                    <input aria-label="{{ __('Search :label', ['label' => $column->getLabel()]) }}" x-ref="search" type="text" class="arch-combobox-search"
                                                         x-model="query" @input="onQueryInput()"
                                                         placeholder="{{ __('Search…') }}" autocomplete="off">
                                                 </div>
@@ -1122,7 +1129,7 @@
                                             @keydown.escape.window="inlineEdit.cancel()"
                                             class="flex items-center gap-2"
                                         >
-                                            <input
+                                            <input aria-label="{{ $column->getLabel() }}"
                                                 type="color"
                                                 class="arch-input arch-input-color mt-inline-edit"
                                                 x-model="inlineEdit.value"
@@ -1143,7 +1150,7 @@
                                             class="flex items-center gap-2"
                                         >
                                             <i :class="preview() || 'fas fa-question-circle text-muted'" class="mt-icon-preview"></i>
-                                            <input
+                                            <input aria-label="{{ $column->getLabel() }}"
                                                 type="text"
                                                 class="mt-inline-edit"
                                                 placeholder="{{ __('e.g. fas fa-star') }}"
@@ -1157,7 +1164,7 @@
                                             x-init="$nextTick(() => { const el = $el.querySelector('textarea'); if(el){el.focus();el.select();} })"
                                             @keydown.escape.window="inlineEdit.cancel()"
                                         >
-                                            <textarea
+                                            <textarea aria-label="{{ $column->getLabel() }}"
                                                 class="mt-inline-edit"
                                                 rows="2"
                                                 x-model="inlineEdit.value"
@@ -1185,7 +1192,7 @@
                                             "
                                             @keydown.escape.window="inlineEdit.cancel()"
                                         >
-                                            <input
+                                            <input aria-label="{{ $column->getLabel() }}"
                                                 type="{{ $colType === 'datetime' ? 'datetime-local' : $colType }}"
                                                 class="mt-inline-edit"
                                                 x-model="inlineEdit.value"
@@ -1198,7 +1205,7 @@
                                             x-init="$nextTick(() => { const el = $el.querySelector('input'); if(el){el.focus();el.select();} })"
                                             @keydown.escape.window="inlineEdit.cancel()"
                                         >
-                                            <input
+                                            <input aria-label="{{ $column->getLabel() }}"
                                                 type="number"
                                                 class="mt-inline-edit"
                                                 x-model="inlineEdit.value"
@@ -1212,7 +1219,7 @@
                                             x-init="$nextTick(() => { const el = $el.querySelector('input'); if(el){el.focus();el.select();} })"
                                             @keydown.escape.window="inlineEdit.cancel()"
                                         >
-                                            <input
+                                            <input aria-label="{{ $column->getLabel() }}"
                                                 type="text"
                                                 class="mt-inline-edit"
                                                 x-model="inlineEdit.value"
@@ -1233,14 +1240,14 @@
                                     --}}
                                     <template x-if="rowEdit.isActive({{ $rowId }})">
                                         @if ($colType === 'checkbox')
-                                        <input
+                                        <input aria-label="{{ $column->getLabel() }}"
                                             type="checkbox"
                                             class="arch-check-input"
                                             :checked="rowEdit.values['{{ $editKey }}'] === '1' || rowEdit.values['{{ $editKey }}'] === true || rowEdit.values['{{ $editKey }}'] === 1"
                                             @change="rowEdit.setValue('{{ $editKey }}', $event.target.checked ? '1' : '0')"
                                         >
                                         @elseif ($colType === 'select')
-                                        <select
+                                        <select aria-label="{{ $column->getLabel() }}"
                                             class="mt-inline-edit"
                                             x-init="$el.value = rowEdit.values['{{ $editKey }}'] ?? ''"
                                             @change="rowEdit.setValue('{{ $editKey }}', $event.target.value)"
@@ -1275,7 +1282,7 @@
                                             </button>
                                             <div class="arch-combobox-dropdown" x-show="open" role="listbox">
                                                 <div class="arch-combobox-search-wrap">
-                                                    <input x-ref="search" type="text" class="arch-combobox-search"
+                                                    <input aria-label="{{ __('Search :label', ['label' => $column->getLabel()]) }}" x-ref="search" type="text" class="arch-combobox-search"
                                                         x-model="query" @input="onQueryInput()" placeholder="{{ __('Search…') }}" autocomplete="off">
                                                 </div>
                                                 <ul x-ref="optionList" class="arch-combobox-options">
@@ -1342,7 +1349,7 @@
                                         </div>
                                         @elseif ($colType === 'color')
                                         <div class="flex items-center gap-2">
-                                            <input
+                                            <input aria-label="{{ $column->getLabel() }}"
                                                 type="color"
                                                 class="arch-input arch-input-color mt-inline-edit"
                                                 x-init="$el.value = rowEdit.values['{{ $editKey }}'] || '#000000'"
@@ -1361,7 +1368,7 @@
                                             class="flex items-center gap-2"
                                         >
                                             <i :class="_preview || 'fas fa-question-circle text-muted'" class="mt-icon-preview"></i>
-                                            <input
+                                            <input aria-label="{{ $column->getLabel() }}"
                                                 type="text"
                                                 class="mt-inline-edit"
                                                 placeholder="{{ __('e.g. fas fa-star') }}"
@@ -1370,14 +1377,14 @@
                                             >
                                         </div>
                                         @elseif ($colType === 'textarea')
-                                        <textarea
+                                        <textarea aria-label="{{ $column->getLabel() }}"
                                             class="mt-inline-edit"
                                             rows="2"
                                             x-init="$el.value = rowEdit.values['{{ $editKey }}'] ?? ''"
                                             @input="rowEdit.setValue('{{ $editKey }}', $event.target.value)"
                                         ></textarea>
                                         @elseif (in_array($colType, ['date', 'datetime', 'time']))
-                                        <input
+                                        <input aria-label="{{ $column->getLabel() }}"
                                             type="{{ $colType === 'datetime' ? 'datetime-local' : $colType }}"
                                             class="mt-inline-edit"
                                             x-init="
@@ -1396,14 +1403,14 @@
                                             @change="rowEdit.setValue('{{ $editKey }}', $event.target.value)"
                                         >
                                         @elseif ($colType === 'number')
-                                        <input
+                                        <input aria-label="{{ $column->getLabel() }}"
                                             type="number"
                                             class="mt-inline-edit"
                                             x-init="$el.value = rowEdit.values['{{ $editKey }}'] ?? ''"
                                             @input="rowEdit.setValue('{{ $editKey }}', $event.target.value)"
                                         >
                                         @else
-                                        <input
+                                        <input aria-label="{{ $column->getLabel() }}"
                                             type="text"
                                             class="mt-inline-edit"
                                             x-init="$el.value = rowEdit.values['{{ $editKey }}'] ?? ''"

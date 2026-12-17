@@ -9,18 +9,32 @@
  *   window.architectToast.warning('Session expires soon.')
  *   window.architectToast.info('Audit trail is not yet available.', 'Audit Trail')
  *
- * The Alpine store ('toasts') is registered in architect.js inside livewire:init.
+ * Toasts are drawn by <livewire:architect-toast-manager />. Without it, they go to the Alpine store ('toasts'),
+ * registered in architect.js inside livewire:init, for a host app that renders the store itself.
  * Livewire Engine dispatches the 'architect:toast' browser event,
  * which this store listens for.
  */
 
 let _nextId = 1;
 
-function dispatch(type, message, title = '', opts = {}) {
+export function dispatch(type, message, title = '', opts = {}) {
     const timeout = opts.timeOut ?? 4000;
     const id = _nextId++;
 
-    if (window.Alpine && window.Alpine.store('toasts')) {
+    // <livewire:architect-toast-manager /> draws toasts from this event. Nothing in the package draws the store,
+    // so the store is only the fallback for a host app that renders it without the toast manager.
+    if (typeof document !== 'undefined' && document.querySelector('.arch-toast-container')) {
+        window.dispatchEvent(new CustomEvent('architect:toast:show', {
+            detail: {
+                toast: {
+                    message: title ? `${title}: ${message}` : message,
+                    severity: type,
+                    dismissAfter: timeout,
+                    dismissible: true,
+                },
+            },
+        }));
+    } else if (window.Alpine && window.Alpine.store('toasts')) {
         window.Alpine.store('toasts').add({ id, type, message, title, timeout });
     } else {
         console.warn(`[architectToast] ${type}: ${message}`);

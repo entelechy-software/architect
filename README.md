@@ -45,6 +45,13 @@ For package development, regenerate isolated picker locales with
 `npm run build:architect:js`. The JavaScript tests check that the generated
 module matches the installed dependencies.
 
+Browser tests (`npm run test:e2e`) use Playwright against a small host app in
+`workbench/`, which `composer serve` (or `vendor/bin/testbench serve`) runs on a
+seeded SQLite database. Run `npx playwright install chromium` once first. They
+cover the Alpine behaviour PHPUnit cannot reach, accessibility (axe-core) and
+layout geometry; screenshot baselines are compared on Linux only and are made in
+CI (download the `e2e-baselines` artifact into `tests/e2e/__screenshots__`).
+
 Initialize the project setup and install hooks:
 
 ```bash

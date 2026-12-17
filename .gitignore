@@ -11,3 +11,7 @@ package-lock.json
 !/README.md
 !/CHANGELOG.md
 .DS_Store
+# Playwright output
+/test-results/
+/playwright-report/
+/blob-report/

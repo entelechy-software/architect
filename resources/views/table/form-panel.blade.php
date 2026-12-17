@@ -103,6 +103,7 @@
                 }
             }
         "
+        @keydown.escape.window="if (open) { $event.preventDefault(); $wire.close(); }"
     >
         {{-- Backdrop --}}
         <div
@@ -122,6 +123,8 @@
         >
             <div
                 @class(['arch-panel__window', 'arch-panel__window--modal', 'arch-panel__window--modal--embedded' => $embedded])
+                {{-- Keeps Tab inside the panel while it is open and gives focus back to the opener when it closes. --}}
+                x-trap="open"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="module-table-panel-title"
@@ -219,6 +222,7 @@
                 }
             }
         "
+        @keydown.escape.window="if (open) { $event.preventDefault(); $wire.close(); }"
     >
         {{-- Backdrop --}}
         <div
@@ -238,6 +242,8 @@
         >
             <div
                 @class(['arch-panel__window', 'arch-panel__window--slide-over', 'arch-panel__window--slide-over--embedded' => $embedded])
+                {{-- Keeps Tab inside the panel while it is open and gives focus back to the opener when it closes. --}}
+                x-trap="open"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="module-table-panel-title"

@@ -550,6 +550,8 @@ return [
     'stats_dashboard_load_error' => 'An error occurred while loading this dashboard. Please try again.',
     'stats_dashboard_permission_denied' => 'You do not have permission to view this dashboard.',
     'stats_export_sheet' => 'Sheet',
+    'stats_export_metric' => 'Metric',
+    'stats_export_value' => 'Value',
     'supersearch_default_placeholder' => 'Search or jump to…',
     'supersearch_error' => 'An error occurred while searching. Please try again.',
     'supersearch_forms_group' => 'Forms',

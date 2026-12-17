@@ -161,29 +161,31 @@
     >
         <button
             type="button"
+            x-ref="trigger"
             id="{{ $controlId }}"
             class="arch-combobox-trigger @error('form.'.$editKey) border-red-400 @enderror"
             :class="{ open }"
             @click="toggleDropdown()"
             :aria-expanded="open"
             aria-haspopup="listbox"
+            aria-controls="{{ $lookupId }}-listbox"
         >
             <span class="arch-combobox-value" x-show="hasValue" x-text="selectedLabel"></span>
             <span class="arch-combobox-placeholder" x-show="!hasValue">{{ __('— Select —') }}</span>
-            <span
-                role="button"
-                tabindex="0"
-                class="arch-combobox-clear"
-                x-show="hasValue"
-                @click.stop="clear()"
-                @keydown.enter.stop.prevent="clear()"
-                @keydown.space.stop.prevent="clear()"
-                title="{{ __('Clear') }}"
-            >×</span>
-            <span class="arch-combobox-chevron"><i class="fas fa-chevron-down"></i></span>
+            <span class="arch-combobox-chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
         </button>
+        {{-- A sibling of the trigger, not inside it: a control may not contain another control. --}}
+        <button
+            type="button"
+            class="arch-combobox-clear"
+            x-show="hasValue"
+            @click.stop="clear()"
+            aria-label="{{ __('Clear :label', ['label' => $column->getLabel()]) }}"
+            title="{{ __('Clear') }}"
+        >×</button>
 
-        <div class="arch-combobox-dropdown" x-show="open" x-transition role="listbox">
+        {{-- In the top layer (a manual popover), so a modal or a scrolling panel cannot clip it. --}}
+        <div class="arch-combobox-dropdown" x-ref="dropdown" popover="manual" x-effect="syncDropdown()">
             <div class="arch-combobox-search-wrap">
                 <input
                     x-ref="search"
@@ -193,34 +195,44 @@
                     @input="onQueryInput()"
                     placeholder="{{ __('Search…') }}"
                     autocomplete="off"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    :aria-expanded="open"
+                    aria-controls="{{ $lookupId }}-listbox"
+                    :aria-activedescendant="activeIdx >= 0 ? '{{ $lookupId }}-option-' + activeIdx : null"
+                    aria-label="{{ __('Search :label', ['label' => $column->getLabel()]) }}"
                 >
             </div>
-            <ul x-ref="optionList" class="arch-combobox-options">
+            <ul x-ref="optionList" id="{{ $lookupId }}-listbox" class="arch-combobox-options" role="listbox" aria-label="{{ $column->getLabel() }}">
                 <li
                     class="arch-combobox-option"
                     :class="{ selected: !hasValue }"
                     @click="select(null)"
+                    role="option"
+                    :aria-selected="!hasValue"
                 >
-                    <span class="arch-combobox-check"><i class="fas fa-check" x-show="!hasValue"></i></span>
-                    <span class="text-gray-400">{{ __('— Select —') }}</span>
+                    <span class="arch-combobox-check" aria-hidden="true"><i class="fas fa-check" x-show="!hasValue"></i></span>
+                    <span class="arch-combobox-placeholder">{{ __('— Select —') }}</span>
                 </li>
-                <li class="arch-combobox-loading" x-show="loading">
-                    <i class="fas fa-circle-notch fa-spin text-gray-400"></i>
+                <li class="arch-combobox-loading" x-show="loading" role="presentation">
+                    <i class="fas fa-circle-notch fa-spin text-gray-400" aria-hidden="true"></i>
                     {{ __('Loading…') }}
                 </li>
                 <template x-for="(opt, idx) in options" :key="opt.id">
                     <li
                         class="arch-combobox-option"
+                        :id="'{{ $lookupId }}-option-' + idx"
                         :class="{ active: activeIdx === idx, selected: isSelected(opt.id) }"
                         @click="select(opt.id, opt.text)"
+                        @mouseenter="activeIdx = idx"
                         :aria-selected="isSelected(opt.id)"
                         role="option"
                     >
-                        <span class="arch-combobox-check"><i class="fas fa-check" x-show="isSelected(opt.id)"></i></span>
+                        <span class="arch-combobox-check" aria-hidden="true"><i class="fas fa-check" x-show="isSelected(opt.id)"></i></span>
                         <span x-text="opt.text"></span>
                     </li>
                 </template>
-                <li class="arch-combobox-empty" x-show="!loading && options.length === 0 && query">
+                <li class="arch-combobox-empty" x-show="!loading && options.length === 0 && query" role="presentation">
                     {{ __('No results found.') }}
                 </li>
             </ul>
