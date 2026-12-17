@@ -40,7 +40,12 @@
 
 @else
     {{-- All other field types have standard label --}}
-    <label class="text-sm font-medium text-gray-700 dark:text-gray-200 {{ $column->getRules() && str_contains($column->getRules(), 'required') ? 'required' : '' }}">
+    @php
+        $controlId = 'form-field-' . str_replace(['.', '[', ']'], '-', (string) $editKey);
+        // Read-only fields render a plain div with no control id, so the label has nothing to point at.
+        $labelsControl = $canEdit && ! in_array($type, ['hidden', 'duallistbox'], true);
+    @endphp
+    <label @if ($labelsControl) for="{{ $controlId }}" @endif id="{{ $controlId }}-label" class="text-sm font-medium text-gray-700 dark:text-gray-200 {{ $column->getRules() && str_contains($column->getRules(), 'required') ? 'required' : '' }}">
         {{ $column->getLabel() }}
     </label>
 
@@ -64,6 +69,7 @@
     @elseif ($type === 'textarea')
         <x-architect::input-wrapper :valid="! $errors->has('form.' . $editKey)">
             <textarea
+                id="{{ $controlId }}"
                 class="arch-input"
                 wire:model="form.{{ $editKey }}"
                 rows="4"
@@ -78,6 +84,7 @@
     {{-- Standard select dropdown --}}
     <x-architect::input-wrapper :valid="! $errors->has('form.' . $editKey)">
         <select
+            id="{{ $controlId }}"
             class="arch-select"
             wire:model="form.{{ $editKey }}"
         >
@@ -154,6 +161,7 @@
     >
         <button
             type="button"
+            id="{{ $controlId }}"
             class="arch-combobox-trigger @error('form.'.$editKey) border-red-400 @enderror"
             :class="{ open }"
             @click="toggleDropdown()"
@@ -225,6 +233,7 @@
 @elseif ($type === 'multiselect')
     {{-- Multi-select --}}
     <select
+        id="{{ $controlId }}"
         multiple
         class="arch-select"
         wire:model="form.{{ $editKey }}"
@@ -244,6 +253,7 @@
     {{-- Date picker --}}
     <x-architect::input-wrapper :valid="! $errors->has('form.' . $editKey)">
         <input
+            id="{{ $controlId }}"
             type="date"
             class="arch-input"
             wire:model="form.{{ $editKey }}"
@@ -257,6 +267,7 @@
     {{-- Datetime picker --}}
     <x-architect::input-wrapper :valid="! $errors->has('form.' . $editKey)">
         <input
+            id="{{ $controlId }}"
             type="datetime-local"
             class="arch-input"
             wire:model="form.{{ $editKey }}"
@@ -270,6 +281,7 @@
     {{-- Time picker --}}
     <x-architect::input-wrapper :valid="! $errors->has('form.' . $editKey)">
         <input
+            id="{{ $controlId }}"
             type="time"
             class="arch-input"
             wire:model="form.{{ $editKey }}"
@@ -283,6 +295,7 @@
     {{-- Number input --}}
     <x-architect::input-wrapper :valid="! $errors->has('form.' . $editKey)">
         <input
+            id="{{ $controlId }}"
             type="number"
             class="arch-input"
             wire:model="form.{{ $editKey }}"
@@ -297,6 +310,7 @@
     {{-- Color picker --}}
     <x-architect::input-wrapper :valid="! $errors->has('form.' . $editKey)">
         <input
+            id="{{ $controlId }}"
             type="color"
             class="arch-input"
             wire:model="form.{{ $editKey }}"
@@ -311,6 +325,7 @@
     {{-- WYSIWYG editor (simplified - could be enhanced with TinyMCE/CKEditor) --}}
     <x-architect::input-wrapper :valid="! $errors->has('form.' . $editKey)">
         <textarea
+            id="{{ $controlId }}"
             class="arch-input"
             wire:model="form.{{ $editKey }}"
             rows="8"
@@ -337,6 +352,7 @@
     @endif
     <x-architect::input-wrapper :valid="! $errors->has('form.' . $editKey)">
         <input
+            id="{{ $controlId }}"
             type="file"
             class="arch-input"
             wire:model="form.{{ $editKey }}"
@@ -412,6 +428,8 @@
             }
         }"
         x-init="load()"
+        role="group"
+        aria-labelledby="{{ $controlId }}-label"
         class="grid grid-cols-12 gap-2"
     >
         <div class="col-span-5">
@@ -427,7 +445,7 @@
             <x-architect::button size="sm" color="gray" outlined class="w-full" @click="addAll()" :title="__('Add all')">
                 <i class="fas fa-angle-double-right arch-directional-icon"></i>
             </x-architect::button>
-            <x-architect::button size="sm" color="gray" outlined class="w-full" :title="__('Remove all')">
+            <x-architect::button size="sm" color="gray" outlined class="w-full" @click="removeAll()" :title="__('Remove all')">
                 <i class="fas fa-angle-double-left arch-directional-icon"></i>
             </x-architect::button>
         </div>
@@ -451,6 +469,7 @@
         {{-- Default: text input --}}
         <x-architect::input-wrapper :valid="! $errors->has('form.' . $editKey)">
             <input
+                id="{{ $controlId }}"
                 type="text"
                 class="arch-input"
                 wire:model="form.{{ $editKey }}"
