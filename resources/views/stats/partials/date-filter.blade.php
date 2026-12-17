@@ -23,14 +23,14 @@
             });
         }
     }"
-    class="flex items-center gap-2"
+    class="flex flex-wrap items-center gap-2"
 >
     <span class="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ __('architect::architect.stats_date_range') }}</span>
     <input
         x-ref="dateInput"
         type="text"
         placeholder="{{ __('architect::architect.stats_select_date_range') }}"
-        class="arch-input arch-input-sm w-56"
+        class="arch-input arch-input-sm arch-date-filter__input"
         readonly
     />
 </label>

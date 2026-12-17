@@ -5,6 +5,9 @@
              get start() { return this.span?.start ?? '' }, set start(value) { this.span = { start: value, end: this.span?.end ?? '' } },
              get end() { return this.span?.end ?? '' }, set end(value) { this.span = { start: this.span?.start ?? '', end: value } } }">
         @foreach (['start' => __('architect::architect.forms_start'), 'end' => __('architect::architect.forms_end')] as $part => $partLabel)
+            @if ($part === 'end')
+                <span class="arch-range-input__separator" aria-hidden="true">&rarr;</span>
+            @endif
             @include('architect::forms.partials.clock-input', [
                 'clockId' => 'field-'.$field->getName().($part === 'end' ? '-end' : ''),
                 'clockName' => $field->getName().'['.$part.']', 'clockModel' => $part,

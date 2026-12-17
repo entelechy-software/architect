@@ -292,6 +292,8 @@
                             :outlined="empty($filters) && ! $includeArchived"
                             color="warning"
                             icon="heroicon-m-funnel"
+                            :aria-label="empty($filters) ? __('Filters') : __('Filters, :count active', ['count' => count($filters)])"
+                            :title="__('Filters')"
                             @click="openFilters()"
                         >
                             @if (!empty($filters))

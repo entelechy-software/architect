@@ -21,7 +21,7 @@ class QuickDockTest extends TestCase
                 </x-architect::quick-dock-group>
             </x-architect::quick-dock>
         BLADE);
-        $this->assertStringContainsString('data-placement="start" aria-label="Workspace actions"', $html);
+        $this->assertStringContainsString('data-placement="start" aria-label="Workspace actions" x-data="architectQuickDock"', $html);
         $this->assertStringContainsString('role="group" aria-label="Editing"', $html);
         $this->assertStringContainsString('href="#workspace"', $html);
         $this->assertStringContainsString('Return to workspace', $html);

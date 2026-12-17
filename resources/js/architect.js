@@ -35,6 +35,7 @@ import { registerArchitectResponsive }  from './components/architectResponsive.j
 import { registerArchitectTypedText }   from './components/architectTypedText.js';
 import { registerArchitectDialog }      from './components/architectDialog.js';
 import { registerArchitectCountUp }     from './components/architectCountUp.js';
+import { registerArchitectQuickDock }   from './components/architectQuickDock.js';
 import { registerArchitectClockInput }  from './components/architectClockInput.js';
 import { registerArchitectReadOnly }    from './components/architectReadOnly.js';
 import { registerArchitectSuggestText } from './components/architectSuggestText.js';
@@ -84,6 +85,7 @@ export function registerArchitectComponents(Alpine) {
     registerArchitectTypedText(Alpine);
     registerArchitectDialog(Alpine);
     registerArchitectCountUp(Alpine);
+    registerArchitectQuickDock(Alpine);
     registerArchitectClockInput(Alpine);
     registerArchitectReadOnly(Alpine);
     registerArchitectSuggestText(Alpine);

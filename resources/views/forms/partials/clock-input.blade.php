@@ -4,7 +4,7 @@
     $formatId = 'field-'.$field->getName().'-clock-format';
 @endphp
 @if ($explicitClock)
-    <span x-data="architectClockInput(@js($field->getDisplayFormat()), @js($field->hasSeconds()))"
+    <span class="arch-clock-input" x-data="architectClockInput(@js($field->getDisplayFormat()), @js($field->hasSeconds()))"
           x-modelable="value" x-model="{{ $clockModel }}">
         <input type="text" id="{{ $clockId }}" name="{{ $clockName }}" class="arch-input" x-bind:value="text"
                x-on:focus="editing = true" x-on:input="input($event.target.value)" x-on:blur="blur()"

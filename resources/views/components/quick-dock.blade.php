@@ -11,7 +11,7 @@
         throw new \InvalidArgumentException('A quick dock start target requires a non-empty label.');
     }
 @endphp
-<nav {{ $attributes->class(['arch-quick-dock']) }} data-placement="{{ $placement }}" aria-label="{{ $label }}">
+<nav {{ $attributes->class(['arch-quick-dock']) }} data-placement="{{ $placement }}" aria-label="{{ $label }}" x-data="architectQuickDock">
     {{ $slot }}
     @if ($startTarget !== null)
         <a class="arch-button arch-quick-dock__return" data-variant="solid" data-color="primary" href="#{{ $startTarget }}">{{ $startLabel }}</a>

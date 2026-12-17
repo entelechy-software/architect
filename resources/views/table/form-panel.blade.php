@@ -29,6 +29,8 @@
 <div data-loading="{{ $isLoading ? 'true' : 'false' }}">
 @php
     $embedded = $embedded ?? ($this->embedded ?? false);
+    // One form panel per table, so the dialog's title id has to be unique on the page.
+    $titleId = 'architect-form-panel-title-'.$this->getId();
 @endphp
 @if ($mode === 'wizard')
     {{-- ── Wizard mode: full-card form ──────────────────────────────── --}}
@@ -127,7 +129,7 @@
                 x-trap="open"
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby="module-table-panel-title"
+                aria-labelledby="{{ $titleId }}"
                 x-transition:enter="transition arch-ease-bounce duration-300"
                 x-transition:enter-start="opacity-0 scale-95"
                 x-transition:enter-end="opacity-100 scale-100"
@@ -141,7 +143,7 @@
 
                         <div class="arch-panel__header">
                             <div class="arch-panel__header-copy">
-                                <h2 class="arch-panel__title" id="module-table-panel-title">{{ $panelTitle }}</h2>
+                                @if (filled($panelTitle))<h2 class="arch-panel__title" id="{{ $titleId }}">{{ $panelTitle }}</h2>@endif
                             </div>
                             <button type="button" class="arch-panel__close" aria-label="{{ __('architect::architect.close_button') }}" wire:click="close">
                                 <span aria-hidden="true">&times;</span>
@@ -246,7 +248,7 @@
                 x-trap="open"
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby="module-table-panel-title"
+                aria-labelledby="{{ $titleId }}"
                 x-transition:enter="transform transition arch-ease-spring duration-300"
                 x-transition:enter-start="arch-panel-transition-offscreen"
                 x-transition:enter-end="translate-x-0"
@@ -260,7 +262,7 @@
 
                 <div class="arch-panel__header">
                     <div class="arch-panel__header-copy">
-                        <h2 class="arch-panel__title" id="module-table-panel-title">{{ $panelTitle }}</h2>
+                        @if (filled($panelTitle))<h2 class="arch-panel__title" id="{{ $titleId }}">{{ $panelTitle }}</h2>@endif
                     </div>
                     <button
                         type="button"

@@ -72,6 +72,11 @@ button.arch-reveal-item__summary { display: block; inline-size: 100%; text-align
 .arch-choice-rail__loading { display: block; margin-block-start: var(--arch-gap-xs); color: var(--arch-color-text-muted); }
 .arch-quick-dock { position: fixed; z-index: calc(var(--arch-z-dropdown) - 1); bottom: max(var(--arch-gap-md), env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: stretch; gap: var(--arch-gap-xs); max-width: calc(100vw - 2 * var(--arch-gap-md)); max-height: 65vh; overflow: auto; padding: var(--arch-gap-xs); }
 .arch-quick-dock__return { min-width: 2.5rem; min-height: 2.5rem; }
+/* The dock floats over the page, so its see-through button variants would show the text underneath. */
+.arch-quick-dock .arch-button:is([data-variant="outline"], [data-variant="ghost"], [data-variant="link"]):not(:hover) { background-color: var(--arch-color-surface); }
+/* Set by architectQuickDock: focused and linked-to elements stop above the dock instead of behind it. */
+html:has(.arch-quick-dock) { scroll-padding-block-end: var(--arch-quick-dock-space, 0px); }
+.arch-quick-dock-spacer { pointer-events: none; }
 .arch-quick-dock:dir(ltr)[data-placement="end"], .arch-quick-dock:dir(rtl)[data-placement="start"] { right: max(var(--arch-gap-md), env(safe-area-inset-right, 0px)); }
 .arch-quick-dock:dir(ltr)[data-placement="start"], .arch-quick-dock:dir(rtl)[data-placement="end"] { left: max(var(--arch-gap-md), env(safe-area-inset-left, 0px)); }
 .arch-quick-dock__group { display: flex; flex-direction: column; gap: var(--arch-gap-xs); }
@@ -821,7 +826,11 @@ select.mt-inline-edit { min-inline-size: 8rem; }
 .arch-pagination__item[data-disabled="true"] .arch-pagination__btn { opacity: var(--arch-opacity-disabled); cursor: not-allowed; }
 .arch-pagination-bar { @apply flex flex-wrap items-center justify-between gap-3 text-sm px-1 py-2; }
 .arch-pagination-bar__per-page { @apply flex items-center gap-2; color: var(--arch-color-text-muted); }
-.arch-pagination-bar__label { font-size: var(--arch-font-size-xs); }
+.arch-pagination-bar__label { font-size: var(--arch-font-size-xs); white-space: nowrap; flex: none; }
+/* .arch-select is full-width by default, which squeezed the label onto three lines. */
+.arch-pagination-bar__per-page .arch-select { width: auto; flex: none; }
+/* Wide enough for a whole range ("2026-11-17 to 2026-12-17", or a longer localised separator); shrinks only when the row is narrower. */
+.arch-date-filter__input { inline-size: 28ch; max-inline-size: 100%; flex: 0 1 auto; }
 .arch-pagination-bar__summary { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
 
 /* Input wrapper (error-ring around a form control) */
@@ -1027,6 +1036,9 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-field[data-invalid="true"] .arch-range-input { border-color: var(--arch-color-danger); box-shadow: 0 0 0 1px var(--arch-color-danger); }
 .arch-range-input .arch-input,
 .arch-field[data-invalid="true"] .arch-range-input .arch-input { flex: 1 1 0; min-width: 0; width: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+/* A typed clock wraps its input in a span; inside a range that span is the flex item, so it has to grow instead. */
+.arch-range-input > .arch-clock-input { display: flex; flex: 1 1 0; min-width: 0; }
+.arch-range-input > .arch-clock-input > .arch-input { flex: 1 1 0; }
 .arch-range-input__separator { display: flex; align-items: center; flex: none; padding: 0 var(--arch-gap-xs); color: var(--arch-color-text-muted); }
 
 /* Checkbox / Radio */

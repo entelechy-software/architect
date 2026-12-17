@@ -89,6 +89,18 @@ class ClockTimeFieldsTest extends TestCase
             ->call('submit')->assertHasErrors(['formData.formatted']);
         $form->set('formData.formatted', '12:30')->call('submit')->assertHasNoErrors();
     }
+
+    public function test_a_typed_time_span_lays_out_both_inputs_side_by_side(): void
+    {
+        $html = Livewire::test(FormEngine::class, ['definitionClass' => ClockTimeDefinition::class])->html();
+
+        $this->assertSame(1, preg_match('/<div class="arch-range-input"[^>]*aria-labelledby="field-typed-label".*?<\/div>/s', $html, $range));
+        // The range's flex items are the clock wrappers, so they carry the class that lets them grow (a bare span collapsed to its padding).
+        $this->assertSame(2, substr_count($range[0], '<span class="arch-clock-input"'));
+        $this->assertSame(1, substr_count($range[0], 'arch-range-input__separator'));
+        $this->assertStringContainsString('id="field-typed"', $range[0]);
+        $this->assertStringContainsString('id="field-typed-end"', $range[0]);
+    }
 }
 
 final class ClockTimeDefinition implements ProvidesFormDefinition
@@ -99,6 +111,7 @@ final class ClockTimeDefinition implements ProvidesFormDefinition
             TimeOfDayField::make('at')->label('Time')->interval(900)->required(),
             TimeSpanField::make('shift')->label('Shift')->allowOvernight()->required(),
             TimeOfDayField::make('formatted')->label('Formatted')->displayFormat('12h'),
+            TimeSpanField::make('typed')->label('Typed shift')->displayFormat('24h'),
         ])->saveUsing(fn (array $data) => null)->build();
     }
 }
