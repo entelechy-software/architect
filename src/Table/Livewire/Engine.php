@@ -40,10 +40,7 @@ use Entelechy\Architect\Table\QueryContext;
 use Entelechy\Architect\Webhooks\RecordWebhooks;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Authenticatable;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -1382,24 +1379,23 @@ class Engine extends Component
             $id,
         );
 
-        // Single atomic UPDATE that flips the value in-place. Replaces the
-        // previous read + exists + update sequence (3 round-trips → 1).
-        // Note: forList() cannot be used here because the QueryContext does not
-        // carry filterDefinitions, so filters: ['id' => $id] would be silently
-        // ignored by ModuleTableFilterPipeline and the wrong row would be read.
-        $modelClass = $this->dataModel()->modelClass();
+        // A toggle is an edit like any other: it goes through the data model (tenant scope, model events, timestamps),
+        // can be held for approval, and is announced to webhooks and listeners.
+        $editKey = $column->getEditKey();
+        $record = $this->dataModel()->forForm($id);
 
-        /** @var Builder<Model> $query */
-        $query = $modelClass::whereKey($id);
-        $affected = $query->update([
-            $columnKey => DB::raw(
-                'CASE WHEN '.$query->getQuery()->getGrammar()->wrap($columnKey).' = 1 THEN 0 ELSE 1 END'
-            ),
-        ]);
-
-        if ($affected === 0) {
+        if ($record === null) {
             abort(404, 'Record not found');
         }
+
+        $changes = [$editKey => ! (bool) ($record[$editKey] ?? false)];
+
+        if ($this->heldForApproval('update', $id, $changes)) {
+            return;
+        }
+
+        $this->dataModel()->modify($id, $changes);
+        $this->announce('updated', $id, $changes);
     }
 
     /**

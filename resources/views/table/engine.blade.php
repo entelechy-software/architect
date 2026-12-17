@@ -894,7 +894,7 @@
                                     title="{{ __('Click to edit') }}"
                                 @endif
                                 @if ($opensRowOnClick)
-                                    @click.self='rowEdit.isActive({{ $rowId }}) || rowEdit.start({{ $rowId }}, {!! $rowEditValuesJson !!})'
+                                    @click.self='rowEdit.isActive({{ $rowId }}) || rowEdit.start({{ $rowId }}, {{ $rowEditValuesJson }})'
                                 @elseif ($opensCellOnClick)
                                     @click.self="rowEdit.isActive({{ $rowId }}) || inlineEdit.start({{ $rowId }}, '{{ $column->getKey() }}', @js((string) $value), $wire)"
                                 @endif
@@ -905,7 +905,7 @@
                                     <span
                                         x-show="!(inlineEdit.rowId === {{ $rowId }} && inlineEdit.columnKey === '{{ $column->getKey() }}') && !rowEdit.isActive({{ $rowId }})"
                                         @if ($opensRowOnClick)
-                                            @click='rowEdit.start({{ $rowId }}, {!! $rowEditValuesJson !!})'
+                                            @click='rowEdit.start({{ $rowId }}, {{ $rowEditValuesJson }})'
                                         @else
                                             @click="inlineEdit.start({{ $rowId }}, '{{ $column->getKey() }}', @js((string) $value), $wire)"
                                         @endif
@@ -1925,7 +1925,7 @@
                         });
                     },
                 }"
-                data-copy-payload='{!! $_copyPayloadJson !!}'
+                data-copy-payload="{{ $_copyPayloadJson }}"
             >
                 <span class="arch-badge arch-badge-primary-lt ms-2">{{ __(':count selected', ['count' => count($selected)]) }}</span>
 

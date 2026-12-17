@@ -52,18 +52,23 @@ final class NavItems
                     throw new InvalidArgumentException("A navigation {$flag} flag must be true or false.");
                 }
             }
-            $children = isset($item['children']) ? self::normalise($item['children'], $depth + 1) : null;
-            if ($children === null && ! isset($item['href'])) {
+            $href = $item['href'] ?? null;
+            $children = $item['children'] ?? null;
+            if ($children === null && $href === null) {
                 throw new InvalidArgumentException('A navigation item needs an href or children.');
             }
-            if ($children !== null && isset($item['href'])) {
+            if ($children !== null && $href !== null) {
                 throw new InvalidArgumentException('A navigation item with children cannot also have an href.');
             }
+            if ($children !== null && ! is_array($children)) {
+                throw new InvalidArgumentException('Navigation children must be a list of items.');
+            }
+            $children = $children !== null ? self::normalise($children, $depth + 1) : null;
 
             return [
                 'type' => $children !== null ? 'group' : 'link',
                 'label' => $item['label'],
-                'href' => $item['href'] ?? null,
+                'href' => $href,
                 'icon' => $item['icon'] ?? null,
                 'badge' => $item['badge'] ?? null,
                 'active' => $item['active'] ?? false,

@@ -244,7 +244,16 @@ class FormEngine extends Component
             throw new \LogicException("FormEngine: '{$class}' must implement ".ProvidesFormDefinition::class);
         }
 
-        return $class::definition($this->context);
+        // A form opts into the mounting page's context by declaring definition(array $context = []) — see
+        // ProvidesFormDefinition. The interface itself declares no parameter, so that call is made reflectively.
+        $method = new \ReflectionMethod($class, 'definition');
+        $definition = $method->getNumberOfParameters() > 0 ? $method->invoke(null, $this->context) : $class::definition();
+
+        if (! $definition instanceof ArchitectFormDefinition) {
+            throw new \LogicException("FormEngine: {$class}::definition() must return an ".ArchitectFormDefinition::class);
+        }
+
+        return $definition;
     }
 
     /**

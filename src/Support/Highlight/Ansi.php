@@ -28,9 +28,13 @@ final class Ansi
     {
         $chars = preg_split('//u', mb_scrub($text, 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $count = count($chars);
-        /** @var list<array{c: list<string>, s: list<string>}> $lines */
-        $lines = [['c' => [], 's' => []]];
-        $row = 0;
+        /** @var list<array{c: array<int, string>, s: array<int, string>}> $lines finished lines */
+        $lines = [];
+        // The line being written: its characters and, at the same index, each one's style key.
+        /** @var array<int, string> $lineChars */
+        $lineChars = [];
+        /** @var array<int, string> $lineStyles */
+        $lineStyles = [];
         $cursor = 0;
         $style = self::reset();
         $key = self::key($style);
@@ -53,13 +57,14 @@ final class Ansi
                     } elseif ($final === 'K') {
                         $mode = $params === '' ? 0 : (int) $params;
                         if ($mode === 0) {
-                            array_splice($lines[$row]['c'], $cursor);
-                            array_splice($lines[$row]['s'], $cursor);
+                            $lineChars = array_slice($lineChars, 0, $cursor, true);
+                            $lineStyles = array_slice($lineStyles, 0, $cursor, true);
                         } elseif ($mode === 2) {
-                            $lines[$row] = ['c' => [], 's' => []];
+                            $lineChars = [];
+                            $lineStyles = [];
                         } elseif ($mode === 1) {
-                            for ($k = 0, $stop = min($cursor, count($lines[$row]['c'])); $k < $stop; $k++) {
-                                $lines[$row]['c'][$k] = ' ';
+                            for ($k = 0, $stop = min($cursor, count($lineChars)); $k < $stop; $k++) {
+                                $lineChars[$k] = ' ';
                             }
                         }
                     }
@@ -80,23 +85,26 @@ final class Ansi
             }
 
             if ($char === "\n") {
-                $lines[] = ['c' => [], 's' => []];
-                $row++;
+                $lines[] = ['c' => $lineChars, 's' => $lineStyles];
+                $lineChars = [];
+                $lineStyles = [];
                 $cursor = 0;
             } elseif ($char === "\r") {
                 $cursor = 0;
             } elseif ($char === "\x08") {
                 $cursor = max(0, $cursor - 1);
             } elseif ($char === "\t" || preg_match('/^[\x00-\x1f\x7f\x{80}-\x{9f}]$/u', $char) !== 1) {
-                while (count($lines[$row]['c']) < $cursor) {
-                    $lines[$row]['c'][] = ' ';
-                    $lines[$row]['s'][] = $key;
+                while (count($lineChars) < $cursor) {
+                    $lineChars[] = ' ';
+                    $lineStyles[] = $key;
                 }
-                $lines[$row]['c'][$cursor] = $char;
-                $lines[$row]['s'][$cursor] = $key;
+                $lineChars[$cursor] = $char;
+                $lineStyles[$cursor] = $key;
                 $cursor++;
             }
         }
+
+        $lines[] = ['c' => $lineChars, 's' => $lineStyles];
 
         while (count($lines) > 1 && $lines[count($lines) - 1]['c'] === []) {
             array_pop($lines);
@@ -108,8 +116,8 @@ final class Ansi
     /**
      * Applies one SGR parameter string to a style.
      *
-     * @param  array<string, mixed>  $style
-     * @return array<string, mixed>
+     * @param  array{fg: ?string, bg: ?string, bold: bool, dim: bool, italic: bool, underline: bool, strike: bool}  $style
+     * @return array{fg: ?string, bg: ?string, bold: bool, dim: bool, italic: bool, underline: bool, strike: bool}
      */
     private static function sgr(array $style, string $params): array
     {
@@ -156,8 +164,9 @@ final class Ansi
                     $color = self::palette($codes[$i + 2]);
                     $i += 2;
                 } elseif ($mode === 2 && isset($codes[$i + 4])) {
-                    $channels = array_slice($codes, $i + 2, 3);
-                    $color = max($channels) <= 255 && min($channels) >= 0 ? sprintf('#%02x%02x%02x', ...$channels) : null;
+                    $channels = [$codes[$i + 2], $codes[$i + 3], $codes[$i + 4]];
+                    $inRange = array_filter($channels, static fn (int $channel): bool => $channel >= 0 && $channel <= 255) === $channels;
+                    $color = $inRange ? sprintf('#%02x%02x%02x', ...$channels) : null;
                     $i += 4;
                 } else {
                     break;
@@ -190,13 +199,17 @@ final class Ansi
         return sprintf('#%02x%02x%02x', $level, $level, $level);
     }
 
-    /** @return array<string, mixed> */
+    /** @return array{fg: ?string, bg: ?string, bold: bool, dim: bool, italic: bool, underline: bool, strike: bool} */
     private static function reset(): array
     {
         return ['fg' => null, 'bg' => null, 'bold' => false, 'dim' => false, 'italic' => false, 'underline' => false, 'strike' => false];
     }
 
-    /** The style as "classes\x1finline style", the form stored per character and compared when merging runs. */
+    /**
+     * The style as "classes\x1finline style", the form stored per character and compared when merging runs.
+     *
+     * @param  array{fg: ?string, bg: ?string, bold: bool, dim: bool, italic: bool, underline: bool, strike: bool}  $style
+     */
     private static function key(array $style): string
     {
         $classes = [];
@@ -229,19 +242,29 @@ final class Ansi
     private static function segments(array $chars, array $styles): array
     {
         $segments = [];
+        $text = '';
         $last = null;
         foreach ($chars as $index => $char) {
             $key = $styles[$index];
-            if ($key === $last) {
-                $segments[count($segments) - 1]['text'] .= $char;
-
-                continue;
+            if ($last !== null && $key !== $last) {
+                $segments[] = self::segment($text, $last);
+                $text = '';
             }
-            [$class, $inline] = explode("\x1f", $key);
-            $segments[] = ['text' => $char, 'class' => $class === '' ? null : $class, 'style' => $inline === '' ? null : $inline];
+            $text .= $char;
             $last = $key;
+        }
+        if ($last !== null) {
+            $segments[] = self::segment($text, $last);
         }
 
         return $segments;
+    }
+
+    /** @return array{text: string, class: ?string, style: ?string} */
+    private static function segment(string $text, string $key): array
+    {
+        [$class, $inline] = explode("\x1f", $key, 2) + [1 => ''];
+
+        return ['text' => $text, 'class' => $class === '' ? null : $class, 'style' => $inline === '' ? null : $inline];
     }
 }

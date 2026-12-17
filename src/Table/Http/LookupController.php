@@ -4,9 +4,15 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Table\Http;
 
+use Entelechy\Architect\Contracts\TenantResolver;
+use Entelechy\Architect\Support\ArchitectUser;
 use Entelechy\Architect\Table\ArchitectTableDefinition;
 use Entelechy\Architect\Table\Column;
+use Entelechy\Architect\Table\Contracts\ProvidesTableDefinition;
+use Entelechy\Architect\Table\Permissions\PermissionGate;
+use Entelechy\Architect\Tenancy\Contracts\HasTenantScope;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,8 +21,9 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 /**
  * Generic lookup endpoint for all TableBuilder lookup columns.
  *
- * Served at `/_module-table/lookup` (registered in ModuleTableServiceProvider,
- * protected by `auth:admin`). Replaces per-module lookup route closures:
+ * Served at `/_architect/lookup` (registered in ArchitectServiceProvider behind
+ * `auth:{architect.auth_guard}`). The person must be allowed to read the table
+ * the column belongs to. Used by:
  *
  *   - Slide-out / page-mode create form (form-input.blade.php)
  *   - Import wizard preview lookup error cells (_step-preview.blade.php)
@@ -24,11 +31,18 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  * Column declarations supply all the metadata the endpoint needs:
  *
  *   ->rules('required|exists:activities,id')   ← table + key column
+ *   ->rules('required|exists:'.Activity::class.',id')  ← model: its scopes
+ *                                                 and tenant scope apply
  *   ->editAs('activity_id')                    ← FK to write
  *   ->importResolveBy                          ← default label/search col
  *   ->searchColumns([...])                     ← multi-column search
  *   ->labelUsing(fn ($r) => ...)               ← custom label formatter
  *   ->cascadeFrom('activity_id')               ← ?parent= filter
+ *
+ * Tenancy: the lookup runs on the tenant's connection when the TenantResolver
+ * names one. With row-level tenancy active (a non-empty tenant identifier) the
+ * rule must name a model, so its HasTenantScope column can be applied; a bare
+ * table name is refused rather than listing every tenant's rows.
  *
  * @see Column::source()  Explicit URL override (external APIs only)
  */
@@ -46,16 +60,20 @@ final class LookupController
         $limitParam = $request->query('limit');
         $limit = is_numeric($limitParam) ? max(1, min(500, (int) $limitParam)) : 50;
 
-        if ($definitionClass === '' || ! class_exists($definitionClass)) {
+        // Only a table definition is accepted, and it is never built: definition() is static. Anything else gets the
+        // same 404, so the endpoint cannot be used to construct arbitrary classes or probe which ones exist.
+        if ($definitionClass === '' || ! class_exists($definitionClass) || ! is_subclass_of($definitionClass, ProvidesTableDefinition::class)) {
             throw new HttpException(404, 'Unknown definition');
         }
 
-        $instance = app($definitionClass);
-        $def = $instance::definition();
-        $column = $this->findColumn($def, $columnKey);
+        /** @var class-string<ProvidesTableDefinition> $definitionClass */
+        $def = $definitionClass::definition();
 
+        // A lookup reads another table on the table's behalf, so it needs the same right as reading the table.
+        app(PermissionGate::class)->assertCanRead(ArchitectUser::current(), $def);
+
+        $column = $this->findColumn($def, $columnKey);
         $plan = $this->planFor($column);
-        $connection = $this->resolveConnection($def);
 
         $labelCol = $column->getImportResolveBy() ?? 'name';
         if ($labelCol === 'id') {
@@ -85,8 +103,7 @@ final class LookupController
         $idsLookup = $request->query('ids');
         if (is_array($idsLookup) && count($idsLookup) > 0) {
             $ids = array_values(array_map('intval', array_filter($idsLookup, 'is_numeric')));
-            $rows = DB::connection($connection)
-                ->table($plan['table'])
+            $rows = $this->newQuery($plan, $def)
                 ->whereIn('id', $ids)
                 ->get($selectCols);
 
@@ -105,8 +122,7 @@ final class LookupController
         // selected option label when re-opening the filter panel with an active value.
         $idLookup = $request->query('id');
         if ($idLookup !== null && is_numeric($idLookup)) {
-            $row = DB::connection($connection)
-                ->table($plan['table'])
+            $row = $this->newQuery($plan, $def)
                 ->where('id', (int) $idLookup)
                 ->first($selectCols);
 
@@ -121,7 +137,7 @@ final class LookupController
             return response()->json([['id' => (int) $row->id, 'text' => $text]]);
         }
 
-        $query = DB::connection($connection)->table($plan['table']);
+        $query = $this->newQuery($plan, $def);
 
         // Skip the LIKE clause when autoload is requested with no search term:
         // the dropdown opened without typing and we just want the latest N rows.
@@ -196,10 +212,8 @@ final class LookupController
     /**
      * Build a lookup URL for the given definition and column.
      *
-     * The endpoint is protected by `auth:admin` middleware. No signed
-     * URL is needed: the definition class must exist in the codebase
-     * (`class_exists` check) and the endpoint is only reachable by an
-     * authenticated admin.
+     * No signed URL is needed: the endpoint requires a signed-in user who
+     * can read the definition, and only accepts table definition classes.
      */
     public static function urlFor(string $definitionClass, string $columnKey): string
     {
@@ -221,7 +235,33 @@ final class LookupController
     }
 
     /**
-     * @return array{table: string}
+     * @param  array{table: string, model: class-string<Model>|null}  $plan
+     */
+    private function newQuery(array $plan, ArchitectTableDefinition $def): Builder
+    {
+        $tenant = app(TenantResolver::class)->resolve();
+
+        if ($plan['model'] !== null) {
+            $modelClass = $plan['model'];
+            $eloquent = $tenant->connection !== null ? $modelClass::on($tenant->connection) : $modelClass::query();
+
+            if ($tenant->identifier !== '' && is_subclass_of($modelClass, HasTenantScope::class)) {
+                $eloquent->where($eloquent->getModel()->qualifyColumn($modelClass::tenantScopeColumn()), $tenant->identifier);
+            }
+
+            // toBase() keeps the model's global scopes (soft deletes included) and returns plain rows.
+            return $eloquent->toBase();
+        }
+
+        if ($tenant->identifier !== '') {
+            throw new HttpException(422, "Row-level tenancy is active, so the lookup's exists: rule must name a model (exists:App\\Models\\Model,id) for its tenant scope to apply.");
+        }
+
+        return DB::connection($tenant->connection ?? $this->resolveConnection($def))->table($plan['table']);
+    }
+
+    /**
+     * @return array{table: string, model: class-string<Model>|null}
      */
     private function planFor(Column $column): array
     {
@@ -240,10 +280,15 @@ final class LookupController
         }
 
         if (str_contains($table, '\\')) {
-            throw new HttpException(422, 'Model-class exists rules are not supported by the auto lookup endpoint');
+            if (! class_exists($table) || ! is_subclass_of($table, Model::class)) {
+                throw new HttpException(422, 'The lookup column\'s exists: rule names a class that is not an Eloquent model');
+            }
+
+            /** @var class-string<Model> $table */
+            return ['table' => (new $table)->getTable(), 'model' => $table];
         }
 
-        return ['table' => $table];
+        return ['table' => $table, 'model' => null];
     }
 
     private function resolveConnection(ArchitectTableDefinition $def): ?string

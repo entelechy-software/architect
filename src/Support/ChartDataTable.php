@@ -33,11 +33,11 @@ final class ChartDataTable
         $table = null;
 
         if (isset($data['labels'], $data['datasets']) && is_array($data['labels']) && is_array($data['datasets'])) {
-            $table = self::columns($data['labels'], array_map(static fn (mixed $set): array => ['name' => (string) ($set['label'] ?? ''), 'data' => $set['data'] ?? []], array_values($data['datasets'])), '');
+            $table = self::columns(array_values($data['labels']), array_map(static fn (mixed $set): array => ['name' => (string) ($set['label'] ?? ''), 'data' => $set['data'] ?? []], array_values($data['datasets'])), '');
         } elseif (isset($data['labels']) && is_array($data['labels']) && is_array($series) && $series !== [] && self::allNumbers($series)) {
             $table = ['headers' => ['', ''], 'rows' => array_map(static fn (mixed $label, mixed $value): array => [self::text($label), self::text($value)], array_values($data['labels']), array_values($series)), 'series' => 1];
         } elseif (isset($data['categories']) && is_array($data['categories']) && is_array($series)) {
-            $table = self::columns($data['categories'], array_map(static fn (mixed $one): array => ['name' => (string) ($one['name'] ?? $one['label'] ?? ''), 'data' => $one['data'] ?? []], array_values($series)), '');
+            $table = self::columns(array_values($data['categories']), array_map(static fn (mixed $one): array => ['name' => (string) ($one['name'] ?? $one['label'] ?? ''), 'data' => $one['data'] ?? []], array_values($series)), '');
         } elseif (is_array($series) && $series !== [] && is_array($series[array_key_first($series)] ?? null) && self::isTimeSeries($series)) {
             $table = self::timeSeries(array_values($series), self::FORMATS[$granularity] ?? self::FORMATS['D']);
         }
@@ -66,7 +66,7 @@ final class ChartDataTable
     private static function columns(array $labels, array $series, string $first): array
     {
         $rows = [];
-        foreach (array_values($labels) as $index => $label) {
+        foreach ($labels as $index => $label) {
             $rows[] = [self::text($label), ...array_map(static fn (array $one): string => self::text(is_array($one['data']) ? ($one['data'][$index] ?? '') : ''), $series)];
         }
 
@@ -115,8 +115,11 @@ final class ChartDataTable
             if (! is_array($one) || ! is_array($one['data'] ?? null)) {
                 return false;
             }
-            $point = $one['data'][array_key_first($one['data'])] ?? null;
-            if ($one['data'] !== [] && ! (is_array($point) && count($point) >= 2)) {
+            if ($one['data'] === []) {
+                continue;
+            }
+            $point = $one['data'][array_key_first($one['data'])];
+            if (! (is_array($point) && count($point) >= 2)) {
                 return false;
             }
         }

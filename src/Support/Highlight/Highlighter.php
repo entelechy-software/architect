@@ -230,6 +230,7 @@ final class Highlighter
                 ['function', '\b[A-Za-z_]\w*(?=\s*\()'],
                 ['type', '\b[A-Z]\w*\b'],
             ],
+            default => throw new \LogicException("There is no highlighting grammar named '{$grammar}'."),
         };
     }
 }
