@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Fields;
 
+use Entelechy\Architect\Forms\Fields\Concerns\HasSuffix;
+
 /**
  * Single-line text input.
  */
 class TextField extends Field
 {
+    use HasSuffix;
+
     private ?int $maxLength = null;
 
     private bool $showCharCount = false;

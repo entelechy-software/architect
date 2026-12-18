@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Fields;
 
+use Entelechy\Architect\Forms\Fields\Concerns\HasSuffix;
+
 /**
  * Date field rendered with Flatpickr.
  *
@@ -12,6 +14,8 @@ namespace Entelechy\Architect\Forms\Fields;
  */
 class DateField extends Field
 {
+    use HasSuffix;
+
     private ?string $mustBeAfter = null;
 
     public function mustBeAfter(string $otherField): static

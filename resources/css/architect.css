@@ -2881,8 +2881,8 @@ summary.arch-trace-line__row:hover { background: var(--arch-color-surface-alt); 
 .arch-input-group[data-invalid="true"] { border-color: var(--arch-color-danger); }
 .arch-input-group[data-disabled="true"] { opacity: var(--arch-opacity-disabled); }
 .arch-input-group__control { display: flex; flex: 1 1 auto; min-inline-size: 0; }
-.arch-input-group .arch-input-group__control > :where(input, select, textarea) { flex: 1 1 auto; inline-size: 100%; min-inline-size: 0; padding: 0.5rem var(--arch-gap-sm); border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: var(--arch-font-size-sm); outline: none; box-shadow: none; }
-.arch-input-group[data-size="sm"] .arch-input-group__control > :where(input, select, textarea) { padding-block: 0.25rem; font-size: var(--arch-font-size-xs); }
+.arch-input-group .arch-input-group__control > :where(input, select, textarea) { flex: 1 1 auto; inline-size: 100%; min-inline-size: 0; padding: 0.5rem var(--arch-gap-sm); border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: var(--arch-font-size-sm); line-height: 1.25rem; outline: none; box-shadow: none; }
+.arch-input-group[data-size="sm"] .arch-input-group__control > :where(input, select, textarea) { padding-block: 0.25rem; font-size: var(--arch-font-size-xs); line-height: 1rem; }
 .arch-input-group__addon { display: flex; flex: none; align-items: center; gap: var(--arch-gap-xs); padding-inline: var(--arch-gap-sm); background: var(--arch-color-surface-alt); color: var(--arch-color-text-muted); font-size: var(--arch-font-size-sm); white-space: nowrap; }
 .arch-input-group__addon[data-position="start"] { border-inline-end: 1px solid var(--arch-color-border); }
 .arch-input-group__addon[data-position="end"] { border-inline-start: 1px solid var(--arch-color-border); }

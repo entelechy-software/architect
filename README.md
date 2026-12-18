@@ -172,6 +172,18 @@ public function definition(): array
 
 ## Features
 
+### Text after an input
+
+`suffix()` puts text after the input, inside the same bordered control: a unit, a domain or a period. It is display only and is not part of the submitted value; screen readers hear it as part of the field's description.
+
+```php
+TextField::make('subdomain')->suffix('.example.com'),
+IntegerField::make('weight')->min(0)->suffix('kg'),
+CurrencyField::make('fee')->currency('GBP')->suffix('per month'),
+```
+
+It is available on `TextField`, `IntegerField`, `DecimalField`, `CurrencyField`, `SelectField`, `DateField`, `DateTimeField` and `DateTimePicker`.
+
 ### Date ranges and timezones
 
 `DateRangeField` and `DateTimeRangeField` use calendar pickers and store arrays with `start` and `end` keys, formatted as `d/m/Y` or `d/m/Y H:i`, respectively. Both endpoints must be valid and ordered. `DateRangeField::minDate()` and `maxDate()` take inclusive `Y-m-d` bounds. `TimezoneField` offers a searchable IANA timezone list and validates selections on the server.

@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Fields;
 
+use Entelechy\Architect\Forms\Fields\Concerns\HasSuffix;
+
 /**
  * Integer number field. Optionally constrains the accepted range via
  * ->min() and ->max().
  */
 class IntegerField extends Field
 {
+    use HasSuffix;
+
     private ?int $min = null;
 
     private ?int $max = null;

@@ -32,6 +32,7 @@ Route::middleware('web')->group(function (): void {
         Route::view('/table', 'workbench::pages.table');
         Route::view('/table/slide-over', 'workbench::pages.table-slide-over');
         Route::view('/form', 'workbench::pages.form');
+        Route::view('/form/suffix', 'workbench::pages.form-suffix');
         Route::view('/dashboard', 'workbench::pages.dashboard');
         Route::view('/toasts', 'workbench::pages.toasts');
         Route::view('/page-frame', 'workbench::pages.page-frame');

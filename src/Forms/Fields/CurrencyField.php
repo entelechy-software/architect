@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Fields;
 
+use Entelechy\Architect\Forms\Fields\Concerns\HasSuffix;
+
 /**
  * Currency amount input — Wave B (FORMS_FEATURE_PLAN.md Phase 3).
  *
@@ -13,6 +15,8 @@ namespace Entelechy\Architect\Forms\Fields;
  */
 class CurrencyField extends Field
 {
+    use HasSuffix;
+
     private string $currency = 'GBP';
 
     private int $decimals = 2;

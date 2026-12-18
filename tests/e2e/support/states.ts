@@ -65,6 +65,7 @@ export const states: PageState[] = [
         scope: '[role="dialog"]',
     },
     { name: 'form', path: '/form' },
+    { name: 'form suffixes', path: '/form/suffix' },
     { name: 'dashboard', path: '/dashboard' },
     { name: 'toasts', path: '/toasts' },
     {

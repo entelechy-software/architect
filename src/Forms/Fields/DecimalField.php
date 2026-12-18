@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Fields;
 
+use Entelechy\Architect\Forms\Fields\Concerns\HasSuffix;
+
 /**
  * Decimal number field for monetary/fractional values.
  *
@@ -12,6 +14,8 @@ namespace Entelechy\Architect\Forms\Fields;
  */
 class DecimalField extends Field
 {
+    use HasSuffix;
+
     private int $decimals = 2;
 
     public function decimals(int $decimals): static

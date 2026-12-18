@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Fields;
 
+use Entelechy\Architect\Forms\Fields\Concerns\HasSuffix;
+
 /**
  * Date (optionally + time) field with a calendar popover, driven by
  * Flatpickr via Alpine (see resources/views/forms/fields/datetime-picker.blade.php).
  */
 class DateTimePicker extends Field
 {
+    use HasSuffix;
+
     private bool $withTime = false;
 
     private ?string $minDate = null;

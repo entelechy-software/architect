@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Workbench\App\Forms;
+
+use Entelechy\Architect\Forms\ArchitectFormDefinition;
+use Entelechy\Architect\Forms\Contracts\ProvidesFormDefinition;
+use Entelechy\Architect\Forms\Fields\CurrencyField;
+use Entelechy\Architect\Forms\Fields\IntegerField;
+use Entelechy\Architect\Forms\Fields\SelectField;
+use Entelechy\Architect\Forms\Fields\TextField;
+use Entelechy\Architect\Forms\FormBuilder;
+
+/** Fields with text after the input (suffix()), next to one without, so their boxes can be compared. */
+final class SuffixForm implements ProvidesFormDefinition
+{
+    public static function definition(): ArchitectFormDefinition
+    {
+        return FormBuilder::make('workbench-suffix')->structure([
+            TextField::make('subdomain')->label('Subdomain')->suffix('.example.com')->required(),
+            IntegerField::make('weight')->label('Weight')->min(0)->suffix('kg'),
+            CurrencyField::make('fee')->label('Fee')->currency('GBP')->suffix('per month'),
+            SelectField::make('length')->label('Length')->options(['10' => '10', '20' => '20', '50' => '50'])->suffix('cm'),
+            TextField::make('note')->label('Note'),
+        ])->fill(['subdomain' => 'acme', 'weight' => 12])
+            ->saveUsing(fn (array $data) => null)->build();
+    }
+}
