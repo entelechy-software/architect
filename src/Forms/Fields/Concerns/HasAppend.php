@@ -8,6 +8,8 @@ namespace Entelechy\Architect\Forms\Fields\Concerns;
  * Plain text bolted on after the field's control, outside its border, on the same line: "[ 3 ] times a week". Unlike
  * suffix(), which sits inside the control's border, it reads as part of a sentence. It is presentational only: it is
  * not part of the submitted value. Screen readers hear it as part of the field's description.
+ *
+ * The text is shown exactly as given: leading (and inner) spaces are kept, so appendText('   kg') leaves a wider gap.
  */
 trait HasAppend
 {

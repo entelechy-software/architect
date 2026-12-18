@@ -37,6 +37,7 @@ class FieldAppendTest extends TestCase
         $this->assertNull($field->getAppend());
         $this->assertSame('times a week', $appended->getAppend());
         $this->assertSame('times a week', $field->appendText('times a week')->getAppend());
+        $this->assertSame('   kg', $field->appendText('   kg')->getAppend());
         $this->assertNull($appended->append(' ')->getAppend());
         $this->assertNull($appended->appendText(null)->getAppend());
     }
@@ -58,6 +59,7 @@ class FieldAppendTest extends TestCase
         }
 
         $this->assertSame('times a week', trim($this->element($xpath, "//*[@id='field-visits-append']")->textContent));
+        $this->assertSame('   per day', $this->element($xpath, "//*[@id='field-hours-append']")->textContent);
     }
 
     public function test_suffix_and_appended_text_together(): void
@@ -149,7 +151,7 @@ final class FieldAppendDefinition implements ProvidesFormDefinition
             TextField::make('nickname')->append('(optional)'),
             TextField::make('tag')->autocomplete(['alpha', 'beta'])->append('or type your own'),
             IntegerField::make('visits')->append('times a week'),
-            DecimalField::make('hours')->appendText('a day'),
+            DecimalField::make('hours')->appendText('   per day'),
             CurrencyField::make('price')->append('before tax'),
             PercentageField::make('share')->append('of the total'),
             SelectField::make('size')->options(['s' => 'Small', 'l' => 'Large'])->append('or larger'),

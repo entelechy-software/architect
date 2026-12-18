@@ -1009,10 +1009,11 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-field__control { display: flex; flex-direction: column; }
 .arch-field__hint { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
 /* append(): text bolted on directly after the control, outside its border, on the same line. The control keeps its
-   natural width instead of filling the row; on a narrow row it shrinks and long text wraps. */
+   natural width instead of filling the row; on a narrow row it shrinks and long text wraps. Spaces are kept as written,
+   so leading spaces widen the gap. */
 .arch-field__inline { display: flex; align-items: center; gap: var(--arch-gap-sm); min-inline-size: 0; }
 .arch-field__inline > :not(.arch-field__append) { flex: 0 1 auto; inline-size: auto; min-inline-size: 0; }
-.arch-field__append { flex: 0 1 auto; min-inline-size: 0; font-size: var(--arch-font-size-sm); color: var(--arch-color-text); }
+.arch-field__append { flex: 0 1 auto; min-inline-size: 0; font-size: var(--arch-font-size-sm); color: var(--arch-color-text); white-space: pre-wrap; }
 
 /* Consent: the wording and the state beside a consent checkbox or toggle. */
 .arch-consent { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 0.375rem; font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
