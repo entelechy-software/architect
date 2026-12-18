@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entelechy\Architect\Forms\Fields;
 
 use Closure;
+use Entelechy\Architect\Forms\Fields\Concerns\HasAppend;
 use Entelechy\Architect\Forms\Fields\Concerns\HasSuffix;
 use Entelechy\Architect\Forms\Validation\Rule;
 
@@ -20,6 +21,7 @@ use Entelechy\Architect\Forms\Validation\Rule;
  */
 class SelectField extends Field
 {
+    use HasAppend;
     use HasSuffix;
 
     /** @var array<string|int, string>|Closure(Closure(string): mixed): array<string|int, string> */

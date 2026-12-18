@@ -1008,6 +1008,10 @@ dialog.arch-slide-over:not([open]) { display: none; }
 .arch-field__required { color: var(--arch-color-danger); margin-inline-start: 0.125rem; }
 .arch-field__control { display: flex; flex-direction: column; }
 .arch-field__hint { font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }
+/* append(): text after the control, outside its border, on the same line. The text keeps its width up to half the row (longer text wraps); the control takes the rest. */
+.arch-field__inline { display: flex; align-items: center; gap: var(--arch-gap-sm); min-inline-size: 0; }
+.arch-field__inline > :not(.arch-field__append) { flex: 1 1 0; min-inline-size: 0; }
+.arch-field__append { flex: 0 0 auto; max-inline-size: 50%; font-size: var(--arch-font-size-sm); color: var(--arch-color-text); }
 
 /* Consent: the wording and the state beside a consent checkbox or toggle. */
 .arch-consent { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 0.375rem; font-size: var(--arch-font-size-xs); color: var(--arch-color-text-muted); }

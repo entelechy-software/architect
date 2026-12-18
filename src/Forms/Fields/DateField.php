@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Fields;
 
+use Entelechy\Architect\Forms\Fields\Concerns\HasAppend;
 use Entelechy\Architect\Forms\Fields\Concerns\HasSuffix;
 
 /**
@@ -14,6 +15,7 @@ use Entelechy\Architect\Forms\Fields\Concerns\HasSuffix;
  */
 class DateField extends Field
 {
+    use HasAppend;
     use HasSuffix;
 
     private ?string $mustBeAfter = null;

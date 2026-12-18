@@ -184,6 +184,13 @@ CurrencyField::make('fee')->currency('GBP')->suffix('per month'),
 
 It is available on `TextField`, `IntegerField`, `DecimalField`, `CurrencyField`, `SelectField`, `DateField`, `DateTimeField` and `DateTimePicker`.
 
+`append()` (or its alias `appendText()`) bolts plain text on after the control instead: outside its border, on the same line, so it reads as part of a sentence. It works with `suffix()` too, and is also available on `PercentageField`.
+
+```php
+IntegerField::make('visits')->append('times a week'),
+IntegerField::make('weight')->suffix('kg')->append('per box'),
+```
+
 ### Date ranges and timezones
 
 `DateRangeField` and `DateTimeRangeField` use calendar pickers and store arrays with `start` and `end` keys, formatted as `d/m/Y` or `d/m/Y H:i`, respectively. Both endpoints must be valid and ordered. `DateRangeField::minDate()` and `maxDate()` take inclusive `Y-m-d` bounds. `TimezoneField` offers a searchable IANA timezone list and validates selections on the server.

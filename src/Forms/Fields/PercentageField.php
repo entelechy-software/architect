@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Entelechy\Architect\Forms\Fields;
 
+use Entelechy\Architect\Forms\Fields\Concerns\HasAppend;
+
 /**
  * Percentage input — Wave B (FORMS_FEATURE_PLAN.md Phase 3).
  *
@@ -11,6 +13,8 @@ namespace Entelechy\Architect\Forms\Fields;
  */
 class PercentageField extends Field
 {
+    use HasAppend;
+
     private float $min = 0.0;
 
     private float $max = 100.0;
