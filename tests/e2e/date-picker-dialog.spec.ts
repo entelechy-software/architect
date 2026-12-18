@@ -4,7 +4,7 @@ import { expect, open, test } from './support/fixtures';
 /*
  * A dialog opened with showModal() sits in the browser's top layer, above everything else whatever its z-index.
  * flatpickr appends its calendar to <body> by default, so inside a modal the calendar would open behind it.
- * architectDatePickerDialogOptions() appends it to the dialog instead and places it at the field.
+ * architectDatePickerOptions() appends it to the dialog instead and places it at the field.
  */
 
 type Placement = { usable: boolean; gapBelow: number; gapAbove: number; dx: number; value: string; afterScrollGap?: number };
@@ -24,8 +24,8 @@ async function openCalendarInModal(page: Page, which: 'top' | 'bottom', dialogCl
         dialog.showModal();
         const field = dialog.querySelector<HTMLInputElement>(`.e2e-${which}`)!;
         field.scrollIntoView({ block: which === 'top' ? 'start' : 'end' });
-        const w = window as unknown as { flatpickr: (el: Element, options: object) => unknown; architectDatePickerDialogOptions: (el: Element) => object };
-        w.flatpickr(field, { ...w.architectDatePickerDialogOptions(field), dateFormat: 'd/m/Y' });
+        const w = window as unknown as { flatpickr: (el: Element, options: object) => unknown; architectDatePickerOptions: (el: Element) => object };
+        w.flatpickr(field, { ...w.architectDatePickerOptions(field), dateFormat: 'd/m/Y' });
     }, { which, dialogClass });
 
     await input.click();
@@ -57,9 +57,6 @@ async function openCalendarInModal(page: Page, which: 'top' | 'bottom', dialogCl
 
 for (const dialogClass of ['arch-slide-over', '']) {
     test.describe(`date picker in a modal dialog${dialogClass ? ` (.${dialogClass})` : ''}`, () => {
-        // On touch devices flatpickr hands over to the browser's native date input, so there is no calendar to place.
-        test.skip(({ isMobile }) => isMobile, 'flatpickr uses the native date input on touch devices');
-
         test('opens in front of the dialog, under the field, and follows it as the dialog scrolls', async ({ page }) => {
             await open(page, '/form');
             const placement = await openCalendarInModal(page, 'top', dialogClass);

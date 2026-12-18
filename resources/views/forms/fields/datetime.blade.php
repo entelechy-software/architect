@@ -3,7 +3,7 @@
     <div x-data="{
             init() {
                 flatpickr(this.$refs.dateTimeInput, {
-                    ...window.architectDatePickerDialogOptions?.(this.$refs.dateTimeInput),
+                    ...window.architectDatePickerOptions?.(this.$refs.dateTimeInput),
                     ...((locale) => locale === null ? {} : { locale })(@js(\Entelechy\Architect\Support\DatePickerLocale::current())),
                     enableTime: true,
                     dateFormat: 'd/m/Y H:i',

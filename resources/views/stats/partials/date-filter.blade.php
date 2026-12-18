@@ -9,7 +9,7 @@
     x-data="{
         init() {
             flatpickr(this.$refs.dateInput, {
-                ...window.architectDatePickerDialogOptions?.(this.$refs.dateInput),
+                ...window.architectDatePickerOptions?.(this.$refs.dateInput),
                 ...((locale) => locale === null ? {} : { locale })(@js(\Entelechy\Architect\Support\DatePickerLocale::current())),
                 mode: 'range',
                 dateFormat: 'Y-m-d',

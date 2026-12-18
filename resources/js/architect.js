@@ -12,7 +12,7 @@
  */
 import flatpickr                        from 'flatpickr';
 import flatpickrLocales                 from './generated/flatpickr-locales.mjs';
-import { datePickerDialogOptions }      from './components/datePickerInDialog.js';
+import { datePickerOptions, datePickerDialogOptions } from './components/datePickerOptions.js';
 import { registerArchitectToolbar }     from './components/architectToolbar.js';
 import { registerArchitectSupersearch } from './components/architectSupersearch.js';
 import { registerModuleTabs }           from './components/moduleTabs.js';
@@ -119,7 +119,8 @@ if (typeof window !== 'undefined') {
         if (!(name in flatpickr.l10ns)) flatpickr.l10ns[name] = locale;
     }
     window.flatpickr = flatpickr;
-    // Spread into flatpickr options so a calendar inside a modal <dialog> opens above it.
+    // Spread into flatpickr options: the calendar on phones too, and above a modal <dialog> when inside one.
+    window.architectDatePickerOptions = datePickerOptions;
     window.architectDatePickerDialogOptions = datePickerDialogOptions;
 }
 

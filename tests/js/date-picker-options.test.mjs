@@ -2,8 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const source = await readFile(new URL('../../resources/js/components/datePickerInDialog.js', import.meta.url), 'utf8');
-const { datePickerDialogOptions } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+const source = await readFile(new URL('../../resources/js/components/datePickerOptions.js', import.meta.url), 'utf8');
+const { datePickerOptions, datePickerDialogOptions } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 
 const rect = (top, left, height, width) => ({ top, left, bottom: top + height, right: left + width, height, width });
 
@@ -36,6 +36,16 @@ function fakeCalendar(height = 300, width = 300) {
 const inputIn = (dialog, fieldRect) => ({
     closest: (selector) => (selector === 'dialog' ? dialog : null),
     getBoundingClientRect: () => fieldRect,
+});
+
+test('every picker uses flatpickr\'s own calendar on phones, and the dialog options inside a dialog', () => {
+    assert.deepEqual(datePickerOptions({ closest: () => null }), { disableMobile: true });
+    assert.deepEqual(datePickerOptions(undefined), { disableMobile: true });
+    const dialog = fakeDialog();
+    const options = datePickerOptions(inputIn(dialog, rect(150, 140, 36, 200)));
+    assert.equal(options.disableMobile, true);
+    assert.equal(options.appendTo, dialog);
+    assert.equal(typeof options.position, 'function');
 });
 
 test('outside a dialog flatpickr keeps its defaults', () => {
