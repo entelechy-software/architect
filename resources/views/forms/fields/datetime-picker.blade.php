@@ -3,6 +3,7 @@
     <div x-data="{
             init() {
                 flatpickr(this.$refs.input, {
+                    ...window.architectDatePickerDialogOptions?.(this.$refs.input),
                     ...((locale) => locale === null ? {} : { locale })(@js(\Entelechy\Architect\Support\DatePickerLocale::current())),
                     enableTime: {{ $field->isWithTime() ? 'true' : 'false' }},
                     dateFormat: @js($field->getFormat()),

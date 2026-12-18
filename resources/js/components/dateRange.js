@@ -22,6 +22,7 @@ export function architectDateRange({ wireField, withTime = false, minDate = null
             for (const key of ['start', 'end']) {
                 const picker = window.flatpickr(this.$refs[key], {
                     ...options,
+                    ...window.architectDatePickerDialogOptions?.(this.$refs[key]),
                     defaultDate: value[key] || undefined,
                     onChange: (_, date) => {
                         const current = this.$wire.get(wireField) ?? {};
